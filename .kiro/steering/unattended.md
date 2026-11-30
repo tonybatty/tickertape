@@ -1,0 +1,15 @@
+---
+inclusion: always
+---
+
+# Unattended builds
+
+These rules apply when Kiro builds and nobody is watching.
+
+- Follow the specs task list, one task at a time. Tick each task when it's done.
+- Property test tasks are required. Don't skip them.
+- The tests must pass before every commit.
+- Never edit approved requirements or design.
+- Never weaken a test to make it pass.
+- If stuck, stop and say why.
+- Never push, publish, or deploy.

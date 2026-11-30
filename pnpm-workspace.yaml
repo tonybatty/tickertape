@@ -1,0 +1,8 @@
+packages:
+  - "kit/*"
+  - "apps/*"
+  - "story-library"
+  - "site"
+
+allowBuilds:
+  esbuild: false

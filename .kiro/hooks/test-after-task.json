@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests after a spec task",
+      "trigger": "PostTaskExec",
+      "description": "Runs the root test command when a spec task finishes. Output goes to stderr on failure so it can be handed back to Kiro.",
+      "action": {
+        "type": "command",
+        "command": "cd \"$(git rev-parse --show-toplevel)\" && out=$(pnpm test 2>&1) || { echo \"$out\" >&2; exit 1; }"
+      }
+    }
+  ]
+}
