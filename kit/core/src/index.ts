@@ -44,3 +44,4 @@ export type {
   QrCodePart,
   CutPart,
 } from "./types.js";
+export * from "./raster/index.js";

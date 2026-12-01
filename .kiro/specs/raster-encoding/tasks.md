@@ -223,12 +223,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Add `"sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts"` to the root `package.json`
     - _Requirements: 15.1, 15.2, 15.3_
 
-- [ ] 18. Export the public API
-  - [ ] 18.1 Write the export test
+- [x] 18. Export the public API
+  - [x] 18.1 Write the export test
     - File: `kit/core/test/raster/exports.unit.test.ts`: import from `kit/core/src/index.ts` and assert `render`, `getDriver`, `escposDriver`, `pngDriver`, `bodyFont`, `smallFont`, `validateDeviceProfile`, `PROFILE_58MM`, `PROFILE_80MM`, `createBitmap`, `checkBitmap`, `diffBitmaps`, `drawText` and `roundTrip` are defined, and use the public types (`Bitmap`, `Driver`, `Job`, `DeviceProfile`, `RasterError`, `TextStyle`) in a type-only check
     - _Requirements: 17.3_
 
-  - [ ] 18.2 Add the exports
+  - [x] 18.2 Add the exports
     - Export those names and types from `kit/core/src/raster/index.ts` and re-export them from `kit/core/src/index.ts`, alongside the existing exports
     - _Requirements: 17.3_
 
