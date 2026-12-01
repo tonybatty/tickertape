@@ -111,22 +111,22 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/core/src/components/tickList.ts`: option `items` (rows of `text` and `done`), Skin_Fields `todo` (1) and `done` (1), `fills`, `sample` of three items with one done; add its marks to both skins
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-- [ ] 9. Drop cap
-  - [ ] 9.1 Write the tests
+- [x] 9. Drop cap
+  - [x] 9.1 Write the tests
     - File: `kit/core/test/components/dropCap.test.ts`: call `describeComponent(dropCap)`; examples: `Once upon a time` has `O` in the cap cell, and `nce upon a time` after it; `"Once upon a time` has `"` then `O` in the first column, with `"` in the `body` Role and `O` in the `title` Role; `1999 was a year` and `...... Once` and `12 34` print as plain text with no cap and no error; the lines after the first have an empty first column
     - File: `kit/core/test/components/dropCap.property.test.ts`: for texts that start with a letter and for the same texts with 1 to 3 punctuation characters in front (chosen from `"`, `'`, `“`, `‘`, `(`, `…`, `-`), the `title`-Role cell holds exactly the first letter, and the punctuation is before it in the first column in the `body` Role; for texts that start with a digit, have more than three punctuation characters or no letter, there is no cap cell and the text is on the Page whole. **Property 10: A drop cap sets a letter and never a quotation mark. Validates: Requirements 17.3, 17.4**
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
 
-  - [ ] 9.2 Write the drop cap
+  - [x] 9.2 Write the drop cap
     - File: `kit/core/src/components/dropCap.ts`: option `text`, no Skin_Fields, `fills`, `sample` of the first sentence of a short story with an opening quotation mark, as described in the design
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
 
-- [ ] 10. Ornament
-  - [ ] 10.1 Write the tests
+- [x] 10. Ornament
+  - [x] 10.1 Write the tests
     - File: `kit/core/test/components/ornament.test.ts`: call `describeComponent(ornament)`; examples: `full` repeats the motif `floor(columns / 3)` times at 384 and 576 dots and is centred to within one cell; `short` is the same width at 384, 512 and 576 dots and is no wider than `SHORT_ORNAMENT_DOTS`; one Row high in every case
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
-  - [ ] 10.2 Write the ornament
+  - [x] 10.2 Write the ornament
     - File: `kit/core/src/components/ornament.ts`: option `length`, Skin_Field `motif` (3), `fills`, `sample` with no options; add its marks to both skins
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
