@@ -167,14 +167,14 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create `story-library/src/commands/reject.ts` (`runReject`), using the `Io` of task 12.2 and the data from `io.data()`, and the thin main `story-library/scripts/reject.ts`
     - _Requirements: 9.1 to 9.7_
 
-- [ ] 14. The fetch command
-  - [ ] 14.1 Write the tests
+- [x] 14. The fetch command
+  - [x] 14.1 Write the tests
     - Create `story-library/test/fakes/fetch.ts` with `fakeFetch(files)`: a function from URL to text that fails for URLs not in the map. No other task edits this file
     - File: `story-library/test/fetch.unit.test.ts`: with a small fake Gutenberg file and a fake pick passed as `fakeIo({ data: { picks: [fakePick], ... } }).data().picks`, `runFetch(["fake-id"], io, fakeFetch)` writes `story-library/src/data/stories/fake-id.ts` whose record has the Text you work out by hand, its `textHash`, an `unprintable` list, and the file's SHA-256 (from `io.sha256`); the file is saved with `io.writeCache` and a second run reads it with `io.readCache` and calls `fetch` zero times; when the first URL fails the second is tried; when every URL fails nothing is written and the message names the story and the URLs; a missing marker, an end before the start, and a Text over 1,250 words each write nothing and print their message (the last with the count and the limit); a Text with a character that `io.fontCharacters()` lacks is written with that character in `unprintable` and the Text unchanged; an existing file with a different `textHash` is not overwritten without `--replace` and the message says every Review of it will lapse; with `--replace` it is overwritten; `--all` runs every pick
     - No test uses the network
     - _Requirements: 2.1 to 2.10_
 
-  - [ ] 14.2 Write the fetch command
+  - [x] 14.2 Write the fetch command
     - Create `story-library/src/commands/fetch.ts` (`runFetch(argv, io, fetchText)`) which reads the picks from `io.data().picks` and uses `extractLines`, `makeText`, `countWords`, `shelfFor`, `unprintableCharacters` and `serialiseStory`, and takes the SHA-256, the font set and the cache from `io`, so it has no `node:` import. Create `story-library/scripts/fetch.ts`, the one place that calls Node's `fetch`
     - Create `story-library/src/data/picks.ts` as an empty list for now. Task 15.2 fills it
     - _Requirements: 2.1 to 2.10, 15.4_
