@@ -63,12 +63,12 @@ This spec never records a Review or a Rejection, never edits a text, and never u
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9_
   - [x] 5.3 Checkpoint: run `pnpm test`
 
-- [ ] 6. Write the stage record
-  - [ ] 6.1 Add the record
+- [x] 6. Write the stage record
+  - [x] 6.1 Add the record
     - File: `records/<date>-dark-tales.md`, as Requirement 12 says, with the exact counts from `pnpm stories:shelves` and `pnpm stories:status`
     - _Requirements: 12.1, 12.2_
 
-- [ ] 7. Final checkpoint
+- [x] 7. Final checkpoint
   - Check that `story-library/src/data/stories/` holds 44 files, `picks.ts` holds 44 picks, and `reviews.ts` and `rejections.ts` are empty lists
   - Run `pnpm test`, `pnpm stories:check`, `pnpm stories:status` and `pnpm stories:shelves`, and read them. `pnpm stories:check --release` is expected to fail until Tony reads the slur list and reviews stories
   - If any test fails or a file is missing, stop and say why. Do not ask the user for input
