@@ -35,20 +35,20 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Run `pnpm install` and commit the updated `pnpm-lock.yaml`. If the install fails, stop and say why
     - _Requirements: 1.1, 2.1, 2.10, 15.5, 18.1_
 
-- [ ] 2. Words and shelves
-  - [ ] 2.1 Write the tests
+- [x] 2. Words and shelves
+  - [x] 2.1 Write the tests
     - File: `story-library/test/words.property.test.ts`: for random token lists (tokens of letters and digits, and some tokens of only punctuation) joined by random separators from space, newline, tab, `—` and `–`, `countWords` equals the number of tokens with a letter or digit. **Property 1: Words are counted by the one rule. Validates: Requirements 3.1, 3.5**
     - File: `story-library/test/shelves.property.test.ts`: for any whole number from 0 to 3000, `shelfFor` is the smallest shelf whose limit is at least `n` and `null` over 1,250; and it never goes down as `n` goes up. **Property 2: A story sits on the shortest shelf it fits. Validates: Requirements 3.2, 3.3**
     - File: `story-library/test/words.unit.test.ts`: `countWords("stylus-of-iron")` is 1; `countWords("it—and he")` is 3; `countWords("")` is 0; `countWords("— — —")` is 0; accented letters and digits count; the boundaries `shelfFor(250)` 1, `shelfFor(251)` 3, `shelfFor(750)` 3, `shelfFor(751)` 5, `shelfFor(1250)` 5, `shelfFor(1251)` null; `SHELF_TARGET` is 4
     - _Requirements: 3.1, 3.2, 3.3, 3.5, 1.4_
 
-  - [ ] 2.2 Write the types and the word functions
+  - [x] 2.2 Write the types and the word functions
     - Create `story-library/src/types.ts` with every type in the design (`Shelf`, `Marker`, `Fact`, `Facts`, `Source`, `Pick`, `StoryRecord`, `Review`, `Rejection`, `Story`, `LoadOptions`), and `story-library/src/words.ts` with `SHELVES`, `SHELF_LIMITS`, `SHELF_MINUTES`, `SHELF_TARGET`, `countWords` and `shelfFor`, as in the design
     - Use no randomness and no clock
     - _Requirements: 1.3, 1.4, 3.1, 3.2, 3.3_
 
-- [ ] 3. Getting the text out of a file
-  - [ ] 3.1 Write the tests
+- [x] 3. Getting the text out of a file
+  - [x] 3.1 Write the tests
     - File: `story-library/test/makeText.property.test.ts`: for random lines of words and blank lines with no illustration block, the characters of `makeText(lines)` with white space removed equal the characters of the lines with white space removed, and `countWords` of the two agree. **Property 3: The joined text keeps every character and every word. Validates: Requirements 2.5, 5.4**
     - Same file: with random illustration blocks of one to four lines (opening with `[Illustration`, with balanced or nested square brackets, closing on the first balanced line) inserted between paragraphs, the result equals the result without them. **Property 4: Illustration blocks leave and nothing else does. Validates: Requirement 2.5**
     - Same file: `makeText(makeText(lines).split("\n"))` equals `makeText(lines)`. **Property 5: Joining is idempotent. Validates: Requirement 2.5**
@@ -56,29 +56,29 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - File: `story-library/test/text.unit.test.ts`: a small fake file in the shape of Poe's (every line indented six spaces, an epigraph with a right-hand attribution line) joins to the paragraphs you work out by hand; a line that ends in `—` is joined with no space, and one that ends in `--` too; a line that starts with `--` is joined with no space; the line `THE RAVEN` that appears twice is found by `occurrence` 1 and 2; trailing spaces on a marker line make it not match; the `[Illustration: ...]` two-line block of a Grimm file goes
     - _Requirements: 2.4, 2.5, 2.6_
 
-  - [ ] 3.2 Write `extractLines` and `makeText`
+  - [x] 3.2 Write `extractLines` and `makeText`
     - Create `story-library/src/text.ts` with `extractLines` and `makeText`, as in the design. `Marker` is defined in `story-library/src/types.ts` by task 2.2, which is in an earlier wave They import nothing from `node:`
     - _Requirements: 2.4, 2.5, 2.6_
 
-- [ ] 4. Facts and printable characters
-  - [ ] 4.1 Write the tests
+- [x] 4. Facts and printable characters
+  - [x] 4.1 Write the tests
     - File: `story-library/test/printable.property.test.ts`: for random texts from a mix of ASCII, accented letters, symbols and a set of characters outside a small fake font, `unprintableCharacters(text, font)` is exactly the sorted unique code points (`U+XXXX`, four or more hex digits, upper case) of the characters that are not in the font and are not `\n`; and the text is equal before and after. **Property 16: An unprintable character holds a story back and leaves the text alone. Validates: Requirements 5.1, 5.3, 5.4**
     - File: `story-library/test/held.property.test.ts`: for random facts built from a sound record (a record built inline in this test file by a local helper, since `fakeRecord` does not exist until task 6.1) by breaking zero or more conditions, `heldBackReasons` is empty exactly when no condition is broken, and each broken one gives a reason that names the fact (`authorDied`, `translatorDied`, `editionYear`) or the kind `unprintable-character`. The conditions are: a missing fact, no author Fact at all, an empty or non-`https://` source on any Fact (author, translator or edition), `verified` false, an author or translator death year of 1956 or later, an `ancient` author with a year or without a note, an author without `ancient` and without a year, an edition year of 1931 or later, a translator name without a translator fact, a translator fact without a translator name, and a non-empty `unprintable` list. **Property 17: A story ships only with every fact sourced and old enough. Validates: Requirements 4.1, 4.3, 4.4**
     - File: `story-library/test/held.unit.test.ts` (it builds its records inline too, with the same kind of local helper, and does not import `fakeRecord`): an `ancient` author Fact (Aesop: `died` `null`, `ancient` true, a note) passes when the translator and edition pass; the same Fact with `died` `-564` fails with `ancient-inconsistent`; two author Facts (Jacob Grimm 1863, Wilhelm Grimm 1859) pass, and the same two with Wilhelm at 1956 fail with a reason that names `Wilhelm Grimm`; a death year of 1955 passes and 1956 fails; an edition year of 1930 passes and 1931 fails; an edition Fact with a source that does not start with `https://` fails with `no-source` on `editionYear`; one record with three broken facts returns three reasons
     - _Requirements: 4.1, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4_
 
-  - [ ] 4.2 Write `held.ts` and `printable.ts`
+  - [x] 4.2 Write `held.ts` and `printable.ts`
     - Create `story-library/src/printable.ts` with `unprintableCharacters`, and `story-library/src/held.ts` with `HeldBackReason` and `heldBackReasons`, as in the design. Neither imports `node:` or `@tickertape/core`: the font is an argument
     - _Requirements: 4.3, 4.4, 5.1, 5.2, 5.3, 5.4_
 
-- [ ] 5. Screening
-  - [ ] 5.1 Write the tests
+- [x] 5. Screening
+  - [x] 5.1 Write the tests
     - File: `story-library/test/screen.property.test.ts`: for random lines of ordinary words, and a random term (lower-case letters, two to eight long) put into the text as a whole word, in random case, with any of space, `_`, `-`, `—`, `–`, a comma, a full stop or a quote around it, `screenText` returns a hit with the right `line` and `term`; with the term set inside a longer word of letters, no hit is returned; and the text is equal before and after. A curly apostrophe in the text is read as a straight one. **Property 15: Screening finds whole words and changes nothing. Validates: Requirements 6.2, 6.3, 6.4**
     - File: `story-library/test/screen.unit.test.ts`: a fake term `zzorp` matches `Zzorp`, `_zzorp_` and `zzorp—and`; does not match `zzorps` or `azzorp`; a list entry `zzorp's` matches `zzorp’s`; the `line` of a hit on the third line is 3
     - File: `story-library/test/slurs.unit.test.ts`: `SLUR_LIST` has `terms` that are all lower case with no duplicates, a `reviewedBy` of `null` and a `reviewedOn` of `null`, and an empty `exceptions`
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-  - [ ] 5.2 Write `screen.ts` and the starting slur list
+  - [x] 5.2 Write `screen.ts` and the starting slur list
     - Create `story-library/src/screen.ts` with `Hit` and `screenText`, as in the design
     - Create `story-library/src/data/slurs.ts` with `SLUR_LIST`. The file starts with a comment that tells Tony what to do: read the terms, add or remove any, then fill in `reviewedBy` and `reviewedOn`. Propose the starting terms: lower-case English words in common use as slurs, with their plurals and possessives as separate entries. Do not copy the list anywhere else, and do not put it in a test name, a commit message or a record. Leave `reviewedBy` and `reviewedOn` as `null`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.6_
