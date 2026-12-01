@@ -264,6 +264,13 @@ export interface Io {
   fontCharacters(): ReadonlySet<string>;         // bodyFont.characters; from @tickertape/core in scripts/io.ts
   readCache(name: string): string | null;        // a saved Gutenberg file under .cache/gutenberg/, or null
   writeCache(name: string, text: string): void;
+  data(): CommandData;                           // the stories, reviews, rejections and picks the command works on
+}
+export interface CommandData {
+  records: readonly StoryRecord[];
+  reviews: readonly Review[];
+  rejections: readonly Rejection[];
+  picks: readonly Pick[];
 }
 export async function runReview(argv: readonly string[], io: Io): Promise<0 | 1>;
 export async function runReject(argv: readonly string[], io: Io): Promise<0 | 1>;
@@ -271,6 +278,8 @@ export async function runFetch(argv: readonly string[], io: Io, fetchText: (url:
 ```
 
 `runFetch` gets the hash, the font set and the cache from `io`, and the network from `fetchText`, so it has no `node:` import. Only `scripts/fetch.ts` passes Node's `fetch`.
+
+The three commands read their data only through `io.data()`, never by importing `STORIES`, `REVIEWS`, `REJECTIONS` or `PICKS`. `scripts/io.ts` returns `{ records: STORIES, reviews: REVIEWS, rejections: REJECTIONS, picks: PICKS }`. A test passes a fake data set or a fake pick through `fakeIo({ data })`. `runReview` and `runReject` look the id up in `io.data().records`, and `runFetch` looks it up in `io.data().picks`.
 
 `runReview`, `runReject` and `runFetch` hold all the logic. `scripts/review.ts` builds the Node `Io` and calls them. Tests call them with a fake `Io`. Both write only `src/data/reviews.ts` or `src/data/rejections.ts`, and only after Tony's answer.
 

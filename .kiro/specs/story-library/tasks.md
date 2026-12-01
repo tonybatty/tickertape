@@ -12,7 +12,7 @@ Tests use vitest and fast-check, with at least 100 runs per property and a `// F
 
 Every test task is required. Within each task the test sub-tasks come first. Nothing is marked optional. Tests never use the network, a terminal or the real clock.
 
-Run `pnpm test` from the repo root for every checkpoint.
+Run `pnpm test` from the repo root for every checkpoint. As `.kiro/steering/specs.md` says, a task is done only when the full test command passes. No task ends with a red suite, so a test task and the code it checks are in the same wave, or the code is in an earlier one.
 
 Never run `pnpm stories:review` or `pnpm stories:reject`, in a task, a test or a check. They record Tony's own reading. Run `pnpm stories:fetch` only in task 15.3, and nowhere else.
 
@@ -57,14 +57,14 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - _Requirements: 2.4, 2.5, 2.6_
 
   - [ ] 3.2 Write `extractLines` and `makeText`
-    - Create `story-library/src/text.ts` with `extractLines` and `makeText`, as in the design. They import nothing from `node:`
+    - Create `story-library/src/text.ts` with `extractLines` and `makeText`, as in the design. `Marker` is defined in `story-library/src/types.ts` by task 2.2, which is in an earlier wave They import nothing from `node:`
     - _Requirements: 2.4, 2.5, 2.6_
 
 - [ ] 4. Facts and printable characters
   - [ ] 4.1 Write the tests
     - File: `story-library/test/printable.property.test.ts`: for random texts from a mix of ASCII, accented letters, symbols and a set of characters outside a small fake font, `unprintableCharacters(text, font)` is exactly the sorted unique code points (`U+XXXX`, four or more hex digits, upper case) of the characters that are not in the font and are not `\n`; and the text is equal before and after. **Property 16: An unprintable character holds a story back and leaves the text alone. Validates: Requirements 5.1, 5.3, 5.4**
-    - File: `story-library/test/held.property.test.ts`: for random facts built from a sound record by breaking zero or more conditions, `heldBackReasons` is empty exactly when no condition is broken, and each broken one gives a reason that names the fact (`authorDied`, `translatorDied`, `editionYear`) or the kind `unprintable-character`. The conditions are: a missing fact, no author Fact at all, an empty or non-`https://` source on any Fact (author, translator or edition), `verified` false, an author or translator death year of 1956 or later, an `ancient` author with a year or without a note, an author without `ancient` and without a year, an edition year of 1931 or later, a translator name without a translator fact, a translator fact without a translator name, and a non-empty `unprintable` list. **Property 17: A story ships only with every fact sourced and old enough. Validates: Requirements 4.1, 4.3, 4.4**
-    - File: `story-library/test/held.unit.test.ts`: an `ancient` author Fact (Aesop: `died` `null`, `ancient` true, a note) passes when the translator and edition pass; the same Fact with `died` `-564` fails with `ancient-inconsistent`; two author Facts (Jacob Grimm 1863, Wilhelm Grimm 1859) pass, and the same two with Wilhelm at 1956 fail with a reason that names `Wilhelm Grimm`; a death year of 1955 passes and 1956 fails; an edition year of 1930 passes and 1931 fails; an edition Fact with a source that does not start with `https://` fails with `no-source` on `editionYear`; one record with three broken facts returns three reasons
+    - File: `story-library/test/held.property.test.ts`: for random facts built from a sound record (a record built inline in this test file by a local helper, since `fakeRecord` does not exist until task 6.1) by breaking zero or more conditions, `heldBackReasons` is empty exactly when no condition is broken, and each broken one gives a reason that names the fact (`authorDied`, `translatorDied`, `editionYear`) or the kind `unprintable-character`. The conditions are: a missing fact, no author Fact at all, an empty or non-`https://` source on any Fact (author, translator or edition), `verified` false, an author or translator death year of 1956 or later, an `ancient` author with a year or without a note, an author without `ancient` and without a year, an edition year of 1931 or later, a translator name without a translator fact, a translator fact without a translator name, and a non-empty `unprintable` list. **Property 17: A story ships only with every fact sourced and old enough. Validates: Requirements 4.1, 4.3, 4.4**
+    - File: `story-library/test/held.unit.test.ts` (it builds its records inline too, with the same kind of local helper, and does not import `fakeRecord`): an `ancient` author Fact (Aesop: `died` `null`, `ancient` true, a note) passes when the translator and edition pass; the same Fact with `died` `-564` fails with `ancient-inconsistent`; two author Facts (Jacob Grimm 1863, Wilhelm Grimm 1859) pass, and the same two with Wilhelm at 1956 fail with a reason that names `Wilhelm Grimm`; a death year of 1955 passes and 1956 fails; an edition year of 1930 passes and 1931 fails; an edition Fact with a source that does not start with `https://` fails with `no-source` on `editionYear`; one record with three broken facts returns three reasons
     - _Requirements: 4.1, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4_
 
   - [ ] 4.2 Write `held.ts` and `printable.ts`
@@ -147,35 +147,35 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 
 - [ ] 12. The review command
   - [ ] 12.1 Write the tests
-    - Create `story-library/test/fakes/io.ts` with `fakeIo(options)`: an `Io` with a memory file system, a list of answers, a fake git name and date, a fake `sha256`, a font set, a memory cache and a list of printed lines. No other task edits this file
-    - File: `story-library/test/review.command.property.test.ts`: for random ids and answers, `runReview` with `isTTY` false returns 1, writes no file and prints the message of Requirement 8.2; with `isTTY` true and an answer that is not exactly `yes` (any case other than `yes` is also refused), it writes no file and returns 1. **Property 21: The commands refuse without a terminal. Validates: Requirements 8.2, 8.3**
-    - File: `story-library/test/review.unit.test.ts`: with a fake data set, `runReview("grimm-mr-korbes")` and the answer `yes` writes one Review in the fixed format with the fake name, the fake date, and the record's `textHash`, `ghost` and `ghostReason`; the printed summary has the title, author, shelf, word count, the ghost line and the first 200 characters of the Text; a second run replaces the first Review; an unknown id prints the nearest ids and writes nothing; a rejected story and a held-back story write nothing and print the way out; an empty git name writes nothing and prints two numbered steps; no other file is written
+    - Create `story-library/test/fakes/io.ts` with `fakeIo(options)`: an `Io` with a memory file system, a `data()` that returns `options.data` (records, reviews, rejections and picks, each empty by default), a list of answers, a fake git name and date, a fake `sha256`, a font set, a memory cache and a list of printed lines. No other task edits this file
+    - File: `story-library/test/review.command.property.test.ts`: for random ids and answers, `runReview` (with `fakeIo({ data })`) with `isTTY` false returns 1, writes no file and prints the message of Requirement 8.2; with `isTTY` true and an answer that is not exactly `yes` (any case other than `yes` is also refused), it writes no file and returns 1. **Property 21: The commands refuse without a terminal. Validates: Requirements 8.2, 8.3**
+    - File: `story-library/test/review.unit.test.ts`: with a fake data set given as `fakeIo({ data })` (records from `fakeRecord`, one of them with id `grimm-mr-korbes`), `runReview(["grimm-mr-korbes"], io)` and the answer `yes` writes one Review in the fixed format with the fake name, the fake date, and the record's `textHash`, `ghost` and `ghostReason`; the printed summary has the title, author, shelf, word count, the ghost line and the first 200 characters of the Text; a second run replaces the first Review; an unknown id prints the nearest ids and writes nothing; a rejected story and a held-back story write nothing and print the way out; an empty git name writes nothing and prints two numbered steps; no other file is written
     - _Requirements: 8.1 to 8.9_
 
   - [ ] 12.2 Write the review command
-    - Create `story-library/src/commands/io.ts` (the `Io` interface with every method of the design: `isTTY`, `ask`, `print`, `gitUserName`, `today`, `readFile`, `writeFile`, `sha256`, `fontCharacters`, `readCache`, `writeCache`) and `story-library/src/commands/review.ts` (`runReview`). They import nothing from `node:`
-    - Create `story-library/scripts/io.ts` (the Node `Io`: `process.stdin.isTTY`, `node:readline/promises` for `ask`, `git config user.name` through `node:child_process`, the local date as `YYYY-MM-DD`, `node:fs` with a temporary file and a rename for `writeFile`, `node:crypto` for `sha256`, `bodyFont.characters` from `@tickertape/core` for `fontCharacters`, and `story-library/.cache/gutenberg/` for the cache) and the thin main `story-library/scripts/review.ts`
+    - Create `story-library/src/commands/io.ts` (the `Io` interface and `CommandData` with every member of the design: `isTTY`, `ask`, `print`, `gitUserName`, `today`, `readFile`, `writeFile`, `sha256`, `fontCharacters`, `readCache`, `writeCache`, `data`) and `story-library/src/commands/review.ts` (`runReview`). They import nothing from `node:`
+    - Create `story-library/scripts/io.ts` (the Node `Io`: `process.stdin.isTTY`, `node:readline/promises` for `ask`, `git config user.name` through `node:child_process`, the local date as `YYYY-MM-DD`, `node:fs` with a temporary file and a rename for `writeFile`, `node:crypto` for `sha256`, `bodyFont.characters` from `@tickertape/core` for `fontCharacters`, and `story-library/.cache/gutenberg/` for the cache, and `data()` returning the real `STORIES`, `REVIEWS`, `REJECTIONS` and `PICKS`) and the thin main `story-library/scripts/review.ts`
     - _Requirements: 8.1 to 8.9, 2.3_
 
 - [ ] 13. The reject command
   - [ ] 13.1 Write the tests
     - File: `story-library/test/reject.property.test.ts`: for random ids and answers, `runReject` with `isTTY` false returns 1, writes no file and prints the message of Requirement 8.2; with three empty reasons it writes no file and returns 1. **Property 21: The commands refuse without a terminal. Validates: Requirements 9.2, 9.3**
-    - File: `story-library/test/reject.unit.test.ts`: a reason writes one Rejection with the name, date and reason and nothing else; the reason is trimmed; an empty first answer asks again; a reason over 200 characters asks again; the output says which reserve moves up, or that the shelf has no reserve; a second rejection of the same id writes nothing and says so; the record file is not written. It uses `fakeIo` from `story-library/test/fakes/io.ts`
+    - File: `story-library/test/reject.unit.test.ts`: with a fake data set given as `fakeIo({ data })`, a reason writes one Rejection with the name, date and reason and nothing else; the reason is trimmed; an empty first answer asks again; a reason over 200 characters asks again; the output says which reserve moves up, or that the shelf has no reserve; a second rejection of the same id writes nothing and says so; the record file is not written. It uses `fakeIo` from `story-library/test/fakes/io.ts`
     - _Requirements: 9.1 to 9.7_
 
   - [ ] 13.2 Write the reject command
-    - Create `story-library/src/commands/reject.ts` (`runReject`), using the `Io` of task 12.2, and the thin main `story-library/scripts/reject.ts`
+    - Create `story-library/src/commands/reject.ts` (`runReject`), using the `Io` of task 12.2 and the data from `io.data()`, and the thin main `story-library/scripts/reject.ts`
     - _Requirements: 9.1 to 9.7_
 
 - [ ] 14. The fetch command
   - [ ] 14.1 Write the tests
     - Create `story-library/test/fakes/fetch.ts` with `fakeFetch(files)`: a function from URL to text that fails for URLs not in the map. No other task edits this file
-    - File: `story-library/test/fetch.unit.test.ts`: with a small fake Gutenberg file and a fake pick, `runFetch(["fake-id"], io, fakeFetch)` (with `fakeIo`) writes `story-library/src/data/stories/fake-id.ts` whose record has the Text you work out by hand, its `textHash`, an `unprintable` list, and the file's SHA-256 (from `io.sha256`); the file is saved with `io.writeCache` and a second run reads it with `io.readCache` and calls `fetch` zero times; when the first URL fails the second is tried; when every URL fails nothing is written and the message names the story and the URLs; a missing marker, an end before the start, and a Text over 1,250 words each write nothing and print their message (the last with the count and the limit); a Text with a character that `io.fontCharacters()` lacks is written with that character in `unprintable` and the Text unchanged; an existing file with a different `textHash` is not overwritten without `--replace` and the message says every Review of it will lapse; with `--replace` it is overwritten; `--all` runs every pick
+    - File: `story-library/test/fetch.unit.test.ts`: with a small fake Gutenberg file and a fake pick passed as `fakeIo({ data: { picks: [fakePick], ... } }).data().picks`, `runFetch(["fake-id"], io, fakeFetch)` writes `story-library/src/data/stories/fake-id.ts` whose record has the Text you work out by hand, its `textHash`, an `unprintable` list, and the file's SHA-256 (from `io.sha256`); the file is saved with `io.writeCache` and a second run reads it with `io.readCache` and calls `fetch` zero times; when the first URL fails the second is tried; when every URL fails nothing is written and the message names the story and the URLs; a missing marker, an end before the start, and a Text over 1,250 words each write nothing and print their message (the last with the count and the limit); a Text with a character that `io.fontCharacters()` lacks is written with that character in `unprintable` and the Text unchanged; an existing file with a different `textHash` is not overwritten without `--replace` and the message says every Review of it will lapse; with `--replace` it is overwritten; `--all` runs every pick
     - No test uses the network
     - _Requirements: 2.1 to 2.10_
 
   - [ ] 14.2 Write the fetch command
-    - Create `story-library/src/commands/fetch.ts` (`runFetch(argv, io, fetchText)`) which uses `extractLines`, `makeText`, `countWords`, `shelfFor`, `unprintableCharacters` and `serialiseStory`, and takes the SHA-256, the font set and the cache from `io`, so it has no `node:` import. Create `story-library/scripts/fetch.ts`, the one place that calls Node's `fetch`
+    - Create `story-library/src/commands/fetch.ts` (`runFetch(argv, io, fetchText)`) which reads the picks from `io.data().picks` and uses `extractLines`, `makeText`, `countWords`, `shelfFor`, `unprintableCharacters` and `serialiseStory`, and takes the SHA-256, the font set and the cache from `io`, so it has no `node:` import. Create `story-library/scripts/fetch.ts`, the one place that calls Node's `fetch`
     - Create `story-library/src/data/picks.ts` as an empty list for now. Task 15.2 fills it
     - _Requirements: 2.1 to 2.10, 15.4_
 
@@ -205,7 +205,7 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - _Requirements: 18.1, 18.2, 18.3, 18.5_
 
   - [ ] 16.2 Write the release filter
-    - Create `story-library/scripts/release-plugin.ts` with `releaseStoryIds`, `releaseModuleSource` and `storyLibraryRelease`, as in the design. It imports nothing from `vite`. It uses `selectStories` and `serialiseStory`. Change no other file
+    - Create `story-library/scripts/release-plugin.ts` with `releaseStoryIds`, `releaseModuleSource` and `storyLibraryRelease(options?: { release?: boolean; data?: SelectData })`, as in the design and Requirement 18.1. It imports nothing from `vite`. It uses `selectStories` and `serialiseStory`. Change no other file
     - _Requirements: 18.1, 18.2, 18.3, 18.4_
 
 - [ ] 17. Checkpoint - Ensure all tests pass
@@ -254,8 +254,8 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     { "id": 0, "tasks": ["1.1"] },
     { "id": 1, "tasks": ["1.2"] },
     { "id": 2, "tasks": ["2.1", "3.1", "4.1", "5.1"] },
-    { "id": 3, "tasks": ["2.2", "3.2", "5.2"] },
-    { "id": 4, "tasks": ["4.2"] },
+    { "id": 3, "tasks": ["2.2", "5.2"] },
+    { "id": 4, "tasks": ["3.2", "4.2"] },
     { "id": 5, "tasks": ["6.1"] },
     { "id": 6, "tasks": ["6.2", "8.1"] },
     { "id": 7, "tasks": ["8.2"] },
@@ -263,10 +263,10 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     { "id": 9, "tasks": ["9.1", "12.1"] },
     { "id": 10, "tasks": ["9.2", "10.1", "11.1", "12.2", "13.1", "14.1"] },
     { "id": 11, "tasks": ["10.2", "11.2", "13.2", "14.2"] },
-    { "id": 12, "tasks": ["15.1", "16.1"] },
+    { "id": 12, "tasks": ["15.1"] },
     { "id": 13, "tasks": ["15.2"] },
     { "id": 14, "tasks": ["15.3"] },
-    { "id": 15, "tasks": ["16.2"] },
+    { "id": 15, "tasks": ["16.1", "16.2"] },
     { "id": 16, "tasks": ["17"] },
     { "id": 17, "tasks": ["18.1"] },
     { "id": 18, "tasks": ["18.2"] },
