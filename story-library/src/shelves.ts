@@ -1,9 +1,9 @@
 import type { SlurList } from "./data/slurs.js";
 import { heldBackReasons } from "./held.js";
-import { activeStories, shelfOf, type SelectData } from "./select.js";
+import { activeStories, reviewOrder, shelfOf, type SelectData } from "./select.js";
 import { SLUR_NOTICE, countByShelf, describeReason, shelfName, statusOf } from "./status.js";
 import type { Shelf } from "./types.js";
-import { SHELF_LIMITS, SHELF_TARGET, SHELVES } from "./words.js";
+import { DARK_TARGET, SHELF_LIMITS, SHELF_TARGET, SHELVES, isDark } from "./words.js";
 
 const RANGE: Record<Shelf, string> = {
   1: `up to ${SHELF_LIMITS[1]} words`,
@@ -22,7 +22,8 @@ export function shelfReport(data: SelectData, slurs: SlurList): string {
   for (const shelf of SHELVES) {
     const c = counts[shelf];
     const onShelf = active.filter((r) => shelfOf(r) === shelf);
-    const ghosts = onShelf.filter((r) => r.ghost).map((r) => r.id);
+    const ghosts = onShelf.filter((r) => r.mark === "ghost").map((r) => r.id);
+    const darkCount = onShelf.filter((r) => isDark(r.mark)).length;
     lines.push(`${shelfName(shelf)}, ${RANGE[shelf]}`);
     lines.push(`  Active: ${onShelf.length} of ${SHELF_TARGET} wanted`);
     lines.push(
@@ -33,6 +34,8 @@ export function shelfReport(data: SelectData, slurs: SlurList): string {
     lines.push(`  Local build only: ${c.awaiting} awaiting review`);
     lines.push(`  Rejected: ${c.rejected}. Held back: ${c.heldBack}. In reserve: ${c.reserve}.`);
     lines.push(`  Ghost stories: ${ghosts.length === 0 ? "no ghost story on this shelf" : ghosts.join(", ")}`);
+    lines.push(`  Dark tales: ${darkCount} of ${DARK_TARGET} wanted (ghost stories count)`);
+    if (darkCount < DARK_TARGET) lines.push(`  Thin on dark tales: ${darkCount} of ${DARK_TARGET} wanted`);
     if (onShelf.length < SHELF_TARGET) {
       lines.push(`  Thin: ${onShelf.length} active ${onShelf.length === 1 ? "story" : "stories"}, ${SHELF_TARGET} wanted`);
     }
@@ -48,7 +51,8 @@ export function shelfReport(data: SelectData, slurs: SlurList): string {
   lines.push("");
 
   lines.push("Review next, in the order the release build needs them");
-  const next = active.filter((r) => kindOf(r.id) === "awaiting review");
+  const activeIds = new Set(active.map((r) => r.id));
+  const next = reviewOrder(data.records).filter((r) => activeIds.has(r.id) && kindOf(r.id) === "awaiting review");
   if (next.length === 0) lines.push("  nothing is waiting for review");
   for (const record of next) lines.push(`  ${record.id} (shelf ${shelfOf(record)})`);
 

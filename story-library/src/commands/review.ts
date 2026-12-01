@@ -48,9 +48,9 @@ export async function runReview(argv: readonly string[], io: Io): Promise<0 | 1>
   io.print(`Author: ${record.author}`);
   io.print(`Shelf: ${shelf === null ? "none, the text is too long" : shelfName(shelf).replace(/^Shelf /, "")}`);
   io.print(`Words: ${countWords(record.text)}`);
-  io.print(`Ghost story: ${record.ghost ? "yes" : "no"}. ${record.ghostReason}`);
+  io.print(`Mark: ${record.mark}. ${record.markReason}`);
   io.print(`First 200 characters: ${record.text.slice(0, 200)}`);
-  const answer = await io.ask("Type yes to confirm that you have read the whole story in the local build and agree with the ghost line: ");
+  const answer = await io.ask("Type yes to confirm that you have read the whole story in the local build and agree with the mark: ");
   if (answer !== "yes") {
     io.print("Nothing was changed.");
     return 1;
@@ -61,8 +61,8 @@ export async function runReview(argv: readonly string[], io: Io): Promise<0 | 1>
     reviewer,
     date: io.today(),
     textHash: record.textHash,
-    ghost: record.ghost,
-    ghostReason: record.ghostReason,
+    mark: record.mark,
+    markReason: record.markReason,
   };
   const others = data.reviews.filter((r) => r.id !== id);
   io.writeFile(REVIEWS_PATH, serialiseReviews([...others, review]));

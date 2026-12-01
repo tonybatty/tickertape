@@ -1,8 +1,8 @@
 import type { SlurList } from "./data/slurs.js";
 import { heldBackReasons, type HeldBackReason } from "./held.js";
-import { activeStories, reviewIsValid, shelfOf, shelvesWithoutGhost, type SelectData } from "./select.js";
+import { activeStories, reviewIsValid, reviewOrder, shelfOf, shelvesThinOnDark, shelvesWithoutGhost, type SelectData } from "./select.js";
 import type { Shelf, StoryRecord } from "./types.js";
-import { SHELF_MINUTES, SHELF_TARGET, SHELVES, countWords } from "./words.js";
+import { DARK_TARGET, SHELF_MINUTES, SHELF_TARGET, SHELVES, countWords, isDark } from "./words.js";
 
 export type StatusKind = "reviewed" | "awaiting review" | "rejected" | "reserve" | "held back";
 
@@ -51,7 +51,7 @@ function lapsedNote(record: StoryRecord, data: SelectData): string {
   const last = own[own.length - 1];
   if (last === undefined) return "";
   if (last.textHash !== record.textHash) return "review lapsed: text changed";
-  return "review lapsed: ghost line changed";
+  return "review lapsed: mark changed";
 }
 
 /** One status for a story, chosen in this order: rejected, held back, reserve, reviewed, awaiting review. */
@@ -102,11 +102,11 @@ export function countByShelf(data: SelectData, statuses: readonly StoryStatus[])
   return counts;
 }
 
-/** The ghost and thin-shelf notices shared by the status and shelf reports, as lines. */
+/** The ghost, dark tale and thin-shelf notices shared by the status and shelf reports, as lines. */
 export function shelfNotices(data: SelectData, slurs: SlurList): string[] {
   const active = activeStories(data.records, data.rejections).flatMap((r) => {
     const shelf = shelfOf(r);
-    return shelf === null ? [] : [{ shelf, ghost: r.ghost }];
+    return shelf === null ? [] : [{ shelf, mark: r.mark }];
   });
   const lines: string[] = [];
   for (const shelf of SHELVES) {
@@ -114,6 +114,10 @@ export function shelfNotices(data: SelectData, slurs: SlurList): string[] {
     if (n < SHELF_TARGET) lines.push(`${shelfName(shelf)} is thin: ${n} active ${n === 1 ? "story" : "stories"}, ${SHELF_TARGET} wanted.`);
   }
   for (const shelf of shelvesWithoutGhost(active)) lines.push(`${shelfName(shelf)} has no ghost story.`);
+  for (const shelf of shelvesThinOnDark(active)) {
+    const n = active.filter((a) => a.shelf === shelf && isDark(a.mark)).length;
+    lines.push(`${shelfName(shelf)} has ${n} dark ${n === 1 ? "tale" : "tales"}, ${DARK_TARGET} wanted.`);
+  }
   if (slurs.reviewedBy === null) lines.push(SLUR_NOTICE);
   return lines;
 }
@@ -122,9 +126,10 @@ export function shelfNotices(data: SelectData, slurs: SlurList): string[] {
 export function statusReport(data: SelectData, slurs: SlurList): string {
   const lines: string[] = ["Story library status", ""];
   const statuses = data.records.map((record) => statusOf(record, data));
-  data.records.forEach((record, index) => {
+  // Tony reads in this order: dark tales first, shortest first.
+  reviewOrder(data.records).forEach((record) => {
     const shelf = shelfOf(record);
-    const status = statuses[index] as StoryStatus;
+    const status = statuses.find((s) => s.id === record.id) as StoryStatus;
     lines.push(
       [
         record.id,
@@ -132,7 +137,7 @@ export function statusReport(data: SelectData, slurs: SlurList): string {
         shelf === null ? "no shelf" : `shelf ${shelf}`,
         `${countWords(record.text)} words`,
         record.selection === "first" ? "first choice" : "reserve",
-        `ghost ${record.ghost ? "yes" : "no"}`,
+        `mark ${record.mark}`,
         statusLine(status),
       ].join(" | "),
     );

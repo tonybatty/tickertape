@@ -2,6 +2,9 @@
 
 export type Shelf = 1 | 3 | 5;
 
+/** What a story is: a ghost story, a dark tale (death, graves, shadows, the uncanny) or neither. */
+export type Mark = "ghost" | "dark" | "neither";
+
 /** A line of a Gutenberg file, matched exactly. `occurrence` counts from 1. */
 export interface Marker {
   line: string;
@@ -56,8 +59,8 @@ export interface Pick {
   translator: string | null;
   selection: "first" | "reserve";
   order: number;
-  ghost: boolean;
-  ghostReason: string;
+  mark: Mark;
+  markReason: string;
   ebook: number;
   urls: readonly string[];
   start: Marker;
@@ -73,8 +76,8 @@ export interface StoryRecord {
   translator: string | null;
   selection: "first" | "reserve";
   order: number;
-  ghost: boolean;
-  ghostReason: string;
+  mark: Mark;
+  markReason: string;
   text: string;
   /** SHA-256 of `text`, lower-case hex. */
   textHash: string;
@@ -89,8 +92,8 @@ export interface Review {
   reviewer: string;
   date: string;
   textHash: string;
-  ghost: boolean;
-  ghostReason: string;
+  mark: Mark;
+  markReason: string;
 }
 
 export interface Rejection {
@@ -107,8 +110,8 @@ export interface Story {
   author: string;
   translator: string | null;
   shelf: Shelf;
-  ghost: boolean;
-  ghostReason: string;
+  mark: Mark;
+  markReason: string;
   text: string;
   status: "reviewed" | "awaiting-review";
   editionYear: number;

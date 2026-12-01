@@ -8,7 +8,7 @@ This is a follow-up to the story library, not a new package. It changes one fiel
 docs/research/story-candidates.md, .csv, .markers.json   (what fits, and every mark)
         |
         v
-story-library/src/data/picks.ts    (46 picks: id, mark, markReason, markers, facts)
+story-library/src/data/picks.ts    (44 picks: id, mark, markReason, markers, facts)
         |  pnpm stories:fetch --all  (cache of the Gutenberg files, then extractLines + makeText)
         v
 story-library/src/data/stories/<id>.ts   (exact text, hash, mark, facts)
@@ -27,7 +27,7 @@ activeStories --> selectStories --> loadStories   (Story has mark and markReason
 4. **Bierce has no death date.** He was last seen in 1913 or 1914 (Wikipedia: "disappeared", `c. 1914`). The rule asks that the author died before 1956. Even a man born in 1842 who was alive in 1914 would have been 114 in 1956, so the fact is stored as `died: 1914`, `verified: true` and a note that says the date is the one usually given and that no death date is known.
 5. **The marks are a judgement.** The agent read the opening, the ending and every sentence that names a ghost, an apparition, the dead or a vanishing in each story that fits a shelf, and wrote one line each. Tony confirms each line when he reviews the story (Requirement 2).
 6. **Only one story shelf has no ghost story.** No Bierce, Hearn or Saki story fits the 1 minute shelf (the shortest is 370 words). The 1 minute shelf is Aesop's fables only. The research lists the shortest ghost stories, which sit on shelf 3.
-7. **Ten per shelf needs 46 records.** The 18 existing records stay and are re-marked. There are 28 new records: 18 from the new editions (Bierce 11, Hearn 6, Saki 1) and 10 from the named editions of the first research (Aesop 8, Grimm 1, Chekhov 1). The exact ids are in the section "The picks" below and in the unit test that checks the real data.
+7. **Ten per shelf needs 44 records.** The 18 existing records stay and are re-marked. There are 26 new records: 17 from the new editions (Bierce 10, Hearn 6, Saki 1) and 9 from the named editions of the first research (Aesop 8, Grimm 1). Bierce's "Charles Ashmore's Trail" fits shelf 5 but is left out, because its text ends with the footnotes of another story. The exact ids are in the section "The picks" below and in the unit test that checks the real data.
 
 ## Components
 
@@ -58,15 +58,15 @@ export type Mark = "ghost" | "dark" | "neither";
 
 ### Data
 
-`picks.ts` holds 46 picks. `data/stories/` holds 46 files, written by `pnpm stories:fetch --all`. Existing texts are re-extracted from the cached Gutenberg files and must give the same hash, so `--replace` is never used. `data/index.ts` lists the stories in the order of the research.
+`picks.ts` holds 44 picks. `data/stories/` holds 44 files, written by `pnpm stories:fetch --all`. Existing texts are re-extracted from the cached Gutenberg files and must give the same hash, so `--replace` is never used. `data/index.ts` lists the stories in the order of the research.
 
 ## The picks
 
 First choice, ten per shelf, with `order` in this order on each shelf. M is the mark.
 
 - **Shelf 1** (Aesop only): `aesop-the-old-man-and-death` (dark), `aesop-the-dog-and-the-shadow` (dark), `aesop-the-lark-burying-her-father` (dark), `aesop-the-bull-the-lioness-and-the-wild-boar-hunter` (dark), `aesop-the-wasp-and-the-snake` (dark), `aesop-the-boys-and-the-frogs` (dark), `aesop-the-wolf-in-sheeps-clothing`, `aesop-the-ass-in-the-lions-skin`, `aesop-the-lamp`, `aesop-the-shepherds-boy-and-the-wolf` (neither). Reserves: `aesop-the-old-lion` (dark), `aesop-the-sick-kite` (dark), `aesop-the-laborer-and-the-snake` (dark).
-- **Shelf 3**: `bierce-present-at-a-hanging`, `bierce-a-cold-greeting`, `hearn-jiu-roku-zakura` (ghost), `hearn-oshidori`, `hearn-mujina`, `grimm-mr-korbes`, `andersen-the-dumb-book` (dark), `chekhov-joy`, `grimm-the-straw-the-coal-and-the-bean`, `aesop-the-town-mouse-and-the-country-mouse` (neither). Reserves: `grimm-the-death-of-the-hen`, `hearn-ubazakura`, `bierce-one-summer-night`, `bierce-an-unfinished-race` (dark), `chekhov-a-blunder`, `grimm-the-mouse-the-bird-and-the-sausage`, `andersen-in-a-thousand-years` (neither).
-- **Shelf 5**: `poe-shadow-a-parable`, `bierce-a-fruitless-assignment`, `bierce-the-other-lodgers`, `hearn-a-dead-secret`, `bierce-a-wireless-message` (ghost), `bierce-three-and-one-are-one` (dark), `chekhov-the-death-of-a-government-clerk`, `saki-the-open-window`, `andersen-a-leaf-from-the-sky`, `grimm-the-wolf-and-the-seven-little-goats` (neither). Reserves: `bierce-at-old-man-eckerts`, `bierce-a-vine-on-a-house`, `bierce-charles-ashmores-trail` (dark), `hearn-the-story-of-o-tei` (ghost), `grimm-mother-hulda`, `grimm-the-elves` (neither).
+- **Shelf 3**: `bierce-present-at-a-hanging`, `bierce-a-cold-greeting`, `hearn-jiu-roku-zakura` (ghost), `hearn-oshidori`, `hearn-mujina`, `grimm-mr-korbes`, `andersen-the-dumb-book` (dark), `chekhov-joy`, `grimm-the-straw-the-coal-and-the-bean`, `aesop-the-town-mouse-and-the-country-mouse` (neither). Reserves: `grimm-the-death-of-the-hen`, `hearn-ubazakura`, `bierce-one-summer-night`, `bierce-an-unfinished-race` (dark), `grimm-the-mouse-the-bird-and-the-sausage`, `andersen-in-a-thousand-years` (neither).
+- **Shelf 5**: `poe-shadow-a-parable`, `bierce-a-fruitless-assignment`, `bierce-the-other-lodgers`, `hearn-a-dead-secret`, `bierce-a-wireless-message` (ghost), `bierce-three-and-one-are-one` (dark), `chekhov-the-death-of-a-government-clerk`, `saki-the-open-window`, `andersen-a-leaf-from-the-sky`, `grimm-the-wolf-and-the-seven-little-goats` (neither). Reserves: `bierce-at-old-man-eckerts`, `bierce-a-vine-on-a-house` (dark), `hearn-the-story-of-o-tei` (ghost), `grimm-mother-hulda`, `grimm-the-elves` (neither).
 
 The exact marks and reasons are in the research table, which is the source for `picks.ts`.
 
@@ -133,7 +133,7 @@ The exact marks and reasons are in the research table, which is the source for `
 
 ## Example-based tests on the real data
 
-- `picks.unit.test.ts` and `stories.unit.test.ts`: 46 picks and 46 records; 30 first choice and ten on each shelf; `shelfFor(countWords(text))` equals the pick's shelf; word count and hash equal `story-candidates.markers.json`; every `markReason` valid; no `ghost` field anywhere; the mark count per shelf is the one in the research; at least four Dark_Tales among each shelf's first choices; a ghost story among shelf 3's and shelf 5's; none on shelf 1 and the reports say so; no record held back; no unprintable character; no screening hit; no Review and no Rejection; `chekhov-fat-and-thin` absent.
+- `picks.unit.test.ts` and `stories.unit.test.ts`: 44 picks and 44 records; 30 first choice and ten on each shelf; `shelfFor(countWords(text))` equals the pick's shelf; word count and hash equal `story-candidates.markers.json`; every `markReason` valid; no `ghost` field anywhere; the mark count per shelf is the one in the research; at least four Dark_Tales among each shelf's first choices; a ghost story among shelf 3's and shelf 5's; none on shelf 1 and the reports say so; no record held back; no unprintable character; no screening hit; no Review and no Rejection; `chekhov-fat-and-thin` absent.
 - `facts.unit.test.ts` (inside `picks.unit.test.ts`): every new pick has `translator: null`, `translatorDied: null`, an `https://` source for each fact, `verified: true`, `editionYear` 1918, 1904 or 1914 as the research says.
 - The amended tests of the existing 18-pick, `SHELF_TARGET`, `ghost` and report text.
 

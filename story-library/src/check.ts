@@ -2,10 +2,10 @@ import type { SlurList } from "./data/slurs.js";
 import { heldBackReasons } from "./held.js";
 import { unprintableCharacters } from "./printable.js";
 import { screenText } from "./screen.js";
-import { activeStories, selectStories, shelfOf, shelvesWithoutGhost, type SelectData } from "./select.js";
+import { activeStories, selectStories, shelfOf, shelvesThinOnDark, shelvesWithoutGhost, type SelectData } from "./select.js";
 import { SLUR_NOTICE, describeReason, shelfName, statusOf } from "./status.js";
 import type { Shelf, StoryRecord } from "./types.js";
-import { SHELF_LIMITS, SHELVES, countWords } from "./words.js";
+import { DARK_TARGET, SHELF_LIMITS, SHELVES, countWords, isDark } from "./words.js";
 
 export interface CheckResult {
   exitCode: 0 | 1;
@@ -23,7 +23,8 @@ export interface CheckOptions {
 }
 
 const MAX_WORDS = SHELF_LIMITS[5];
-const MAX_GHOST_REASON = 200;
+const MAX_MARK_REASON = 200;
+const MARKS: readonly string[] = ["ghost", "dark", "neither"];
 
 function emptyShelfMessage(shelf: Shelf, waiting: readonly string[]): string {
   const first =
@@ -98,6 +99,10 @@ export function checkLibrary(data: SelectData, slurs: SlurList, options: CheckOp
     for (const shelf of shelvesWithoutGhost(released)) {
       notices.push(`${shelfName(shelf)} has no ghost story in the release build.`);
     }
+    for (const shelf of shelvesThinOnDark(released)) {
+      const n = released.filter((s) => s.shelf === shelf && isDark(s.mark)).length;
+      notices.push(`${shelfName(shelf)} has ${n} dark ${n === 1 ? "tale" : "tales"} in the release build, ${DARK_TARGET} wanted.`);
+    }
   } else if (slurs.reviewedBy === null) {
     notices.push(SLUR_NOTICE);
   }
@@ -115,9 +120,12 @@ function recordProblems(record: StoryRecord, slurs: SlurList, options: CheckOpti
   if (words > MAX_WORDS) {
     out.push(`Story ${id}: the text has ${words} words, over the limit of ${MAX_WORDS}. Leave the story out. Never trim it.`);
   }
-  const reason = record.ghostReason;
-  if (reason.trim() === "" || /[\r\n]/.test(reason) || reason.length > MAX_GHOST_REASON) {
-    out.push(`Story ${id}: the ghost line must be one non-empty line of at most ${MAX_GHOST_REASON} characters. Fix ghostReason in picks.ts and fetch again.`);
+  if (!MARKS.includes(record.mark)) {
+    out.push(`Story ${id}: the mark "${String(record.mark)}" is not ghost, dark or neither. Fix mark in picks.ts and fetch again.`);
+  }
+  const reason = record.markReason;
+  if (typeof reason !== "string" || reason.trim() === "" || /[\r\n]/.test(reason) || reason.length > MAX_MARK_REASON) {
+    out.push(`Story ${id}: the mark line must be one non-empty line of at most ${MAX_MARK_REASON} characters. Fix markReason in picks.ts and fetch again.`);
   }
   const worked = unprintableCharacters(record.text, options.font);
   if (JSON.stringify(worked) !== JSON.stringify(record.unprintable)) {

@@ -1,5 +1,5 @@
 import fc from "fast-check";
-import type { Rejection, Review, Shelf, StoryRecord } from "../src/types.js";
+import type { Mark, Rejection, Review, Shelf, StoryRecord } from "../src/types.js";
 import { fakeHash, fakeRecord, textOfWords } from "./fakes/records.js";
 
 /** Word counts that sit inside each shelf. Padded texts keep the generated data small. */
@@ -11,13 +11,16 @@ export interface ArbData {
   rejections: Rejection[];
 }
 
+/** A mark that is not the given one. */
+export const otherMark = (mark: Mark): Mark => (mark === "ghost" ? "dark" : mark === "dark" ? "neither" : "ghost");
+
 const shelfArb: fc.Arbitrary<Shelf> = fc.constantFrom<Shelf>(1, 3, 5);
 
 interface RecordSpec {
   shelf: Shelf;
   extra: number;
   selection: "first" | "reserve";
-  ghost: boolean;
+  mark: Mark;
   held: boolean;
   tag: string;
 }
@@ -26,7 +29,7 @@ const specArb: fc.Arbitrary<RecordSpec> = fc.record({
   shelf: shelfArb,
   extra: fc.nat({ max: 5 }),
   selection: fc.constantFrom<"first" | "reserve">("first", "reserve"),
-  ghost: fc.boolean(),
+  mark: fc.constantFrom<Mark>("ghost", "dark", "neither"),
   held: fc.integer({ min: 0, max: 5 }).map((n) => n === 0),
   tag: fc.constantFrom("a", "b", "c"),
 });
@@ -38,8 +41,8 @@ function buildRecord(spec: RecordSpec, index: number): StoryRecord {
     id: `story-${index}`,
     order: index + 1,
     selection: spec.selection,
-    ghost: spec.ghost,
-    ghostReason: spec.ghost ? "Yes. The dead speak." : "No. Nothing haunts.",
+    mark: spec.mark,
+    markReason: spec.mark === "ghost" ? "Yes. The dead speak." : spec.mark === "dark" ? "Dark. A grave." : "No. Nothing haunts.",
     text: textOfWords(words, `${spec.tag}${index}x`),
   });
   if (!spec.held) return base;
@@ -58,7 +61,7 @@ export const dataArbitrary: fc.Arbitrary<ArbData> = fc
     const records = specs.map(buildRecord);
     const reviewArb = fc.record({
       pick: fc.nat({ max: Math.max(0, records.length - 1) }),
-      kind: fc.constantFrom("valid", "valid", "text", "ghost", "unknown"),
+      kind: fc.constantFrom("valid", "valid", "text", "mark", "unknown"),
     });
     const rejectArb = fc.record({
       pick: fc.nat({ max: Math.max(0, records.length - 1) }),
@@ -74,8 +77,8 @@ export const dataArbitrary: fc.Arbitrary<ArbData> = fc
           reviewer: "Tony",
           date: "2026-12-02",
           textHash: r.kind === "text" ? fakeHash("another text") : record.textHash,
-          ghost: r.kind === "ghost" ? !record.ghost : record.ghost,
-          ghostReason: record.ghostReason,
+          mark: r.kind === "mark" ? otherMark(record.mark) : record.mark,
+          markReason: record.markReason,
         };
         reviews.push(review);
       }

@@ -4,15 +4,21 @@ import { bodyFont } from "@tickertape/core";
 import { describe, expect, it } from "vitest";
 import { STORIES } from "../src/data/index.js";
 import { PICKS } from "../src/data/picks.js";
+import { REJECTIONS } from "../src/data/rejections.js";
+import { REVIEWS } from "../src/data/reviews.js";
 import { SLUR_LIST } from "../src/data/slurs.js";
+import { heldBackReasons } from "../src/held.js";
 import { unprintableCharacters } from "../src/printable.js";
 import { screenText } from "../src/screen.js";
-import { shelvesWithoutGhost } from "../src/select.js";
-import { countWords, shelfFor } from "../src/words.js";
+import { shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
+import { SHELVES, countWords, isDark, shelfFor } from "../src/words.js";
+import { FIRST_CHOICE, RESERVE } from "./fakes/real-lists.js";
 
 const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+const research = (name: string): string => readFileSync(new URL(`../../docs/research/${name}`, import.meta.url), "utf8");
 
-const ORDER = [
+// The ids of the first research, whose texts and hashes must not have changed (Property 9).
+const FIRST_BUILD = [
   "aesop-the-old-man-and-death", "aesop-the-wolf-in-sheeps-clothing", "aesop-the-ass-in-the-lions-skin", "aesop-the-dog-and-the-shadow",
   "grimm-mr-korbes", "grimm-the-death-of-the-hen", "andersen-the-dumb-book", "chekhov-joy",
   "poe-shadow-a-parable", "grimm-the-wolf-and-the-seven-little-goats", "chekhov-the-death-of-a-government-clerk", "andersen-a-leaf-from-the-sky",
@@ -20,10 +26,21 @@ const ORDER = [
   "grimm-the-mouse-the-bird-and-the-sausage", "andersen-in-a-thousand-years",
   "grimm-the-elves", "grimm-mother-hulda",
 ];
+// The text hashes of those 18, written in the research on 1 December before the mark field existed.
+const FIRST_HASHES: Record<string, string> = {
+  "aesop-the-ass-in-the-lions-skin": "5ba5c7276c91", "aesop-the-dog-and-the-shadow": "e24a05de9571", "aesop-the-lamp": "8b8b324fae93",
+  "aesop-the-lark-burying-her-father": "1308cd51a4fc", "aesop-the-old-man-and-death": "25d816bfcdaa", "aesop-the-wolf-in-sheeps-clothing": "7aa97cf38d38",
+  "andersen-a-leaf-from-the-sky": "ec7bd2a31397", "andersen-in-a-thousand-years": "8d0a2bfb8d6b", "andersen-the-dumb-book": "494c0786c0c9",
+  "chekhov-joy": "d8bb16a74305", "chekhov-the-death-of-a-government-clerk": "a16837006d5a", "grimm-mother-hulda": "d0d687bcfa3c",
+  "grimm-mr-korbes": "a7a03858b874", "grimm-the-death-of-the-hen": "a300449eddea", "grimm-the-elves": "39e377269c5f",
+  "grimm-the-mouse-the-bird-and-the-sausage": "c51d024daf5a", "grimm-the-wolf-and-the-seven-little-goats": "6d03a519fd25", "poe-shadow-a-parable": "1fbc9cb58f09",
+};
+
+const ALL_IDS = SHELVES.flatMap((shelf) => [...FIRST_CHOICE[shelf], ...RESERVE[shelf]]);
 
 // The "Picks" table of the research file: id, words and shelf.
 function researchTable(): Map<string, { words: number; shelf: number }> {
-  const md = readFileSync(new URL("../../docs/research/story-candidates.md", import.meta.url), "utf8");
+  const md = research("story-candidates.md");
   const section = md.slice(md.indexOf("## Picks"), md.indexOf("## Other candidates"));
   const rows = new Map<string, { words: number; shelf: number }>();
   for (const line of section.split("\n")) {
@@ -35,22 +52,22 @@ function researchTable(): Map<string, { words: number; shelf: number }> {
   return rows;
 }
 
-describe("the 18 stored stories", () => {
-  it("are 18 records in the order of Requirement 17", () => {
-    expect(STORIES.map((s) => s.id)).toEqual(ORDER);
+describe("the 44 stored stories", () => {
+  it("are 44 records, shelf by shelf, first choice and then reserve", () => {
+    expect(STORIES.map((s) => s.id)).toEqual(ALL_IDS);
   });
 
   it("match the story files on disk and the picks", () => {
     const files = readdirSync(new URL("../src/data/stories/", import.meta.url)).filter((f) => f.endsWith(".ts"));
-    expect(files.map((f) => f.replace(/\.ts$/, "")).sort()).toEqual([...ORDER].sort());
+    expect(files.map((f) => f.replace(/\.ts$/, "")).sort()).toEqual([...ALL_IDS].sort());
     for (const pick of PICKS) {
       const record = STORIES.find((s) => s.id === pick.id);
       expect(record, pick.id).toBeDefined();
       if (record === undefined) continue;
       expect(
-        { id: record.id, title: record.title, author: record.author, translator: record.translator, selection: record.selection, order: record.order, ghost: record.ghost, ghostReason: record.ghostReason, facts: record.facts, start: record.source.start, end: record.source.end, ebook: record.source.ebook },
+        { id: record.id, title: record.title, author: record.author, translator: record.translator, selection: record.selection, order: record.order, mark: record.mark, markReason: record.markReason, facts: record.facts, start: record.source.start, end: record.source.end, ebook: record.source.ebook },
         pick.id,
-      ).toEqual({ id: pick.id, title: pick.title, author: pick.author, translator: pick.translator, selection: pick.selection, order: pick.order, ghost: pick.ghost, ghostReason: pick.ghostReason, facts: pick.facts, start: pick.start, end: pick.end, ebook: pick.ebook });
+      ).toEqual({ id: pick.id, title: pick.title, author: pick.author, translator: pick.translator, selection: pick.selection, order: pick.order, mark: pick.mark, markReason: pick.markReason, facts: pick.facts, start: pick.start, end: pick.end, ebook: pick.ebook });
     }
   });
 
@@ -62,6 +79,16 @@ describe("the 18 stored stories", () => {
     }
   });
 
+  it("Property 9: keep the text of the first 18 exactly as the first research stored it", () => {
+    // Feature: dark-tales, Property 9: Stored data is unchanged except for the mark
+    expect(FIRST_BUILD).toHaveLength(18);
+    for (const id of FIRST_BUILD) {
+      const record = STORIES.find((s) => s.id === id);
+      expect(record?.textHash.slice(0, 12), id).toBe(FIRST_HASHES[id]);
+      expect(record?.unprintable, id).toEqual([]);
+    }
+  });
+
   it("have an unprintable list that is worked out again and is empty", () => {
     for (const s of STORIES) {
       expect(unprintableCharacters(s.text, bodyFont.characters), s.id).toEqual([...s.unprintable]);
@@ -69,13 +96,26 @@ describe("the 18 stored stories", () => {
     }
   });
 
-  it("have the words and shelf of the research table", () => {
+  it("have the words and shelf of the research table and of the markers file", () => {
     const table = researchTable();
-    expect(table.size).toBe(18);
+    expect(table.size).toBe(44);
+    const markers = JSON.parse(research("story-candidates.markers.json")) as { id: string; words: number; hash: string }[];
     for (const s of STORIES) {
       const row = table.get(s.id);
       expect(countWords(s.text), s.id).toBe(row?.words);
       expect(shelfFor(countWords(s.text)), s.id).toBe(row?.shelf);
+      const m = markers.find((x) => x.id === s.id);
+      expect(m?.words, s.id).toBe(countWords(s.text));
+      expect(m?.hash, s.id).toBe(s.textHash);
+    }
+  });
+
+  it("put every story on the shelf its list says", () => {
+    for (const shelf of SHELVES) {
+      for (const id of [...FIRST_CHOICE[shelf], ...RESERVE[shelf]]) {
+        const record = STORIES.find((s) => s.id === id);
+        expect(shelfFor(countWords(record?.text ?? "")), id).toBe(shelf);
+      }
     }
   });
 
@@ -92,11 +132,32 @@ describe("the 18 stored stories", () => {
     }
   });
 
-  it("leave shelves 1 and 3 with no ghost story", () => {
+  it("are held back by no rule", () => {
+    for (const s of STORIES) expect(heldBackReasons(s), s.id).toEqual([]);
+  });
+
+  it("leave shelf 1 with no ghost story, and every shelf with at least four dark tales", () => {
     const shelved = STORIES.flatMap((s) => {
       const shelf = shelfFor(countWords(s.text));
-      return shelf === null ? [] : [{ shelf, ghost: s.ghost }];
+      return shelf === null ? [] : [{ shelf, mark: s.mark }];
     });
-    expect(shelvesWithoutGhost(shelved)).toEqual([1, 3]);
+    expect(shelvesWithoutGhost(shelved)).toEqual([1]);
+    expect(shelvesThinOnDark(shelved)).toEqual([]);
+    const firsts = STORIES.filter((s) => s.selection === "first");
+    expect(firsts).toHaveLength(30);
+    for (const shelf of SHELVES) {
+      const onShelf = firsts.filter((s) => shelfFor(countWords(s.text)) === shelf);
+      expect(onShelf, `shelf ${shelf}`).toHaveLength(10);
+      expect(onShelf.filter((s) => isDark(s.mark)).length, `shelf ${shelf}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("have no ghost field, and no Review and no Rejection", () => {
+    for (const s of STORIES) {
+      expect(Object.keys(s), s.id).not.toContain("ghost");
+      expect(Object.keys(s), s.id).not.toContain("ghostReason");
+    }
+    expect(REVIEWS).toEqual([]);
+    expect(REJECTIONS).toEqual([]);
   });
 });

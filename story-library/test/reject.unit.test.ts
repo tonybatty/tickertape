@@ -8,7 +8,7 @@ import { fakeRecord, textOfWords } from "./fakes/records.js";
 
 const rec = (id: string, order: number, selection: "first" | "reserve" = "first"): StoryRecord =>
   fakeRecord({ id, order, selection, text: textOfWords(10, id) });
-const shelf = [rec("f1", 1), rec("f2", 2), rec("f3", 3), rec("f4", 4), rec("r1", 1, "reserve")];
+const shelf = [...Array.from({ length: 10 }, (_, i) => rec(`f${i + 1}`, i + 1)), rec("r1", 1, "reserve")];
 
 describe("runReject", () => {
   it("writes one Rejection with the name, date and trimmed reason, and nothing else", async () => {
@@ -32,7 +32,7 @@ describe("runReject", () => {
   });
 
   it("says when the shelf has no reserve", async () => {
-    const io = fakeIo({ answers: ["No."], data: { records: shelf.slice(0, 4) } });
+    const io = fakeIo({ answers: ["No."], data: { records: shelf.slice(0, 10) } });
     await runReject(["f2"], io);
     expect(io.printed.join("\n")).toContain("has no reserve left");
   });

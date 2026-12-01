@@ -325,4 +325,4 @@ Made by `.kiro/specs/dark-tales/` on the night of 1 December, from Tony's answer
 - **Requirement 12.2 and 12.3 (shelf report).** Per shelf: the ghost stories, the Dark_Tale count against four, and `Thin on dark tales`. "Review next" is in Review_Order. (Dark-tales Requirements 4.4, 5.1.)
 - **Requirement 13.6 (check).** With `--release`, notices for a shelf with no ghost story and for a shelf with fewer than four dark tales. They never fail the check.
 - **Requirement 14.6.** `Story` returns `mark` and `markReason` as stored.
-- **Requirement 17 (the 18 picks) becomes the first 18 of 46 picks.** The 18 stay in the library and are marked. Ten stories per shelf are first choice, 30 in all, and the rest are reserve. The list is in the design of `dark-tales`. (Dark-tales Requirement 9.)
+- **Requirement 17 (the 18 picks) becomes the first 18 of 44 picks.** The 18 stay in the library and are marked. Ten stories per shelf are first choice, 30 in all, and the rest are reserve. The list is in the design of `dark-tales`. (Dark-tales Requirement 9.)
