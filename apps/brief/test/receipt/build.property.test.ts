@@ -127,3 +127,33 @@ describe("Property 2: The Sections come in Tony's order (weather)", () => {
     );
   });
 });
+
+describe("Property 2: The Sections come in Tony's order (news)", () => {
+  it("puts the news after the weather and On this day after the news, and says when there is none", () => {
+    fc.assert(
+      fc.property(inputArb, (input) => {
+        const r = buildPaper({ ...input, budgetCm: 200 }, PROFILE_58MM, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const text = squash(r.page.plainText);
+        const news = r.fits.find((f) => f.part === "news")!;
+        const otd = r.fits.find((f) => f.part === "onThisDay")!;
+        if (input.news === null) {
+          expect(news).toEqual({ part: "news", state: "left-out", reason: "No data for today." });
+          expect(otd).toEqual({ part: "onThisDay", state: "left-out", reason: "No data for today." });
+          return;
+        }
+        const at = text.indexOf(squash("The news"));
+        expect(at).toBeGreaterThan(text.indexOf(squash("The Morning Paper")));
+        if (input.weather !== null) expect(at).toBeGreaterThan(text.indexOf(squash("Weather in")));
+        expect(text).toContain(squash("News from Wikipedia, CC BY-SA 4.0. Headlines are shortened."));
+        if (input.news.data.onThisDay !== null) {
+          const o = text.indexOf(squash(`On this day in ${input.news.data.onThisDay.year}`));
+          expect(o).toBeGreaterThan(at);
+          expect(o).toBeLessThan(text.indexOf(squash("Worked out on this device")));
+        }
+      }),
+      RUNS,
+    );
+  });
+});

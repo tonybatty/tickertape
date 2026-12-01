@@ -25,8 +25,10 @@ describe("to-do stubs", () => {
 
   it("puts a line of '- ' as wide as the columns between two to-dos", () => {
     const children = todosChildren(["One", "Two"], CAPS_NONE, ctx, false)!;
-    const tear = children[1] as { text: { text: string }[] };
-    expect(tear.text[0]!.text).toBe("- ".repeat(16).slice(0, ctx.columns).trimEnd());
+    const line = "- ".repeat(16).slice(0, ctx.columns).trimEnd();
+    // Above the top stub, and between the two.
+    for (const at of [0, 2]) expect((children[at] as { text: { text: string }[] }).text[0]!.text).toBe(line);
+    expect(children).toHaveLength(4);
   });
 
   it("makes the fallback stub lines bold", () => {

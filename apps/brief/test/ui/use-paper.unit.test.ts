@@ -92,6 +92,19 @@ describe("usePaper fetching", () => {
     expect(weatherHosts(fetcher.urls)).toBe(3);
   });
 
+  it("fetches the news at the same times as the weather", async () => {
+    const { paper, fetcher, timers } = fakePage({ fetcher: fakeFetcher(() => ({ kind: "throw" })) });
+    const newsCount = () => fetcher.urls.filter((u) => u.startsWith("https://api.wikimedia.org/")).length;
+    await paper.opened;
+    expect(newsCount()).toBe(1);
+    paper.setNote("x");
+    timers.runAll();
+    await flush();
+    expect(newsCount()).toBe(1);
+    await paper.print();
+    expect(newsCount()).toBe(2);
+  });
+
   it("still prints when the fetch fails", async () => {
     const { paper } = fakePage({ fetcher: fakeFetcher([{ kind: "throw" }]) });
     await paper.opened;

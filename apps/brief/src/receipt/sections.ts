@@ -4,6 +4,7 @@ import { skyLines } from "./sun.js";
 import { todosChildren } from "./todos.js";
 import { ageOf } from "./data.js";
 import { weatherHeading, weatherLines } from "./weather.js";
+import { newsLines, onThisDayLine } from "./news.js";
 import type { Capabilities, PaperInput, SectionId } from "./types.js";
 import { WORDS } from "./words.js";
 
@@ -41,7 +42,7 @@ export const PRIORITY: Record<SectionId, number> = {
 export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
-export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "sky", "storyStub", "note", "todos"];
+export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "storyStub", "note", "todos"];
 
 export interface SectionEnv {
   context: ComponentContext;
@@ -85,6 +86,19 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
             ...weatherLines(input.weather.data, ageOf(input.weather, input.nowMs)).map((l) => text(l)),
           ],
         },
+  news: (input, env) =>
+    input.news === null
+      ? { absent: WORDS.noData }
+      : {
+          children: [
+            bar(WORDS.newsHeading),
+            ...newsLines(input.news.data, env.context.columns, ageOf(input.news, input.nowMs)).map((l) => text(l)),
+          ],
+        },
+  onThisDay: (input) =>
+    input.news === null || input.news.data.onThisDay === null
+      ? { absent: WORDS.noData }
+      : { children: [text(onThisDayLine(input.news.data.onThisDay))] },
   note: (input) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: [bar(WORDS.noteHeading), text(input.note.trim())] }),
   todos: (input, env) => {
     const children = todosChildren(input.todos, env.caps, env.context, input.partialCut);

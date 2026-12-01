@@ -13,6 +13,8 @@ import { inputArb, squash } from "../support.js";
 const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   masthead: (i) => dateInWords(i.date),
   weather: (i) => (i.weather === null ? null : "Weather data by Open-Meteo.com"),
+  news: (i) => (i.news === null ? null : "News from Wikipedia"),
+  onThisDay: (i) => (i.news?.data.onThisDay ? `On this day in ${i.news.data.onThisDay.year}:` : null),
   sky: () => "Worked out on this device",
   storyStub: () => "Another story?",
   note: (i) => (i.note.trim() === "" ? null : i.note.trim()),

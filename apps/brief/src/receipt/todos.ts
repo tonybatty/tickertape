@@ -68,13 +68,18 @@ export function tearLine(caps: Capabilities, ctx: ComponentContext, partial: boo
   return line("- ".repeat(Math.ceil(ctx.columns / 2)).slice(0, ctx.columns).trimEnd());
 }
 
-/** The to-dos from the last to the first, so the first is at the foot, with a tear line between stubs. */
+/**
+ * The to-dos from the last to the first, so the first is at the foot. A tear line sits above every stub,
+ * the top one included, so each stub lies between two tears (the foot of the paper is the lowest edge) and
+ * tears off on its own. None follows the last stub. The tear above the top stub is from Tony's stage 3b
+ * review note of 1 December 2026; Requirement 6.5 says only "between two stubs".
+ */
 export function todosChildren(todos: readonly string[], caps: Capabilities, ctx: ComponentContext, partial: boolean): AnyPart[] | null {
   if (todos.length === 0) return null;
   const out: AnyPart[] = [];
   for (let i = todos.length - 1; i >= 0; i--) {
+    out.push(tearLine(caps, ctx, partial));
     out.push(todoStub(todos[i]!, i, caps, ctx));
-    if (i > 0) out.push(tearLine(caps, ctx, partial));
   }
   return out;
 }

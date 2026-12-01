@@ -227,28 +227,28 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
     - If the status is not 200, the header is missing or the licence does not allow this use, write `Verdict: not usable` and why, skip tasks 16 and 17 (tick them with the note `skipped: feed not usable`), and say in the record what Tony must decide. Never choose another source
     - _Requirements: 12.1, 12.2_
 
-- [ ] 16. News, read strictly
-  - [ ] 16.1 Write the tests
+- [x] 16. News, read strictly
+  - [x] 16.1 Write the tests
     - File: `apps/brief/test/fixtures/wikipedia-featured-2026-12-01.json`: a thinned copy of the real answer (`news` with 4 items with `story` and a `links` list of one, `onthisday` with 3 items), labelled as a sample
     - File: `apps/brief/test/receipt/news.property.test.ts`: `plainText` leaves no `<`, `>` or listed entity and collapses white space; `shortenHeadline` returns the text unchanged when it fits two lines, else a text that the kit lays out in two lines or fewer at that width, ends with `…`, is a word-boundary prefix of the original, and is never empty; for 20 to 48 columns. **Property 13: A headline is at most two lines and stays honest. Validates: Requirements 12.4 to 12.6**
     - File: `apps/brief/test/receipt/news.unit.test.ts`: the fixture gives three headlines and one "On this day" line with its year; no `news`, an empty list, stories that are only tags, and `null` give `{ ok: false }`; no `onthisday` leaves the line out and still succeeds; `newsUrl("2026-12-01")` ends `/2026/12/01`; the credit line holds `CC BY-SA 4.0` and `Headlines are shortened` whether or not a headline was cut. **Property 14: News is read strictly and credited. Validates: Requirements 12.4, 12.7, 12.8**
     - _Requirements: 12.3 to 12.8_
 
-  - [ ] 16.2 Write the code
+  - [x] 16.2 Write the code
     - File: `apps/brief/src/receipt/news.ts` as `design.md` gives
     - _Requirements: 12.3 to 12.8_
 
-- [ ] 17. News on the paper and the page
-  - [ ] 17.1 Write the tests
+- [x] 17. News on the paper and the page
+  - [x] 17.1 Write the tests
     - Extend the builder, Fits and use-paper tests: the `news` Section follows `weather`, the `onThisDay` Section follows it and is the first the budget removes, the budget never removes `news`, no data gives `No data for today.` for both, `loadNews` follows Property 12 (add its cases to `data.property.test.ts`)
     - Extend `print.e2e.test.ts`: answer `https://api.wikimedia.org/feed/v1/*` with the fixture; the text copy holds the first headline's first words, `Wikipedia` and `Headlines are shortened`; the count of Wikimedia requests is exactly one more after the click than before it
     - _Requirements: 11.2, 11.3, 12.7, 12.8, 12.10, 12.11, 15.2, 21.6, 21.9_
 
-  - [ ] 17.2 Write the code
+  - [x] 17.2 Write the code
     - Add the `news` and `onThisDay` section functions and their ids to `SECTIONS_BUILT`. Add `loadNews` to `data.ts` and wire it into `usePaper.ts`. Add the Wikipedia licence line to `NOTICE`
     - _Requirements: 11.2, 11.3, 12.7 to 12.11, 15.2, 22.5_
 
-- [ ] 18. Checkpoint - Slice 3
+- [x] 18. Checkpoint - Slice 3
   - Run `pnpm test` and `pnpm --filter @tickertape/app-brief build`. Everything passes, including the Browser_Test with weather, news and neither
   - If any test fails, stop and say why, naming it. Do not ask the user for input
 

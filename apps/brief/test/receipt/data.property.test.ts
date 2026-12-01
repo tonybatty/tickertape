@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CITIES } from "../../src/receipt/cities.js";
-import { loadWeather } from "../../src/receipt/data.js";
+import { loadNews, loadWeather } from "../../src/receipt/data.js";
 import { keyFor } from "../../src/receipt/store.js";
 import { fakeFetcher, type Outcome } from "../fakes/fake-fetcher.js";
 import { fakeStorage } from "../fakes/fake-storage.js";
@@ -49,6 +49,43 @@ describe("Property 12: Data is never invented", () => {
           expect(result).toEqual({ data: day, fetchedAtMs: NOW - 11400000 });
           expect(NOW - result!.fetchedAtMs).toBe(11400000);
         } else expect(result).toBeNull();
+      }),
+      { numRuns: 100 },
+    );
+  });
+});
+
+describe("Property 12: Data is never invented (news)", () => {
+  const goodNews = { news: [{ story: "<b>Big</b> thing happens." }], onthisday: [{ text: "Something old.", year: 1900 }] };
+  const savedDay = { headlines: ["Saved headline."], onThisDay: null };
+  const newsOutcome: fc.Arbitrary<Outcome> = fc.constantFrom<Outcome>(
+    { kind: "good", json: goodNews },
+    { kind: "good", json: { news: [] } },
+    { kind: "bad-status" },
+    { kind: "throw" },
+    { kind: "bad-json" },
+    { kind: "hang" },
+  );
+  const savedNews = fc.constantFrom(
+    null,
+    "{bad",
+    JSON.stringify({ date: "2026-11-30", fetchedAtMs: NOW - 1000, day: savedDay }),
+    JSON.stringify({ date: DATE, fetchedAtMs: NOW + 1, day: savedDay }),
+    JSON.stringify({ date: DATE, fetchedAtMs: NOW - 1000, day: { headlines: ["<b>tag</b>"], onThisDay: null } }),
+    JSON.stringify({ date: DATE, fetchedAtMs: NOW - 2520000, day: savedDay }),
+  );
+
+  it("returns null or news from a good answer for the same date", async () => {
+    await fc.assert(
+      fc.asyncProperty(newsOutcome, savedNews, async (outcome, saved) => {
+        const storage = fakeStorage(saved === null ? {} : { [keyFor("news")]: saved });
+        const result = await loadNews(DATE, { fetcher: fakeFetcher([outcome]), nowMs: NOW, storage, timeoutMs: 5 });
+        if (outcome.kind === "good" && outcome.json === goodNews) {
+          expect(result).toEqual({ data: { headlines: ["Big thing happens."], onThisDay: { year: 1900, text: "Something old." } }, fetchedAtMs: NOW });
+          return;
+        }
+        if (saved !== null && saved.includes(`"fetchedAtMs":${NOW - 2520000}`)) expect(result).toEqual({ data: savedDay, fetchedAtMs: NOW - 2520000 });
+        else expect(result).toBeNull();
       }),
       { numRuns: 100 },
     );

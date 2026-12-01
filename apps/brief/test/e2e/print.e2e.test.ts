@@ -23,8 +23,11 @@ afterAll(async () => {
 
 const WEATHER = JSON.parse(readFileSync(new URL("../fixtures/open-meteo-london-2026-12-01.json", import.meta.url), "utf8"));
 
+const NEWS = readFileSync(new URL("../fixtures/wikipedia-featured-2026-12-01.json", import.meta.url), "utf8");
+
 interface Feeds {
   weather: boolean;
+  news: boolean;
 }
 
 /** The fixture with its date set to the day asked for, so the test does not depend on today's date. */
@@ -45,6 +48,8 @@ async function open(
     if (host === "127.0.0.1") await route.continue();
     else if (host === "api.open-meteo.com" && feeds.weather && url.startsWith("https://api.open-meteo.com/v1/forecast")) {
       await route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: weatherFor(url) });
+    } else if (host === "api.wikimedia.org" && feeds.news && url.startsWith("https://api.wikimedia.org/feed/v1/")) {
+      await route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: NEWS });
     } else await route.abort();
   });
   const page = await context.newPage();
@@ -72,20 +77,21 @@ for (const [name, viewport] of [
 ] as const) {
   describe(`Browser_Test on a ${name}`, () => {
     it("prints with no weather when the feed is unreachable", async () => {
-      const { context, page } = await open(viewport, { weather: false });
+      const { context, page } = await open(viewport, { weather: false, news: false });
       try {
         await page.getByRole("button", { name: "Print paper" }).click();
         await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
         const text = await page.locator('[data-testid="screen-paper"] .tt-reader-text').innerText();
         expect(text).toContain("The Morning Paper");
         expect(text).not.toContain("Weather in");
+        expect(text).not.toContain("Wikipedia");
       } finally {
         await context.close();
       }
     }, 60_000);
 
     it("opens the page, prints once and finds a receipt", async () => {
-      const { context, page, feedRequests } = await open(viewport, { weather: true });
+      const { context, page, feedRequests } = await open(viewport, { weather: true, news: true });
       try {
         const paper = page.locator('[data-testid="screen-paper"]');
         await paper.waitFor();
@@ -115,6 +121,13 @@ for (const [name, viewport] of [
         expect(before["api.open-meteo.com"]).toBeGreaterThanOrEqual(1);
         expect(text).toContain("Weather in London");
         expect(text).toContain("Open-Meteo");
+        expect(feedRequests()["api.wikimedia.org"]).toBe(before["api.wikimedia.org"]! + 1);
+        expect(before["api.wikimedia.org"]).toBeGreaterThanOrEqual(1);
+        // The reader text keeps the paper's line breaks, so compare with the spaces squeezed out.
+        const flat = text.replace(/\s+/g, "");
+        expect(flat).toContain("BritishactorSirMichaelCaine");
+        expect(text).toContain("Wikipedia");
+        expect(flat).toContain("Headlinesareshortened");
 
         if (name === "phone") {
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

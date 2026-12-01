@@ -21,7 +21,12 @@ describe("Property 7: To-dos print first at the bottom, one stub each", () => {
         const ctx = realKit.contextFor(profile.printer);
         if (!ctx.ok) throw new Error("profile");
         const children = todosChildren(todos, caps, ctx.context, false)!;
-        expect(children.length).toBe(2 * todos.length - 1);
+        // A tear line above every stub (the top one too), stubs and tears alternating, none after the last stub.
+        expect(children.length).toBe(2 * todos.length);
+        children.forEach((part, k) => {
+          const isTear = part["name"] === "cut" || (part["name"] === "textLine" && JSON.stringify(part).includes("- -"));
+          expect(isTear, `part ${k}`).toBe(k % 2 === 0);
+        });
         const r = buildPaper(baseInput({ todos }), profile, realKit, caps);
         expect(r.ok).toBe(true);
         if (!r.ok) return;

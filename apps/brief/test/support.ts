@@ -60,9 +60,26 @@ export const inputArb: fc.Arbitrary<PaperInput> = fc
       { nil: null },
     ),
   })
+  .chain((r) =>
+    fc
+      .option(
+        fc.record({
+          data: fc.record({
+            headlines: fc.array(fc.stringMatching(/^[A-Z][a-z]{1,10}( [a-z]{1,10}){0,18}\.$/), { minLength: 1, maxLength: 3 }),
+            onThisDay: fc.option(fc.record({ year: fc.integer({ min: 1000, max: 2025 }), text: fc.stringMatching(/^[A-Z][a-z]{1,10}( [a-z]{1,10}){0,12}\.$/) }), {
+              nil: null,
+            }),
+          }),
+          fetchedAtMs: fc.constantFrom(NOW_MS, NOW_MS - 2520000),
+        }),
+        { nil: null },
+      )
+      .map((news) => ({ ...r, news })),
+  )
   .map((r) =>
     baseInput({
       weather: r.weather,
+      news: r.news,
       date: addDays("2000-01-01", r.offset),
       place: r.place,
       todos: r.todos,

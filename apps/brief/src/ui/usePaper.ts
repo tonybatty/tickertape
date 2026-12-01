@@ -9,8 +9,8 @@ import { nearestCity } from "../receipt/cities.js";
 import { dateInZone } from "../receipt/date.js";
 import { EXAMPLE_TODOS, MAX_NOTE_CHARS, hauntOn, loadSettings, saveSetting } from "../receipt/store.js";
 import { MAX_TODOS, MAX_TODO_CHARS } from "../receipt/todos.js";
-import type { Capabilities, Dated, PaperResult, Place, WeatherDay } from "../receipt/types.js";
-import { loadWeather, type Fetcher } from "../receipt/data.js";
+import type { Capabilities, Dated, NewsDay, PaperResult, Place, WeatherDay } from "../receipt/types.js";
+import { loadNews, loadWeather, type Fetcher } from "../receipt/data.js";
 import type { Story } from "../stories.js";
 import { TEXT, fill } from "./text.js";
 
@@ -105,6 +105,7 @@ export function usePaper(deps: PaperDeps): PaperState {
   const previewCount = ref(0);
   const weather = shallowRef<Dated<WeatherDay> | null>(null);
   const fetches = ref(0);
+  const news = shallowRef<Dated<NewsDay> | null>(null);
 
   const today = (): string => dateInZone(deps.nowMs(), place.value.timeZone);
 
@@ -113,7 +114,10 @@ export function usePaper(deps: PaperDeps): PaperState {
     fetches.value += 1;
     const nowMs = deps.nowMs();
     const dataDeps = { fetcher: deps.fetcher, nowMs, storage: deps.storage, ...(deps.timeoutMs !== undefined ? { timeoutMs: deps.timeoutMs } : {}) };
-    weather.value = await loadWeather(place.value, today(), dataDeps);
+    const date = today();
+    const [w, n] = await Promise.all([loadWeather(place.value, date, dataDeps), loadNews(date, dataDeps)]);
+    weather.value = w;
+    news.value = n;
   }
 
   // The document Print uses. usePrinting reads `document` at each print, so a getter hands it the latest.
@@ -161,7 +165,7 @@ export function usePaper(deps: PaperDeps): PaperState {
         todos: todos.value.map((t) => t.trim()).filter((t) => t.length > 0),
         note: note.value,
         weather: weather.value,
-        news: null,
+        news: news.value,
         stories: deps.stories(),
         storiesAddress: deps.storiesAddress,
         budgetCm: budgetCm.value,

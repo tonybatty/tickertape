@@ -29,6 +29,8 @@ export const WORDS = {
   noQr: "No QR code until the site address is set.",
   conditionsUnknown: "Conditions not available",
   weatherCredit: "Weather data by Open-Meteo.com, CC BY 4.0.",
+  newsHeading: "The news",
+  newsCredit: "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened.",
 } as const;
 
 /** Fixed words for each fit reason, by name, for the reasons table. */

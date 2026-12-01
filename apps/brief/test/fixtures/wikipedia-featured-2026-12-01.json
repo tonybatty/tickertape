@@ -1,0 +1,34 @@
+{
+  "news": [
+    {
+      "story": "<!--Dec 01-->British actor Sir <b id=\"mwBg\"><a rel=\"mw:WikiLink\" href=\"./Michael_Caine\" title=\"Michael Caine\" id=\"mwBw\">Michael Caine</a></b> <i id=\"mwCA\"></i> dies at the age of 93.",
+      "links": [{ "title": "Michael_Caine" }]
+    },
+    {
+      "story": "<!--Nov 29-->The <a rel=\"mw:WikiLink\" href=\"./People's_Party_(Spain)\" title=\"People's Party (Spain)\" id=\"mwCg\">People's Party</a>, led by <a rel=\"mw:WikiLink\" href=\"./Alberto_Núñez_Feijóo\" title=\"Alberto Núñez Feijóo\" id=\"mwCw\">Alberto Núñez Feijóo</a>, wins a plurality of seats in the <a rel=\"mw:WikiLink\" href=\"./Cortes_Generales\" title=\"Cortes Generales\" id=\"mwDA\">Cortes Generales</a> in <b id=\"mwDQ\"><a rel=\"mw:WikiLink\" href=\"./2026_Spanish_general_election\" title=\"2026 Spanish general election\" id=\"mwDg\">the Spanish general election</a></b>.",
+      "links": [{ "title": "2026_Spanish_general_election" }]
+    },
+    {
+      "story": "<!--Nov 28-->In association football, <a rel=\"mw:WikiLink\" href=\"./2026_Copa_Libertadores\" title=\"2026 Copa Libertadores\" id=\"mwEA\">the Copa Libertadores</a> concludes with <a rel=\"mw:WikiLink\" href=\"./SE_Palmeiras\" title=\"SE Palmeiras\" id=\"mwEQ\">Palmeiras</a> defeating <a rel=\"mw:WikiLink\" href=\"./Estudiantes_de_La_Plata\" title=\"Estudiantes de La Plata\" id=\"mwEg\">Estudiantes de La Plata</a> in <b id=\"mwEw\"><a rel=\"mw:WikiLink\" href=\"./2026_Copa_Libertadores_final\" title=\"2026 Copa Libertadores final\" id=\"mwFA\">the final</a></b>.",
+      "links": [{ "title": "2026_Copa_Libertadores_final" }]
+    },
+    {
+      "story": "<!--Nov 27-->The <a rel=\"mw:WikiLink\" href=\"./New_Zealand_National_Party\" title=\"New Zealand National Party\" id=\"mwFg\">National Party</a> <b id=\"mwFw\"><a rel=\"mw:WikiLink\" href=\"./Results_of_the_2026_New_Zealand_general_election\" title=\"Results of the 2026 New Zealand general election\" id=\"mwGA\">wins</a></b> a plurality of seats but the incumbent <a rel=\"mw:WikiLink\" href=\"./Sixth_National_Government_of_New_Zealand\" title=\"Sixth National Government of New Zealand\" id=\"mwGQ\">coalition government</a> falls short of a majority in <b id=\"mwGg\"><a rel=\"mw:WikiLink\" href=\"./2026_New_Zealand_general_election\" title=\"2026 New Zealand general election\" id=\"mwGw\">the New Zealand general election</a></b>.",
+      "links": [{ "title": "Results_of_the_2026_New_Zealand_general_election" }]
+    }
+  ],
+  "onthisday": [
+    {
+      "text": "Vivianne Miedema scored six goals and had four assists for Arsenal W.F.C. in their 11–1 victory over Bristol City W.F.C., which broke the record for the most goals scored in a FA Women's Super League match.",
+      "year": 2019
+    },
+    {
+      "text": "A referendum held to ratify the Act of Declaration of Independence of Ukraine passed with more than 92 percent of the vote.",
+      "year": 1991
+    },
+    {
+      "text": "Five armed men hijacked a bus carrying schoolchildren and a teacher in Ordzhonikidze (now Vladikavkaz, Russia), and were later given an Ilyushin Il-76 aircraft and ransom for the release of the hostages.",
+      "year": 1988
+    }
+  ]
+}

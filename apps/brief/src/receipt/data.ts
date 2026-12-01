@@ -1,5 +1,6 @@
 import { keyFor, type StorageLike } from "./store.js";
-import type { Dated, DateKey, Place, WeatherDay } from "./types.js";
+import type { Dated, DateKey, NewsDay, Place, WeatherDay } from "./types.js";
+import { newsUrl, parseNews, plainText } from "./news.js";
 import { parseWeather, weatherUrl } from "./weather.js";
 
 // Fetching with Last_Good_Data. A Fetcher is passed in, so tests use fakes and never the network.
@@ -92,6 +93,30 @@ export async function loadWeather(place: Place, date: DateKey, deps: DataDeps): 
     date,
   );
   return again.ok ? { data: again.day, fetchedAtMs: saved["fetchedAtMs"] } : null;
+}
+
+export async function loadNews(date: DateKey, deps: DataDeps): Promise<Dated<NewsDay> | null> {
+  const got = await fetchJson(newsUrl(date), deps);
+  if (got.ok) {
+    const parsed = parseNews(got.json);
+    if (parsed.ok) {
+      save(deps.storage, "news", { date, fetchedAtMs: deps.nowMs, day: parsed.day });
+      return { data: parsed.day, fetchedAtMs: deps.nowMs };
+    }
+  }
+  const saved = readSaved(deps.storage, "news");
+  if (saved === null || saved["date"] !== date || !usableTime(saved["fetchedAtMs"], deps.nowMs)) return null;
+  const day = saved["day"] as Record<string, unknown> | undefined;
+  const headlines = day?.["headlines"];
+  if (!Array.isArray(headlines) || headlines.length === 0 || headlines.length > 3) return null;
+  if (!headlines.every((h) => typeof h === "string" && h.length > 0 && plainText(h) === h)) return null;
+  const otd = day?.["onThisDay"] as Record<string, unknown> | null | undefined;
+  let onThisDay: NewsDay["onThisDay"] = null;
+  if (otd !== null && otd !== undefined) {
+    if (typeof otd["text"] !== "string" || otd["text"] === "" || typeof otd["year"] !== "number" || !Number.isInteger(otd["year"])) return null;
+    onThisDay = { year: otd["year"], text: otd["text"] };
+  }
+  return { data: { headlines: headlines as string[], onThisDay }, fetchedAtMs: saved["fetchedAtMs"] };
 }
 
 /** `42 min` under an hour, then `3 h 10 min`. Never negative. */

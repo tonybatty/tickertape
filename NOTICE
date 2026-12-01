@@ -38,6 +38,12 @@ Open-Meteo (https://open-meteo.com/)
   non-commercial use. Tickertape is non-commercial. The paper prints the credit line
   "Weather data by Open-Meteo.com, CC BY 4.0."
 
+Wikipedia featured feed (https://api.wikimedia.org/feed/v1/wikipedia/en/featured/)
+  Headlines and "On this day" lines fetched by the Morning Paper in the visitor's browser.
+  Wikipedia's text is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/),
+  by Wikipedia's editors and contributors. The paper shortens headlines and says so in its
+  credit line "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened."
+
 playwright 1.65.1
   Drives headless Chromium in the Morning Paper's browser test, used by tests only. Apache-2.0 licence.
   Copyright (c) Microsoft Corporation.
