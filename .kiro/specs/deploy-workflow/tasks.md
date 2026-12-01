@@ -41,35 +41,35 @@ Run `pnpm test` from the repo root for every checkpoint.
     - The shapes follow `CacheStorageLike`, `CacheLike` and `StorageLike` from the design. Put these three interfaces in `kit/deploy/src/types.ts`
     - _Requirements: 13.1, 13.2_
 
-- [ ] 3. Build the setting and the paths
-  - [ ] 3.1 Write the tests
+- [x] 3. Build the setting and the paths
+  - [x] 3.1 Write the tests
     - File: `kit/deploy/test/paths.property.test.ts`: **Property 4: The address is made in one place. Validates: Requirements 4.1, 4.2, 4.5, 4.6**. Include the scan: walk the repository's tracked source files (`git ls-files` is not used; walk `kit/`, `apps/`, `site/` and `story-library/`, skipping `node_modules`, `dist`, `test` folders, `*.md`, `site.config.json`) and check that `/tickertape/` appears only in `kit/deploy/src/paths.ts` if at all
     - File: `kit/deploy/test/site-setting.property.test.ts`: **Property 5: A bad setting is refused. Validates: Requirements 4.3, 4.4, 4.7**
     - File: `kit/deploy/test/paths.unit.test.ts`: the real `site.config.json` is valid; `siteBase()` is `/tickertape/`; `appBase("stories")` is `/tickertape/stories/`; `appBase("paper")` is `/tickertape/paper/`; `siteLink()` is `/tickertape/`; `appLink("paper")` is `/tickertape/paper/`; `siteAddress()` is `null` with the real empty `origin`; `viteSettings("stories", v).base` is `/tickertape/stories/`; `viteSettings("site", v).base` is `/tickertape/`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 6.3_
 
-  - [ ] 3.2 Write the code
+  - [x] 3.2 Write the code
     - Files: `kit/deploy/src/site-setting.ts` (`readSiteSetting`) and `kit/deploy/src/paths.ts` (`siteBase`, `appBase`, `withBase`, `siteLink`, `appLink`, `siteAddress`, `viteSettings`). The setting is read once from `site.config.json` with an import assertion or `readFileSync`. Whichever is used, the functions that take a setting as an argument stay pure, and the test passes settings in
     - `viteSettings` takes the Build_Version text and the flag as arguments. It does not read the environment itself
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 6.3_
 
-- [ ] 4. Build the version stamp
-  - [ ] 4.1 Write the tests
+- [x] 4. Build the version stamp
+  - [x] 4.1 Write the tests
     - File: `kit/deploy/test/version.property.test.ts`: **Property 6: The version text carries the commit and the date. Validates: Requirements 10.1, 10.2, 10.3, 10.9**, and **Property 7 (part 1): Every page is stamped. Validates: Requirements 10.4**, for `stampPage`
     - File: `kit/deploy/test/version.unit.test.ts`: `formatVersion` of commit `3f9a2c1` followed by 33 zeros and `2026-12-03` is `Build 3f9a2c1, 3 December 2026`; `2026-12-10` gives `10 December 2026`; a missing `TICKERTAPE_COMMIT` gives `Build local, 1 December 2026` for a fixed `now`; `2026-02-30` fails and names `TICKERTAPE_COMMIT_DATE`; a 39-character commit fails and names `TICKERTAPE_COMMIT`; upper-case hex is refused
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.9_
 
-  - [ ] 4.2 Write the code
+  - [x] 4.2 Write the code
     - File: `kit/deploy/src/version.ts`: `readBuildVersion(env, now)`, `formatVersion`, `parseVersion`, `stampPage`, `VERSION_TOKEN`. The month names are a fixed English list in the file
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.9_
 
-- [ ] 5. Build the names and the clearing
-  - [ ] 5.1 Write the tests
+- [x] 5. Build the names and the clearing
+  - [x] 5.1 Write the tests
     - File: `kit/deploy/test/names.property.test.ts`: **Property 8: Ownership never overlaps. Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5**, and **Property 9 (part 1): Each app clears only its own. Validates: Requirements 9.6**, using `FakeCacheStorage` and `FakeStorage`
     - File: `kit/deploy/test/names.unit.test.ts`: `cacheName("stories", "shell", "3f9a2c1")` is `stories-shell-3f9a2c1`; `settingsKey("paper", "todos")` is `paper.todos`; `validateAppNames(["stories", "paper"])` is ok; `["story", "stories"]` fails (prefix); `["Stories"]` and `["my-app"]` fail; a cache called `stories` (no dash) and one called `storiesx-a` are not owned by `stories`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [ ] 5.2 Write the code
+  - [x] 5.2 Write the code
     - File: `kit/deploy/src/names.ts`: `APP_NAMES`, `validateAppNames`, `cacheName`, `settingsKey`, `ownsCache`, `ownsKey`, `clearOwnData`. Types `CacheStorageLike` and `StorageLike` come from `types.ts`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
@@ -129,13 +129,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/src/placeholder.ts` (`renderPlaceholder(name, version)`, where `name` is `site`, `stories` or `paper`). Write the words in British English, short sentences, as `.kiro/steering/writing-style.md` asks
     - _Requirements: 3.3, 5.6_
 
-- [ ] 11. Build the release mode
-  - [ ] 11.1 Write the tests
+- [x] 11. Build the release mode
+  - [x] 11.1 Write the tests
     - File: `kit/deploy/test/release.property.test.ts`: **Property 19: Only a release build is a release build. Validates: Requirements 11.1, 11.2, 11.3**. The fake `loadStories` records its argument and returns a fixed list
     - File: `kit/deploy/test/release.unit.test.ts`: the values `1`, `0`, `true`, ``, ` 1` and an unset variable: only `1` is a release build
     - _Requirements: 11.2, 11.3_
 
-  - [ ] 11.2 Write the code
+  - [x] 11.2 Write the code
     - File: `kit/deploy/src/release.ts`: `isReleaseBuild`, `storiesForBuild`. `loadStories` is a type parameter, `(options: { release: boolean }) => T`, so this package does not import `@tickertape/story-library`
     - _Requirements: 11.2, 11.3, 11.6_
 
@@ -150,12 +150,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/src/artifact.ts`: `assembleArtifact(sources, version)`, `checkArtifact`, `ArtifactDefect`, `findAddresses`. A `null` source gets `renderPlaceholder` at its `index.html`. `checkArtifact` treats a page with `data-placeholder` as in the design table
     - _Requirements: 3.2, 3.3, 3.5, 3.6, 5.1, 5.2, 5.4, 5.7, 5.8, 6.4, 7.4, 7.5, 10.5, 10.6, 10.8_
 
-- [ ] 13. Build the ref guard
-  - [ ] 13.1 Write the tests
+- [x] 13. Build the ref guard
+  - [x] 13.1 Write the tests
     - File: `kit/deploy/test/guard.property.test.ts`: **Property 2: Only master passes the guard. Validates: Requirements 1.2, 1.3**
     - _Requirements: 1.2, 1.3_
 
-  - [ ] 13.2 Write the code
+  - [x] 13.2 Write the code
     - Files: `kit/deploy/src/guard.ts` (`checkRef`) and `kit/deploy/scripts/check-ref.ts` (reads `GITHUB_REF`, calls `checkRef`, prints the message and exits 1 on failure)
     - _Requirements: 1.2, 1.3_
 
