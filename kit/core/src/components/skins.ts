@@ -18,6 +18,9 @@ export const everydaySkinData: Skin = {
     stub: { perforation: "- " },
     tickList: { todo: "\u2610", done: "\u2611" },
     ornament: { motif: "~*~" },
+    badge: { open: "[ ", close: " ]" },
+    callout: { corner: "+", rule: "-" },
+    barChart: { axis: "-" },
   },
 };
 
@@ -36,5 +39,8 @@ export const halloweenSkinData: Skin = {
     stub: { perforation: "x " },
     tickList: { todo: "\u2610", done: "\u2717" },
     ornament: { motif: "}x{" },
+    badge: { open: "<<", close: ">>" },
+    callout: { corner: "#", rule: "=" },
+    barChart: { axis: "=" },
   },
 };

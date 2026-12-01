@@ -135,31 +135,31 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
   - The first seven pieces are the safe minimum, because the apps use them. Badge, callout and bar chart come after this task and may be cut, the bar chart first
 
-- [ ] 12. Badge
-  - [ ] 12.1 Write the tests
+- [x] 12. Badge
+  - [x] 12.1 Write the tests
     - File: `kit/core/test/components/badge.test.ts`: call `describeComponent(badge)`; examples: `align` of left, centre and right give the badge at the left, the middle and the right edge at 384 and 576 dots; the badge box is the same width and height at 384, 512 and 576 dots (the generic keeps-size check, Property 6, runs through `describeComponent`); the largest text of 24 characters fits one line at 384 dots
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [ ] 12.2 Write the badge
+  - [x] 12.2 Write the badge
     - File: `kit/core/src/components/badge.ts`: options `text` and `align`, Skin_Fields `open` (2) and `close` (2), `keeps-size`, `sample` of `Ghost story`; add its marks to both skins
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-- [ ] 13. Callout
-  - [ ] 13.1 Write the tests
+- [x] 13. Callout
+  - [x] 13.1 Write the tests
     - File: `kit/core/test/components/callout.test.ts`: call `describeComponent(callout)`; examples: a callout with and without a label has a rule row, an optional label row, the text rows and a rule row, in that order; each rule row starts and ends with the `corner` Mark and is `columns` cells wide; a 400-character text keeps every word at 384 dots
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
-  - [ ] 13.2 Write the callout
+  - [x] 13.2 Write the callout
     - File: `kit/core/src/components/callout.ts`: options `text` and `label`, Skin_Fields `corner` (1) and `rule` (1), `fills`, `sample` of the label `Tip` and a one-sentence text; add its marks to both skins
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
-- [ ] 14. Bar chart
-  - [ ] 14.1 Write the tests
+- [x] 14. Bar chart
+  - [x] 14.1 Write the tests
     - File: `kit/core/test/components/barChart.test.ts`: call `describeComponent(barChart)`; examples: a chart of `Mon 4`, `Tue 8`, `Wed 0` has bars in that order, the widest for `Tue`, and width 0 for `Wed`; no bar is wider than 156 dots at 384, 512 and 576 dots; the table and the bars list the items in the same order
     - File: `kit/core/test/components/barChart.property.test.ts`: for all charts, the bars are in the order of the items, a largest value has the widest bar, a value of 0 has width 0, and a bar's width is proportional to its value within one dot. **Property 18: The longest value gets the longest bar. Validates: Requirements 16.2, 16.3**
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
 
-  - [ ] 14.2 Write the bar chart
+  - [x] 14.2 Write the bar chart
     - File: `kit/core/src/components/barChart.ts`: options `title` and `items`, Skin_Field `axis` (1), `fills`, `sample` of a title and five days, `textOf` as in the design; add its marks to both skins
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
 
