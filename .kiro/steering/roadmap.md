@@ -77,10 +77,15 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
     2. Weather today for that place, from Open-Meteo, with a small credit line.
     3. News: the top three headlines from Wikipedia's "In the news" feed, each cut to two lines, with a credit line. Then one "On this day" line from the same feed. First check that the feed can be fetched from a browser page with no key, and that its licence allows this use. If it cannot, say so in the morning record and leave news out. Never swap in another source without asking Tony.
     4. Sunrise, sunset and hours of daylight, worked out on the device. Times are in the city's own local time. If something does not happen that day, the paper says so in words.
-    5. Tony's to-dos with tick boxes, and one note. Tony types them in the app, and they are saved on the device. The list holds at most eight.
-    6. A sudoku chosen by the date, with exactly one solution, proved by the tests. The squares are big enough to write in on 58 mm paper, with a smaller grid there if needed. It is drawn as a line-art picture, so the kit needs no new part. Yesterday's solution prints small.
-    7. A one-minute story chosen by the date. It is never trimmed. It is left out if it does not fit.
-    8. The stub, with a QR code to the Story dispenser. The QR code prints only once the site address is set.
+    5. A sudoku chosen by the date, with exactly one solution, proved by the tests. The squares are big enough to write in on 58 mm paper, with a smaller grid there if needed. It is drawn as a line-art picture, so the kit needs no new part. Yesterday's solution prints small.
+    6. A one-minute story chosen by the date. It is never trimmed. It is left out if it does not fit.
+    7. The story stub, with a QR code to the Story dispenser. The QR code prints only once the site address is set.
+    8. Tony's one note for the day, as plain text, not on a stub.
+    9. The to-dos, one tear-off stub each, at the very foot of the paper. The first to-do on the list is at the bottom, so it tears off first.
+  - To-dos (Tony's change, 1 December). No tick boxes. Tony types up to eight to-dos in the app before printing. They are saved on the device, and Tony can remove the done ones before the next print. Each to-do is its own stub, and Tony tears it off when the job is done. The to-do text is big enough to read on a fridge door.
+  - Between to-do stubs is a dashed tear line. That is the default, and it works on any printer. A setting lets a printer with a cutter make a partial cut between stubs instead, so each stub hangs by a tab. The setting is offered only when the printer's profile says it can make a partial cut. A full cut is never used between stubs.
+  - The screen printer shows the tear lines. Tony can tap a stub to tear it off there too.
+  - Build with the kit's tear-off stub piece and the existing `cut` part. No new part unless there is no other way, and Tony is told if one is added.
   - Weather and news are fetched when Tony presses print. With no network, the paper uses the last good data and says how old it is, or leaves that part out. It never invents either. Tests use fakes, never the network. Everything else works offline.
   - With the Daily Haunt switch on: the Halloween look; the sky section becomes The Dark Hours, with full dark and the moon; the story is a ghost story; and a countdown line shows the nights until Halloween or Christmas Eve, whichever comes next.
   - The paper has a budget in centimetres. Over budget, cut in this order: the On this day line, the moon, the story, then the sudoku. The masthead, date, weather, headlines, to-dos and stub always stay. The screen shows each part as full, shortened or left out.
