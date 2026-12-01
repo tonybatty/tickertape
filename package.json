@@ -13,6 +13,9 @@
     "test": "pnpm typecheck && vitest run",
     "sample:layout": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/sample-receipt.ts",
     "sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts",
+    "release:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/release-check.ts",
+    "deploy:assemble": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/assemble.ts",
+    "deploy:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/check-artifact.ts out/pages",
     "gallery": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-gallery.ts"
   },
   "devDependencies": {

@@ -195,32 +195,32 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/src/index.ts`: export every public function and type of tasks 3 to 16, including `checkRef`, `checkWorkflowText`, the four scans and `runReleaseCheck`. This is the one place where `index.ts` gets its exports. It is done here because task 16 is the last task that adds a public function, so the file is written once and no earlier task leaves it half done. The scripts of tasks 17 to 19 import from the source files directly, not from `index.ts`
     - _Requirements: 13.4_
 
-- [ ] 17. Write the assemble script
-  - [ ] 17.1 Write the tests
+- [x] 17. Write the assemble script
+  - [x] 17.1 Write the tests
     - File: `kit/deploy/test/assemble.script.test.ts`: in a temporary folder made with `mkdtemp` under the operating system's temp directory, make `dist/` folders from the fixtures and run the exported `main` of `assemble.ts` with its folders as arguments. Check that `out/pages/` has the expected files and `build.json` holds `commit`, `date` and `text`. Remove one `dist/` folder entirely, and empty another, and check that the script returns code 0, writes a placeholder at each path, and prints a notice that names each folder. Keep one `dist/` folder that holds files but no `index.html`, and check that the script returns code 1, prints a message that names the folder, and writes no placeholder at that path and no `out/pages/` at all, so a broken app build can never publish a placeholder over a real app. Check that the root `package.json` has the script `deploy:assemble` with the exact text in the design
     - _Requirements: 3.2, 3.3, 10.6_
 
-  - [ ] 17.2 Write the script
+  - [x] 17.2 Write the script
     - File: `kit/deploy/scripts/assemble.ts`. It exports `main(args, env)` that returns an exit code, and calls it only when run directly. It reads `TICKERTAPE_COMMIT` and `TICKERTAPE_COMMIT_DATE` through `readBuildVersion(env, now)`, reads each `dist/` folder into a file map, with `null` only for a folder that is missing or empty (a folder that is not empty and has no `index.html` is a failure that names the folder, with exit code 1 and nothing written), stamps each HTML file with `stampPage` where it holds the token, calls `assembleArtifact(sources, version)` and writes `out/pages/`. It prints the plain message and the next step, never a stack trace
     - In the root `package.json` add `deploy:assemble` next to `sample:raster`, with the exact text in the design
     - _Requirements: 3.2, 3.3, 10.6_
 
-- [ ] 18. Write the artifact check script
-  - [ ] 18.1 Write the tests
+- [x] 18. Write the artifact check script
+  - [x] 18.1 Write the tests
     - File: `kit/deploy/test/check-artifact.script.test.ts`: in a temporary folder, write the clean fixture Artifact and run the exported `main` of `check-artifact.ts` on it: it returns 0. Remove `404.html` and check that it returns 1 and the output names `missing-file` and `404.html`. Check that the root `package.json` has the script `deploy:check` with the exact text in the design
     - _Requirements: 5.8_
 
-  - [ ] 18.2 Write the script
+  - [x] 18.2 Write the script
     - File: `kit/deploy/scripts/check-artifact.ts`, with the same `main(args, env)` shape as task 17.2. It reads the folder in its first argument into a file map, calls `checkArtifact`, prints each Artifact_Defect and exits 1 if there is one
     - In the root `package.json` add `deploy:check` with the exact text in the design
     - _Requirements: 5.8_
 
-- [ ] 19. Write the release check script
-  - [ ] 19.1 Write the tests
+- [x] 19. Write the release check script
+  - [x] 19.1 Write the tests
     - File: `kit/deploy/test/release-check.script.test.ts`: run the exported `main` of `release-check.ts` with a fake `deps`: it returns 0 for a good tree and 1 when an item fails, and it prints one line for each of the seven items. Check that the root `package.json` has the script `release:check` with the exact text in the design
     - _Requirements: 12.1_
 
-  - [ ] 19.2 Write the script
+  - [x] 19.2 Write the script
     - File: `kit/deploy/scripts/release-check.ts`, with the same `main(args, env)` shape. The real file reader uses `readFileSync`, and the real git runner calls `git` with `execFileSync` and an argument array, never a shell string. It prints each warning after its line
     - In the root `package.json` add `release:check` with the exact text in the design
     - _Requirements: 12.1, 12.5_
