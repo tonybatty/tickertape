@@ -24,7 +24,7 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 4 | Story library | 12 stories, rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
 | 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
 | 6 | Deploy workflow | Pages workflow, relative paths, one address setting | The stories app on a live link, Thursday morning |
-| 7 | First real print | Epson over USB, or a fix list | A real story on paper, Wednesday evening |
+| 7 | First real print | MUNBYN ITPP047 (80 mm, auto cutter) over USB, or a fix list | A real story on paper, Wednesday evening |
 | 8 | Daily Haunt app | Sun, dark hour and moon from date and place, one builder, length budget, story card | Today's paper and the Christmas Eve paper |
 | 9 | Site | One page: a receipt in two seconds, links | The top page of the site |
 | 10 | Judge pack | README, tidy `.kiro`, facts for the write-up, video | Release check, then the video |
@@ -68,7 +68,7 @@ Never cut: the screen printer, the stories app, the Haunt, the site, the README,
 
 ## Risks
 
-- Real USB may fail on Wednesday. The fake device proves the code, not the Epson. The screen printer still carries the demo.
+- Real USB may fail on Wednesday. The fake device proves the code, not the MUNBYN printer. Its USB maker ID may be its own or an Epson one, so USB is found by class first. Its print width is a stored setting, 576 or 512 dots, set after Tony reads the self-test page. The screen printer still carries the demo.
 - Few ghost stories may fit under 1,250 words. The count script says so before 12 are promised.
 - The Haunt is the biggest app. It has the most to cut if Thursday slips.
 
