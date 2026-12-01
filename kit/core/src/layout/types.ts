@@ -29,13 +29,15 @@ export interface PrinterProfile {
   font: Font;
   /** Largest dots per QR module. Defaults to 4. */
   qrModuleDots?: number;
+  /** True when the printer can make a partial cut in the middle of a receipt. Defaults to false. */
+  partialCut?: boolean;
 }
 
 export interface NormalizedProfile
   extends Required<
     Pick<
       PrinterProfile,
-      "paperWidth" | "dotsPerMm" | "cutterMm" | "bandLimit" | "printHeadWidth" | "font" | "qrModuleDots"
+      "paperWidth" | "dotsPerMm" | "cutterMm" | "bandLimit" | "printHeadWidth" | "font" | "qrModuleDots" | "partialCut"
     >
   > {
   /** Always present after normalization. */

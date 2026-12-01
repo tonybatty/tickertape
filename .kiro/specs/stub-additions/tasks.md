@@ -18,14 +18,14 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
 
 ## Tasks
 
-- [ ] 1. Add the `partialCut` flag to the printer profile
-  - [ ] 1.1 Write the tests
+- [x] 1. Add the `partialCut` flag to the printer profile
+  - [x] 1.1 Write the tests
     - File: `kit/core/test/layout/profile.partialcut.unit.test.ts`: `validateProfile` with `partialCut` absent gives `partialCut: false`; `true` and `false` are kept; `"yes"` and `1` fail with `field` `partialCut`; the existing profile property test inputs still pass
     - File: `kit/core/test/raster/profile.partialcut.unit.test.ts`: `validateDeviceProfile` with `cutter: "none"` and `printer.partialCut: true` fails with field `printer.partialCut` and a message that says what to do; `cutter: "partial"` with no flag normalises to `printer.partialCut` true; `cutter: "full"` with no flag gives false; `PROFILE_58MM` and `PROFILE_80MM` give false
     - File: `kit/core/test/stub-additions.source-scan.test.ts`: reads each new source file of this spec that exists (`kit/core/src/raster/cut-marks.ts`, `kit/web/src/stubs.ts`) and fails on `Math.random`, `Date.now`, `new Date`, `performance.now` or an import from `node:` or from a package not in `package.json`. It also makes two fixed checks of the content of named files, which give the same answer before and after the merge and read no branch history: `kit/core/src/raster/fonts/` (or the folder that holds the font files today) holds the same list of font files as the list written in the test, so a new font file fails it; and the `name` of every entry of `standardPartDefinitions` is in a fixed list of ten names written in the test, so a new part name fails it. The files that do not exist yet are not scanned, and task 13 runs the test again once all exist. **Validates: Requirement 8.4**
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.4_
 
-  - [ ] 1.2 Add the flag
+  - [x] 1.2 Add the flag
     - `kit/core/src/layout/types.ts`: `PrinterProfile.partialCut?: boolean`, and `partialCut` in the `Required<Pick<...>>` list of `NormalizedProfile`
     - `kit/core/src/layout/profile.ts`: the boolean check after `qrModuleDots`, the default false, and the field in the returned profile
     - `kit/core/src/raster/profile.ts`: the `cutter` of `none` check and the `cutter` of `partial` default, as in the design
