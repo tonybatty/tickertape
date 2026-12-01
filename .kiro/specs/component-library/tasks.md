@@ -163,14 +163,14 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/core/src/components/barChart.ts`: options `title` and `items`, Skin_Field `axis` (1), `fills`, `sample` of a title and five days, `textOf` as in the design; add its marks to both skins
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
 
-- [ ] 15. Join the pieces into the library
-  - [ ] 15.1 Write the tests
+- [x] 15. Join the pieces into the library
+  - [x] 15.1 Write the tests
     - File: `kit/core/test/components/library.unit.test.ts`: `COMPONENTS` holds the ten names in the order of Requirement 18.1; every definition has a non-empty `widerPaper.says` and a `sample` that passes `checkOptions`; `componentParts(everydaySkin)` and `componentParts(halloweenSkin)` give ten `CustomPartDefinition`s that `expand` accepts together in one document; `kit/core/src/index.ts` exports the names in Requirement 18.5
     - File: `kit/core/test/components/skins.unit.test.ts`: both skins are accepted against `COMPONENTS`; Halloween has `bold` true in every Role and `upper` true in `title` and `heading`; every Mark of Halloween differs from the same Mark of everyday; the cell counts of the two skins match field for field; a skin that changes one Mark of any piece by one cell is refused naming that piece. **Validates: Requirements 4.2, 4.4, 4.8**
     - File: `kit/core/test/components/source-scan.unit.test.ts`: no file under `kit/core/src/components/` mentions `Math.random`, `Date.now`, `new Date`, `document.`, `window.` or `node:`. **Validates: Requirement 20.3**
     - _Requirements: 4.2, 4.4, 4.8, 18.1, 18.2, 18.3, 18.4, 18.5, 20.3, 20.4_
 
-  - [ ] 15.2 Write the list and the exports
+  - [x] 15.2 Write the list and the exports
     - File: `kit/core/src/components/index.ts`: `COMPONENTS` in the order of Requirement 18.1, with the comment about the safe minimum, `componentParts`, `everydaySkin`, `halloweenSkin`; build `everydaySkin` and `halloweenSkin` from the data in `skins.ts` with `defineSkin` against `COMPONENTS`, and throw with every message on a refusal
     - In `kit/core/src/index.ts` export `componentParts`, `contextFor`, `defineSkin`, `everydaySkin`, `halloweenSkin` and the types `Skin`, `AcceptedSkin`, `ComponentDefinition` and `ComponentContext`, and change nothing else in the file
     - Add no dependency
