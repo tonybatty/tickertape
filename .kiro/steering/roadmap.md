@@ -63,6 +63,11 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - On a laptop the machine sits centred at a sensible width, with the Halloween look around it. It must not look like a phone screen lost on an empty page.
   - The hidden text copy for screen readers stays.
   - Stage 3 must support this. The screen printer gets a call that finishes the feed at once, and it skips the animation for reduced motion. Both are added to the browser-printing spec before it is built.
+- **Stage 6, Tony's answers (1 December).**
+  - Addresses: the site at `/tickertape/`, the Story dispenser at `/tickertape/stories/`, the Daily Haunt at `/tickertape/haunt/`. The Daily Haunt's folder stays `apps/brief`.
+  - Every address survives a refresh and a pasted link. GitHub Pages has no fallback for single-page apps, so no route exists only in the browser. Every address is a real file. A `404.html` page links back to the site.
+  - Both apps can be installed and work offline. They share one web address, so each app's offline cache and saved settings belong to its own path. Each service worker is scoped to its app's path. Browser storage is shared by the whole address, so every cache name and settings key starts with the app's name, and each app clears only its own. One app can never serve or wipe the other's files.
+  - The site links to both apps, and each app links back to the site.
 - **Stage 8.** The same date, settings and data always give the same paper. The paper has a budget in centimetres. The screen shows each part as full, shortened or left out. The card for a second story has a QR code only once the site address is set. The city list has about 100 cities, London first, with a "Use my location" button. There is no puzzle.
 - **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
 - **Stage 11.** Runs only if Thursday ends early. In this order: a skill that composes a receipt from the kit's parts, a skill that starts a third app by writing its spec, the `mcp-server` (two tools: check a document, return a preview picture), then the Power.
