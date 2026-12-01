@@ -28,37 +28,37 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Run the whole of `kit/core/test/` and check that every existing test still passes unchanged
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6_
 
-- [ ] 2. Build the shared base
-  - [ ] 2.1 Write the tests for options, helpers and skins
+- [x] 2. Build the shared base
+  - [x] 2.1 Write the tests for options, helpers and skins
     - File: `kit/core/test/components/options.unit.test.ts`: `checkOptions` accepts valid options and names the piece and the option for an unknown name, a wrong kind, a value over its limit, a missing required option, a `rows` count out of range and a bad field inside a row; `priority` is accepted when an integer from 0 to 100 and refused otherwise
     - File: `kit/core/test/components/text.unit.test.ts`: `run` applies bold and sets `a` to `z` to upper case and leaves `é`, digits and punctuation alone; `repeatTo` gives exactly the asked cells; `centreIndent` of 10 in 32 is 11 and of 40 in 32 is 0; `cells` counts code points
     - File: `kit/core/test/components/skin.property.test.ts`: replace one Mark of an accepted skin with a string of a different number of cells, remove a Mark, or use a character outside both faces, and assert `defineSkin` refuses with a Skin_Error naming the skin id, the piece and the field, and returns every error; a same-length printable replacement stays accepted. Use a small fake definition list so this task does not depend on the pieces. **Property 8: A skin that changes a column count is refused. Validates: Requirements 4.4, 4.5, 4.6, 4.7**
     - File: `kit/core/test/components/skin.unit.test.ts`: the message for a 3-cell `stub.perforation` holds the skin id, `stub`, `perforation`, `3` and `2`; a skin with no Mark for a field says so; the accepted skin type is not assignable from a plain `Skin` (a `// @ts-expect-error` line)
     - _Requirements: 2.5, 2.6, 3.2, 3.3, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-  - [ ] 2.2 Write the self-tests of the harness
+  - [x] 2.2 Write the self-tests of the harness
     - File: `kit/core/test/components/describeComponent.unit.test.ts`: with `componentFailures` and two or three fake definitions in `kit/core/test/components/fakes.ts`. A good fake (one `textLine` of its text) returns no failures at any width in both skins. Each broken fake must return a failure that names the matching check, the skin and the width: one whose `build` throws on a valid option (never fails); one that sets an indent so a line lies past the edge (inside the paper); one that drops the last word (no words lost); one that mutates its options (input unchanged); one that adds a row only on wide paper (never taller); one declared `keeps-size` that is wider on wider paper; one whose `widerPaper.says` is empty; one that draws a `bar` over 20 mm long (no black slab); and one whose Marks differ in height between skins
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8**
     - _Requirements: 7.1 to 7.9_
 
-  - [ ] 2.3 Write the types, sizes, options and helpers
+  - [x] 2.3 Write the types, sizes, options and helpers
     - Extend `kit/core/src/components/types.ts` with `Role`, `RoleStyle`, `Skin`, `AcceptedSkin`, `SkinError`, `ComponentOption`, `SkinField`, `WiderPaper` and `ComponentDefinition`, as in the design
     - Create `kit/core/src/components/sizes.ts` (`BAND_MM`, `STUB_DOTS`, `SHORT_ORNAMENT_DOTS`, `bandColumns`, `stubColumns`, `shortColumns`), `options.ts` (`checkOptions`), `text.ts` (`run`, `mark`, `repeatTo`, `centreIndent`, `cells`, `line`) and `define.ts` (`toCustomPart`), as in the design. Messages say what happened, then what to do, and name the piece and the option
     - Use no randomness and no clock
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ] 2.4 Write the skins and `defineSkin`
+  - [x] 2.4 Write the skins and `defineSkin`
     - Create `kit/core/src/components/skin.ts` with `defineSkin`, and `kit/core/src/components/skins.ts` with `everydaySkinData` and `halloweenSkinData` as plain data holding the role styles, using the starting values in the design. Each piece task adds that piece's marks. `index.ts` (task 15) turns the data into the accepted skins
     - Code must not test a skin's `id`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8_
 
-  - [ ] 2.5 Write the generated suite
+  - [x] 2.5 Write the generated suite
     - Create `kit/core/test/components/arbitraries.ts` (`optionsArbitrary(definition)`), and `kit/core/test/components/describeComponent.ts` with `TEST_WIDTHS`, `profileFor`, `readingText`, `componentFailures` and `describeComponent`, as in the design. Each check in the design's table is one property of at least 100 cases. Put the ink-band scan in the same folder as a helper with its own unit test: a solid 160 by 8 block is found, a 156 by 24 block is not, and a row of `#` characters is not
     - Property tags: **Properties 1 to 6, 9, 11 to 15**, each on its own check, with the requirement numbers of the design
     - Make the self-tests of task 2.2 pass
     - _Requirements: 3.3, 5.1, 5.2, 5.4, 6.3, 6.4, 7.1 to 7.9, 20.1, 20.2_
 
-- [ ] 3. Checkpoint - Ensure all tests pass
+- [x] 3. Checkpoint - Ensure all tests pass
   - Check that `kit/core/src/components/` holds `types.ts`, `sizes.ts`, `context.ts`, `options.ts`, `text.ts`, `define.ts`, `skin.ts` and `skins.ts`, and that `kit/core/test/components/describeComponent.ts` exports `describeComponent` and `componentFailures`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
