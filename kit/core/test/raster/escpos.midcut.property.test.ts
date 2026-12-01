@@ -6,7 +6,6 @@ import { escposDriver } from "../../src/raster/escpos.js";
 import { render } from "../../src/raster/render.js";
 import type { CutterMode } from "../../src/raster/profile.js";
 import type { ReceiptDocument } from "../../src/types.js";
-import { CURRENT_VERSION } from "../../src/version.js";
 import { parseEscpos } from "./escpos-parse.js";
 import { device, styledDocumentArbitrary } from "./midcut.helpers.js";
 

@@ -170,8 +170,8 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 5.8, 7.4_
 
-- [ ] 12. Write the stage record
-  - [ ] 12.1 Add the record
+- [x] 12. Write the stage record
+  - [x] 12.1 Add the record
     - File: `records/<date>-stub-additions.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each property test caught, what surprised us. State only what was measured
     - Done only when the full test command, `pnpm test`, passes with the record in place
     - _Requirement: 9.4_
