@@ -66,7 +66,7 @@ Run `pnpm test` from the repo root for every checkpoint.
 - [x] 5. Build the names and the clearing
   - [x] 5.1 Write the tests
     - File: `kit/deploy/test/names.property.test.ts`: **Property 8: Ownership never overlaps. Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5**, and **Property 9 (part 1): Each app clears only its own. Validates: Requirements 9.6**, using `FakeCacheStorage` and `FakeStorage`
-    - File: `kit/deploy/test/names.unit.test.ts`: `cacheName("stories", "shell", "3f9a2c1")` is `stories-shell-3f9a2c1`; `settingsKey("paper", "todos")` is `paper.todos`; `validateAppNames(["stories", "paper"])` is ok; `["story", "stories"]` fails (prefix); `["Stories"]` and `["my-app"]` fail; a cache called `stories` (no dash) and one called `storiesx-a` are not owned by `stories`
+    - File: `kit/deploy/test/names.unit.test.ts`: `cacheName("stories", "shell", "3f9a2c1")` is `stories-shell-3f9a2c1`; `settingsKey("paper", "todos")` is `paper.todos`; `validateAppNames(["stories", "paper"])` is ok; `["stor", "stories"]` fails (prefix); `["Stories"]` and `["my-app"]` fail; a cache called `stories` (no dash) and one called `storiesx-a` are not owned by `stories`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
   - [x] 5.2 Write the code

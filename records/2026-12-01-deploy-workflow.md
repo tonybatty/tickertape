@@ -65,7 +65,7 @@ All 23 properties in the design have a property test, tagged `// Feature: deploy
 
 ## Issues and decisions
 
-1. **Example pair in the spec.** Task 5.1 says `["story", "stories"]` fails the prefix rule. It does not: `story` is not a prefix of `stories`. The test uses `["stor", "stories"]` for the failing case, and says that `["story", "stories"]` is fine, because a cache name ends the app name with a dash. The requirements and design were not changed.
+1. **Example pair in the spec.** Task 5.1 says `["story", "stories"]` fails the prefix rule. It does not: `story` is not a prefix of `stories`. The test uses `["stor", "stories"]` for the failing case, and says that `["story", "stories"]` is fine, because a cache name ends the app name with a dash. The requirements and design were not changed. After review, the orchestrator corrected the example in `tasks.md` task 5.1 to `["stor", "stories"]`, so the spec and the build agree.
 2. **`@types/node`.** Added as a dev dependency of `kit/deploy`, as task 1 says, at the same version as `kit/core`.
 3. **A page's own link.** `checkArtifact` allows any page to link to the site root, and reports any other address outside the page's own base as `outside-base`. A relative address in `404.html` is reported as `bad-404`, and in any other page as `outside-base`.
 4. **History size.** The release check reads the whole of `git log --all -p` and gives a warning above 50 MB. The test builds a 55 MB fake history, with a secret planted at the very end, and finds it.
