@@ -16,7 +16,12 @@ export interface Transport {
   close(): Promise<void>;
 }
 
-export type WebErrorCode = "invalid-chunk-bytes" | "empty-bytes" | "invalid-profile";
+export type WebErrorCode =
+  | "invalid-chunk-bytes"
+  | "empty-bytes"
+  | "invalid-profile"
+  | "invalid-print-width"
+  | "invalid-app-name";
 
 /** Same shape as the core's RasterError. It does not import the core's internal `fail`. */
 export interface WebError {

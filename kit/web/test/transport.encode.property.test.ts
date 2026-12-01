@@ -1,16 +1,10 @@
 import fc from "fast-check";
-import { escposDriver, PROFILE_58MM, PROFILE_80MM, type Bitmap, type DeviceProfile } from "@tickertape/core";
+import { escposDriver, type Bitmap } from "@tickertape/core";
 import { describe, expect, test } from "vitest";
-import { toEscposProfile } from "../src/index.js";
+import { GENERIC_58MM, MUNBYN_ITPP047, toEscposProfile, withPrintWidth } from "../src/index.js";
 
 // Feature: browser-printing, Property 4: Printing always uses ESC/POS
 // Validates: Requirement 2.6
-
-// Stand-ins for the two Web_Device_Profiles, which task 3.2 adds. Task 3.2 swaps them for the real ones.
-const sizedProfile = (base: DeviceProfile, width: number): DeviceProfile => ({
-  ...base,
-  printer: { ...base.printer, paperWidth: width, printHeadWidth: width },
-});
 
 const bitmapOf = (width: number) =>
   fc.integer({ min: 1, max: 40 }).chain((height) =>
@@ -20,10 +14,13 @@ const bitmapOf = (width: number) =>
   );
 
 describe("Property 4: Printing always uses ESC/POS", () => {
-  for (const base of [PROFILE_80MM, PROFILE_58MM]) {
+  for (const base of [MUNBYN_ITPP047, GENERIC_58MM]) {
     for (const width of [384, 512, 576]) {
       test(`${base.name} at ${width} dots gives escpos-raster and bytes that start with ESC @`, () => {
-        const converted = toEscposProfile(sizedProfile(base, width));
+        const sized = withPrintWidth(base, width);
+        expect(sized.ok).toBe(true);
+        if (!sized.ok) return;
+        const converted = toEscposProfile(sized.profile);
         expect(converted.ok).toBe(true);
         if (!converted.ok) return;
         expect(converted.profile.driver).toBe("escpos-raster");

@@ -45,22 +45,22 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Export them from `kit/web/src/index.ts`
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
 
-- [ ] 3. Add the device profiles, the saved settings and the browser check
-  - [ ] 3.1 Write the profile, settings and support tests
+- [x] 3. Add the device profiles, the saved settings and the browser check
+  - [x] 3.1 Write the profile, settings and support tests
     - File: `kit/web/test/profile.property.test.ts`: for both Web_Device_Profiles and widths 384, 512 and 576, `withPrintWidth` succeeds, sets `paperWidth` and `printHeadWidth` to the width, and `validateDeviceProfile` accepts the result with its `web` block removed; any other width fails naming `printWidth`; `munbyn-itpp047` has `escpos-raster`, `usb`, a `full` cutter, `paperMm` 80, width 576, `chunkBytes` 4096 and `feedDotsPerSecond` 2400. **Property 23: Every profile validates at every width. Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5**
     - File: `kit/web/test/settings.property.test.ts`: random valid app names and profiles round-trip through an in-memory `StorageLike`; two names never share a key; names that are empty or hold other characters are refused; stored text that is not JSON, has wrong types or a width of 500 gives the fallback; a storage whose `setItem` throws does not throw out of `saveSettings`. **Property 22: Settings stay under their own name. Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9**
     - File: `kit/web/test/support.property.test.ts`: random `env` objects; `canPrint` is true only with `usb` present and `isSecureContext` true; never throws. **Property 24: Only a browser that can print is offered a printer. Validates: Requirement 14.1.** The `controlsVisible` part is tested in task 13
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1, 20.1_
 
-  - [ ] 3.2 Implement the device profiles
+  - [x] 3.2 Implement the device profiles
     - `kit/web/src/profile.ts`: `WebSettings`, `WebDeviceProfile`, `MUNBYN_ITPP047`, `GENERIC_58MM`, `withPrintWidth`. A comment on `chunkBytes` says it is an estimate until the first real print. A comment on `feedDotsPerSecond` (2400 for both profiles) says it is a screen feed speed chosen for a quick feed, not a printer speed, and points to Requirement 20
     - _Requirements: 4.1, 4.2, 4.4, 4.5_
 
-  - [ ] 3.3 Implement the saved settings
+  - [x] 3.3 Implement the saved settings
     - `kit/web/src/settings.ts`: `StorageLike`, `SavedSettings`, `storageKey`, `loadSettings`, `saveSettings`
     - _Requirements: 4.3, 4.6, 4.7, 4.8, 4.9_
 
-  - [ ] 3.4 Implement the browser check
+  - [x] 3.4 Implement the browser check
     - `kit/web/src/support.ts`: `detectSupport`
     - _Requirements: 14.1_
 
