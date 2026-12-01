@@ -40,8 +40,8 @@ Each property test is named after its design property, for example `test("Proper
     - `registry.ts`: `PartRegistry` and `buildRegistry`. The implicit `priority`/`variants` options are merged here and nowhere else.
     - _Requirements: 2.1, 2.6, 7.1, 7.2, 17.1_
 
-- [ ] 3. Zod schema builder driven by the registry
-  - [ ] 3.1 Write unit tests for the generated schemas in `kit/core/test/schema.test.ts`
+- [x] 3. Zod schema builder driven by the registry
+  - [x] 3.1 Write unit tests for the generated schemas in `kit/core/test/schema.test.ts`
     - Build schemas from a test-local registry that has one Part per OptionKind, including a container Part with `children`
     - Strict objects: an undeclared option is rejected, a missing required option is rejected, and an option set to `null` or `undefined` is rejected
     - An absent optional option stays absent in the parsed output, and declared defaults are not written into it
@@ -52,14 +52,14 @@ Each property test is named after its design property, for example `test("Proper
     - The root schema requires `version` and an ordered `parts` list
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 3.2, 3.3, 3.4, 4.1, 4.2, 4.5, 5.1, 5.2, 5.3, 7.3, 7.4, 7.5, 10.2, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
 
-  - [ ] 3.2 Implement `kit/core/src/schema/options.ts`
+  - [x] 3.2 Implement `kit/core/src/schema/options.ts`
     - One Zod builder per `OptionKind` (string, number, boolean, enum, styledText, imageData, children, listItems, tableColumns, tableRows), threading Limits values into each builder
     - The switch on `OptionKind` ends in an exhaustive `never` check
     - Attach each option's `description` and `default` with `.describe()` / `.meta({ default })`, without applying the default to parsed values
     - Optional options use `.optional()` and never `.nullable()`
     - _Requirements: 2.1, 2.2, 2.7, 4.1, 4.2, 4.5, 5.1, 5.2, 15.1, 15.3, 15.4, 15.5_
 
-  - [ ] 3.3 Implement `kit/core/src/schema/parts.ts` and `kit/core/src/version.ts`
+  - [x] 3.3 Implement `kit/core/src/schema/parts.ts` and `kit/core/src/version.ts`
     - `version.ts`: the current version identifier and the list of supported versions
     - `buildSchemas(registry, limits)`: a `z.strictObject` per Part with the implicit `priority`/`variants`, a general Part union that excludes `listItem`, a listItem-only schema used by the `listItems` kind, recursion through `z.lazy()`, and the root `ReceiptDocument` schema
     - Cache the result per registry and Limits combination
