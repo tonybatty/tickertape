@@ -225,14 +225,14 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Short, British English, numbered steps: print the printer's self-test page; read the print width from it as 576 or 512 dots; set it with the Paper picker (or the saved setting `tickertape:<appName>:device`); print the demo receipt. If the print is garbage: first the width, then the driver (is it ESC/POS raster, not PNG), then the drawer bytes. The cheapest fallback is Save print file, which gives the exact bytes to try another way. A last line says the fake-device tests prove the code and not the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
-- [ ] 16. Build the demo page
-  - [ ] 16.1 Write the demo test
+- [x] 16. Build the demo page
+  - [x] 16.1 Write the demo test
     - File: `kit/web/test/demo.build.test.ts`: run `pnpm --filter @tickertape/web demo:build` into a temporary folder (outside the repo, removed afterwards); `index.html` exists, no `src` or `href` in it begins with `http`, `https` or `//`, and no built file contains `fetch(` to another site; the demo source uses `Print receipt` and `Connect a printer` from the text table and the app name `tickertape-demo`; `DevRuler` is enabled only under `import.meta.env.DEV`; the demo source passes `reducedMotion: browserReducedMotion` (from `@tickertape/web/dom`) to `usePrinting` and handles the `skip` event of the `ScreenPrinter` Control by calling `finishFeed`
     - File: `kit/web/test/demo.flow.unit.test.ts`: `kit/web/demo/demo.ts` exports `sampleDocument` and `startDemo(deps)`, where `deps` holds the Surface, the Clock and the `env`. With a Memory_Surface, the fake Clock and an `env` that can print, one call to `print()` leaves a Slip with rows on the Screen_Printer, and `controlsVisible` hides `PrinterConnect` before it and shows it after. With an `env` that cannot print, `PrinterConnect` stays hidden after the Slip. **Validates: Requirements 19.2, 19.3**
     - File: `kit/web/test/readme.unit.test.ts`: `kit/web/README.md` lists the ten Controls in the order of Requirement 16.1 and says the first six are the safe minimum. **Validates: Requirement 16.2**
     - _Requirements: 16.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
-  - [ ] 16.2 Write the demo
+  - [x] 16.2 Write the demo
     - `kit/web/demo/index.html`, `kit/web/demo/demo.ts` (`sampleDocument` and `startDemo`, with no DOM access of its own) and `kit/web/demo/main.ts` (the browser glue that calls `startDemo`), with `kit/web/demo/vite.config.ts` using a relative `base` of `./`. The sample receipt is `sampleDocument`, a small document built in `demo.ts` from the layout parts (a title, a few lines, a bar and a cut). The page uses `usePrinting` and the ten Controls. One click on Print receipt feeds the receipt out on screen, a tap on the paper finishes the feed, the device's reduced-motion setting skips it, and then Connect a printer appears, in a browser that can print. Add `demo:dev` and `demo:build` to `kit/web/package.json` if task 1 did not
     - Run `pnpm --filter @tickertape/web demo:build` and look at the sizes it prints
     - _Requirements: 6.10, 14.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
