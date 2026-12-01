@@ -176,7 +176,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes with the record in place
     - _Requirement: 9.4_
 
-- [ ] 13. Final checkpoint - Ensure all tests pass
+- [x] 13. Final checkpoint - Ensure all tests pass
   - Check that these exist: `kit/core/src/raster/cut-marks.ts`, `kit/core/scripts/todo-document.ts`, `kit/core/test/components/golden/todo-58mm.png` and `todo-80mm.png`, `kit/web/src/stubs.ts`, and `records/` holds the record
   - Run `pnpm test` (this runs the source scan of task 1.1 over every new file), then `pnpm gallery:todo`, and check that `git status --short` does not list `kit/core/out/`
   - Check `git diff --stat master` for any existing file not named in `design.md`, "Files that change". If there is one, stop and say which

@@ -10,14 +10,16 @@ import { parseEscpos } from "../raster/escpos-parse.js";
 import { GALLERY_GOLDEN_DIR } from "./gallery.golden.test.js";
 
 describe("to-do goldens (Requirements 7.1 to 7.3)", () => {
-  it("holds three stubs, each followed by a tear cut", () => {
+  it("holds three stubs, each with a tear cut above and below, and four tear cuts in all", () => {
     const parts = todoDocument().parts as { name: string; style?: string; big?: boolean }[];
     const stubs = parts.flatMap((part, index) => (part.name === "stub" ? [index] : []));
     expect(stubs).toHaveLength(3);
     for (const index of stubs) {
       expect(parts[index]!.big).toBe(true);
+      expect(parts[index - 1]).toEqual({ name: "cut", style: "tear" });
       expect(parts[index + 1]).toEqual({ name: "cut", style: "tear" });
     }
+    expect(parts.filter((part) => part.name === "cut")).toHaveLength(4);
   });
 
   for (const [name, device] of [["todo-58mm", PROFILE_58MM], ["todo-80mm", PROFILE_80MM]] as const) {

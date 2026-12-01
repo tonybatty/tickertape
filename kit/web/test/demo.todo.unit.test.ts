@@ -29,7 +29,7 @@ describe("the to-do button of the demo (Requirement 7.4)", () => {
     expect(state.kind).toBe("done");
     expect(demo.active()).toBe(demo.todo);
     expect(demo.todo.plainText.value).toContain("Milk");
-    expect(demo.todo.stubs.tearPoints()).toHaveLength(3);
+    expect(demo.todo.stubs.tearPoints()).toHaveLength(4);
     const before = surface.joined().height;
     expect(demo.todo.stubs.tearOffAt(0)).toBe(true);
     expect(surface.joined().height).toBeLessThan(before);

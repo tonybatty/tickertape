@@ -1,5 +1,5 @@
 // The to-do gallery shared by `pnpm gallery:todo`, the golden image test and the kit/web demo
-// (stub-additions, Requirement 7). Three big stubs of different lengths, each followed by a tear line.
+// (stub-additions, Requirement 7). Three big stubs of different lengths, each with a tear line above and below.
 import { componentParts, everydaySkin } from "../src/components/index.js";
 import { contextFor } from "../src/components/context.js";
 import type { AcceptedSkin } from "../src/components/types.js";
@@ -18,6 +18,8 @@ export const TODOS: readonly string[] = ["Phone the dentist", "Post Anna's parce
 /** A note line, then a big stub and a tear line for each to-do, first to-do at the bottom. */
 export function todoDocument(): { version: string; parts: unknown[] } {
   const parts: unknown[] = [{ name: "textLine", text: [{ text: "Today's to-dos. Tear one off when it's done.", bold: false }] }];
+  // A tear line above the first stub too, so every stub sits between two tear lines and can be torn off alone.
+  parts.push({ name: "cut", style: "tear" });
   for (const title of [...TODOS].reverse()) {
     parts.push({ name: "stub", title, big: true }, { name: "cut", style: "tear" });
   }

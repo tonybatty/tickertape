@@ -6,14 +6,14 @@ Spec: `.kiro/specs/stub-additions/` (requirements and design untouched)
 
 ## Result
 
-Tasks 1 to 12 and all their sub-tasks are ticked. Task 13, the final checkpoint, is not ticked. Every check in it passes except one: `git diff --stat` lists five existing files that design.md, "Files that change", does not name. The task says to stop and say which, so they are listed under "Files outside the design's list" below. The full test command, `pnpm test` (typecheck, then vitest), passed before every commit and passes at the end.
+All 13 tasks and their sub-tasks are ticked. Task 13 passed: `pnpm test` (typecheck, then vitest), `pnpm gallery:todo`, `git status --short` shows no `kit/core/out/`, and `git diff --stat master` lists only files named in design.md, "Files that change" (five were added to that list after review).
 
 | | Test files | Tests |
 | --- | --- | --- |
 | Before this run (master at `54a855e`) | 236 | 1989 |
-| After this run | 267 | 2082 |
+| After this run | 306 | 2223 |
 
-`pnpm gallery` writes the four component gallery PNGs, unchanged. `pnpm gallery:todo` writes `kit/core/out/gallery/todo-58mm.png` (384 x 448 dots) and `todo-80mm.png` (576 x 424 dots). The folder is ignored by git. The two to-do goldens were checked by eye: the text is large, every word is whole, the long title wraps inside the stub, and the dashes sit between stubs.
+`pnpm gallery` writes the four component gallery PNGs, unchanged. `pnpm gallery:todo` writes `kit/core/out/gallery/todo-58mm.png` (384 x 456 dots) and `todo-80mm.png` (576 x 432 dots). The folder is ignored by git. The two to-do goldens were checked by eye: the text is large, every word is whole, the long title wraps inside the stub, and a dashed line sits above the first stub and between the stubs.
 
 ## What was built
 
@@ -38,6 +38,7 @@ Tasks 1 to 12 and all their sub-tasks are ticked. Task 13, the final checkpoint,
 | 10 Screen printer tears one stub | `9a42ef7` | 264 | 2076 |
 | 11 Control and demo | `a068db1` | 267 | 2082 |
 | 12 This record | see `git log` | 267 | 2082 |
+| Merge of master, review fixes, 13 | see `git log` | 306 | 2223 |
 
 Each of the 13 properties in the design has a test tagged `// Feature: stub-additions, Property N`, at 100 runs or more.
 
@@ -49,13 +50,13 @@ Each of the 13 properties in the design has a test tagged `// Feature: stub-addi
 
 ## Files outside the design's list
 
-These existing files changed, and design.md, "Files that change", does not name them:
+These existing files changed, and the design's "Files that change" list did not name them. It does now (added after review):
 
-1. `kit/core/test/support/arbitraries.ts` (test support). Property 11 of receipt-document requires the shared generator to produce every option of every part. Random `size` and `style` broke older properties, such as "each text item is one line tall". The generator now produces these two options only at their default (`1` and `"full"`), which changes no Page. Their other values have their own tests.
+1. `kit/core/test/support/arbitraries.ts` (test support). The only change is in `partAt`: for `textLine.size` and `cut.style` it generates `fc.constant(option.default)` (`1` and `"full"`) and skips the normal option handling. Why: Property 11 of receipt-document requires the shared generator to produce every option of every part, so random `size` and `style` would reach the older properties, such as "each text item is one line tall", which describe documents without them. At their defaults these options change no Page, so no existing generated value changed. Their other values have their own tests.
 2. `kit/web/src/dom/canvas-surface.ts`. `Surface` has a new required `trim`, so the canvas Surface needed one, or the build fails.
 3. `kit/web/src/vue/use-printing.ts`. It is the only caller of `runJob` that holds the Screen_Printer, so it calls `setCutMarks` from `onReady`. It also gives `stubs` (`tearPoints`, `tearOffAt`) to the Control, and takes a document or a function of the profile, so the demo expands the to-do stubs for the paper in use.
 4. `kit/web/src/vue/index.ts`. It exports the types `StubPrinter` and `PaperFacts` of the Control.
-5. `kit/web/demo/demo.ts`. It holds the demo's flow, so the second Printing and `addTodoButton` live there. `main.ts` calls them.
+5. `kit/web/demo/demo.ts`. It holds the demo's flow, so the second Printing and `addTodoButton` live there. The design names `kit/web/demo/main.ts`, which only calls them.
 
 ## Other decisions
 
@@ -67,10 +68,10 @@ These existing files changed, and design.md, "Files that change", does not name 
 
 ## What Tony should know
 
-- **The first stub cannot be torn off alone.** The to-do document is a note line, then each stub followed by a tear, as the spec says. A Stub_Section is the rows below a mark, so the stub above the first tear line goes only with the whole slip, and the section below the last tear line is the blank feed. A tear line before each stub, not after, would make every stub tearable. That is a change to the design, so it was not made.
+- **Every stub tears off alone.** The to-do document now has a tear line above the first stub as well as below each one (fixed after review). A test tears at the first tear line on the screen printer and checks the section is the first stub, "Milk". Both to-do goldens were regenerated once with `UPDATE_GOLDEN=1` for this and checked by eye.
 - **`GS V 66 0` is still a guess** until a real print. `MUNBYN_ITPP047` keeps `partialCut` false, so nothing can be cut through as shipped.
 - **Mixed bold in a size-2 line** shows gaps between the runs in `plainText`, because each item is written from its own first cell, as the design says. No characters are lost. The stub's lines are a single run, so it does not happen there.
 
 ## Not done
 
-Task 13 is not ticked. See "Files outside the design's list" above.
+Nothing.
