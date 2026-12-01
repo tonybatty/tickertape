@@ -49,6 +49,14 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - Tony marks a story with one of two commands. `pnpm stories:review <id>` records Tony's name, the date and a hash of the exact text. If the text changes later, the review lapses and the story goes back to "awaiting review". `pnpm stories:reject <id>` asks for a one-line reason and keeps it. The story is marked rejected, never deleted, so the record shows what was left out and why. The next reserve moves up.
   - `pnpm stories:status` lists every story as reviewed, awaiting review, rejected or reserve, with the shelf counts.
   - The review records are committed with the project.
+- **Stage 4, more ghost stories (Tony, 1 December, night).** The research found one ghost story in the named editions. That is too few for a ghost story machine, so these editions are added, for ghost and spooky stories only:
+  - Ambrose Bierce, "Present at a Hanging and Other Ghost Stories" and "Can Such Things Be?".
+  - Lafcadio Hearn, "Kwaidan".
+  - Saki, "The Open Window".
+  - All were written in English, so there is no translator. Each author and edition is checked against the public domain rule above, from a source. Anything that fails is left out. They are screened the same way as the others.
+  - They are counted the same way and added to the candidates. Goal: at least three ghost stories on every shelf, with reserves. If the one-minute shelf still has none, Tony is told, with the shortest ones found.
+  - No poems for now.
+  - Order: the story library build finishes as specced. These stories are then added as a small follow-up, before the dispenser is built.
 - **Stage 5 and 6.** Every address works under `/tickertape/`. Settings are saved under each app's own name. The build version shows in each app. The web address lives in one setting. Tony makes the repository public and turns Pages on, after the release check. The workflow never publishes by itself.
 - **Stage 5, Tony's answers (1 December).**
   - The ghost switch is on by default. On means ghost stories only. The app saves the choice.
