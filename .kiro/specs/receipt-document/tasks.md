@@ -213,12 +213,12 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `qrCodeDefinition` with required non-empty `data`, limited by UTF-8 byte length, and `indentOption`
     - _Requirements: 2.1, 18.1, 18.2, 18.3, 18.4, 17.1_
 
-- [ ] 15. cut Part
-  - [ ] 15.1 Write unit tests in `kit/core/test/parts/cut.test.ts`
+- [x] 15. cut Part
+  - [x] 15.1 Write unit tests in `kit/core/test/parts/cut.test.ts`
     - `{ name: "cut" }` is accepted
     - `priority`, `variants`, `indent` or any other key gives an error at that option's path
     - _Requirements: 17.3, 19.1, 19.2_
-  - [ ] 15.2 Implement `kit/core/src/parts/cut.ts`
+  - [x] 15.2 Implement `kit/core/src/parts/cut.ts`
     - Declare `cutDefinition` with no options and `allowsPriorityAndVariants: false`
     - _Requirements: 2.1, 19.1_
 
