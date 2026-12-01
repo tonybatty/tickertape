@@ -2,6 +2,7 @@ import type { BarPart, GroupPart, ListItemPart, Part, TextLinePart } from "../ty
 import { layoutBarRun } from "./bar.js";
 import { layoutCut } from "./cut.js";
 import { layoutList } from "./list.js";
+import { layoutTable } from "./table.js";
 import { metrics as makeMetrics } from "./metrics.js";
 import { applyIndent, emptyRow, lineToRow } from "./rows.js";
 import { shapeText } from "./text.js";
@@ -53,7 +54,7 @@ const layoutCutPart: PartLayouter = (_part, _metrics, ctx) => ({
   spans: [],
 });
 
-// The listItem (drawn by layoutList), table, image and qrCode layouters arrive in tasks 7 and 8
+// The listItem (drawn by layoutList), image and qrCode layouters arrive in task 8
 // of the receipt-layout spec. Until then each draws one empty line, so the
 // dispatch map is complete and every Part still has a Row.
 const pendingLayouter: PartLayouter = layoutBlankLine;
@@ -67,7 +68,7 @@ export const PART_LAYOUTERS: Record<Part["name"] | "listItem", PartLayouter> = {
   group: layoutGroup,
   list: layoutList,
   listItem: pendingLayouter,
-  table: pendingLayouter,
+  table: layoutTable,
   qrCode: pendingLayouter,
   cut: layoutCutPart,
 };

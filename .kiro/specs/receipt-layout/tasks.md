@@ -164,41 +164,41 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - When fewer than one cell remains for item text, force one cell and emit a `truncated` Layout_Note
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10_
 
-- [ ] 7. Implement tables
-  - [ ] 7.1 Write property test for table Row width
+- [x] 7. Implement tables
+  - [x] 7.1 Write property test for table Row width
     - File: `kit/core/test/layout/table.width.property.test.ts`
     - **Property 9: Table rows always fill the available width**
     - **Validates: Requirements 4.1, 15.8**
 
-  - [ ] 7.2 Write property test for column dropping
+  - [x] 7.2 Write property test for column dropping
     - File: `kit/core/test/layout/table.drop.property.test.ts`
     - **Property 10: Column dropping follows Priority order and preserves remaining order**
     - **Validates: Requirements 4.2, 4.3, 4.4, 4.5, 4.7**
 
-  - [ ] 7.3 Write property test for Numeric_Value preservation
+  - [x] 7.3 Write property test for Numeric_Value preservation
     - File: `kit/core/test/layout/table.numeric.property.test.ts`
     - Check that a Numeric_Value that fits is unchanged and unsplit, that columns widen and drop before any number is cut, and that a lone column cuts with the Overflow_Cut and an `overflow` note
     - **Property 12: Numeric values are never split, and never shortened without a mark**
     - **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 7.6, 15.11**
 
-  - [ ] 7.4 Write property test for extra and missing cells
+  - [x] 7.4 Write property test for extra and missing cells
     - File: `kit/core/test/layout/table.cells.property.test.ts`
     - **Property 22: Extra and missing table cells are handled without data loss elsewhere**
     - **Validates: Requirements 9.1, 9.2, 9.3**
 
-  - [ ] 7.5 Write unit tests for table boundaries
+  - [x] 7.5 Write unit tests for table boundaries
     - File: `kit/core/test/layout/table.unit.test.ts`
     - Cover a single remaining column whose minimum still exceeds Columns, a numeric overflow cut, columns with no `priority` or `minWidth` (defaults 50 and 1), a table with header and footer rows, and a simple golden table
     - _Requirements: 4.6, 5.7_
 
-  - [ ] 7.6 Implement column width resolution in `kit/core/src/layout/table-columns.ts`
+  - [x] 7.6 Implement column width resolution in `kit/core/src/layout/table-columns.ts`
     - Start from `minWidth` in cells (default 1); drop lowest-`priority` (default 50) columns, higher index first on ties, with a `column-dropped` Layout_Note each, until minimums fit or one column remains, keeping the original order
     - Distribute leftover width so numeric columns get the width their values need, taking from non-numeric columns first; drop non-numeric columns by ascending Priority if a number still does not fit
     - Flag a lone numeric column that still overflows for the Overflow_Cut, and a lone non-numeric column whose minimum exceeds Columns for truncation
     - Make the final widths sum to the Table's Columns, with any remainder going to the last column
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 5.5, 5.6, 5.7_
 
-  - [ ] 7.7 Implement the Table_Layouter in `kit/core/src/layout/table.ts`
+  - [x] 7.7 Implement the Table_Layouter in `kit/core/src/layout/table.ts`
     - Lay out `headerRows`, `rows` and `footerRows` against the resolved column set, dropping cells of dropped columns in every Row
     - Shape each cell with `shapeText`, using the Numeric_Value test per cell and the truncation path where a column must not wrap
     - Drop cells beyond the column count with one `extra-cells` Layout_Note per Row naming the Row's Path and the count; pad short Rows with blank cells and no note
