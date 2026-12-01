@@ -25,7 +25,7 @@ function check(input: unknown): void {
   }
 }
 
-test("errors for arbitrary values have a message and a resolvable path", () => {
+test("Property 4: Every error has a resolvable path and a message (arbitrary values)", () => {
   fc.assert(fc.property(fc.anything(), check), { numRuns: 300 });
   fc.assert(
     fc.property(fc.record({ version: fc.anything(), parts: fc.anything() }), check),
@@ -33,7 +33,7 @@ test("errors for arbitrary values have a message and a resolvable path", () => {
   );
 });
 
-test("errors for mutated generator documents have a message and a resolvable path", () => {
+test("Property 4: Every error has a resolvable path and a message (mutated documents)", () => {
   fc.assert(
     fc.property(
       receiptDocumentArbitrary(standardRegistry),

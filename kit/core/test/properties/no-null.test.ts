@@ -13,7 +13,7 @@ function hasNullish(value: unknown): boolean {
   return Object.values(value).some(hasNullish);
 }
 
-test("a validated document holds no null or undefined at any depth", () => {
+test("Property 6: Valid documents contain no null or undefined", () => {
   fc.assert(
     fc.property(receiptDocumentArbitrary(standardRegistry), (d) => {
       const result = validate(d, standardRegistry);
@@ -24,7 +24,7 @@ test("a validated document holds no null or undefined at any depth", () => {
   );
 });
 
-test("optional options passed as undefined are dropped, not kept", () => {
+test("Property 6: Valid documents contain no null or undefined (undefined option input)", () => {
   const input = { version: "1", parts: [{ name: "textLine", text: [{ text: "a", bold: false }], indent: undefined }] };
   const result = validate(input, standardRegistry);
   if (result.ok) expect(hasNullish(result.document)).toBe(false);

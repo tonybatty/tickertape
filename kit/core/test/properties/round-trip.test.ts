@@ -7,7 +7,7 @@ import { receiptDocumentArbitrary } from "../support/arbitraries.js";
 // Feature: receipt-document, Property 1: Serialization round-trip
 // Validates: Requirements 1.2, 13.1
 
-test("a JSON round trip of a valid document validates to the same document", () => {
+test("Property 1: Serialization round-trip", () => {
   fc.assert(
     fc.property(receiptDocumentArbitrary(standardRegistry), (d) => {
       const result = validate(JSON.parse(JSON.stringify(d)), standardRegistry);

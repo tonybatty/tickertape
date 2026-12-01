@@ -9,7 +9,7 @@ import { changePart, letterArbitrary, oneCharEdits, partPaths, type Path } from 
 // Feature: receipt-document, Property 10: Near-miss Part names get a close suggestion
 // Validates: Requirements 3.6, 13.10
 
-test("a one-character misspelling of a Part name suggests a registered name within distance 1", () => {
+test("Property 10: Near-miss Part names get a close suggestion", () => {
   fc.assert(
     fc.property(
       receiptDocumentArbitrary(standardRegistry),

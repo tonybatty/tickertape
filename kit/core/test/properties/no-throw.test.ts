@@ -20,7 +20,7 @@ function nested(depth: number): unknown {
   return { version: "1", parts: [part] };
 }
 
-describe("validate never throws", () => {
+describe("Property 3: Validator never throws", () => {
   test("generator documents", () => {
     fc.assert(fc.property(receiptDocumentArbitrary(standardRegistry), expectResult), { numRuns: 100 });
   });

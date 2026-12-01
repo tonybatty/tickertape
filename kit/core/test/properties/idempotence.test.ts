@@ -7,7 +7,7 @@ import { receiptDocumentArbitrary } from "../support/arbitraries.js";
 // Feature: receipt-document, Property 2: Validation is idempotent
 // Validates: Requirements 13.2
 
-test("validating a validated document gives an equal document", () => {
+test("Property 2: Validation is idempotent", () => {
   fc.assert(
     fc.property(receiptDocumentArbitrary(standardRegistry), (d) => {
       const first = validate(d, standardRegistry);

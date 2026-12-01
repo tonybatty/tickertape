@@ -16,7 +16,7 @@ function pickPath(d: unknown, pick: number): Path {
   return paths[pick % paths.length] as Path;
 }
 
-test("renaming a Part to an unregistered name fails", () => {
+test("Property 7: Mutating a valid document to break one rule always fails validation (unknown Part name)", () => {
   fc.assert(
     fc.property(documents, fc.nat(), (d, pick) => {
       const mutated = changePart(d, pickPath(d, pick), (part) => { part["name"] = "unregisteredPart"; });
@@ -26,7 +26,7 @@ test("renaming a Part to an unregistered name fails", () => {
   );
 });
 
-test("adding an undeclared option fails", () => {
+test("Property 7: Mutating a valid document to break one rule always fails validation (undeclared option)", () => {
   fc.assert(
     fc.property(documents, fc.nat(), (d, pick) => {
       const mutated = changePart(d, pickPath(d, pick), (part) => { part["undeclaredOption"] = true; });
@@ -36,7 +36,7 @@ test("adding an undeclared option fails", () => {
   );
 });
 
-test("replacing an option value with a wrong-typed value fails", () => {
+test("Property 7: Mutating a valid document to break one rule always fails validation (wrong-type value)", () => {
   fc.assert(
     fc.property(documents, fc.nat(), fc.nat(), (d, pick, optionPick) => {
       const path = pickPath(d, pick);
@@ -52,7 +52,7 @@ test("replacing an option value with a wrong-typed value fails", () => {
   );
 });
 
-test("replacing a number option with an out-of-range number fails", () => {
+test("Property 7: Mutating a valid document to break one rule always fails validation (out-of-range value)", () => {
   fc.assert(
     fc.property(documents, fc.nat(), (d, pick) => {
       const path = pickPath(d, pick);
