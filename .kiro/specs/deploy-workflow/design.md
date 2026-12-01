@@ -12,7 +12,7 @@ kit/deploy/
   package.json                         @tickertape/deploy, devDependency fast-check
   site.config.json                     the one web address setting
   src/
-    index.ts                           exports
+    index.ts                           exports every public function and type of every source file below, written once, in task 16.4, after the last task (16, the release check) that adds a public function
     site-setting.ts                    readSiteSetting, validation
     paths.ts                           siteBase, appBase, withBase, siteLink, appLink, siteAddress, viteSettings
     version.ts                         readBuildVersion, formatVersion, parseVersion, stampPage
@@ -139,7 +139,7 @@ The Story dispenser must be publishable alone. When a source is `null`, `assembl
 
 A source map that is not `null` and has no `index.html` is a failure naming the source: that is a broken build, not a missing one. A source file whose path would land on a reserved path (`404.html`, `build.json`, or anything under another app's folder) is also a failure, so one build cannot overwrite another.
 
-`scripts/assemble.ts` reads each real `dist/` folder into a file map, or `null` when the folder is missing or has no `index.html`, calls `assembleArtifact`, and writes `out/pages/`. For each `null` it prints a notice that names the folder and says a placeholder was written. The only disk code in the package lives in `scripts/`.
+`scripts/assemble.ts` reads each `dist/` folder into a file map. Only a folder that is missing or empty becomes `null`. A folder that is not empty and has no `index.html` is a broken build: the script prints a failure that names the folder, writes nothing, and exits 1. It never turns a broken build into a placeholder, so a failed app build can never publish a placeholder over a real app. With every source read, it calls `assembleArtifact` and writes `out/pages/`. For each `null` it prints a notice that names the folder and says a placeholder was written. The only disk code in the package lives in `scripts/`.
 
 `checkArtifact(files)` returns a list of Artifact_Defects, each `{ kind, file, detail }`. It does not stop at the first. The kinds:
 
@@ -267,13 +267,13 @@ jobs:
 
 The ref guard step is first so that a wrong ref fails before the checkout. It is a shell step, not the TypeScript `checkRef`, because nothing is installed yet. `checkRef` holds the same rule as tested code, and `scripts/check-ref.ts` is available for the `build` job to repeat the check after install if a later change wants it. The text check makes sure the shell step compares against the same string, `refs/heads/master`.
 
-Facts that rest on the other specs, and that the builder checks in the tree in task 18.1:
+Facts that rest on the other specs, and that the builder checks in the tree in task 20.1:
 
-- `pnpm stories:check --release` exists and `story-library` exports `loadStories`. Both are made by the story-library spec. If either is missing when task 18 runs, the workflow is written anyway, with the step as given. The stage record says that the first run would fail at that step, and why. The builder never changes the story library, and never leaves the step out.
+- `pnpm stories:check --release` exists and `story-library` exports `loadStories`. Both are made by the story-library spec. If either is missing when task 20 runs, the workflow is written anyway, with the step as given. The stage record says that the first run would fail at that step, and why. The builder never changes the story library, and never leaves the step out.
 - The `build` script of `site`, `apps/stories` and `apps/brief` may not exist. The workflow does not depend on it: `--if-present` skips a package with no build script, and `assemble.ts` writes a placeholder page for each missing build (Requirement 3.3). The Story dispenser can therefore be published alone. The stage record lists which of the three were placeholders when the spec was built.
 - `git log -1` in the `build` job needs the `.git` folder, which the default shallow checkout holds for HEAD.
 
-`checkWorkflowText(text)` works line by line, with no YAML library, so that the tests need no new dependency. It finds the top-level keys by their indent. The violations it names: `extra-trigger`, `missing-dispatch`, `no-ref-guard`, `no-repo-guard`, `broken-chain`, `missing-step`, `step-order`, `continue-on-error`, `always-or-failure`, `wrong-permissions`, `no-environment`, `no-concurrency`, `deploys-other-artifact`.
+`checkWorkflowText(text)` works line by line, with no YAML library, so that the tests need no new dependency. It finds the top-level keys by their indent. The violations it names: `extra-trigger`, `missing-dispatch`, `no-ref-guard`, `no-repo-guard`, `broken-chain`, `missing-step`, `step-order`, `continue-on-error`, `always-or-failure`, `wrong-permissions`, `no-environment`, `no-concurrency`, `deploys-other-artifact`, `no-release-flag` (the `build` job does not set `TICKERTAPE_RELEASE: "1"`), `no-version-summary` (the `build` job does not write the Version_Text to `$GITHUB_STEP_SUMMARY`).
 
 `scanForPublishStarts(files)` searches given text files for `gh workflow run`, `gh workflow dispatch`, `gh api` followed by `dispatches` or `workflows`, `actions/workflows/.*dispatches`, and a `curl` to the same address. The test runs it on the real `package.json` scripts, `.github/**` and `kit/deploy/**` (excluding its own test fixtures, which are built from string pieces so they do not match).
 
@@ -317,9 +317,9 @@ For all strings `ref`, `checkRef(ref)` is ok if and only if `ref === "refs/heads
 
 ### Property 3: Nothing goes live if a check fails
 
-For the real workflow and for texts made by breaking it one way at a time (removing `needs`, removing the test step, removing the release step, removing the stories step, swapping the order of the steps, adding `continue-on-error`, adding `if: always()`, giving `build` the `pages: write` permission, removing the repository guard, changing the guarded ref, making `deploy` download or deploy anything but the artifact `build` uploaded, giving the build a second upload step), `checkWorkflowText` returns exactly the matching violation (`deploys-other-artifact` for the last two), and returns none for the unbroken text.
+For the real workflow and for texts made by breaking it one way at a time (removing `needs`, removing the test step, removing the release step, removing the stories step, swapping the order of the steps, adding `continue-on-error`, adding `if: always()`, giving `build` the `pages: write` permission, removing the repository guard, changing the guarded ref, making `deploy` download or deploy anything but the artifact `build` uploaded, giving the build a second upload step, removing `TICKERTAPE_RELEASE: "1"` from the `build` job, removing the step that writes the Version_Text to `$GITHUB_STEP_SUMMARY`), `checkWorkflowText` returns exactly the matching violation (`deploys-other-artifact` for the two upload breaks, `no-release-flag` for the missing release flag, `no-version-summary` for the missing summary line), and returns none for the unbroken text.
 
-**Validates: Requirements 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 11.1, 11.4**
+**Validates: Requirements 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.4, 10.7, 11.1, 11.4**
 
 ### Property 4: The address is made in one place
 
