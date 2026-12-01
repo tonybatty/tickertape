@@ -177,7 +177,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/src/scans.ts`: `scanForPublishStarts`, `scanForPagesEnable` (finds `actions/configure-pages` and `enablement`), `scanForBannedStorageCalls`, `scanForNetworkUse`
     - _Requirements: 1.5, 1.6, 9.7, 13.1_
 
-- [ ] 16. Build the release check
+- [x] 16. Build the release check
   - [x] 16.1 Write the tests
     - File: `kit/deploy/test/release-check.property.test.ts`: **Property 20: The release check names what failed. Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7**. Use `fakeGit` and `memFiles`. Plant a fake secret made from pieces (for example `"AK" + "IA" + "ABCDEFGHIJKLMNOP"`) so the real history never holds one
     - File: `kit/deploy/test/release-check.unit.test.ts`: the seven lines print in the order of `.kiro/steering/release-check.md`; the output of a failing item has the commit and file and not the secret; a fake history over 50 MB with no secret passes item 4, carries a warning that gives its size, and was read to the end (a secret planted at the very end is still found); an allow-list entry (commit, file, reason) skips one hit and no other
@@ -187,11 +187,11 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Files: `kit/deploy/src/release-check.ts` (`runReleaseCheck(deps)` with `deps` as `{ readFile, exists, git }`, and `formatReleaseCheck`) and `kit/deploy/src/secret-patterns.ts` (`SECRET_PATTERNS`, `SECRET_ALLOW`)
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 16.3 Write the test of the exports
+  - [x] 16.3 Write the test of the exports
     - File: `kit/deploy/test/index.unit.test.ts`: import `kit/deploy/src/index.ts` and check that it exports every public function of tasks 3 to 16, by name: `readSiteSetting`, `siteBase`, `appBase`, `withBase`, `siteLink`, `appLink`, `siteAddress`, `viteSettings`, `readBuildVersion`, `formatVersion`, `parseVersion`, `stampPage`, `validateAppNames`, `cacheName`, `settingsKey`, `ownsCache`, `ownsKey`, `clearOwnData`, `emitWorker`, `workerCacheName`, `manifestFor`, `registerWorker`, `render404`, `renderPlaceholder`, `isReleaseBuild`, `storiesForBuild`, `assembleArtifact`, `checkArtifact`, `checkRef`, `checkWorkflowText`, `scanForPublishStarts`, `scanForPagesEnable`, `scanForBannedStorageCalls`, `scanForNetworkUse`, `runReleaseCheck`, `formatReleaseCheck`
     - _Requirements: 13.4_
 
-  - [ ] 16.4 Write the exports
+  - [x] 16.4 Write the exports
     - File: `kit/deploy/src/index.ts`: export every public function and type of tasks 3 to 16, including `checkRef`, `checkWorkflowText`, the four scans and `runReleaseCheck`. This is the one place where `index.ts` gets its exports. It is done here because task 16 is the last task that adds a public function, so the file is written once and no earlier task leaves it half done. The scripts of tasks 17 to 19 import from the source files directly, not from `index.ts`
     - _Requirements: 13.4_
 
