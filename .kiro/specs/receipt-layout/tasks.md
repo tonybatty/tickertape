@@ -108,36 +108,36 @@ Every test task is required. Within each task the test sub-tasks come first and 
 - [x] 4. Checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, stop and say why, naming the failing tests. Do not ask the user for input
 
-- [ ] 5. Implement Part dispatch, unrecognised Parts, text, group, bar and cut
-  - [ ] 5.1 Write tests for unrecognised Part names
+- [x] 5. Implement Part dispatch, unrecognised Parts, text, group, bar and cut
+  - [x] 5.1 Write tests for unrecognised Part names
     - File: `kit/core/test/layout/unknown-part.property.test.ts`
     - Rename one Part at a random depth (top level, `children`, list `items`, `variants`) to a non-standard name and assert a failure naming its Path and name, with no Page
     - **Property 35: A Part name with no layouter fails by Path**
     - **Validates: Requirements 14.9, 19.1, 19.2, 15.22**
 
-  - [ ] 5.2 Implement `checkParts` in `kit/core/src/layout/check-parts.ts`
+  - [x] 5.2 Implement `checkParts` in `kit/core/src/layout/check-parts.ts`
     - Walk top-level `parts`, `children`, list `items` and `variants` at any depth against the keys of the dispatch map and return the first unknown name as `{ ok: false, field, message }`
     - _Requirements: 14.8, 14.9, 19.1, 19.2_
 
-  - [ ] 5.3 Write tests for simple Parts, bars and cuts
+  - [x] 5.3 Write tests for simple Parts, bars and cuts
     - Files: `kit/core/test/layout/parts.unit.test.ts`, `kit/core/test/layout/bar.property.test.ts`, `kit/core/test/layout/cut.property.test.ts`
     - Golden examples for a textLine with mixed bold, a blankLine, an indented group, a Bar_Run with negative values and a Bar_Run of zeros, and a cut that is first, repeated and inside a group; properties for bar scaling and for one Cut_Row per cut
     - **Property 38: Bars are scaled against their Bar_Run**
     - **Property 37: Every cut gets one feed Row and is never removed** (layout part: Cut_Rows, height and span; the Length_Budget part is checked in task 11)
     - **Validates: Requirements 2.3, 8.2, 11.7, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 18.1, 18.2, 18.3, 15.24, 15.25**
 
-  - [ ] 5.4 Implement the Part_Layouter in `kit/core/src/layout/parts.ts`
+  - [x] 5.4 Implement the Part_Layouter in `kit/core/src/layout/parts.ts`
     - Add the dispatch map typed `Record<Part["name"] | "listItem", PartLayouter>` and a `layoutParts` walk that visits Parts in document order, records each Part's Row range, and groups adjacent sibling bars with the same indent into a Bar_Run
     - Add layouters for textLine and blankLine, and a container layouter for group that recurses into children and applies indent through `narrow`; each produces at least one Row
     - Convert `ShapedLine`s into Rows with one text Placed_Item per same-bold span, using integer dots and never placing items in leftover dots past `columns * cellWidth`
     - Pass a child-dispatch function through `LayoutContext` so list, table and image layouters can recurse
     - _Requirements: 2.3, 2.5, 8.2, 11.1, 11.5, 11.7, 14.1, 19.3, 19.4_
 
-  - [ ] 5.5 Implement the Bar_Layouter in `kit/core/src/layout/bar.ts`
+  - [x] 5.5 Implement the Bar_Layouter in `kit/core/src/layout/bar.ts`
     - Scale each Bar_Run against its largest absolute value, with the zero axis at the left edge, or at half the Available_Width when any value is negative, one Row of one font line per bar
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
 
-  - [ ] 5.6 Implement the Cut_Layouter in `kit/core/src/layout/cut.ts`
+  - [x] 5.6 Implement the Cut_Layouter in `kit/core/src/layout/cut.ts`
     - Produce one Row with `isCut: true`, height `round(cutterMm * dotsPerMm)` and one `cut` Placed_Item across the Content_Width, ignoring every enclosing indent
     - _Requirements: 18.1, 18.2, 18.3_
 

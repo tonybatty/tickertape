@@ -80,13 +80,26 @@ export interface LayoutContext {
   readonly profile: NormalizedProfile;
   /** Path of the Part being laid out. */
   readonly path: readonly PathSegment[];
+  /** Left edge, in dots, of the Available_Width that `metrics` describes. */
+  readonly x: number;
+  /**
+   * Lays out child Parts under the Part at `ctx.path`, under the key `key`
+   * ("children", "items", "parts"). Container layouters call it to recurse.
+   * `metrics` and `ctx.x` describe the area the children fill.
+   */
+  readonly layoutChildren: (
+    parts: readonly (Part | ListItemPart)[],
+    key: string,
+    metrics: Metrics,
+    ctx: LayoutContext,
+  ) => PartLayoutResult;
 }
 
 export type PlacedItemKind = "text" | "rule" | "bar" | "image" | "qr" | "cut";
 
 export interface PlacedItem {
   kind: PlacedItemKind;
-  /** Integer dots. */
+  /** Integer dots. `x` counts from the left edge of the Content_Width, `y` from the top of its Row. */
   x: number;
   y: number;
   width: number;
@@ -115,6 +128,8 @@ export interface Row {
 export interface PartLayoutResult {
   rows: readonly Row[];
   notes: readonly LayoutNote[];
+  /** Spans of the Parts nested inside this one, with Row indexes relative to `rows`. */
+  spans: readonly PartSpan[];
 }
 
 export type PartLayouter = (
