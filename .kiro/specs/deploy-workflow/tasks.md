@@ -225,25 +225,25 @@ Run `pnpm test` from the repo root for every checkpoint.
     - In the root `package.json` add `release:check` with the exact text in the design
     - _Requirements: 12.1, 12.5_
 
-- [ ] 20. Write the workflow file
-  - [ ] 20.1 Check what it depends on
+- [x] 20. Write the workflow file
+  - [x] 20.1 Check what it depends on
     - Check that `pnpm stories:check` exists in the root `package.json` and that `story-library` exports `loadStories`. Check which of `site`, `apps/stories` and `apps/brief` have a `build` script
     - If `stories:check` or `loadStories` is missing, write the workflow anyway, with the step as given in the design, and note for the record exactly where the first run would fail and why. Never change the story library from this spec, and never leave the step out
     - A missing `build` script is not a failure: the workflow skips it and `assemble.ts` writes a placeholder (Requirement 3.3). Note which builds are missing, for the record
     - _Requirements: 3.3, 11.4, 11.6_
 
-  - [ ] 20.2 Write the real-file test
+  - [x] 20.2 Write the real-file test
     - File: `kit/deploy/test/workflow.real.test.ts`: reads `.github/workflows/publish.yml` and checks that `checkWorkflowText` returns no violation, and that `scanForPublishStarts` and `scanForPagesEnable` find nothing in the file. There is no `skipIf` and no existence guard. The test fails until the file exists, and that is the point: it is written before the workflow file
     - _Requirements: 1.1, 1.5, 1.6, 2.8_
 
-  - [ ] 20.3 Write the workflow
+  - [x] 20.3 Write the workflow
     - File: `.github/workflows/publish.yml`, as in the design. Its only trigger is `workflow_dispatch`
     - Run `kit/deploy/test/workflow.real.test.ts` and check that it passes. Check that `scanForPublishStarts` finds nothing in the tree
     - **Do not run the workflow. Do not run `gh workflow run`, `gh api`, or any call that starts it.** The builder pushes only its own feature branch. The orchestrator merges into master and pushes master. Pushing cannot start the workflow, because `workflow_dispatch` is its only trigger
     - Do not touch `.github/workflows/ci.yml`
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.4, 10.7, 11.1, 11.4, 11.5_
 
-- [ ] 21. Checkpoint - Ensure all tests pass
+- [x] 21. Checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, stop and say why, naming it. Do not ask the user for input
 
 - [ ] 22. Write the stage record
