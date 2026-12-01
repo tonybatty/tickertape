@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -19,17 +18,6 @@ function walk(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
-
-const git = (...args: string[]) =>
-  execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-const hasMaster = (() => {
-  try {
-    git("rev-parse", "--verify", "--quiet", "master");
-    return true;
-  } catch {
-    return false;
-  }
-})();
 
 describe("the whole package", () => {
   test("every Requirement from 1 to 20 appears in tasks.md", () => {
@@ -53,12 +41,16 @@ describe("the whole package", () => {
     expect(missing).toEqual([]);
   });
 
-  // Skipped, with the reason in the name, when the checkout has no master ref.
-  test.skipIf(!hasMaster)("only kit/core/package.json changed in kit/core on this branch (needs a master ref)", () => {
-    // shortcut: three dots compare with the merge base, so work merged into master after this
-    // branch started does not count as a change here. Upgrade if the spec wants a tip diff.
-    const changed = git("diff", "--name-only", "master...HEAD", "--", "kit/core").split("\n").filter(Boolean);
-    expect(changed).toEqual(["kit/core/package.json"]);
+  // Requirement 18.2: kit/web changes kit/core only by adding the `exports` field. This used to
+  // diff `master...HEAD`, which is empty once the branch is merged, so it now checks the content:
+  // core exports its source entry, and nothing in core reaches into kit/web or Vue.
+  test("kit/core has the exports field and does not depend on kit/web or vue", () => {
+    const pkg = JSON.parse(readFileSync(join(repoRoot, "kit/core/package.json"), "utf8"));
+    expect(pkg.exports).toEqual({ ".": "./src/index.ts" });
+    const coreFiles = walk(join(repoRoot, "kit/core/src")).filter((p) => /\.ts$/.test(p));
+    expect(coreFiles.length).toBeGreaterThan(0);
+    const bad = coreFiles.filter((p) => /from\s+["'](@tickertape\/web|vue)["'/]|kit\/web/.test(readFileSync(p, "utf8")));
+    expect(bad).toEqual([]);
   });
 
   test("no file under kit/web has an em dash", () => {
