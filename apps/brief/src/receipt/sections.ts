@@ -1,0 +1,82 @@
+import type { ComponentContext } from "@tickertape/core";
+import { dateInWords } from "./date.js";
+import { skyLines } from "./sun.js";
+import { todosChildren } from "./todos.js";
+import type { Capabilities, PaperInput, SectionId } from "./types.js";
+import { WORDS } from "./words.js";
+
+type AnyPart = Record<string, unknown>;
+
+export const SECTION_ORDER: readonly SectionId[] = [
+  "masthead",
+  "weather",
+  "news",
+  "onThisDay",
+  "sky",
+  "moon",
+  "sudoku",
+  "story",
+  "storyStub",
+  "note",
+  "todos",
+];
+
+export const PRIORITY: Record<SectionId, number> = {
+  masthead: 100,
+  weather: 100,
+  news: 100,
+  sky: 100,
+  storyStub: 100,
+  note: 100,
+  todos: 100,
+  onThisDay: 10,
+  moon: 20,
+  story: 30,
+  sudoku: 40,
+};
+
+/** Cut in this order, first first. */
+export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "moon", "story", "sudoku"];
+
+/** The Sections of the slices built so far. Each slice adds its ids. */
+export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "sky", "storyStub", "note", "todos"];
+
+export interface SectionEnv {
+  context: ComponentContext;
+  caps: Capabilities;
+}
+
+/** The children of a Section's group, optional shorter variants, and a note for a Fit that is whole. */
+export type SectionOutput = { children: AnyPart[]; variants?: AnyPart[][]; note?: string } | { absent: string };
+
+const text = (value: string, bold = false): AnyPart => ({ name: "textLine", text: [{ text: value, bold }] });
+export const bar = (title: string): AnyPart => ({ name: "sectionBar", title });
+
+export type SectionFn = (input: PaperInput, env: SectionEnv) => SectionOutput;
+
+export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
+  masthead: (input) => ({
+    children: [
+      {
+        name: "masthead",
+        title: input.haunt ? WORDS.hauntTitle : WORDS.paperTitle,
+        tagline: `${input.place.name}, ${dateInWords(input.date)}`,
+      },
+    ],
+  }),
+  sky: (input) => ({
+    children: [bar(input.haunt ? WORDS.darkHeading : WORDS.skyHeading), ...skyLines(input).map((l) => text(l))],
+  }),
+  storyStub: (input) => ({
+    children: [
+      { name: "stub", title: WORDS.storyStubTitle, code: WORDS.storyStubCode, note: WORDS.storyStubNote },
+      ...(input.storiesAddress !== null ? [{ name: "qrCode", data: input.storiesAddress }] : []),
+    ],
+    ...(input.storiesAddress === null ? { note: WORDS.noQr } : {}),
+  }),
+  note: (input) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: [bar(WORDS.noteHeading), text(input.note.trim())] }),
+  todos: (input, env) => {
+    const children = todosChildren(input.todos, env.caps, env.context, input.partialCut);
+    return children === null ? { absent: WORDS.nothingTyped } : { children };
+  },
+};
