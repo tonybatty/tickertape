@@ -354,7 +354,7 @@ Each property test is named after its design property, for example `test("Proper
     - `expand(document, customParts, registry, limits?)` as in design.md: a `try/catch` per Custom_Part, depth and Part-count tracking, then a final `validate`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.9_
 
-- [ ] 23. Public entry point
+- [x] 23. Public entry point
   - [ ] 23.1 Write unit tests in `kit/core/test/index.test.ts`
     - The package entry exports `validate`, the Builder, `generateJsonSchema`, `expand`, `standardRegistry`, `standardPartDefinitions`, `DEFAULT_LIMITS` and the derived types
     - A document built with the Builder and expanded with app Custom_Parts validates through the public API without the app's definitions
@@ -363,7 +363,7 @@ Each property test is named after its design property, for example `test("Proper
     - Re-export the public API from the modules above
     - _Requirements: 8.9, 11.1_
 
-- [ ] 24. Final checkpoint
+- [x] 24. Final checkpoint
   - Run `pnpm test` at the repo root. All tests must pass. If something is unclear, or a test cannot be made to pass without weakening it or changing the approved requirements or design, stop and state why.
 
 ## Notes
