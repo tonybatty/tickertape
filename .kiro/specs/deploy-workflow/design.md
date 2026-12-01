@@ -24,9 +24,11 @@ kit/deploy/
     manifest.ts                        manifestFor
     page-404.ts                        render404
     artifact.ts                        assembleArtifact, checkArtifact, Artifact_Defect
+    placeholder.ts                     renderPlaceholder
     release.ts                         isReleaseBuild, storiesForBuild
     guard.ts                           checkRef
-    workflow-check.ts                  checkWorkflowText, scanForPublishStarts
+    workflow-check.ts                  checkWorkflowText
+    scans.ts                           scanForPublishStarts, scanForPagesEnable, scanForBannedStorageCalls, scanForNetworkUse
     release-check.ts                   runReleaseCheck
     secret-patterns.ts                 patterns as data
   scripts/
@@ -37,6 +39,8 @@ kit/deploy/
   test/
     fakes/                             FakeCacheStorage, FakeStorage, FakeServiceWorkerContainer, fakeGit, fakeFetch, memFiles
 ```
+
+Build order: `kit/deploy` has no build step of its own, because the apps import its TypeScript source through the workspace, as the kit packages are imported today. The orchestrator runs this spec's build, and merges it, before the stage 5 app (the Morning Paper or the Story dispenser, whichever comes first), which imports `@tickertape/deploy` for `viteSettings`, `manifestFor`, `registerWorker`, `emitWorker`, `stampPage` and `storiesForBuild`. A stage 5 build that starts before `kit/deploy` is merged cannot resolve the package and must stop and say so. The same order holds in the workflow: `pnpm install --frozen-lockfile` links the workspace, and the three app builds come after it.
 
 Root `package.json` gets three scripts, next to `sample:raster`:
 
@@ -76,9 +80,9 @@ The local preview serves the same base, so a local build and the live build beha
 
 ## The build version
 
-`readBuildVersion(env, now)` reads `TICKERTAPE_COMMIT` (40 hex) and `TICKERTAPE_COMMIT_DATE` (`YYYY-MM-DD`). With no commit it returns `{ commit: "local", date: <from now()> }`, which prints as `Build local, 1 December 2026`.
+`readBuildVersion(env, now)` is the one form of this function, everywhere. `env` is a plain object of strings and `now` is `() => Date`. It reads `TICKERTAPE_COMMIT` (40 hex) and `TICKERTAPE_COMMIT_DATE` (`YYYY-MM-DD`). With no commit it returns `{ ok: true, value: { commit: "local", date: <now() as YYYY-MM-DD in UTC> } }`, which prints as `Build local, 1 December 2026`. On bad input it returns `{ ok: false, field, message }`.
 
-`formatVersion` gives `Build 3f9a2c1, 3 December 2026`. The commit date is the date of the commit, not the time of the run, so the same commit always gives the same text (Requirement 10.9) and a rebuild of an old commit cannot pass for a new one. The workflow takes the date with `git show -s --format=%cs HEAD`, which prints the commit's date in the form `YYYY-MM-DD`. The month names are a fixed English list in the file, not `Intl`, so the text is the same on every machine.
+`formatVersion` gives `Build 3f9a2c1, 3 December 2026`. The commit date is the date of the commit, not the time of the run, so the same commit always gives the same text (Requirement 10.9) and a rebuild of an old commit cannot pass for a new one. The date is the commit date in UTC, so it does not move with the machine's time zone. The workflow takes it with `TZ=UTC git log -1 --format=%cd --date=format-local:%F HEAD`, which prints the committer date converted to UTC in the form `YYYY-MM-DD`. The month names are a fixed English list in the file, not `Intl`, so the text is the same on every machine.
 
 `stampPage(html, version)` replaces every `%BUILD_VERSION%`. Each page source holds one element, `<p class="build-version" data-build-version>%BUILD_VERSION%</p>`. `parseVersion(text)` reads the Version_Text back, so that the artifact check can compare each page with `build.json`.
 
@@ -105,7 +109,7 @@ Two apps share one origin. Browser storage (caches, `localStorage`, IndexedDB) i
 
 - **install**: open `<app>-shell-<commit7>`, add every file in `config.files`, then `skipWaiting()`. If one file fails, the install fails, and the old worker stays.
 - **activate**: list all cache names, delete those with `ownsCache(app, name)` that are not the current name, then `clients.claim()`. A name with another app's prefix, or no app's prefix, is left alone.
-- **fetch**: parse `request.url`. Handle the request only when the method is `GET`, the origin matches `scope.location.origin`, and the parsed `pathname` starts with `config.base`. Because the URL parser has already resolved `..` and `%2e%2e`, `/tickertape/stories/../paper/x` becomes `/tickertape/paper/x` and is refused. A request that is not handled gets no `respondWith`. A handled request is answered cache first, then network. A good network answer (status 200 to 299, type `basic`) is put in the app's cache. If both fail: a navigation gets the cached `<base>index.html`, and anything else gets a plain 504.
+- **fetch**: parse `request.url`. Handle the request only when the method is `GET`, the origin matches `scope.location.origin`, and the parsed `pathname` starts with `config.base`. Because the URL parser has already resolved `..` and `%2e%2e`, `/tickertape/stories/../paper/x` becomes `/tickertape/paper/x` and is refused. A request that is not handled gets no `respondWith`. A handled request is answered in one of two ways. A **navigation** (`request.mode === "navigate"`, which includes `<base>index.html`) is network first: the worker asks the network, and a good answer (status 200 to 299, type `basic`) is put in the app's cache and returned. If the network fails, the worker answers from the cache with the request itself, then with the cached `<base>index.html`. This is why the first visit after a publish shows the new build version: the page is never served from the cache while the network works. Every **other file** is cache first, then network, and a good network answer is put in the cache. If both fail for a non-navigation, the worker gives a plain 504. The built files have versioned names (Vite adds a content hash), so a cached file is never the wrong one for a page the network has just served.
 
 The worker reads and writes only the one cache it named. It never opens a cache by a name taken from a request.
 
@@ -129,21 +133,25 @@ It needs no relative address because GitHub Pages serves it at the address the v
 
 ## The artifact
 
-`assembleArtifact({ site, stories, paper }, version)` takes three file maps (path to bytes or text) and returns one map for the Artifact. The site's files go at the root, the stories' under `stories/`, the paper's under `paper/`, plus `404.html` (from `render404`) and `build.json`. If a source map has no `index.html`, it returns a failure naming the source. A source file whose path would land on a reserved path (`404.html`, `build.json`, or anything under another app's folder) is also a failure, so one build cannot overwrite another.
+`assembleArtifact(sources, version)` is the one form of this function, everywhere. `sources` is `{ site, stories, paper }`. Each value is a file map (path to bytes or text), or `null` when that build does not exist. `version` is a Build_Version. It returns `{ ok: true, files }` with one map for the Artifact, or `{ ok: false, source, message }`. The site's files go at the root, the stories' under `stories/`, the paper's under `paper/`, plus `404.html` (from `render404`) and `build.json`.
 
-`scripts/assemble.ts` reads the three real `dist/` folders into file maps, calls `assembleArtifact`, and writes `out/pages/`. The only disk code in the package lives in `scripts/`.
+The Story dispenser must be publishable alone. When a source is `null`, `assembleArtifact` writes a placeholder page, from `renderPlaceholder(name, version)`, at that source's `index.html`: `index.html` for the site, `stories/index.html`, `paper/index.html`. The placeholder says "This part of Tickertape is not built yet" and links back with `siteLink()`. The site's placeholder links to both apps instead, since it is the root. Each placeholder holds the `data-build-version` element and a `data-placeholder` attribute. An app placeholder has no manifest and no `sw.js`. `checkArtifact` accepts a placeholder (see the table), so the publish goes through with only one real build.
+
+A source map that is not `null` and has no `index.html` is a failure naming the source: that is a broken build, not a missing one. A source file whose path would land on a reserved path (`404.html`, `build.json`, or anything under another app's folder) is also a failure, so one build cannot overwrite another.
+
+`scripts/assemble.ts` reads each real `dist/` folder into a file map, or `null` when the folder is missing or has no `index.html`, calls `assembleArtifact`, and writes `out/pages/`. For each `null` it prints a notice that names the folder and says a placeholder was written. The only disk code in the package lives in `scripts/`.
 
 `checkArtifact(files)` returns a list of Artifact_Defects, each `{ kind, file, detail }`. It does not stop at the first. The kinds:
 
 | Kind | When |
 | --- | --- |
-| `missing-file` | `index.html` at the root, in `stories/` or in `paper/`; `404.html`; `build.json`; an app's `sw.js` or manifest |
+| `missing-file` | `index.html` at the root, in `stories/` or in `paper/`; `404.html`; `build.json`; an app's `sw.js` or manifest. A placeholder `index.html` counts as present, and an app whose `index.html` is a placeholder is not asked for `sw.js` or a manifest |
 | `missing-version` | an HTML file with no `data-build-version` element |
 | `stale-token` | any file still holds `%BUILD_VERSION%` |
 | `wrong-version` | a page's Version_Text is not the one in `build.json` |
 | `broken-link` | an `href`, `src` or `link` address that is internal and has no file in the Artifact |
 | `outside-base` | an internal address in a file that does not start with that file's own base |
-| `missing-link` | the site does not link to both apps, or an app does not link to the site |
+| `missing-link` | the site does not link to both apps, or an app does not link to the site. The site's placeholder links to both apps, and an app's placeholder links to the site, so a placeholder passes |
 | `bad-manifest` | `id`, `start_url` or `scope` is not the app's base, or an icon is missing from the Artifact |
 | `bad-404` | `404.html` has a relative address, a `<script>` element, or no link to `siteBase()` |
 
@@ -153,7 +161,7 @@ The link finder is a small regex over `href="..."`, `src="..."` and `<link ... h
 
 ## The release check
 
-`runReleaseCheck({ readFile, exists, git })` returns seven results, `{ item, status: "pass" | "fail" | "manual", evidence }`. `git` is `(args: string[]) => { code, stdout }`. The real runner in `scripts/release-check.ts` calls `git` with `execFileSync` and an argument array, never a shell string.
+`runReleaseCheck(deps)` is the one form of this function, everywhere. `deps` is `{ readFile, exists, git }`. It returns seven results, `{ item, status: "pass" | "fail" | "manual", evidence, warnings }`, where `warnings` is a list of strings, empty for most items. `git` is `(args: string[]) => { code, stdout }`. The real runner in `scripts/release-check.ts` calls `git` with `execFileSync` and an argument array, never a shell string.
 
 | Item | Check | Status |
 | --- | --- | --- |
@@ -167,7 +175,7 @@ The link finder is a small regex over `href="..."`, `src="..."` and `<link ... h
 
 Items 5 to 7 are manual because they cannot be known before a publish. This is a choice made by this spec, and Tony can change it. The honest alternative, failing on them, would mean the workflow could never pass.
 
-The history scan reads `git log --all -p` as a stream of text. To keep the scan bounded it reads at most 50 MB, and fails with "history too large to scan" past that. The patterns are data: AWS access key ids, private key headers, GitHub tokens (`ghp_`, `github_pat_`), and generic `api_key`/`secret` assignments with a long value. The history may hold test fixtures that look like secrets. The patterns are tight to limit that, and an allow list in the same file names any known false hit by commit and file, with a reason.
+The history scan reads the whole of `git log --all -p`, never a part of it. Size never fails the item. If the history is over 50 MB, the result carries a warning that gives the size ("History is 73 MB. The scan reads all of it and may be slow.") and the scan still runs to the end. Only a secret found makes item 4 fail. The patterns are data: AWS access key ids, private key headers, GitHub tokens (`ghp_`, `github_pat_`), and generic `api_key`/`secret` assignments with a long value. The history may hold test fixtures that look like secrets. The patterns are tight to limit that, and an allow list in the same file names any known false hit by commit and file, with a reason.
 
 ## The workflow
 
@@ -228,10 +236,12 @@ jobs:
       - name: Work out the build version
         run: |
           echo "TICKERTAPE_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
-          echo "TICKERTAPE_COMMIT_DATE=$(git show -s --format=%cs HEAD)" >> "$GITHUB_ENV"
-      - run: pnpm --filter ./site build
-      - run: pnpm --filter ./apps/stories build
-      - run: pnpm --filter ./apps/brief build
+          echo "TICKERTAPE_COMMIT_DATE=$(TZ=UTC git log -1 --format=%cd --date=format-local:%F HEAD)" >> "$GITHUB_ENV"
+      # --if-present: a package with no build script is skipped, and
+      # assemble.ts puts a placeholder page where its build would be.
+      - run: pnpm --filter ./site --if-present build
+      - run: pnpm --filter ./apps/stories --if-present build
+      - run: pnpm --filter ./apps/brief --if-present build
       - run: pnpm deploy:assemble
       - run: pnpm deploy:check
       - name: Show the build version
@@ -257,11 +267,11 @@ jobs:
 
 The ref guard step is first so that a wrong ref fails before the checkout. It is a shell step, not the TypeScript `checkRef`, because nothing is installed yet. `checkRef` holds the same rule as tested code, and `scripts/check-ref.ts` is available for the `build` job to repeat the check after install if a later change wants it. The text check makes sure the shell step compares against the same string, `refs/heads/master`.
 
-Facts that rest on the other specs, and that the builder must confirm in the tree before task 11:
+Facts that rest on the other specs, and that the builder checks in the tree in task 18.1:
 
-- `pnpm stories:check --release` exists. It is made by the story-library spec. If it does not exist when this spec is built, task 11 stops and says so. The workflow is not written with a step that cannot run.
-- The `build` script of `site`, `apps/stories` and `apps/brief` exists. Today these packages are empty folders. The workflow names them as the contract. If they are still empty when the workflow is written, the file is still written, and the record says that the first run would fail at the build, and why.
-- `date`: `git show -s --format=%cs HEAD` in the `build` job needs the `.git` folder, which the default shallow checkout holds for HEAD.
+- `pnpm stories:check --release` exists and `story-library` exports `loadStories`. Both are made by the story-library spec. If either is missing when task 18 runs, the workflow is written anyway, with the step as given. The stage record says that the first run would fail at that step, and why. The builder never changes the story library, and never leaves the step out.
+- The `build` script of `site`, `apps/stories` and `apps/brief` may not exist. The workflow does not depend on it: `--if-present` skips a package with no build script, and `assemble.ts` writes a placeholder page for each missing build (Requirement 3.3). The Story dispenser can therefore be published alone. The stage record lists which of the three were placeholders when the spec was built.
+- `git log -1` in the `build` job needs the `.git` folder, which the default shallow checkout holds for HEAD.
 
 `checkWorkflowText(text)` works line by line, with no YAML library, so that the tests need no new dependency. It finds the top-level keys by their indent. The violations it names: `extra-trigger`, `missing-dispatch`, `no-ref-guard`, `no-repo-guard`, `broken-chain`, `missing-step`, `step-order`, `continue-on-error`, `always-or-failure`, `wrong-permissions`, `no-environment`, `no-concurrency`, `deploys-other-artifact`.
 
@@ -307,7 +317,7 @@ For all strings `ref`, `checkRef(ref)` is ok if and only if `ref === "refs/heads
 
 ### Property 3: Nothing goes live if a check fails
 
-For the real workflow and for texts made by breaking it one way at a time (removing `needs`, removing the test step, removing the release step, removing the stories step, swapping the order of the steps, adding `continue-on-error`, adding `if: always()`, giving `build` the `pages: write` permission, removing the repository guard, changing the guarded ref), `checkWorkflowText` returns exactly the matching violation, and returns none for the unbroken text.
+For the real workflow and for texts made by breaking it one way at a time (removing `needs`, removing the test step, removing the release step, removing the stories step, swapping the order of the steps, adding `continue-on-error`, adding `if: always()`, giving `build` the `pages: write` permission, removing the repository guard, changing the guarded ref, making `deploy` download or deploy anything but the artifact `build` uploaded, giving the build a second upload step), `checkWorkflowText` returns exactly the matching violation (`deploys-other-artifact` for the last two), and returns none for the unbroken text.
 
 **Validates: Requirements 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 11.1, 11.4**
 
@@ -361,7 +371,7 @@ For all sets of cache names, and all current versions, after `activate` the cach
 
 ### Property 12: Offline answers come from the app's own cache
 
-For a worker that has installed and a network that fails: a handled navigation gets the cached `<base>index.html`, a handled request for a cached file gets the cached file, and a handled request for an uncached file gets a 504. For a network that works, the response is stored in the app's one cache only if its status is 200 to 299 and its type is `basic`. After any sequence of requests, the fake cache storage holds only caches that the app owns, and has opened no other.
+For a worker that has installed and a network that fails: a handled navigation gets the cached copy of that page if there is one, otherwise the cached `<base>index.html`; a handled request for a cached file gets the cached file; and a handled request for an uncached file gets a 504. For a network that works, the response is stored in the app's one cache only if its status is 200 to 299 and its type is `basic`. After any sequence of requests, the fake cache storage holds only caches that the app owns, and has opened no other.
 
 **Validates: Requirements 8.4, 8.7, 8.8, 8.9**
 
@@ -385,21 +395,21 @@ For all apps, `registerWorker(app, nav)` makes one call to `register`, with the 
 
 ### Property 16: The checker finds each fault, and only that fault
 
-For a clean assembled Artifact, `checkArtifact` returns an empty list. For each fault put in alone (a missing `index.html`, a missing `404.html`, a missing `build.json`, a page with no version element, a page with a stale token, a page with a different version, a link to a file that is not there, an address outside the base, the site with no link to an app, an app with no link back, a bad manifest, a `404.html` with a relative address or a script), it returns a defect of exactly that kind and for that file, and no other kind. With several faults put in together it returns all of them.
+For a clean assembled Artifact, `checkArtifact` returns an empty list. It also returns an empty list for an Artifact assembled with any one, any two, or all three sources `null` (placeholders). For each fault put in alone (a missing `index.html`, a missing `404.html`, a missing `build.json`, a page with no version element, a page with a stale token, a page with a different version, a link to a file that is not there, an address outside the base, the site with no link to an app, an app with no link back, a bad manifest, a `404.html` with a relative address or a script), it returns a defect of exactly that kind and for that file, and no other kind. With several faults put in together it returns all of them.
 
-**Validates: Requirements 3.6, 5.1, 5.2, 5.4, 5.7, 5.8, 6.4, 7.5, 10.8**
+**Validates: Requirements 3.3, 3.6, 5.1, 5.2, 5.4, 5.7, 5.8, 6.4, 7.5, 10.8**
 
 ### Property 17: Assembly puts each build in its own folder
 
-For all three file maps with an `index.html` each, `assembleArtifact` puts every site file at the root and every other file under its own folder, loses no file, and invents none apart from `404.html` and `build.json`. A source with no `index.html`, or a file that would land on another build's path or a reserved path, makes it fail and name the source.
+For all three file maps with an `index.html` each, `assembleArtifact` puts every site file at the root and every other file under its own folder, loses no file, and invents none apart from `404.html` and `build.json`. For each source that is `null`, it writes a placeholder at that source's `index.html` and nothing else under that folder, and still returns `ok`. A source map that is not `null` and has no `index.html`, or a file that would land on another build's path or a reserved path, makes it fail and name the source.
 
 **Validates: Requirements 3.2, 3.3, 3.5, 3.6**
 
-### Property 18: The 404 page stands alone
+### Property 18: The 404 page and the placeholder stand alone
 
-`render404(version)` holds no relative address, no `<script>`, no external stylesheet, one link to `siteBase()`, and one `data-build-version` element with the Version_Text. It holds none of the words `error`, `undefined` or `null`.
+`render404(version)` holds no relative address, no `<script>`, no external stylesheet, one link to `siteBase()`, and one `data-build-version` element with the Version_Text. It holds none of the words `error`, `undefined` or `null`. `renderPlaceholder(name, version)` for `site`, `stories` and `paper` holds the same: no relative address, no `<script>`, one `data-build-version` element, and the attribute `data-placeholder`. The words "not built yet" appear in it. An app's placeholder links to `siteLink()`. The site's placeholder links to `appLink("stories")` and `appLink("paper")`.
 
-**Validates: Requirements 5.4, 5.5, 5.6**
+**Validates: Requirements 3.3, 5.4, 5.5, 5.6**
 
 ### Property 19: Only a release build is a release build
 
@@ -409,13 +419,13 @@ For all environments, `isReleaseBuild(env)` is true if and only if `TICKERTAPE_R
 
 ### Property 20: The release check names what failed
 
-For a fake tree where everything is right, items 1 to 4 pass, items 5 to 7 are `manual`, and the check passes. For each of: no lock file, no `packageManager`, no `LICENSE`, a licence that is not MIT, an empty `git ls-files .kiro`, an ignored `.kiro`, a planted secret in a fake history, exactly that item is `fail` and the others are as before. The evidence for the secret names the commit and file, and does not hold the secret. A manual item never makes the check fail.
+For a fake tree where everything is right, items 1 to 4 pass, items 5 to 7 are `manual`, and the check passes. A fake history over 50 MB with no secret still passes item 4, with a warning that gives its size, and the whole history was read. For each of: no lock file, no `packageManager`, no `LICENSE`, a licence that is not MIT, an empty `git ls-files .kiro`, an ignored `.kiro`, a planted secret in a fake history, exactly that item is `fail` and the others are as before. The evidence for the secret names the commit and file, and does not hold the secret. A manual item never makes the check fail.
 
 **Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7**
 
-### Property 21: Nothing in the tree starts the workflow
+### Property 21: Nothing in the tree starts the workflow or turns Pages on
 
-`scanForPublishStarts` finds every one of a table of starting commands (`gh workflow run publish.yml`, `gh  workflow  run`, `gh workflow dispatch`, `gh api repos/x/y/actions/workflows/publish.yml/dispatches`, `curl -X POST .../dispatches`), however the spaces and the quotes are set, and finds none in the real `package.json` scripts, in `.github/`, or in `kit/deploy/`.
+`scanForPublishStarts` finds every one of a table of starting commands (`gh workflow run publish.yml`, `gh  workflow  run`, `gh workflow dispatch`, `gh api repos/x/y/actions/workflows/publish.yml/dispatches`, `curl -X POST .../dispatches`), however the spaces and the quotes are set, and finds none in the real `package.json` scripts, in `.github/`, or in `kit/deploy/`. `scanForPagesEnable` finds `actions/configure-pages` and the word `enablement` in a table of workflow texts, and finds neither in `.github/`.
 
 **Validates: Requirements 1.5, 1.6**
 
@@ -424,3 +434,9 @@ For a fake tree where everything is right, items 1 to 4 pass, items 5 to 7 are `
 A scan of `kit/deploy/test/` and `kit/deploy/src/` finds no import of `node:http`, `node:https`, `node:net`, and no use of the global `fetch` outside `worker-core.js` (where `fetch` is the worker's own, replaced by `fakeFetch` in tests).
 
 **Validates: Requirements 13.1, 13.2**
+
+### Property 23: A navigation shows the new build first
+
+For a worker whose cache holds an old `<base>index.html` and a network that answers a navigation with a new page, the answer is the new page, and the cache then holds the new page. For a handled non-navigation request whose file is in the cache, the answer is the cached file and the fake network is not called. The order of calls in the fake's log is network before cache for a navigation, and cache before network for any other file.
+
+**Validates: Requirements 8.7**

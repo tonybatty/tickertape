@@ -20,12 +20,13 @@ Conventions used in this document:
 - **Site_Setting**: The one file that holds the web address: `kit/deploy/site.config.json`, with `base` (the path, `/tickertape/`) and `origin` (the full address, such as `https://tonybatty.github.io`, empty until Tony sets it).
 - **Base**: The path an address lives under. The site's base is the Site_Setting `base`. An app's base is the site base plus the app name and `/`.
 - **Artifact**: The folder `out/pages/`, which the workflow uploads to Pages. Its root is the site root.
-- **Build_Version**: The record `{ commit, date }` of the commit being built. `commit` is 40 hex characters. `date` is the commit date as `YYYY-MM-DD`, in UTC.
+- **Build_Version**: The record `{ commit, date }` of the commit being built. `commit` is 40 hex characters. `date` is the committer date of the commit, converted to UTC, as `YYYY-MM-DD`.
 - **Version_Text**: The words shown on a page for a Build_Version. The form is `Build 3f9a2c1, 3 December 2026`: the first seven characters of the commit, then the date in British long form. A local build with no commit shows `Build local, <date>`.
 - **Version_Token**: The text `%BUILD_VERSION%` in a page source, which the build replaces with the Version_Text.
 - **Owned_Name**: A cache name that starts with `<app>-`, or a settings key that starts with `<app>.`. An app owns only its own.
 - **Worker_Config**: `{ app, base, version, files }`: the app name, its base, the Build_Version, and the list of base-prefixed file paths to keep for offline use.
 - **Release_Build**: A build made with the environment variable `TICKERTAPE_RELEASE` set to `1`.
+- **Placeholder**: A small page that stands where a build does not exist yet. It says that part of Tickertape is not built yet and links back to the site. It holds the `data-build-version` element and the attribute `data-placeholder`.
 - **Release_Check**: The script `pnpm release:check`, which runs the items of `.kiro/steering/release-check.md` that a machine can check before publishing.
 - **Artifact_Defect**: One named fault found by the artifact check, such as `missing-file`, `missing-version`, `broken-link` or `bad-manifest`.
 
@@ -42,7 +43,7 @@ Conventions used in this document:
 3. THE function `checkRef(ref)` in `kit/deploy/src/guard.ts` SHALL return ok for `refs/heads/master` and for no other string.
 4. THE workflow SHALL NOT run on a fork's master. It SHALL carry the condition `github.repository == 'tonybatty/tickertape'` on every job.
 5. THE agent SHALL NOT start the workflow by `gh workflow run`, `gh api`, or any other way, tonight or ever. THE tasks of this spec SHALL say so. A scan (`scanForPublishStarts`) SHALL fail the tests if the root `package.json` scripts, anything under `.github/`, or anything under `kit/deploy/` holds a command that starts a workflow.
-6. THE workflow SHALL NOT change a repository setting. It SHALL NOT enable Pages itself.
+6. THE workflow SHALL NOT change a repository setting. It SHALL NOT enable Pages itself: it SHALL NOT use `actions/configure-pages` or any `enablement` setting. A scan (`scanForPagesEnable`) SHALL fail the tests if anything under `.github/` holds either.
 
 ### Requirement 2: Nothing goes live unless the checks pass
 
@@ -65,12 +66,12 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE `build` job SHALL build the site into `site/dist/`, the Story dispenser into `apps/stories/dist/`, and the Morning Paper into `apps/brief/dist/`. Each package SHALL have a `build` script that writes there.
+1. THE `build` job SHALL build the site into `site/dist/`, the Story dispenser into `apps/stories/dist/`, and the Morning Paper into `apps/brief/dist/`. Each package that has a `build` script SHALL write there. A package with no `build` script SHALL be skipped, not fail the job.
 2. THE script `kit/deploy/scripts/assemble.ts` SHALL copy the three builds into the Artifact: the site at the Artifact root, the Story dispenser at `stories/`, the Morning Paper at `paper/`, and write `404.html` and `build.json` at the root.
-3. IF any of the three `dist/` folders is missing or has no `index.html`, THEN `assemble.ts` SHALL stop with a message that names the folder, and the workflow SHALL fail.
+3. IF the `dist/` folder of the site or of an app is missing or has no `index.html`, THEN `assemble.ts` SHALL put a Placeholder at that build's `index.html` path (`index.html`, `stories/index.html` or `paper/index.html`), SHALL print a notice that names the folder and says a Placeholder was written, and SHALL NOT fail. THE site's Placeholder SHALL link to both apps, and an app's Placeholder SHALL link to `siteLink()`. THE Story dispenser can therefore be published alone. `checkArtifact` SHALL accept a Placeholder as the `index.html` of its path, and SHALL NOT ask for a `sw.js` or a manifest for an app whose `index.html` is a Placeholder. A `dist/` folder that has an `index.html` among other files is a build and is used as it is. An `assembleArtifact` source that is not missing and has no `index.html` is a failure that names the source.
 4. THE `build` job SHALL upload the Artifact once, with `actions/upload-pages-artifact`, and SHALL upload nothing else.
 5. THE Artifact SHALL be served at `<origin>/tickertape/`, so that the site is at `/tickertape/`, the Story dispenser at `/tickertape/stories/` and the Morning Paper at `/tickertape/paper/`.
-6. THE function `assembleArtifact(sources, files)` SHALL work on an in-memory file map, so that tests need no disk and no build tool.
+6. THE function `assembleArtifact(sources, version)` SHALL take `sources` as `{ site, stories, paper }`, each a file map or `null` for a missing build, and a Build_Version, and SHALL work on an in-memory file map, so that tests need no disk and no build tool.
 
 ### Requirement 4: The web address lives in one setting
 
@@ -93,7 +94,7 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE Artifact SHALL hold `index.html` at its root, in `stories/` and in `paper/`.
+1. THE Artifact SHALL hold `index.html` at its root, in `stories/` and in `paper/`. Each is either a real build's page or a Placeholder (Requirement 3.3).
 2. THE Artifact SHALL hold a `404.html` at its root, which GitHub Pages shows for any address with no file.
 3. THE apps and the site SHALL NOT use browser-only routes. Each has one address, and no address exists only in the browser's history.
 4. THE page `404.html` SHALL be one self-contained file: its styles are inline, it loads no script, and it uses no relative address. It SHALL hold a link with the address `siteBase()` that says "Go to Tickertape".
@@ -111,7 +112,7 @@ Conventions used in this document:
 1. THE site's `index.html` SHALL link to `appBase("stories")` and to `appBase("paper")`.
 2. EACH app's `index.html` SHALL link back to `siteBase()`.
 3. THE functions `siteLink()` and `appLink(app)` in `kit/deploy/src/paths.ts` SHALL give the `href` values for these links, so that no page writes them by hand.
-4. THE function `checkArtifact(files)` SHALL report a `missing-link` defect for each link in 6.1 and 6.2 that is absent.
+4. THE function `checkArtifact(files)` SHALL report a `missing-link` defect for each link in 6.1 and 6.2 that is absent. A Placeholder holds the links of its path (Requirement 3.3), so it passes.
 
 ### Requirement 7: Both apps can be installed
 
@@ -139,7 +140,7 @@ Conventions used in this document:
 4. WHEN the worker installs, IT SHALL store every address in `config.files` into one cache named `<app>-shell-<commit7>`, where `commit7` is the first seven characters of the commit, and SHALL call `skipWaiting`.
 5. WHEN the worker activates, IT SHALL delete every cache whose name is an Owned_Name of this app and is not the current cache name. IT SHALL NOT delete any cache that is not an Owned_Name of this app. THEN IT SHALL claim its clients.
 6. WHEN the worker gets a request, IT SHALL handle it only if the request is a GET to the same origin whose path, after the address is parsed and normalised, starts with its own base. Otherwise IT SHALL not call `respondWith` and the browser handles the request as usual.
-7. FOR a handled request, THE worker SHALL answer from its cache first, then from the network. IF both fail and the request is a navigation, THE worker SHALL answer with the cached `<base>index.html`. IF both fail and the request is not a navigation, THE worker SHALL answer with a plain `504` response.
+7. FOR a handled navigation (a request whose mode is `navigate`, including `<base>index.html`), THE worker SHALL ask the network first, SHALL store a good answer in its cache, and SHALL answer from the cache only if the network fails, with the cached copy of that page or else the cached `<base>index.html`, so that the first visit after a publish shows the new build. FOR every other handled request, THE worker SHALL answer from its cache first, then from the network. IF both fail and the request is not a navigation, THE worker SHALL answer with a plain `504` response.
 8. THE worker SHALL NOT cache a response that is not a success (status 200 to 299) or is not a basic same-origin response.
 9. THE worker SHALL NOT read or write a cache with a name that is not an Owned_Name of its app.
 
@@ -163,7 +164,7 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE function `readBuildVersion(env)` in `kit/deploy/src/version.ts` SHALL read `TICKERTAPE_COMMIT` and `TICKERTAPE_COMMIT_DATE` and return a Build_Version. IF `TICKERTAPE_COMMIT` is not set, THEN it SHALL return the local form with the commit `local`, and the date from the clock it is given.
+1. THE function `readBuildVersion(env, now)` in `kit/deploy/src/version.ts` SHALL read `TICKERTAPE_COMMIT` and `TICKERTAPE_COMMIT_DATE` and return a Build_Version. IF `TICKERTAPE_COMMIT` is not set, THEN it SHALL return the local form with the commit `local`, and the date, in UTC, from `now`, a function that returns a `Date`.
 2. IF `TICKERTAPE_COMMIT` is set and is not 40 hex characters, or the date is not a real `YYYY-MM-DD`, THEN `readBuildVersion` SHALL return a failure that names the variable.
 3. THE function `formatVersion(version)` SHALL return the Version_Text in the form given in the Glossary, with the month spelled out in English and no leading zero on the day.
 4. THE function `stampPage(html, version)` SHALL replace every Version_Token with the Version_Text, and SHALL return a failure if the page has no Version_Token.
@@ -184,7 +185,7 @@ Conventions used in this document:
 3. THE function `storiesForBuild(env, loadStories)` SHALL call the injected `loadStories` with `{ release: true }` when `isReleaseBuild(env)` is true, and with `{ release: false }` otherwise. `loadStories` is the function of that name from `@tickertape/story-library`. The Story dispenser's build and the Morning Paper's build SHALL use `storiesForBuild`, so that no app decides this by itself.
 4. THE `check` job SHALL run `pnpm stories:check --release`. IF it reports an empty shelf, THEN the job SHALL fail, with the message the command prints, which names the shelf.
 5. THE workflow SHALL NOT catch, hide or reword the failure of `pnpm stories:check --release`.
-6. THE names `loadStories({ release: true })` and `pnpm stories:check --release` are fixed by the story-library spec. This spec SHALL NOT define or change them. IF that spec changes them, THEN this spec's tasks 9 and 11 change with it.
+6. THE names `loadStories({ release: true })` and `pnpm stories:check --release` are fixed by the story-library spec. This spec SHALL NOT define or change them. IF that spec changes them, THEN this spec's tasks 9 and 18 change with it.
 
 ### Requirement 12: A release check a machine can run
 
@@ -196,9 +197,9 @@ Conventions used in this document:
 2. ITEM 1 (builds from a fresh clone) SHALL pass when `pnpm-lock.yaml` exists and `package.json` has the `packageManager` and `engines` fields. The real proof is the workflow itself: a clean checkout, `pnpm install --frozen-lockfile`, and the `build` job.
 3. ITEM 2 (licence detected) SHALL pass when `LICENSE` exists and its text opens with the words `MIT License`.
 4. ITEM 3 (`.kiro` tracked, not ignored) SHALL pass when `git ls-files .kiro` is not empty and `git check-ignore .kiro` finds nothing.
-5. ITEM 4 (no secrets in history) SHALL scan the whole history with a list of patterns kept as data in `kit/deploy/src/secret-patterns.ts`, and SHALL fail with the commit and file, never the secret itself. THE `check` job SHALL fetch the full history.
+5. ITEM 4 (no secrets in history) SHALL scan the whole history with a list of patterns kept as data in `kit/deploy/src/secret-patterns.ts`, and SHALL fail with the commit and file, never the secret itself. THE size of the history SHALL NOT make it fail. IF the history is over 50 MB, THEN the result SHALL carry a warning that gives the size, and the scan SHALL still read all of it. THE `check` job SHALL fetch the full history.
 6. ITEMS 5, 6 and 7 (app links work, video link is public, README numbers match) SHALL be reported as `manual`, with the reason. Item 5 can only be checked after the publish. Item 6 needs the video, which comes on Friday. Item 7 needs the README, which is stage 10. A manual item SHALL NOT fail the release check.
-7. THE function `runReleaseCheck(env)` SHALL take its file reader and its git runner as arguments, so that tests use fakes.
+7. THE function `runReleaseCheck(deps)` SHALL take `deps` as `{ readFile, exists, git }`, its file reader, its file test and its git runner, so that tests use fakes.
 
 ### Requirement 13: Tests need no GitHub and no network
 
@@ -218,7 +219,7 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE last task SHALL write `records/<date>-deploy-workflow.md` with the result, test counts, what was built, what Tony does next, and what is not proven.
-2. THE record SHALL state plainly that the workflow was never run, because only Tony starts it, and that the worker, the artifact check and the release check are proven only by fakes and by the text check, not by a real publish.
+2. THE record SHALL state plainly that the workflow was never run, because only Tony starts it, and that the worker, the artifact check and the release check are proven only by fakes and by the text check, not by a real publish. THE record SHALL list which of the three builds were Placeholders when the spec was built, and where the first run would fail if `pnpm stories:check --release` or `loadStories` was missing.
 3. THE record SHALL list what Tony does: make the repository public, turn Pages on, set `origin` in `kit/deploy/site.config.json`, press "Run workflow", and compare the Version_Text on the live page with the job summary.
 
 ## Roadmap answers and the requirements that cover them
