@@ -156,8 +156,8 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/core/src/raster/driver.ts`: `Job`, `DecodedReceipt`, `EncodeResult`, `DecodeResult`, `Driver`, `checkJob`. Types and the shared check only; no Driver and no `getDriver` here
     - _Requirements: 7.1, 7.2, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 11.1, 11.2_
 
-- [ ] 12. Encode ESC/POS raster
-  - [ ] 12.1 Write the encoder tests and the byte parser
+- [x] 12. Encode ESC/POS raster
+  - [x] 12.1 Write the encoder tests and the byte parser
     - File: `kit/core/test/raster/escpos-parse.ts`: a small test-only parser, written from the byte table in the design and not from the encoder, that lists commands (`init`, `drawer`, `band` with its header fields and data length, `cut`, `feed`) with their offsets, so tests count commands and never search raw bytes
     - File: `kit/core/test/raster/escpos.bands.property.test.ts`: every header has `m = 0`, `xL + 256 * xH = width / 8`, `yL + 256 * yH` at most Band_Rows, and exactly `x * y` data bytes; all Bands of a Receipt but the last hold exactly Band_Rows rows; row counts add up to the Bitmap height; `bandRows` from 1 to 600 and any `bandLimit`. **Property 13: Every band header matches its payload. Validates: Requirements 9.1, 9.2, 9.3**
     - File: `kit/core/test/raster/escpos.cut.property.test.ts`: for Jobs of 1 to 5 Receipts, `full` gives N `GS V 0` and no `GS V 1`, `partial` the reverse, `none` gives none and N Tear_Lines with feeds that add up to `round(tearFeedMm * dotsPerMm)`, each from 1 to 255. **Property 14: Exactly one cut per receipt. Validates: Requirements 10.4, 10.5, 10.6, 10.8**
@@ -166,7 +166,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/core/test/raster/escpos.unit.test.ts`: byte-exact output for a 16 by 2 Bitmap with `full`, with `partial` and with `none`; band split of a 600-row Bitmap at 255 gives 255, 255 and 90 rows
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-  - [ ] 12.2 Implement `kit/core/src/raster/escpos-encode.ts`
+  - [x] 12.2 Implement `kit/core/src/raster/escpos-encode.ts`
     - `encodeEscpos(job, profile)` and `tearLineBitmap(width)` as in the design; check everything first and only then build bytes, so a failure returns no bytes
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
