@@ -41,7 +41,17 @@ Reused unchanged from `@tickertape/core`: `layout`, `render`, `getDriver`, `escp
 
 **Why the paper cannot run ahead.** The Screen_Printer owns no copy of the whole Bitmap. It owns the bytes it has been sent. Each reveal step is capped by `paperFromBytes(received, received.length)`, so a stalled or failed job stops the paper by construction, not by a check. This is the one rule that makes the screen printer an honest Transport.
 
-**Feed speed.** `feedDotsPerSecond` is 800 by default. At 8 dots per mm that is 100 mm a second. This is an estimate for an 80 mm thermal printer printing raster images. Makers quote a peak between 150 and 300 mm a second, and real speed falls with dark images. It is stored with the device settings so that the owner can change it after the first real print. At the default, a 20 cm receipt takes 2 seconds.
+**Feed speed.** `feedDotsPerSecond` is 2400 by default. At 8 dots per mm that is 300 mm a second. The first draft of this spec used 800 (100 mm a second, a printer's pace). Tony's roadmap answers for stages 5 and 9 ask for a quick feed, so the screen feed is no longer tied to a real printer. The number is an estimate chosen for the screen. It is not the speed of the MUNBYN or of any printer.
+
+How the number was chosen. The body face is 12 by 24 dots (`kit/core/src/raster/fonts/build-tables.ts`), so a 576 dot print width holds 48 columns and a 384 dot width holds 32. A story of 1,250 words is about 7,000 to 7,500 characters with spaces. With word wrapping and paragraph gaps that is about 190 lines on 80 mm paper and about 290 lines on 58 mm paper, and at 24 dots a line about 4,600 and 7,000 rows. These row counts are estimates from character counts, not measured. At 800 dots a second the 58 mm story would feed for about 9 seconds, which is not quick. At 2400 it feeds for about 2 seconds on 80 mm paper and about 3 seconds on 58 mm paper. The test of Property 31 measures the real row counts and fails if either is above 4 seconds. The default is fixed by Requirements 4.4 and 20.1. If the test fails, the builder stops and reports the measured seconds, and changes neither the number nor the test. The speed is still stored with the device settings, so the owner can change it.
+
+A step of 16 rows at 2400 dots a second is about 7 ms, which is about 150 steps a second. The canvas Surface therefore paints only the rows that are new in each step (`putImageData` with a dirty rectangle), not the whole Tile again.
+
+**Finishing the feed.** The feed is a loop of waits. Finish_Feed ends the waits and nothing else. The Screen_Printer keeps one flag for the current Job, `skipping`, and one promise that settles when the flag is set. Each wait is `Promise.race([clock.sleep(ms), skipped])`, so a wait that is already running ends the moment `finishFeed()` is called, with no need for the Clock to fire. After that the loop shows `target` rows in one paint and every later `send` shows its rows on arrival. The target is still `paperFromBytes` of the Consumed_Bytes, so the paper cannot run ahead of the bytes. `runJob` does not know about the skip, so the bytes, the Chunks, the `send` results and the final Job_State are the same as for an unskipped Job. `open()` clears the flag and makes a new promise, so a skip never leaks into the next Job.
+
+**Reduced motion.** `createScreenPrinter` takes an optional `reducedMotion: () => boolean`. `open()` reads it once. WHEN it is `true`, `open()` sets `skipping` at once, so the Job runs as a Job skipped before its first row. The core never touches `window`. `browserReducedMotion(win = window)` in the DOM entry returns `win.matchMedia("(prefers-reduced-motion: reduce)").matches`, and `false` WHEN `matchMedia` is missing or throws. `usePrinting` passes it to the Screen_Printer. A device that changes the setting while a Job runs gets the new value at the next Job.
+
+**The tap.** The `ScreenPrinter` Control puts a click handler on the element that holds the canvas Tiles and emits `skip`. `usePrinting` turns `skip` into `finishFeed()` on the Screen_Printer. The Control adds no button and no text, so the roadmap's "no dead buttons" rule is not touched. The tap is for a pointer. A keyboard or screen-reader user has the text copy, which is whole from the first moment (Requirement 8.4), so nothing is hidden behind the feed. Apps that want a keyboard path can call `finishFeed` from their own control.
 
 **Finding the printer.** WebUSB filters match on the device class or on the class of any interface, so `{ classCode: 0x07 }` finds a printer whose device class is 0 and whose interface class is 7. A cancelled chooser and a chooser with no matching device both end in a `NotFoundError`, so the code cannot tell them apart. Both are `no-printer-chosen`. Because of this, "any device" is not tried automatically. `PrinterConnect` offers a second button after a first attempt that chose nothing.
 
@@ -136,7 +146,7 @@ kit/web/
     text.ts               SCREEN_TEXT, mergeText, fillText, ERROR_TEXT
     views.ts              controlsVisible, statusView, errorView, connectView, rulerView
     dom/
-      index.ts            canvasSurface, browserDownloader, browserStorage, browserUsb, browserEnv
+      index.ts            canvasSurface, browserDownloader, browserStorage, browserUsb, browserEnv, browserReducedMotion
     vue/
       index.ts            the ten Controls and usePrinting
       *.ts                one file per Control
@@ -217,7 +227,7 @@ const GENERIC_58MM: WebDeviceProfile;     // name "generic-58mm"
 function withPrintWidth(p: WebDeviceProfile, dots: number): Result<{ profile: WebDeviceProfile }>;
 ```
 
-`MUNBYN_ITPP047` is `{ ...PROFILE_80MM, name: "munbyn-itpp047", driver: "escpos-raster", transport: "usb", cutter: "full", web: { paperMm: 80, chunkBytes: 4096, feedDotsPerSecond: 800 } }`. The 80 mm face is the body face of the core. `chunkBytes` and `feedDotsPerSecond` are estimates until the first real print.
+`MUNBYN_ITPP047` is `{ ...PROFILE_80MM, name: "munbyn-itpp047", driver: "escpos-raster", transport: "usb", cutter: "full", web: { paperMm: 80, chunkBytes: 4096, feedDotsPerSecond: 2400 } }`. `GENERIC_58MM` has the same `feedDotsPerSecond`. The 80 mm face is the body face of the core. `chunkBytes` and `feedDotsPerSecond` are estimates until the first real print.
 
 ```ts
 interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }
@@ -264,11 +274,18 @@ interface ScreenPrinter extends Transport {
   shownRows(): number;
   tearOff(): boolean;               // true when the Slip detached
   onTear(listener: () => void): () => void;
+  /** Ends the waits of the feed for the current Job. Changes no byte and no result. */
+  finishFeed(): boolean;            // true when it ended a feed that was still waiting
 }
-function createScreenPrinter(o: { surface: Surface; profile: WebDeviceProfile; clock: Clock }): ScreenPrinter;
+function createScreenPrinter(o: {
+  surface: Surface; profile: WebDeviceProfile; clock: Clock;
+  reducedMotion?: () => boolean;    // read at each open(); absent means false
+}): ScreenPrinter;
 ```
 
-`send(chunk)`: append to the received bytes; call `paperFromBytes(received, received.length, profile)`; on failure, return `draw-failed`; let `target` be that Bitmap's height; while `shown < target`, take `rows = min(16, target - shown)`, `await clock.sleep(rows / feedDotsPerSecond * 1000)`, set `shown += rows`, and repaint every Tile whose rows changed through `paintTile(i, tileBitmap(bitmap, i), clamp(shown - i * 2000, 0, tileHeight))`. Return `ok`. `shown` is never above the height of the bitmap decoded from the consumed bytes, so the Surface never gets a row the bytes have not paid for.
+`send(chunk)`: append to the received bytes; call `paperFromBytes(received, received.length, profile)`; on failure, return `draw-failed`; let `target` be that Bitmap's height; WHEN `skipping` is set, paint rows `shown` to `target` once, set `shown = target` and return `ok`; otherwise, while `shown < target`, take `rows = min(16, target - shown)`, wait `rows / feedDotsPerSecond * 1000` ms as `Promise.race([clock.sleep(ms), skipped])`, WHEN `skipping` became set during the wait paint rows `shown` to `target` once and stop, otherwise set `shown += rows`, and repaint every Tile whose rows changed through `paintTile(i, tileBitmap(bitmap, i), clamp(shown - i * 2000, 0, tileHeight))`. Return `ok`. `shown` is never above the height of the bitmap decoded from the consumed bytes, so the Surface never gets a row the bytes have not paid for, skipped or not.
+
+`finishFeed()` returns `false` WHEN `skipping` is already set, WHEN the paper has stopped, or WHEN `open()` has not been called for this Job. Otherwise it sets `skipping`, settles `skipped` and returns `true`. `open()` clears the Surface and the Consumed_Bytes as before, clears `skipping`, makes a new `skipped` promise, then sets `skipping` WHEN `reducedMotion?.()` is `true`.
 
 ### Geometry, tiles, reader text, ruler (Requirements 7, 8, 10)
 
@@ -429,7 +446,7 @@ Each Control is `defineComponent({ name, props, emits, setup() { return () => h(
 
 | Control | Props | Emits |
 | --- | --- | --- |
-| `ScreenPrinter` | `surfaceReady`, `plainText`, `text` | `surface` (the DOM `Surface`, once mounted), `tear` |
+| `ScreenPrinter` | `surfaceReady`, `plainText`, `text` | `surface` (the DOM `Surface`, once mounted), `tear`, `skip` (a tap on the paper) |
 | `PrintButton` | `job`, `text` | `print` |
 | `PrinterConnect` | `visible`, `afterCancel`, `text` | `connect`, `connectAny` |
 | `PrinterStatus` | `job`, `text` | none |
@@ -440,11 +457,11 @@ Each Control is `defineComponent({ name, props, emits, setup() { return () => h(
 | `PaperPicker` | `paperMm`, `printWidth`, `text` | `change` |
 | `DevRuler` | `developer`, `reading`, `text` | none |
 
-`usePrinting({ document, profile, appName, env })` is the one hook. It holds the `JobState`, the profile, the Slip data and the current Transport (Screen_Printer until `connect` succeeds), and exposes `print`, `connect`, `connectAny`, `tearOff`, `savePng`, `saveBytes` and `setPaper`. It uses Vue `ref` only to make them reactive. All decisions come from the core.
+`usePrinting({ document, profile, appName, env, reducedMotion })` is the one hook. It holds the `JobState`, the profile, the Slip data and the current Transport (Screen_Printer until `connect` succeeds), and exposes `print`, `connect`, `connectAny`, `tearOff`, `savePng`, `saveBytes` and `setPaper`. `finishFeed` calls `finishFeed()` on the Screen_Printer WHEN it is the Transport in use, and returns `false` otherwise. The hook takes an optional `reducedMotion?: () => boolean` and passes it unchanged to `createScreenPrinter`. It never imports `browserReducedMotion`, because `src/vue/` imports only `vue` and the core. The page that calls the hook (the demo, and later each app) passes `reducedMotion: browserReducedMotion` from `@tickertape/web/dom`. `env` stays `{ usb?: unknown; isSecureContext?: boolean }`, the shape `detectSupport` takes. It uses Vue `ref` only to make them reactive. All decisions come from the core.
 
 ### DOM entry
 
-`canvasSurface(container, doc, devicePixelRatio)` makes one `canvas` per Tile, sets its width to the dots, its height to the Tile rows, and its CSS size to a whole number of device pixels, with `image-rendering: pixelated`. It paints with `putImageData(bitmapToRgba(...))`. `browserDownloader()` uses a `Blob`, a temporary link and `URL.revokeObjectURL`. `browserStorage()` returns `localStorage` wrapped so that a throw becomes a no-op. `browserUsb()` returns `navigator.usb` or `undefined`. These files are short and hold no decisions.
+`canvasSurface(container, doc, devicePixelRatio)` makes one `canvas` per Tile, sets its width to the dots, its height to the Tile rows, and its CSS size to a whole number of device pixels, with `image-rendering: pixelated`. It paints with `putImageData(bitmapToRgba(...))`. `browserDownloader()` uses a `Blob`, a temporary link and `URL.revokeObjectURL`. `browserStorage()` returns `localStorage` wrapped so that a throw becomes a no-op. `browserUsb()` returns `navigator.usb` or `undefined`. `browserReducedMotion(win)` returns the Reduced_Motion setting as a boolean. `canvasSurface` paints only the rows that are new at each `paintTile` call. These files are short and hold no decisions.
 
 ## Data Models
 
@@ -452,7 +469,7 @@ All data is plain. `Bitmap`, `DeviceProfile` and `Page` are core types. `WebDevi
 
 ## Correctness Properties
 
-*A property is a characteristic or behavior that should hold true across all valid executions of a system. Each one below names the requirement it checks. Each test carries the tag `// Feature: browser-printing, Property N` and is named after its property.*
+*A property is a characteristic or behavior that should hold true across all valid executions of a system. Each one below names the requirement it checks. Each test carries the tag `// Feature: browser-printing, Property N: <title>`, with the colon, and is named after its property. A property tested in two files (17, 24, 29, 32) carries the same `Property N:` tag in both.*
 
 ### Property 1: A job is done only when every chunk was accepted
 
@@ -504,7 +521,7 @@ For random Bitmaps and random chunk sizes, with a fake Clock and a Memory_Surfac
 
 ### Property 9: The paper feeds at the set speed
 
-For random Bitmaps and `feedDotsPerSecond` from 50 to 5,000, the total time slept on the fake Clock for a whole job equals `height / feedDotsPerSecond` seconds, to within one step of 16 rows.
+For random Bitmaps and `feedDotsPerSecond` from 50 to 5,000, with no skip and no Reduced_Motion, the total time slept on the fake Clock for a whole job equals `height / feedDotsPerSecond` seconds, to within one step of 16 rows.
 
 **Validates: Requirements 6.4, 6.11**
 
@@ -616,6 +633,36 @@ For every Control, rendered with `@vue/server-renderer` in every state the desig
 
 **Validates: Requirements 16.6, 16.7, 16.9, 16.11, 16.13, 8.1, 8.2, 8.3**
 
+### Property 28: Finishing the feed changes the drawing and nothing else
+
+For random Bitmaps, random chunk sizes and a call to `finishFeed()` after the Nth sleep request, with N from 1 to the number of sleeps the unskipped baseline made (the only call that always ends a wait; the no-op points belong to Property 29), a Job run through `runJob` and the Screen_Printer on a Clock whose `sleep` never settles (so only `finishFeed()` can end a wait) ends in the same Job_State as a baseline Job run unskipped on the fake `Clock` of `kit/web/test/fake-clock.ts`, every `send` returns the same result, `consumedBytes()` is the same, and the Tiles that the Memory_Surface holds at the end equal the Tiles of the unskipped Job dot for dot. After the call no further sleep is requested, and after every `paintTile` the visible rows are at most the Paper_Rows of the Consumed_Bytes. A call made before `open()` does not carry into the next Job.
+
+**Validates: Requirements 20.3, 20.4, 20.5, 20.6**
+
+### Property 29: A tap with nothing feeding does nothing
+
+For random Jobs, `finishFeed()` returns `false` and changes no Surface call and no count WHEN it is called before `open()`, after the paper has stopped (done or failed), or a second time in the same Job. It returns `true` exactly once for a Job that was still feeding, and `false` for the Usb_Transport path of `usePrinting`.
+
+**Validates: Requirements 20.6, 20.9**
+
+### Property 30: Reduced motion never animates
+
+For random Bitmaps and random chunk sizes, with `reducedMotion` returning `true`, the fake Clock records no sleep at all, each `send` calls `paintTile` at most once for each Tile its rows touch, the bytes and Job result equal those of an animated Job, and the final Tiles equal the animated Tiles dot for dot. With `reducedMotion` absent or returning `false`, the Job animates (sleeps are recorded). `reducedMotion` is read at `open()`: a value that changes in the middle of a Job has no effect until the next `open()`.
+
+**Validates: Requirements 20.7, 20.8**
+
+### Property 31: A 1,250 word story feeds in a few seconds
+
+For both Web_Device_Profiles at their default print widths, and for generated stories of 1,250 words (words of 3 to 9 letters, sentences of 5 to 20 words, paragraphs of 3 to 8 sentences, from a seeded generator), laid out with `layout` and `render`, the total time slept on the fake Clock for an animated Job equals `height / feedDotsPerSecond` seconds within one step, and is 4 seconds or less. The default `feedDotsPerSecond` of both profiles is 2400.
+
+**Validates: Requirements 4.4, 20.1**
+
+### Property 32: The text copy is there before the paper moves and does not change
+
+For random documents, `onReady` reports `plainText` before the first `send`, `readerLines(plainText)` is the same for an animated Job, a Job finished by `finishFeed()` and a Job with `reducedMotion` true, and the `ScreenPrinter` Control renders every line of it in every one of those cases.
+
+**Validates: Requirements 8.4, 20.10**
+
 ## Unit and golden tests
 
 These are example tests, not properties:
@@ -628,6 +675,8 @@ These are example tests, not properties:
 - **Long receipt**: a 5,000 row Bitmap gives three Tiles, none taller than 2,000. **Validates: Requirement 7.4.**
 - **Canvas Surface**: with a hand-made recording `document`, one canvas per Tile, the right size, `image-rendering: pixelated`, and the painted pixels equal `bitmapToRgba`. **Validates: Requirements 7.1, 7.6.**
 - **Downloader**: with a hand-made `document` and `URL`, a `Blob` is made, a link is clicked and the URL is revoked. **Validates: Requirement 9.6.**
+- **Tap on the paper**: with a hand-made event, the `ScreenPrinter` Control's click handler emits `skip`, and `usePrinting` turns it into `finishFeed()` on a Screen_Printer built over a Memory_Surface and a Clock that never settles. **Validates: Requirements 16.14, 20.3.**
+- **Reduced motion setting**: `browserReducedMotion` with a hand-made `matchMedia` that returns `matches: true`, `matches: false`, and with no `matchMedia`, and with one that throws. **Validates: Requirement 20.8.**
 - **Print now, connect later**: with a fake `usb`, `controlsVisible` before the first print hides `PrinterConnect`; after the first Slip it shows it; an unsupported `env` hides it and shows `BrowserNote`. **Validates: Requirements 6.10, 14.2, 16.5.**
 - **Demo build**: `pnpm --filter @tickertape/web demo:build` makes `dist/index.html` with no `src` or `href` that begins with `http`, `https` or `//`. **Validates: Requirements 18.4, 19.5.**
 - **Checklist**: `first-real-print.md` exists, is under 60 lines, and holds the words `576`, `512`, `Save print file` and `drawer`. **Validates: Requirement 17.**
@@ -638,7 +687,10 @@ Every Transport call returns a result. A throw or a rejection from a device, a l
 
 ## Assumptions and open points
 
-- **`feedDotsPerSecond` (800) and `chunkBytes` (4,096) are estimates.** The owner can change both after the first real print.
+- **`feedDotsPerSecond` (2400) and `chunkBytes` (4,096) are estimates.** The feed speed is a screen speed chosen for a quick feed, not a printer speed. The owner can change both after the first real print.
+- **The tap is for a pointer.** A keyboard user gets the text copy at once and can call `finishFeed` from an app's own control.
+- **Finish_Feed does not rewind.** A skipped Job shows the same Slip as an animated one, only sooner.
+- **Tearing at a single tear line, partial cuts and large text** are not part of this spec. `stub-additions` has them.
 - **The MUNBYN width is 576 or 512.** The default is 576. The owner reads the self-test page and sets it.
 - **Ink metres** is the length of the ink dots laid end to end. It is a developer measure for comparing receipts.
 - **Date in file names is UTC**, so the name does not depend on the computer's zone.
