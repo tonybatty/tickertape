@@ -1,0 +1,17 @@
+import type { Bitmap } from "@tickertape/core";
+
+// The two small interfaces the Screen_Printer draws and waits through (browser-printing,
+// Requirements 6 and 7). The canvas Surface lives in the DOM entry. A Memory_Surface lives in
+// kit/web/test/. The core never touches a canvas or a real timer.
+
+export interface Surface {
+  begin(info: { widthDots: number; marginLeftDots: number; marginRightDots: number }): void;
+  /** Tile `index` holds the rows decoded so far. Show only the first `visibleRows` of it. */
+  paintTile(index: number, tile: Bitmap, visibleRows: number): void;
+  detach(): void;
+  clear(): void;
+}
+
+export interface Clock {
+  sleep(ms: number): Promise<void>;
+}

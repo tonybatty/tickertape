@@ -1,0 +1,42 @@
+// The public entry of @tickertape/web. It holds no framework and no DOM.
+// More exports are added as the parts are built: profiles, settings and support (task 3),
+// screen text (task 4), and the rest after that.
+export { initialJob, step } from "./job.js";
+export type { JobEvent, JobState } from "./job.js";
+export { FAILURE_REASONS, splitChunks, toEscposProfile } from "./transport.js";
+export type { FailureReason, OpenResult, Result, SendResult, Transport, WebError, WebErrorCode } from "./transport.js";
+export { GENERIC_58MM, MUNBYN_ITPP047, PRINT_WIDTHS, withPrintWidth } from "./profile.js";
+export type { PrintWidth, WebDeviceProfile, WebSettings } from "./profile.js";
+export { loadSettings, saveSettings, storageKey } from "./settings.js";
+export type { SavedSettings, StorageLike } from "./settings.js";
+export { detectSupport } from "./support.js";
+export { ERROR_TEXT, SCREEN_TEXT, fillText, mergeText } from "./text.js";
+export type { ErrorText, ErrorTextMap, ScreenText } from "./text.js";
+export { bitmapToRgba, paperFromBytes } from "./paper.js";
+export { TILE_ROWS, paperGeometry, tileBitmap, tileCount } from "./geometry.js";
+export type { PaperGeometry } from "./geometry.js";
+export { rulerReading } from "./ruler.js";
+export { readerLines } from "./reader-text.js";
+export { saveBytes, saveFileName, savePng } from "./save.js";
+export type { Downloader, SaveResult } from "./save.js";
+export type { Clock, Surface } from "./surface.js";
+export { createScreenPrinter } from "./screen-printer.js";
+export type { ScreenPrinter } from "./screen-printer.js";
+export { runJob } from "./run-job.js";
+export type { RunJobInput } from "./run-job.js";
+export type {
+  UsbAlternateLike,
+  UsbConfigurationLike,
+  UsbDeviceLike,
+  UsbEndpointLike,
+  UsbFilter,
+  UsbInterfaceLike,
+  UsbLike,
+} from "./usb-like.js";
+export { USB_VENDORS } from "./usb-vendors.js";
+export type { UsbVendor } from "./usb-vendors.js";
+export { findDevice, findEndpoint } from "./usb-find.js";
+export type { FindResult } from "./usb-find.js";
+export { createUsbTransport } from "./usb-transport.js";
+export { CONTROL_ORDER, connectView, controlsVisible, errorView, rulerView, statusView } from "./views.js";
+export type { ControlName, StatusKind } from "./views.js";
