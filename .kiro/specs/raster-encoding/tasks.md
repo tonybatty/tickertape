@@ -144,14 +144,14 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Check that `kit/core/src/raster/render.ts`, `image.ts` and `qr.ts` exist and export `render`, `drawImageItem` and `drawQrItem`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 11. Define the Device_Profile and the Driver contract
-  - [ ] 11.1 Write the profile and job-check tests
+- [x] 11. Define the Device_Profile and the Driver contract
+  - [x] 11.1 Write the profile and job-check tests
     - File: `kit/core/test/raster/profile.property.test.ts`: mutate one field of a valid Device_Profile out of range per run (`driver`, `cutter`, `bandRows`, `tearFeedMm`, `drawerOff`, and each `printer` field) and assert the failure names it (`printer.<field>` for printer fields); an omitted `escpos` gets the defaults. **Property 20: A Device_Profile names its first bad field. Validates: Requirements 8.2, 8.3, 8.4, 8.5**
     - File: `kit/core/test/raster/profile.unit.test.ts`: `PROFILE_58MM` and `PROFILE_80MM` validate, have widths 384 and 576, `bodyFont`, 8 dots per mm, a `full` cutter and the `png` driver; a profile holds only JSON data (round-trips through `JSON.parse(JSON.stringify(...))` except for `font.characters`, which is a Set and is checked separately)
     - File: `kit/core/test/raster/job.unit.test.ts`: `checkJob` returns `empty-job` for no Receipt and `invalid-bitmap` with the Receipt index for a bad one
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 11.1, 11.2_
 
-  - [ ] 11.2 Implement the profile and the contract
+  - [x] 11.2 Implement the profile and the contract
     - `kit/core/src/raster/profile.ts`: `DeviceProfile`, `NormalizedDeviceProfile`, `validateDeviceProfile`, `PROFILE_58MM`, `PROFILE_80MM`
     - `kit/core/src/raster/driver.ts`: `Job`, `DecodedReceipt`, `EncodeResult`, `DecodeResult`, `Driver`, `checkJob`. Types and the shared check only; no Driver and no `getDriver` here
     - _Requirements: 7.1, 7.2, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 11.1, 11.2_
