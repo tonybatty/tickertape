@@ -1,4 +1,4 @@
-import type { ListItemPart, Part, StyledRun } from "../types.js";
+import type { ImageData, ListItemPart, Part, StyledRun } from "../types.js";
 
 // Data types for receipt-layout (design.md, "Components and Interfaces"). They
 // are plain data: no classes, no functions, no references into the input
@@ -118,6 +118,11 @@ export interface PlacedItem {
   value?: number;
   /** For kind "qr". */
   data?: string;
+  /**
+   * For kind "image": a copy of the Part's picture, shared by every band of that Part,
+   * so a Page holds everything the raster stage needs (raster-encoding, Requirement 17).
+   */
+  image?: ImageData;
   modules?: number;
   moduleDots?: number;
   offsetY?: number;

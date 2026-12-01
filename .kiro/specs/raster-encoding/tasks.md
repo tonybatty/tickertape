@@ -28,15 +28,15 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Add `out/` under a new heading in `.gitignore`
     - _Requirements: 18.1, 15.3_
 
-- [ ] 2. Let a Page carry its images
-  - [ ] 2.1 Write the property test and update the existing image tests
+- [x] 2. Let a Page carry its images
+  - [x] 2.1 Write the property test and update the existing image tests
     - File: `kit/core/test/raster/image.carry.property.test.ts`
     - For documents with image Parts at any depth, assert each `image` item has `image` equal to its Part's `ImageData`, all bands of a Part share one object, and no other kind has the field
     - Update any existing test under `kit/core/test/layout/` that deep-compares a whole `image` item so that it expects the new field
     - **Property 21: Image items carry their picture**
     - **Validates: Requirements 17.1, 17.2**
 
-  - [ ] 2.2 Add the field in layout
+  - [x] 2.2 Add the field in layout
     - In `kit/core/src/layout/types.ts` add `image?: ImageData` to `PlacedItem`, importing `ImageData` from `../types.js`
     - In `kit/core/src/layout/image.ts` set `image` on each band item to the Part's `image`
     - Change no other layout type or file, and run the whole layout test folder

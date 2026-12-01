@@ -38,8 +38,10 @@ export const layoutImage: PartLayouter = (part, metrics, ctx) => {
   const free = available - width;
   const offsetX = alignment === "center" ? Math.floor(free / 2) : alignment === "right" ? free : 0;
 
+  // One copy for all bands of this Part, so the Page keeps no reference into the input document.
+  const picture = { ...image };
   const rows: Row[] = splitIntoBands(height, profile.bandLimit).map(({ offset, size }) => {
-    const item: PlacedItem = { kind: "image", x: x + offsetX, y: 0, width, height: size, offsetY: offset };
+    const item: PlacedItem = { kind: "image", x: x + offsetX, y: 0, width, height: size, offsetY: offset, image: picture };
     return { height: size, items: [item], isCut: false };
   });
   return { rows, notes, spans: [] };
