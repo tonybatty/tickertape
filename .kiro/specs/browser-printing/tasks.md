@@ -160,13 +160,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/web/test/fake-usb.ts`: `createFakeUsb` as in the design
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-- [ ] 10. Find the printer over USB
-  - [ ] 10.1 Write the finder tests
+- [x] 10. Find the printer over USB
+  - [x] 10.1 Write the finder tests
     - File: `kit/web/test/usb.find.property.test.ts`: random lists of known devices (class 7, listed vendor, other) in any order: `findDevice` returns the best ranked device and does not call `requestDevice` when a usable known device exists; with none, one `requestDevice` call with the class filter first and one vendor filter per listed vendor; an empty filter list only with `anyDevice`; a cancelled chooser gives `no-printer-chosen`; a device with no OUT endpoint gives `wrong-device`. **Property 18: Finding a printer follows the order. Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.6**
     - File: `kit/web/test/usb.vendors.unit.test.ts`: every entry in `USB_VENDORS` has a whole `vendorId`, a maker and an evidence note, no ID is listed twice, the IDs are exactly the nine in the design table, and the file holds a comment that they are best-known and not proven; no entry is a MUNBYN ID
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 10.2 Implement the vendor list and the finder
+  - [x] 10.2 Implement the vendor list and the finder
     - `kit/web/src/usb-vendors.ts`: `USB_VENDORS` with the nine IDs in the design table, each with `vendorId`, `maker` and `evidence`. Add a comment that the IDs are best-known and not proven, and that the evidence is from `usb.ids` version 2026.11.25
     - `kit/web/src/usb-find.ts`: `findDevice`, `findEndpoint`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
