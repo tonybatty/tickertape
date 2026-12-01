@@ -188,22 +188,22 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Check that `kit/web/src/paper.ts`, `geometry.ts`, `screen-printer.ts`, `run-job.ts`, `usb-find.ts`, `usb-transport.ts` and `usb-vendors.ts`, and `kit/web/test/fake-usb.ts`, exist and export `paperFromBytes`, `createScreenPrinter` (with a `finishFeed` method and a `reducedMotion` option), `runJob`, `findDevice`, `createUsbTransport` and `createFakeUsb`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 13. Build the views and the Vue Controls
-  - [ ] 13.1 Write the view and Control tests
+- [x] 13. Build the views and the Vue Controls
+  - [x] 13.1 Write the view and Control tests
     - File: `kit/web/test/views.property.test.ts`: for all inputs to `controlsVisible`: `PrinterConnect` only with a receipt shown and `canPrint`; `BrowserNote` if and only if not `canPrint`; `ErrorNotice` only for `failed`; `SavePng` and `SaveBytes` only with a Slip; `DevRuler` if and only if `developer`, which is false by default; `CONTROL_ORDER` has the ten names in the priority order; `errorView` returns the title and the steps of the design table for each Failure_Reason; `statusView` of a Job ended in `no-printer-chosen` is the `statusNoPrinter` line (the status-line half of Property 19). **Property 17: Developers see the ruler and visitors do not. Validates: Requirement 10.4.** **Property 24: Only a browser that can print is offered a printer. Validates: Requirements 14.2, 14.3.** **Property 26: The Controls show what they should and nothing else. Validates: Requirements 16.1, 16.4, 16.5, 16.8, 14.2**
     - File: `kit/web/test/controls.ssr.property.test.ts`: render each of the ten Controls with `@vue/server-renderer` in every state in the design (every Job_State, every Failure_Reason, `developer` on and off, `visible` on and off, with and without a reading); the HTML has no `null`, `undefined`, `NaN` or empty button; `PrintButton` is disabled for `drawing` and `sending` only; `DevRuler` renders nothing unless `developer`; `ScreenPrinter` marks its canvas area `aria-hidden` and holds every line of `plainText`; `PrinterStatus` shows a line from the text table; the Controls take their words from a merged `text` prop. **Property 27: Rendered Controls never show null or undefined. Validates: Requirements 16.6, 16.7, 16.9, 16.11, 16.13, 8.1, 8.2, 8.3**
     - File: `kit/web/test/controls.unit.test.ts`: the print, connect and save events are emitted with the right payloads, using the Control's `emit` called directly through the component's setup with a stub context; `PaperPicker` emits `change` with the new paper and width; before the first Slip, `PrinterConnect` renders nothing; the `ScreenPrinter` click handler emits `skip` and the Control renders no new button and no text for it; `usePrinting` turns `skip` into `finishFeed()` on a Screen_Printer over a Memory_Surface and the gated clock, and `finishFeed` returns `false` and does nothing when the Transport in use is the Usb_Transport (Fake_Usb), tagged `Property 29:` (its USB half); `usePrinting` passes the `reducedMotion` function it is given, unchanged, to the Screen_Printer, and no file under `src/vue/` imports `browserReducedMotion` or anything from `src/dom/`. The text copy of the `ScreenPrinter` Control holds every line of `plainText` in an animated, a skipped and a reduced-motion state (tag this test `Property 32:` too; it is the Control half)
     - _Requirements: 8.1, 8.2, 8.3, 10.4, 14.2, 14.3, 16.1, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 20.9, 20.10_
 
-  - [ ] 13.2 Implement the views
+  - [x] 13.2 Implement the views
     - `kit/web/src/views.ts`: `CONTROL_ORDER`, `controlsVisible`, `statusView`, `errorView`, `connectView`, `rulerView`
     - _Requirements: 10.4, 14.2, 14.3, 16.1, 16.4, 16.5, 16.8_
 
-  - [ ] 13.3 Implement the Controls and the hook
+  - [x] 13.3 Implement the Controls and the hook
     - `kit/web/src/vue/`: one file for each of the ten Controls, as `defineComponent` with a render function and no template, in the priority order of Requirement 16.1; `use-printing.ts` with `usePrinting` (with `finishFeed`, and an optional `reducedMotion` option passed unchanged to the Screen_Printer); `ScreenPrinter` emits `skip` on a click on the element that holds the Tiles; `index.ts` exports all of them
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 20.9, 20.10_
 
-  - [ ] 13.4 Write the package README
+  - [x] 13.4 Write the package README
     - `kit/web/README.md`: what the package is, the three entries, and the ten Controls in priority order, saying that the first six are the safe minimum, and one short paragraph on the quick feed, the tap that finishes it (`finishFeed`) and reduced motion
     - _Requirements: 16.2, 20.9_
 

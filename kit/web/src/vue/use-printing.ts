@@ -1,0 +1,161 @@
+import type { Bitmap, ReceiptDocument } from "@tickertape/core";
+import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
+import { initialJob, type JobState } from "../job.js";
+import { withPrintWidth, type WebDeviceProfile } from "../profile.js";
+import { runJob } from "../run-job.js";
+import { rulerReading } from "../ruler.js";
+import { saveBytes, savePng, type Downloader, type SaveResult } from "../save.js";
+import { createScreenPrinter, type ScreenPrinter } from "../screen-printer.js";
+import { loadSettings, saveSettings, type StorageLike } from "../settings.js";
+import { detectSupport } from "../support.js";
+import type { Clock, Surface } from "../surface.js";
+import type { Transport } from "../transport.js";
+import type { UsbLike } from "../usb-like.js";
+import { createUsbTransport } from "../usb-transport.js";
+
+// The one hook (browser-printing, Requirement 16). It holds the Job_State, the profile, the Slip
+// and the Transport in use, and uses Vue `ref` only to make them reactive. Every decision comes
+// from the core. It never imports the DOM entry: the page passes in the Surface, the Clock, the
+// Downloader, the storage and `reducedMotion`.
+
+export interface UsePrintingOptions {
+  document: ReceiptDocument;
+  profile: WebDeviceProfile;
+  appName: string;
+  /** What the browser offers. `usb` is `navigator.usb` in a page. */
+  env: { usb?: unknown; isSecureContext?: boolean };
+  /** Called at each print to get the Surface that the Screen_Printer draws on. */
+  surface: () => Surface;
+  clock: Clock;
+  storage?: StorageLike;
+  downloader?: Downloader;
+  now?: () => Date;
+  /** Passed unchanged to the Screen_Printer. The page gives `browserReducedMotion`. */
+  reducedMotion?: () => boolean;
+}
+
+interface Slip {
+  bitmap: Bitmap;
+  bytes: Uint8Array;
+  plainText: string;
+}
+
+export interface Printing {
+  job: Ref<JobState>;
+  profile: Ref<WebDeviceProfile>;
+  canPrint: ComputedRef<boolean>;
+  /** True once a receipt has appeared. */
+  receiptShown: ComputedRef<boolean>;
+  plainText: ComputedRef<string>;
+  /** True when the paper is not moving, so a PNG is whole. */
+  stopped: ComputedRef<boolean>;
+  afterCancel: Ref<boolean>;
+  reading: ComputedRef<{ lengthCm: number; inkMetres: number } | null>;
+  print(): Promise<JobState>;
+  connect(): Promise<JobState>;
+  connectAny(): Promise<JobState>;
+  tearOff(): boolean;
+  /** Ends the feed on the screen. False when nothing was feeding or a printer is in use. */
+  finishFeed(): boolean;
+  savePng(): SaveResult;
+  saveBytes(): SaveResult;
+  setPaper(paperMm: 58 | 80, printWidth: number): void;
+}
+
+export function usePrinting(o: UsePrintingOptions): Printing {
+  const profile = ref<WebDeviceProfile>(o.storage === undefined ? o.profile : loadSettings(o.storage, o.appName, o.profile)) as Ref<WebDeviceProfile>;
+  const job = ref<JobState>(initialJob()) as Ref<JobState>;
+  const slip = shallowRef<Slip | null>(null);
+  const afterCancel = ref(false);
+  const canPrint = computed(() => detectSupport(o.env).canPrint);
+
+  let screen: ScreenPrinter | undefined;
+  /** The printer chosen by a finished connect. Null means the screen. */
+  let usb: Transport | null = null;
+  /** The Transport of the Job that is running, or the last one. */
+  let active: Transport | undefined;
+
+  async function run(transport: Transport): Promise<JobState> {
+    active = transport;
+    return runJob({
+      document: o.document,
+      profile: profile.value,
+      transport,
+      onState: (state) => {
+        job.value = state;
+      },
+      onReady: (ready) => {
+        slip.value = ready;
+      },
+    });
+  }
+
+  function printOnScreen(): Promise<JobState> {
+    screen = createScreenPrinter({
+      surface: o.surface(),
+      profile: profile.value,
+      clock: o.clock,
+      ...(o.reducedMotion !== undefined ? { reducedMotion: o.reducedMotion } : {}),
+    });
+    return run(screen);
+  }
+
+  async function connectWith(anyDevice: boolean): Promise<JobState> {
+    if (!detectSupport(o.env).canPrint) return job.value;
+    const transport = createUsbTransport({ usb: o.env.usb as UsbLike, profile: profile.value, anyDevice });
+    active = transport;
+    const state = await run(transport);
+    afterCancel.value = state.kind === "no-printer-chosen";
+    // The printer stays in use only when it took the whole receipt.
+    usb = state.kind === "done" ? transport : null;
+    return state;
+  }
+
+  const date = (): Date => (o.now ?? (() => new Date()))();
+  const downloads = (): { downloader: Downloader; profile: WebDeviceProfile; now: Date } | undefined =>
+    o.downloader === undefined ? undefined : { downloader: o.downloader, profile: profile.value, now: date() };
+
+  return {
+    job,
+    profile,
+    canPrint,
+    receiptShown: computed(() => slip.value !== null),
+    plainText: computed(() => slip.value?.plainText ?? ""),
+    stopped: computed(() => job.value.kind !== "drawing" && job.value.kind !== "sending"),
+    afterCancel,
+    reading: computed(() => {
+      const s = slip.value;
+      return s === null ? null : rulerReading(s.bitmap, s.bitmap.height, profile.value.printer.dotsPerMm);
+    }),
+
+    print: () => (usb === null ? printOnScreen() : run(usb)),
+    connect: () => connectWith(false),
+    connectAny: () => connectWith(true),
+
+    tearOff: () => screen?.tearOff() ?? false,
+
+    finishFeed(): boolean {
+      if (active === undefined || active.id !== "screen" || screen === undefined) return false;
+      return screen.finishFeed();
+    },
+
+    savePng(): SaveResult {
+      const deps = downloads();
+      if (slip.value === null || deps === undefined) return { ok: false, reason: "write-failed" };
+      return savePng(slip.value.bitmap, deps);
+    },
+    saveBytes(): SaveResult {
+      const deps = downloads();
+      if (slip.value === null || deps === undefined) return { ok: false, reason: "write-failed" };
+      return saveBytes(slip.value.bytes, deps);
+    },
+
+    setPaper(paperMm, printWidth): void {
+      const sized = withPrintWidth(profile.value, printWidth);
+      if (!sized.ok) return;
+      profile.value = { ...sized.profile, web: { ...sized.profile.web, paperMm } };
+      usb = null;
+      if (o.storage !== undefined) saveSettings(o.storage, o.appName, profile.value);
+    },
+  };
+}

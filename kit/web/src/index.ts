@@ -38,3 +38,5 @@ export type { UsbVendor } from "./usb-vendors.js";
 export { findDevice, findEndpoint } from "./usb-find.js";
 export type { FindResult } from "./usb-find.js";
 export { createUsbTransport } from "./usb-transport.js";
+export { CONTROL_ORDER, connectView, controlsVisible, errorView, rulerView, statusView } from "./views.js";
+export type { ControlName, StatusKind } from "./views.js";
