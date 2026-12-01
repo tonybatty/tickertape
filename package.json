@@ -11,7 +11,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "pnpm typecheck && vitest run",
-    "sample:layout": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/sample-receipt.ts"
+    "sample:layout": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/sample-receipt.ts",
+    "sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

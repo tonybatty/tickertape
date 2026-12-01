@@ -212,12 +212,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Open each golden PNG with the image viewer. Confirm the text is readable, the QR code is a sharp black and white pattern, the nearly white drawing is mostly white, and no image is a black slab. If any is wrong, fix the code and not the golden, and if it cannot be fixed, stop and say why
     - _Requirements: 14.1, 14.2, 5.7_
 
-- [ ] 17. Add the sample script
-  - [ ] 17.1 Write the script test
+- [x] 17. Add the sample script
+  - [x] 17.1 Write the script test
     - File: `kit/core/test/raster/sample-script.test.ts`: run the script with `node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts` and `SAMPLE_OUT_DIR` set to a temp folder; assert exit code 0, that both PNGs exist, decode to widths 384 and 576, and match the golden `receipt-58mm` and `receipt-80mm` dot for dot; with a broken output folder (a path under a file) assert a non-zero exit code and a message on stderr
     - _Requirements: 15.1, 15.2_
 
-  - [ ] 17.2 Implement the script
+  - [x] 17.2 Implement the script
     - If `kit/core/scripts/register.mjs` and `resolve-ts.mjs` are not there, create them: `register.mjs` calls `register("./resolve-ts.mjs", import.meta.url)` from `node:module`, and `resolve-ts.mjs` retries a failed relative `.js` import as `.ts`
     - `kit/core/scripts/render-sample.ts`: for `PROFILE_58MM` and `PROFILE_80MM`, `layout`, `render`, the `png` Driver, write `receipt-58mm.png` and `receipt-80mm.png` into `SAMPLE_OUT_DIR` or `kit/core/out/raster/`, print path and size in dots, exit non-zero with the Raster_Error message on a failure
     - Add `"sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts"` to the root `package.json`
