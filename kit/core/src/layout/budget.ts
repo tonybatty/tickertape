@@ -32,6 +32,15 @@ function holdsCut(part: Node): boolean {
   return [part.children, part.items, part.variants].some((list) => list?.some(holdsCut));
 }
 
+/**
+ * The Path of the Part's contents: the Part's own Path, or the Path of its Variant when one is
+ * in use. Keying by it keeps a Variant's children apart from the children of the full Part.
+ */
+function contentPath(path: readonly PathSegment[], key: string, state: State): PathSegment[] {
+  const used = state.used.get(key) ?? 0;
+  return used > 0 ? [...path, "variants", used - 1] : [...path];
+}
+
 /** The Part as it stands under the current state: its Variant if one is in use. */
 function current(part: Node, key: string, state: State): Node {
   const used = state.used.get(key) ?? 0;
@@ -48,7 +57,7 @@ function materialize(parts: Parts, prefix: readonly PathSegment[], key: string, 
     const base = current(part, id, state);
     const copy: Record<string, unknown> = { ...base };
     for (const child of ["children", "items"] as const) {
-      if (base[child]) copy[child] = materialize(base[child], path, child, state);
+      if (base[child]) copy[child] = materialize(base[child], contentPath(path, id, state), child, state);
     }
     out.push(copy as unknown as Part);
   });
@@ -82,7 +91,7 @@ function collect(
       });
     }
     for (const child of ["children", "items"] as const) {
-      if (base[child]) collect(base[child], path, child, state, out, counter);
+      if (base[child]) collect(base[child], contentPath(path, id, state), child, state, out, counter);
     }
   });
 }
