@@ -181,13 +181,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/core/src/raster/escpos-decode.ts` from the byte table in the design, not by reading the encoder; `kit/core/src/raster/escpos.ts` exporting `escposDriver`; `kit/core/src/raster/round-trip.ts` exporting `roundTrip`
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 16.1_
 
-- [ ] 14. Implement the PNG Driver and the Driver registry
-  - [ ] 14.1 Write the PNG and contract tests
+- [x] 14. Implement the PNG Driver and the Driver registry
+  - [x] 14.1 Write the PNG and contract tests
     - File: `kit/core/test/raster/png.roundtrip.property.test.ts`: random Bitmaps of any size from 1 to 600 wide and 1 to 300 high; decode equals the input; encoding twice gives equal bytes; a Job of N Receipts gives N outputs in order; the `cutter` and `escpos` settings change nothing; `decode` of random bytes returns `malformed-png` and does not throw. **Property 12: PNG encode then decode returns the original. Validates: Requirements 12.1, 12.2, 12.3, 13.1**
     - File: `kit/core/test/raster/driver.contract.property.test.ts`: the same suite runs for `escposDriver` and `pngDriver` through `getDriver`: equal output for equal input, inputs unchanged, a `Result` returned and never a throw, `driver.id` equals the id, an unknown id gives `unknown-driver`. **Property 19: Both Drivers meet one contract. Validates: Requirements 7.1, 7.2, 7.3, 7.6**
     - _Requirements: 7.1, 7.2, 7.3, 7.6, 12.1, 12.2, 12.3, 12.4, 13.1_
 
-  - [ ] 14.2 Implement `kit/core/src/raster/png.ts` and `kit/core/src/raster/drivers.ts`
+  - [x] 14.2 Implement `kit/core/src/raster/png.ts` and `kit/core/src/raster/drivers.ts`
     - `pngDriver` through `fast-png`, 1-bit greyscale if the library can write it and otherwise 8-bit with 0 and 255; the Decoder accepts both; `getDriver` is the one place that imports both Drivers
     - _Requirements: 7.3, 12.1, 12.2, 12.3, 12.4, 13.1_
 
