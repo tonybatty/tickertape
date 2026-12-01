@@ -209,6 +209,12 @@ function partAt(
   const requiredKeys: string[] = ["name"];
 
   for (const option of definition.options) {
+    // The options of stub-additions are generated only at their default, which changes nothing, so the
+    // properties of the earlier specs still describe their documents. Their other values have their own tests.
+    if ((definition.name === "textLine" && option.name === "size") || (definition.name === "cut" && option.name === "style")) {
+      shape[option.name] = fc.constant(option.default);
+      continue;
+    }
     if (isImplicit(definition, option) && option.name === "variants") {
       // A Variant is a Part of the same name. It replaces its parent, so it sits at the same depth.
       if (!withVariants) continue;

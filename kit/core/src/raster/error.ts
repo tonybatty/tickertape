@@ -17,6 +17,8 @@ export type RasterErrorCode =
   | "empty-job"
   | "width-mismatch"
   | "width-not-byte-aligned"
+  | "invalid-cuts"
+  | "partial-cut-not-supported"
   | "malformed-escpos"
   | "malformed-png";
 

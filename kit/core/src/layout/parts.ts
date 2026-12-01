@@ -1,4 +1,4 @@
-import type { BarPart, GroupPart, ListItemPart, Part, TextLinePart } from "../types.js";
+import type { BarPart, CutPart, GroupPart, ListItemPart, Part, TextLinePart } from "../types.js";
 import { layoutBarRun } from "./bar.js";
 import { layoutCut } from "./cut.js";
 import { layoutImage } from "./image.js";
@@ -23,11 +23,14 @@ import type {
 } from "./types.js";
 
 const layoutTextLine: PartLayouter = (part, metrics, ctx) => {
-  const { text, indent } = part as TextLinePart;
+  const { text, indent, size } = part as TextLinePart;
   const { inner, x, notes } = applyIndent(indent, metrics, ctx);
-  const shaped = shapeText(text, inner.columns, ctx.profile.font, false, ctx.path);
+  // Paper too narrow for one size-2 cell keeps size 1, so no item leaves the Content_Width.
+  const scale = (size ?? 1) > 1 && makeMetrics(inner.availableWidth, ctx.profile.font, size).columns >= 1 ? 2 : 1;
+  const scaled = makeMetrics(inner.availableWidth, ctx.profile.font, scale);
+  const shaped = shapeText(text, scaled.columns, ctx.profile.font, false, ctx.path);
   return {
-    rows: shaped.lines.map((line) => lineToRow(line, x, ctx)),
+    rows: shaped.lines.map((line) => lineToRow(line, x, ctx, scale)),
     notes: [...notes, ...shaped.notes],
     spans: [],
   };
@@ -50,8 +53,8 @@ const layoutBar: PartLayouter = (part, metrics, ctx) => {
   return { rows: layoutBarRun([part as BarPart], inner, x, ctx.profile.font.lineHeight), notes, spans: [] };
 };
 
-const layoutCutPart: PartLayouter = (_part, _metrics, ctx) => ({
-  rows: [layoutCut(ctx.profile)],
+const layoutCutPart: PartLayouter = (part, _metrics, ctx) => ({
+  rows: [layoutCut(ctx.profile, (part as CutPart).style)],
   notes: [],
   spans: [],
 });

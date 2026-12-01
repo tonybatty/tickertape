@@ -14,5 +14,12 @@ export const textLineDefinition = {
       description: "The styled runs that make up the line.",
     },
     indentOption,
+    {
+      name: "size",
+      kind: { kind: "number", min: 1, max: 2, integer: true },
+      required: false,
+      default: 1,
+      description: "Text size. 1 is normal. 2 is the same face at double size, about 6 mm tall.",
+    },
   ],
 } as const satisfies PartDefinition;

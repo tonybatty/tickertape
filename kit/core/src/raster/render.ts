@@ -1,6 +1,7 @@
 import { validateProfile } from "../layout/profile.js";
 import type { NormalizedProfile, Page, PlacedItem, PrinterProfile } from "../layout/types.js";
-import { createBitmap, fillRect, type Bitmap } from "./bitmap.js";
+import { blit, createBitmap, fillRect, type Bitmap } from "./bitmap.js";
+import { tearLineBitmap } from "./escpos-encode.js";
 import { fail, type Failure, type Result } from "./error.js";
 import { faceFor } from "./fonts/faces.js";
 import { drawImageItem, type ImageCache } from "./image.js";
@@ -71,11 +72,12 @@ export function render(page: Page, profile: PrinterProfile): Result<{ bitmap: Bi
     switch (item.kind) {
       case "text": {
         const text = item.text ?? "";
-        const needed = Array.from(text).length * face.font.cellWidth;
+        const scale = item.scale ?? 1;
+        const needed = Array.from(text).length * face.font.cellWidth * scale;
         if (needed > item.width) {
           return fail("item-out-of-bounds", `Item ${index} (text) is ${needed} dots wide, but its box is ${item.width}.`);
         }
-        result = drawText(bitmap, face, x, y, text, { ...PLAIN, bold: item.bold === true });
+        result = drawText(bitmap, face, x, y, text, { ...PLAIN, bold: item.bold === true, scale });
         break;
       }
       case "bar":
@@ -89,6 +91,8 @@ export function render(page: Page, profile: PrinterProfile): Result<{ bitmap: Bi
         result = drawQrItem(bitmap, item);
         break;
       case "cut":
+        // A tear draws the Tear_Line. A full or partial cut is blank paper; its command is the encoder's.
+        if (item.cutStyle === "tear") blit(bitmap, tearLineBitmap(item.width), x, y);
         break;
     }
     if (!result.ok) return atItem(index, result);

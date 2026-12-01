@@ -42,9 +42,16 @@ function band(bitmap: Bitmap, firstRow: number, rows: number, into: number[]): v
   for (let i = start; i < start + rows * stride; i++) into.push(bitmap.data[i]!);
 }
 
-function bands(bitmap: Bitmap, limit: number, into: number[]): void {
-  for (let row = 0; row < bitmap.height; row += limit) band(bitmap, row, Math.min(limit, bitmap.height - row), into);
+function bands(bitmap: Bitmap, limit: number, into: number[], from = 0, to = bitmap.height): void {
+  for (let row = from; row < to; row += limit) band(bitmap, row, Math.min(limit, to - row), into);
 }
+
+/**
+ * `GS V 66 0`: ESC/POS function B, a partial cut after feeding to the cut position. It is used only in
+ * the middle of a receipt, so the decoder never mistakes it for the cut that ends one (stub-additions,
+ * design.md, "Why GS V 66 0"). A guess until the first real print.
+ */
+export const MID_CUT: readonly number[] = [GS, 0x56, 0x42, 0x00];
 
 /**
  * Turns a Job into one chunk of bytes. Everything is checked first, so a Job that cannot be
@@ -69,13 +76,31 @@ export function encodeEscpos(job: Job, profile: NormalizedDeviceProfile): Encode
     }
   }
 
+  // Cut rows inside each receipt. A row equal to the height is left out: the end of the receipt cuts there.
+  const inside = job.receipts.map((receipt, index) => (job.cuts?.[index] ?? []).filter((row) => row < receipt.height));
+  for (let index = 0; index < inside.length; index++) {
+    if (inside[index]!.length > 0 && !profile.printer.partialCut) {
+      return fail(
+        "partial-cut-not-supported",
+        `Receipt ${index} asks for a partial cut, but this printer profile does not say it can make one. Use a tear line, or set partialCut to true for a printer that can.`,
+        { receiptIndex: index },
+      );
+    }
+  }
+
   const limit = bandRowsFor(profile);
   const bytes: number[] = [ESC, 0x40, ...profile.escpos.drawerOff];
   const tear = tearLineBitmap(head);
   const feedDots = Math.round(profile.escpos.tearFeedMm * profile.printer.dotsPerMm);
 
-  for (const receipt of job.receipts) {
-    bands(receipt, limit, bytes);
+  for (const [index, receipt] of job.receipts.entries()) {
+    let from = 0;
+    for (const row of inside[index]!) {
+      bands(receipt, limit, bytes, from, row);
+      bytes.push(...MID_CUT);
+      from = row;
+    }
+    bands(receipt, limit, bytes, from);
     if (profile.cutter === "none") {
       bands(tear, limit, bytes);
       for (let left = feedDots; left > 0; left -= 255) bytes.push(ESC, 0x4a, Math.min(255, left));
