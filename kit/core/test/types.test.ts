@@ -49,8 +49,8 @@ describe("derived types", () => {
     }>();
   });
 
-  test("cut has only a name", () => {
-    expectTypeOf<CutPart>().toEqualTypeOf<{ name: "cut" }>();
+  test("cut has only a name and a style", () => {
+    expectTypeOf<CutPart>().toEqualTypeOf<{ name: "cut"; style?: "full" | "partial" | "tear" }>();
     expectTypeOf<CutPart>().not.toHaveProperty("priority");
     expectTypeOf<CutPart>().not.toHaveProperty("variants");
     expectTypeOf<CutPart>().not.toHaveProperty("indent");

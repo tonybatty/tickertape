@@ -55,15 +55,15 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 1.1 to 1.9, 8.1, 8.2_
 
-- [ ] 3. Cut styles
-  - [ ] 3.1 Write the tests
+- [x] 3. Cut styles
+  - [x] 3.1 Write the tests
     - File: `kit/core/test/layout/cut.style.unit.test.ts`: `TEAR_ROW_DOTS` equals `TEAR_LINE_ROWS`; a `tear` is one Row of 8 dots with `isCut` false and an item with `cutStyle` `tear` across the Content_Width; a `partial` is one Row of `cutterMm` with `cutStyle` `partial`; a `full` and a `cut` with no style give the same Row as before (no `cutStyle` key); the budget never removes a Part with a `tear` or `partial` cut; the refusal message for a partial cut at `parts.3.children.1.style` is exactly the text in the design; `validate` accepts the three styles and refuses `"half"` at the `style` path; `cut` still refuses `priority`, `variants` and `indent`
     - File: `kit/core/test/layout/cut.refuse.property.test.ts`: documents with `partial` cuts at random depths, including in Variants, list items and groups: `layout` with `partialCut` false or absent returns `ok: false`, no Page, and a `field` equal to the dotted path of the first one in document order, ending in `.style`; with `partialCut` true it returns a Page; documents of only `full` and `tear` cuts are never refused. **Property 5: A partial cut is refused unless the profile allows it. Validates: Requirements 2.5, 2.6, 3.1**
     - File: `kit/core/test/layout/cut.default.property.test.ts`: with the existing document arbitraries, writing `style: "full"` on every `cut` gives a Page equal to the one without it. **Property 2 (cut part): Absent options change nothing. Validates: Requirements 2.2, 8.1**
     - File: `kit/core/test/raster/cut.tear.property.test.ts`: documents with `tear` cuts at random depths, laid out and rendered on the three Test_Widths: each Tear_Row item region of the Bitmap equals `tearLineBitmap(item.width)`; the Page is `TEAR_ROW_DOTS` taller for each tear and no more; encoding on `cutter` of `none`, `full` and `partial` writes no cut or Mid_Cut for it. **Property 4: A tear prints only its dashes. Validates: Requirements 2.3, 2.4, 2.7**
     - _Requirements: 2.1 to 2.8, 3.1_
 
-  - [ ] 3.2 Add cut styles
+  - [x] 3.2 Add cut styles
     - `kit/core/src/parts/cut.ts`: the `style` option
     - `kit/core/src/layout/cut.ts`: `TEAR_ROW_DOTS` and `layoutCut(profile, style)`
     - `kit/core/src/layout/parts.ts`: `layoutCutPart` passes the style

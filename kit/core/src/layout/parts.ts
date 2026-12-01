@@ -1,4 +1,4 @@
-import type { BarPart, GroupPart, ListItemPart, Part, TextLinePart } from "../types.js";
+import type { BarPart, CutPart, GroupPart, ListItemPart, Part, TextLinePart } from "../types.js";
 import { layoutBarRun } from "./bar.js";
 import { layoutCut } from "./cut.js";
 import { layoutImage } from "./image.js";
@@ -53,8 +53,8 @@ const layoutBar: PartLayouter = (part, metrics, ctx) => {
   return { rows: layoutBarRun([part as BarPart], inner, x, ctx.profile.font.lineHeight), notes, spans: [] };
 };
 
-const layoutCutPart: PartLayouter = (_part, _metrics, ctx) => ({
-  rows: [layoutCut(ctx.profile)],
+const layoutCutPart: PartLayouter = (part, _metrics, ctx) => ({
+  rows: [layoutCut(ctx.profile, (part as CutPart).style)],
   notes: [],
   spans: [],
 });

@@ -23,9 +23,9 @@ export function layoutOnce(parts: ReceiptDocument["parts"], profile: NormalizedP
 export function layout(document: ReceiptDocument, profile: PrinterProfile, options: LayoutOptions = {}): LayoutResult {
   const checkedProfile = validateProfile(profile);
   if (!checkedProfile.ok) return checkedProfile;
-  const checkedParts = checkParts(document);
-  if (!checkedParts.ok) return checkedParts;
   const normal = checkedProfile.profile;
+  const checkedParts = checkParts(document, normal);
+  if (!checkedParts.ok) return checkedParts;
 
   const first = layoutOnce(document.parts, normal);
   const budget = options.lengthBudgetMm;
