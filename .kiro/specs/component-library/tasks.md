@@ -194,12 +194,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Open each PNG and check by eye: every piece is there, nothing is cut off, the Halloween pictures are clearly different from the everyday ones (bold, upper case, heavier rules and other ornaments), and a bar is never longer than about 20 mm. If a picture is wrong, fix the piece or the skin, never the check, and write the PNG again. Then run the golden test without `UPDATE_GOLDEN`
     - _Requirements: 4.8, 19.4_
 
-- [ ] 17. Write the stage record
-  - [ ] 17.1 Add the record
+- [x] 17. Write the stage record
+  - [x] 17.1 Add the record
     - File: `records/<date>-component-library.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each stage's property tests caught, what surprised us, anything cut and why, and the real heights of the four gallery pictures. State only what was measured, and label anything else as an estimate
     - _Requirement: none. `.kiro/steering/roadmap.md` asks for one short record at the end of every stage_
 
-- [ ] 18. Final checkpoint - Ensure all tests pass
+- [x] 18. Final checkpoint - Ensure all tests pass
   - Check that these exist: `kit/core/src/components/index.ts`, `kit/core/src/components/skins.ts`, one `.ts` file for each piece in `COMPONENTS`, `kit/core/test/components/describeComponent.ts`, `kit/core/scripts/render-gallery.ts`, and four PNGs in `kit/core/test/components/golden/`; and that `kit/core/src/index.ts` exports `componentParts`, `contextFor`, `defineSkin`, `everydaySkin` and `halloweenSkin`
   - Run `pnpm test`, then `pnpm gallery`, and check that `kit/core/out/gallery/` holds the four PNGs and that `git status --short` does not list `kit/core/out/`
   - If any test fails, a command fails, or a file or export is missing, stop and say why, naming it. Do not ask the user for input
