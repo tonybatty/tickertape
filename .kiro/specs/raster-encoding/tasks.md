@@ -232,7 +232,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Export those names and types from `kit/core/src/raster/index.ts` and re-export them from `kit/core/src/index.ts`, alongside the existing exports
     - _Requirements: 17.3_
 
-- [ ] 19. Final checkpoint - Ensure all tests pass
+- [x] 19. Final checkpoint - Ensure all tests pass
   - Check that these exist: `kit/core/src/raster/render.ts`, `escpos.ts`, `png.ts`, `drivers.ts`, `profile.ts`, `fonts/faces.ts`, `fonts/data/LICENSE-spleen`, `kit/core/scripts/render-sample.ts`, and the golden PNGs listed in Requirement 14.1; and that `kit/core/src/index.ts` exports `render`, `getDriver`, `bodyFont` and `PROFILE_58MM`
   - Run `pnpm test`, then `pnpm sample:raster`, and check that `kit/core/out/raster/receipt-58mm.png` and `receipt-80mm.png` exist and that `git status --short` does not list `kit/core/out/`
   - If any test fails, a command fails, or a file or export is missing, stop and say why, naming it. Do not ask the user for input
