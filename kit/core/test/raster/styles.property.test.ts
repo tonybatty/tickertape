@@ -124,7 +124,7 @@ test("Property 6: a scale that is not a whole number of 1 or more returns invali
         expect(bitmap.data).toEqual(before);
       },
     ),
-    { numRuns: 50 },
+    { numRuns: 100 },
   );
 });
 

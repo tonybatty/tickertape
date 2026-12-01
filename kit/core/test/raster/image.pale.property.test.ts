@@ -84,7 +84,7 @@ test("Property 7: a pale drawing with a few dark strokes keeps the strokes and a
         expect(share).toBeLessThan(0.2);
       }
     }),
-    { numRuns: 50 },
+    { numRuns: 100 },
   );
 });
 
