@@ -124,7 +124,7 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL provide `createScreenPrinter({ surface, profile, clock })` that returns a Transport with `id` of `screen`.
+1. THE SYSTEM SHALL provide `createScreenPrinter({ surface, profile, clock, reducedMotion })`, where `reducedMotion` is optional (Requirement 20.7), that returns a Transport with `id` of `screen`.
 2. THE SYSTEM SHALL make the Screen_Printer the Transport in use WHEN no printer is connected.
 3. THE SYSTEM SHALL draw the dots that `render()` made, read back through the ESC/POS decoder from the bytes it was sent. It SHALL NOT draw from any other source.
 4. WHEN `send` takes a Chunk, THE SYSTEM SHALL add it to the Consumed_Bytes, work out the Paper_Rows, and then show new rows in steps of at most 16 rows. Before each step it SHALL wait `rows / feedDotsPerSecond` seconds on the injected Clock, except WHERE Requirement 20 removes the wait. `send` SHALL return `{ ok: true }` only after the rows of that Chunk are showing.

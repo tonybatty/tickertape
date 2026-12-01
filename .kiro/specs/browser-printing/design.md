@@ -457,7 +457,7 @@ Each Control is `defineComponent({ name, props, emits, setup() { return () => h(
 | `PaperPicker` | `paperMm`, `printWidth`, `text` | `change` |
 | `DevRuler` | `developer`, `reading`, `text` | none |
 
-`usePrinting({ document, profile, appName, env })` is the one hook. It holds the `JobState`, the profile, the Slip data and the current Transport (Screen_Printer until `connect` succeeds), and exposes `print`, `connect`, `connectAny`, `tearOff`, `savePng`, `saveBytes` and `setPaper`. `finishFeed` calls `finishFeed()` on the Screen_Printer WHEN it is the Transport in use, and returns `false` otherwise. The hook builds the Screen_Printer with `reducedMotion: browserReducedMotion` from the `env` it is given. It uses Vue `ref` only to make them reactive. All decisions come from the core.
+`usePrinting({ document, profile, appName, env, reducedMotion })` is the one hook. It holds the `JobState`, the profile, the Slip data and the current Transport (Screen_Printer until `connect` succeeds), and exposes `print`, `connect`, `connectAny`, `tearOff`, `savePng`, `saveBytes` and `setPaper`. `finishFeed` calls `finishFeed()` on the Screen_Printer WHEN it is the Transport in use, and returns `false` otherwise. The hook takes an optional `reducedMotion?: () => boolean` and passes it unchanged to `createScreenPrinter`. It never imports `browserReducedMotion`, because `src/vue/` imports only `vue` and the core. The page that calls the hook (the demo, and later each app) passes `reducedMotion: browserReducedMotion` from `@tickertape/web/dom`. `env` stays `{ usb?: unknown; isSecureContext?: boolean }`, the shape `detectSupport` takes. It uses Vue `ref` only to make them reactive. All decisions come from the core.
 
 ### DOM entry
 
@@ -635,7 +635,7 @@ For every Control, rendered with `@vue/server-renderer` in every state the desig
 
 ### Property 28: Finishing the feed changes the drawing and nothing else
 
-For random Bitmaps, random chunk sizes and a random point at which `finishFeed()` is called (before the first `send`, during a wait, between Chunks, after the last), with a Clock whose `sleep` never settles, a Job run through `runJob` and the Screen_Printer ends in the same Job_State as an unskipped Job, every `send` returns the same result, `consumedBytes()` is the same, and the Tiles that the Memory_Surface holds at the end equal the Tiles of the unskipped Job dot for dot. After the call no further sleep is requested, and after every `paintTile` the visible rows are at most the Paper_Rows of the Consumed_Bytes. A call made before `open()` does not carry into the next Job.
+For random Bitmaps, random chunk sizes and a random point at which `finishFeed()` is called (before `open()`, after the Nth sleep request, between Chunks, or after `runJob` returns), a Job run through `runJob` and the Screen_Printer on a Clock whose `sleep` never settles (so only `finishFeed()` can end a wait) ends in the same Job_State as a baseline Job run unskipped on the fake `Clock` of `kit/web/test/fake-clock.ts`, every `send` returns the same result, `consumedBytes()` is the same, and the Tiles that the Memory_Surface holds at the end equal the Tiles of the unskipped Job dot for dot. After the call no further sleep is requested, and after every `paintTile` the visible rows are at most the Paper_Rows of the Consumed_Bytes. A call made before `open()` does not carry into the next Job.
 
 **Validates: Requirements 20.3, 20.4, 20.5, 20.6**
 

@@ -15,7 +15,7 @@ Run `pnpm test` from the repo root for every checkpoint.
 - [ ] 1. Set up the `kit/web` package
   - [ ] 1.1 Write the package tests
     - File: `kit/web/test/package.unit.test.ts`: `import { layout } from "@tickertape/core"` resolves and is a function; `kit/web/package.json` has `exports` for `.`, `./dom` and `./vue`, lists `vue` as an optional peer dependency and not as a dependency, and lists `@tickertape/core`, `vue`, `@vue/server-renderer`, `vite` and `fast-check` somewhere; `NOTICE` mentions each new runtime or bundled dependency
-    - File: `kit/web/test/source-scan.unit.test.ts`: no file under `kit/web/src/` outside `dom/` and `vue/` contains `from "vue"`, `document.`, `window.`, `navigator`, `localStorage`, `HTMLCanvasElement`, `new Blob` or `createObjectURL`; `kit/web/src/vue/` files import `vue` and the core only; the test lists the files it scanned and fails if that list is empty
+    - File: `kit/web/test/source-scan.unit.test.ts`: no file under `kit/web/src/` outside `dom/` and `vue/` contains `from "vue"`, `document.`, `window.`, `navigator`, `localStorage`, `HTMLCanvasElement`, `new Blob` or `createObjectURL`; `kit/web/src/vue/` files import `vue` and the core only, and nothing from `kit/web/src/dom/`; the test lists the files it scanned and fails if that list is empty
     - The scan also finds no `fetch(`, `XMLHttpRequest` or `WebSocket` in `kit/web/test/`, so no test reaches the network
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 18.3_
 
@@ -52,11 +52,17 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/support.property.test.ts`: random `env` objects; `canPrint` is true only with `usb` present and `isSecureContext` true; never throws. **Property 24 (first part): Only a browser that can print is offered a printer. Validates: Requirement 14.1.** The `controlsVisible` part is tested in task 13
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1, 20.1_
 
-  - [ ] 3.2 Implement the profiles, settings and support check
+  - [ ] 3.2 Implement the device profiles
     - `kit/web/src/profile.ts`: `WebSettings`, `WebDeviceProfile`, `MUNBYN_ITPP047`, `GENERIC_58MM`, `withPrintWidth`. A comment on `chunkBytes` says it is an estimate until the first real print. A comment on `feedDotsPerSecond` (2400 for both profiles) says it is a screen feed speed chosen for a quick feed, not a printer speed, and points to Requirement 20
+    - _Requirements: 4.1, 4.2, 4.4, 4.5_
+
+  - [ ] 3.3 Implement the saved settings
     - `kit/web/src/settings.ts`: `StorageLike`, `SavedSettings`, `storageKey`, `loadSettings`, `saveSettings`
+    - _Requirements: 4.3, 4.6, 4.7, 4.8, 4.9_
+
+  - [ ] 3.4 Implement the browser check
     - `kit/web/src/support.ts`: `detectSupport`
-    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1_
+    - _Requirements: 14.1_
 
 - [ ] 4. Write the screen text as data
   - [ ] 4.1 Write the text tests
@@ -88,20 +94,28 @@ Run `pnpm test` from the repo root for every checkpoint.
 - [ ] 7. Build the pure helpers: geometry, tiles, reader text, ruler and saving
   - [ ] 7.1 Write the helper tests
     - File: `kit/web/test/geometry.property.test.ts`: heights 1 to 12,000, `tileCount` equals `ceil(h / 2000)`, every Tile at most 2,000 rows, Tiles joined equal the Bitmap. **Property 12: Tiles cover the paper exactly. Validates: Requirements 7.4, 7.5, 7.6**
-    - File: `kit/web/test/geometry.margins.property.test.ts`: widths {384, 512, 576}, paper {58, 80}, `dotsPerMm` 6 to 12, available pixels 100 to 6,000: `scale` whole and at least 1, the largest that fits (or 1), margins as in the formula; the (80, 576, 8) case gives 32 and the (58, 384, 8) case gives 40. **Property 13: Dots are whole pixels and margins match the profile. Validates: Requirements 7.1, 7.2, 7.3**
+    - File: `kit/web/test/geometry.margins.property.test.ts`: widths {384, 512, 576}, paper {58, 80}, `dotsPerMm` 6 to 12, available pixels 100 to 6,000: `scale` whole and at least 1, the largest that fits (or 1), margins as in the formula; the (80, 576, 8) case gives 32, the (80, 512, 8) case (the MUNBYN at a 512 print width) gives 64 at each side, and the (58, 384, 8) case gives 40. **Property 13: Dots are whole pixels and margins match the profile. Validates: Requirements 7.1, 7.2, 7.3**
     - File: `kit/web/test/rgba.property.test.ts`: `bitmapToRgba` length and pixel values. **Property 14: Dots become black and white pixels. Validates: Requirement 7.7**
     - File: `kit/web/test/ruler.property.test.ts`: `lengthCm`, `inkMetres` and monotonic growth against a plain count. **Property 16: The ruler reads true. Validates: Requirements 10.1, 10.3**
     - File: `kit/web/test/save.property.test.ts`: file names match the pattern and use the UTC date; `saveBytes` hands over bytes equal to the encoded job and they decode to the Bitmap; `savePng` bytes decode with `pngDriver` to the Bitmap; a throwing Downloader gives a failure and no throw. **Property 15: Saved files have the right names and bytes. Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5**
     - File: `kit/web/test/reader-text.unit.test.ts`: `readerLines` splits `plainText` on `\n` one line per row; an empty text gives the `receiptNoText` line; a real `layout` of a small document gives its `plainText` lines unchanged
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 8.1, 8.3, 9.1, 9.2, 9.3, 9.4, 9.5, 10.1, 10.2, 10.3, 10.5_
 
-  - [ ] 7.2 Implement the helpers
-    - `kit/web/src/geometry.ts`: `TILE_ROWS`, `paperGeometry`, `tileCount`, `tileBitmap`
-    - `kit/web/src/ruler.ts`: `rulerReading`
-    - `kit/web/src/reader-text.ts`: `readerLines`
-    - `kit/web/src/save.ts`: `Downloader`, `saveFileName`, `savePng`, `saveBytes`
-    - Export them from `kit/web/src/index.ts`
-    - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.3, 9.1, 9.2, 9.3, 9.4, 9.5, 10.1, 10.2, 10.3, 10.5_
+  - [ ] 7.2 Implement the geometry
+    - `kit/web/src/geometry.ts`: `TILE_ROWS`, `paperGeometry`, `tileCount`, `tileBitmap`, `bitmapToRgba`; export them from `kit/web/src/index.ts`
+    - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 7.7_
+
+  - [ ] 7.3 Implement the ruler
+    - `kit/web/src/ruler.ts`: `rulerReading`; export it from `kit/web/src/index.ts`
+    - _Requirements: 10.1, 10.2, 10.3, 10.5_
+
+  - [ ] 7.4 Implement the reader text
+    - `kit/web/src/reader-text.ts`: `readerLines`; export it from `kit/web/src/index.ts`
+    - _Requirements: 8.1, 8.3_
+
+  - [ ] 7.5 Implement saving
+    - `kit/web/src/save.ts`: `Downloader`, `saveFileName`, `savePng`, `saveBytes`; export them from `kit/web/src/index.ts`
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
 - [ ] 8. Build the on-screen printer
   - [ ] 8.1 Write the Screen_Printer tests
@@ -123,7 +137,7 @@ Run `pnpm test` from the repo root for every checkpoint.
 
   - [ ] 8.3 Write the quick-feed tests
     - File: `kit/web/test/gated-clock.ts`: a `Clock` whose `sleep` never settles and records each call, to show that `finishFeed()` alone ends a wait
-    - File: `kit/web/test/screen.skip.property.test.ts`: random Bitmaps, random chunk sizes and a random point for `finishFeed()` (before the first `send`, during a wait, between Chunks, after the last); the `runJob` result, every `send` result, `consumedBytes()` and the final Tiles equal those of an unskipped run; no sleep is requested after the call; every `paintTile` leaves the visible rows at or below the Paper_Rows of the Consumed_Bytes; a call before `open()` does not carry into the next Job. **Property 28: Finishing the feed changes the drawing and nothing else. Validates: Requirements 20.3, 20.4, 20.5, 20.6**
+    - File: `kit/web/test/screen.skip.property.test.ts`: random Bitmaps, random chunk sizes and a random point for `finishFeed()` (before `open()`, after the Nth sleep request, between Chunks, or after `runJob` returns); the skipped run uses the gated clock, so only `finishFeed()` can end a wait; the baseline is the same Job run unskipped on the fake `Clock` of `kit/web/test/fake-clock.ts`; the `runJob` result, every `send` result, `consumedBytes()` and the final Tiles equal those of the baseline; a call after `runJob` returns gives `false` and changes nothing; no sleep is requested after the call; every `paintTile` leaves the visible rows at or below the Paper_Rows of the Consumed_Bytes; a call before `open()` does not carry into the next Job. **Property 28: Finishing the feed changes the drawing and nothing else. Validates: Requirements 20.3, 20.4, 20.5, 20.6**
     - File: `kit/web/test/screen.skip-noop.property.test.ts`: `finishFeed()` returns `false` and changes nothing before `open()`, after done, after a failure and on a second call; it returns `true` once for a Job that was feeding. **Property 29: A tap with nothing feeding does nothing. Validates: Requirement 20.6.** The USB half of Requirement 20.9 is tested in task 13
     - File: `kit/web/test/screen.reduced.property.test.ts`: with `reducedMotion` returning `true`, the Clock records no sleep, each `send` paints each touched Tile at most once, the bytes, results and final Tiles equal an animated Job; absent or `false` animates; the function is read at `open()` and a change in the middle of a Job does nothing until the next `open()`. **Property 30: Reduced motion never animates. Validates: Requirements 20.7, 20.8**
     - File: `kit/web/test/screen.story.property.test.ts`: a seeded generator makes stories of 1,250 words (words of 3 to 9 letters, sentences of 5 to 20 words, paragraphs of 3 to 8 sentences); each is put in a document of paragraphs, laid out, rendered and sent through the Screen_Printer for both Web_Device_Profiles at their default print widths on the fake Clock; the total sleep equals `height / feedDotsPerSecond` seconds within one step and is 4 seconds or less; both defaults are 2400. Write the measured row counts and seconds into the stage record (task 18). **Property 31: A 1,250 word story feeds in a few seconds. Validates: Requirements 4.4, 20.1**
@@ -133,7 +147,7 @@ Run `pnpm test` from the repo root for every checkpoint.
   - [ ] 8.4 Add `finishFeed` and reduced motion to the Screen_Printer
     - In `kit/web/src/screen-printer.ts` add `finishFeed()`, the optional `reducedMotion` option, the `skipping` flag and the `skipped` promise, and race each wait against `skipped`, as the design says. `open()` clears the flag, makes a new promise, and sets the flag WHEN `reducedMotion?.()` is `true`
     - Do not change `kit/web/src/run-job.ts`. The skip must not be visible to it
-    - If Property 31 fails, raise `feedDotsPerSecond` in `kit/web/src/profile.ts` only, until it passes, and note the new number for the stage record
+    - The default `feedDotsPerSecond` is fixed at 2400 by Requirements 4.4 and 20.1. If Property 31 fails, do not change the number or the test: stop, and report the measured seconds for both profiles
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7_
 
 - [ ] 9. Build the pretend USB device
@@ -178,14 +192,20 @@ Run `pnpm test` from the repo root for every checkpoint.
   - [ ] 13.1 Write the view and Control tests
     - File: `kit/web/test/views.property.test.ts`: for all inputs to `controlsVisible`: `PrinterConnect` only with a receipt shown and `canPrint`; `BrowserNote` if and only if not `canPrint`; `ErrorNotice` only for `failed`; `SavePng` and `SaveBytes` only with a Slip; `DevRuler` if and only if `developer`, which is false by default; `CONTROL_ORDER` has the ten names in the priority order; `errorView` returns the title and the steps of the design table for each Failure_Reason. **Property 17: Developers see the ruler and visitors do not. Validates: Requirement 10.4.** **Property 24 (second part): Only a browser that can print is offered a printer. Validates: Requirements 14.2, 14.3.** **Property 26: The Controls show what they should and nothing else. Validates: Requirements 16.1, 16.4, 16.5, 16.8, 14.2**
     - File: `kit/web/test/controls.ssr.property.test.ts`: render each of the ten Controls with `@vue/server-renderer` in every state in the design (every Job_State, every Failure_Reason, `developer` on and off, `visible` on and off, with and without a reading); the HTML has no `null`, `undefined`, `NaN` or empty button; `PrintButton` is disabled for `drawing` and `sending` only; `DevRuler` renders nothing unless `developer`; `ScreenPrinter` marks its canvas area `aria-hidden` and holds every line of `plainText`; `PrinterStatus` shows a line from the text table; the Controls take their words from a merged `text` prop. **Property 27: Rendered Controls never show null or undefined. Validates: Requirements 16.6, 16.7, 16.9, 16.11, 16.13, 8.1, 8.2, 8.3**
-    - File: `kit/web/test/controls.unit.test.ts`: the print, connect and save events are emitted with the right payloads, using the Control's `emit` called directly through the component's setup with a stub context; `PaperPicker` emits `change` with the new paper and width; before the first Slip, `PrinterConnect` renders nothing; the `ScreenPrinter` click handler emits `skip` and the Control renders no new button and no text for it; `usePrinting` turns `skip` into `finishFeed()` on a Screen_Printer over a Memory_Surface and the gated clock, and `finishFeed` returns `false` and does nothing when the Transport in use is the Usb_Transport (Fake_Usb); `usePrinting` passes `browserReducedMotion` to the Screen_Printer. The text copy of the `ScreenPrinter` Control holds every line of `plainText` in an animated, a skipped and a reduced-motion state (the Control half of Property 32)
+    - File: `kit/web/test/controls.unit.test.ts`: the print, connect and save events are emitted with the right payloads, using the Control's `emit` called directly through the component's setup with a stub context; `PaperPicker` emits `change` with the new paper and width; before the first Slip, `PrinterConnect` renders nothing; the `ScreenPrinter` click handler emits `skip` and the Control renders no new button and no text for it; `usePrinting` turns `skip` into `finishFeed()` on a Screen_Printer over a Memory_Surface and the gated clock, and `finishFeed` returns `false` and does nothing when the Transport in use is the Usb_Transport (Fake_Usb); `usePrinting` passes the `reducedMotion` function it is given, unchanged, to the Screen_Printer, and no file under `src/vue/` imports `browserReducedMotion` or anything from `src/dom/`. The text copy of the `ScreenPrinter` Control holds every line of `plainText` in an animated, a skipped and a reduced-motion state (the Control half of Property 32)
     - _Requirements: 8.1, 8.2, 8.3, 10.4, 14.2, 14.3, 16.1, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 20.9, 20.10_
 
-  - [ ] 13.2 Implement the views, the Controls and the hook
+  - [ ] 13.2 Implement the views
     - `kit/web/src/views.ts`: `CONTROL_ORDER`, `controlsVisible`, `statusView`, `errorView`, `connectView`, `rulerView`
-    - `kit/web/src/vue/`: one file for each of the ten Controls, as `defineComponent` with a render function and no template, in the priority order of Requirement 16.1; `use-printing.ts` with `usePrinting` (with `finishFeed`, and `browserReducedMotion` passed to the Screen_Printer); `ScreenPrinter` emits `skip` on a click on the element that holds the Tiles; `index.ts` exports all of them
-    - `kit/web/README.md`: what the package is, the three entries, and the ten Controls in priority order, saying that the first six are the safe minimum, and one short paragraph on the quick feed, the tap that finishes it (`finishFeed`) and reduced motion
+    - _Requirements: 10.4, 14.2, 14.3, 16.1, 16.4, 16.5, 16.8_
+
+  - [ ] 13.3 Implement the Controls and the hook
+    - `kit/web/src/vue/`: one file for each of the ten Controls, as `defineComponent` with a render function and no template, in the priority order of Requirement 16.1; `use-printing.ts` with `usePrinting` (with `finishFeed`, and an optional `reducedMotion` option passed unchanged to the Screen_Printer); `ScreenPrinter` emits `skip` on a click on the element that holds the Tiles; `index.ts` exports all of them
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 20.9, 20.10_
+
+  - [ ] 13.4 Write the package README
+    - `kit/web/README.md`: what the package is, the three entries, and the ten Controls in priority order, saying that the first six are the safe minimum, and one short paragraph on the quick feed, the tap that finishes it (`finishFeed`) and reduced motion
+    - _Requirements: 16.2, 20.9_
 
 - [ ] 14. Add the DOM glue
   - [ ] 14.1 Write the DOM glue tests
@@ -207,17 +227,19 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 - [ ] 16. Build the demo page
   - [ ] 16.1 Write the demo test
-    - File: `kit/web/test/demo.build.test.ts`: run `pnpm --filter @tickertape/web demo:build` into a temporary folder (outside the repo, removed afterwards); `index.html` exists, no `src` or `href` in it begins with `http`, `https` or `//`, and no built file contains `fetch(` to another site; the demo source uses `Print receipt` and `Connect a printer` from the text table and the app name `tickertape-demo`; `DevRuler` is enabled only under `import.meta.env.DEV`; the demo source passes `browserReducedMotion` to the Screen_Printer and handles the `skip` event of the `ScreenPrinter` Control by calling `finishFeed`
-    - _Requirements: 18.4, 19.1, 19.4, 19.5, 19.6, 19.7_
+    - File: `kit/web/test/demo.build.test.ts`: run `pnpm --filter @tickertape/web demo:build` into a temporary folder (outside the repo, removed afterwards); `index.html` exists, no `src` or `href` in it begins with `http`, `https` or `//`, and no built file contains `fetch(` to another site; the demo source uses `Print receipt` and `Connect a printer` from the text table and the app name `tickertape-demo`; `DevRuler` is enabled only under `import.meta.env.DEV`; the demo source passes `reducedMotion: browserReducedMotion` (from `@tickertape/web/dom`) to `usePrinting` and handles the `skip` event of the `ScreenPrinter` Control by calling `finishFeed`
+    - File: `kit/web/test/demo.flow.unit.test.ts`: `kit/web/demo/demo.ts` exports `sampleDocument` and `startDemo(deps)`, where `deps` holds the Surface, the Clock and the `env`. With a Memory_Surface, the fake Clock and an `env` that can print, one call to `print()` leaves a Slip with rows on the Screen_Printer, and `controlsVisible` hides `PrinterConnect` before it and shows it after. With an `env` that cannot print, `PrinterConnect` stays hidden after the Slip. **Validates: Requirements 19.2, 19.3**
+    - File: `kit/web/test/readme.unit.test.ts`: `kit/web/README.md` lists the ten Controls in the order of Requirement 16.1 and says the first six are the safe minimum. **Validates: Requirement 16.2**
+    - _Requirements: 16.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
   - [ ] 16.2 Write the demo
-    - `kit/web/demo/index.html` and `kit/web/demo/main.ts`, with `kit/web/demo/vite.config.ts` using a relative `base` of `./`. The sample receipt is a small document built in `main.ts` from the layout parts (a title, a few lines, a bar and a cut). The page uses `usePrinting` and the ten Controls. One click on Print receipt feeds the receipt out on screen, a tap on the paper finishes the feed, the device's reduced-motion setting skips it, and then Connect a printer appears, in a browser that can print. Add `demo:dev` and `demo:build` to `kit/web/package.json` if task 1 did not
+    - `kit/web/demo/index.html`, `kit/web/demo/demo.ts` (`sampleDocument` and `startDemo`, with no DOM access of its own) and `kit/web/demo/main.ts` (the browser glue that calls `startDemo`), with `kit/web/demo/vite.config.ts` using a relative `base` of `./`. The sample receipt is a small document built in `main.ts` from the layout parts (a title, a few lines, a bar and a cut). The page uses `usePrinting` and the ten Controls. One click on Print receipt feeds the receipt out on screen, a tap on the paper finishes the feed, the device's reduced-motion setting skips it, and then Connect a printer appears, in a browser that can print. Add `demo:dev` and `demo:build` to `kit/web/package.json` if task 1 did not
     - Run `pnpm --filter @tickertape/web demo:build` and look at the sizes it prints
     - _Requirements: 6.10, 14.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
 - [ ] 17. Check the whole package
   - [ ] 17.1 Write the coverage check
-    - File: `kit/web/test/coverage.unit.test.ts`: every Requirement number from 1 to 20 appears in `.kiro/specs/browser-printing/tasks.md` at least once, every Property number from 1 to 32 appears in a test file under `kit/web/test/` as `Feature: browser-printing, Property N`, `git diff --name-only master -- kit/core` lists only `kit/core/package.json` when run in a git checkout (the test skips with a stated reason when there is no `master` ref), and no file under `kit/web/` contains an em dash or an exclamation mark in screen text
+    - File: `kit/web/test/coverage.unit.test.ts`: every Requirement number from 1 to 20 appears in `.kiro/specs/browser-printing/tasks.md` at least once, every Property number from 1 to 32 appears in a test file under `kit/web/test/` as the exact tag `Feature: browser-printing, Property N:` with the colon, so `Property 1:` is not matched by `Property 10:`, `git diff --name-only master -- kit/core` lists only `kit/core/package.json` when run in a git checkout (the test skips with a stated reason when there is no `master` ref), and no file under `kit/web/` contains an em dash or an exclamation mark in screen text
     - _Requirements: 1.4, 15.5, 18.2_
 
 - [ ] 18. Write the stage record
@@ -247,17 +269,18 @@ Run `pnpm test` from the repo root for every checkpoint.
 {
   "waves": [
     { "id": 0, "tasks": ["1.1", "1.2", "1.3"] },
-    { "id": 1, "tasks": ["2.1", "2.2", "3.1", "3.2", "4.1", "4.2"] },
+    { "id": 1, "tasks": ["2.1", "2.2", "3.1", "3.2", "3.3", "3.4", "4.1", "4.2"] },
     { "id": 2, "tasks": ["5"] },
-    { "id": 3, "tasks": ["6.1", "6.2", "7.1", "7.2", "9.1", "9.2", "15.1", "15.2"] },
+    { "id": 3, "tasks": ["6.1", "6.2", "7.1", "7.2", "7.3", "7.4", "7.5", "9.1", "9.2", "15.1", "15.2"] },
     { "id": 4, "tasks": ["8.1", "8.2", "10.1", "10.2"] },
     { "id": 5, "tasks": ["8.3", "8.4", "11.1", "11.2"] },
     { "id": 6, "tasks": ["12"] },
-    { "id": 7, "tasks": ["13.1", "13.2", "14.1", "14.2"] },
-    { "id": 8, "tasks": ["16.1", "16.2"] },
-    { "id": 9, "tasks": ["17.1"] },
-    { "id": 10, "tasks": ["18.1"] },
-    { "id": 11, "tasks": ["19"] }
+    { "id": 7, "tasks": ["13.1", "13.2", "13.4", "14.1", "14.2"] },
+    { "id": 8, "tasks": ["13.3"] },
+    { "id": 9, "tasks": ["16.1", "16.2"] },
+    { "id": 10, "tasks": ["17.1"] },
+    { "id": 11, "tasks": ["18.1"] },
+    { "id": 12, "tasks": ["19"] }
   ]
 }
 ```
