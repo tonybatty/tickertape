@@ -110,12 +110,12 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `textLineDefinition` with a description, required `text` (styledText) and `indentOption`
     - _Requirements: 2.1, 14.2, 17.1_
 
-- [ ] 7. blankLine Part
-  - [ ] 7.1 Write unit tests in `kit/core/test/parts/blankLine.test.ts`
+- [x] 7. blankLine Part
+  - [x] 7.1 Write unit tests in `kit/core/test/parts/blankLine.test.ts`
     - `{ name: "blankLine" }` is accepted, with optional `priority` and `variants`
     - `indent` and any other option are rejected at that option's path
     - _Requirements: 7.1, 7.2, 17.3_
-  - [ ] 7.2 Implement `kit/core/src/parts/blankLine.ts`
+  - [x] 7.2 Implement `kit/core/src/parts/blankLine.ts`
     - Declare `blankLineDefinition` with no content options and no indent
     - _Requirements: 2.1, 17.3_
 
