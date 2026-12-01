@@ -91,8 +91,8 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `paperFromBytes` and `bitmapToRgba` as in the design. The command walker is written from the byte table in the comment of `kit/core/src/raster/escpos-decode.ts`, and decoding is done by `escposDriver.decode` with a copy of the profile whose `cutter` is `none`. It never throws
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 7.7_
 
-- [ ] 7. Build the pure helpers: geometry, tiles, reader text, ruler and saving
-  - [ ] 7.1 Write the helper tests
+- [x] 7. Build the pure helpers: geometry, tiles, reader text, ruler and saving
+  - [x] 7.1 Write the helper tests
     - File: `kit/web/test/geometry.property.test.ts`: heights 1 to 12,000, `tileCount` equals `ceil(h / 2000)`, every Tile at most 2,000 rows, Tiles joined equal the Bitmap. **Property 12: Tiles cover the paper exactly. Validates: Requirements 7.4, 7.5, 7.6**
     - File: `kit/web/test/geometry.margins.property.test.ts`: widths {384, 512, 576}, paper {58, 80}, `dotsPerMm` 6 to 12, available pixels 100 to 6,000: `scale` whole and at least 1, the largest that fits (or 1), margins as in the formula; the (80, 576, 8) case gives 32, the (80, 512, 8) case (the MUNBYN at a 512 print width) gives 64 at each side, and the (58, 384, 8) case gives 40. **Property 13: Dots are whole pixels and margins match the profile. Validates: Requirements 7.1, 7.2, 7.3**
     - File: `kit/web/test/rgba.property.test.ts`: `bitmapToRgba` length and pixel values. **Property 14: Dots become black and white pixels. Validates: Requirement 7.7**
@@ -101,19 +101,19 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/reader-text.unit.test.ts`: `readerLines` splits `plainText` on `\n` one line per row; an empty text gives the `receiptNoText` line; a real `layout` of a small document gives its `plainText` lines unchanged
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 8.1, 8.3, 9.1, 9.2, 9.3, 9.4, 9.5, 10.1, 10.2, 10.3, 10.5_
 
-  - [ ] 7.2 Implement the geometry
+  - [x] 7.2 Implement the geometry
     - `kit/web/src/geometry.ts`: `TILE_ROWS`, `paperGeometry`, `tileCount`, `tileBitmap` (`bitmapToRgba` is in `paper.ts`, task 6.2); export them from `kit/web/src/index.ts`
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6_
 
-  - [ ] 7.3 Implement the ruler
+  - [x] 7.3 Implement the ruler
     - `kit/web/src/ruler.ts`: `rulerReading`; export it from `kit/web/src/index.ts`
     - _Requirements: 10.1, 10.2, 10.3, 10.5_
 
-  - [ ] 7.4 Implement the reader text
+  - [x] 7.4 Implement the reader text
     - `kit/web/src/reader-text.ts`: `readerLines`; export it from `kit/web/src/index.ts`
     - _Requirements: 8.1, 8.3_
 
-  - [ ] 7.5 Implement saving
+  - [x] 7.5 Implement saving
     - `kit/web/src/save.ts`: `Downloader`, `saveFileName`, `savePng`, `saveBytes`; export them from `kit/web/src/index.ts`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
