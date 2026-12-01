@@ -4,7 +4,7 @@
 
 Browser Printing moves the bytes that `raster-encoding` produces. It builds the Transports that `raster-encoding` left out, a screen printer and a USB printer, and the screen controls that sit on top of them. The code lives in `kit/web` (`@tickertape/web`).
 
-- **Screen printer.** A Transport that draws the real dots on the page, feeding the paper out at a printer's speed. It is the default whenever no printer is connected, so every visitor sees a receipt.
+- **Screen printer.** A Transport that draws the real dots on the page, feeding the paper out quickly. A tap on the paper finishes the feed at once, and a device that asks for reduced motion gets the receipt with no feed at all. It is the default whenever no printer is connected, so every visitor sees a receipt.
 - **USB printer.** A Transport that writes the same bytes to a thermal printer over WebUSB, in Chrome and Edge on desktop and Android. All of it is built and tested against a pretend USB device.
 - **Screen controls.** Ten Vue components, each a thin layer over the framework-free core.
 
@@ -42,6 +42,8 @@ Conventions used in this document:
 - **Screen_Text**: Every string a control shows, held as data in one file.
 - **Developer_Ruler**: The length and ink readout for developers. It is off unless an option turns it on.
 - **Control**: One of the ten Vue components.
+- **Finish_Feed**: The `finishFeed()` call on the Screen_Printer. It makes the drawing jump to the end of the feed. It changes no byte and no Job result.
+- **Reduced_Motion**: The device setting `prefers-reduced-motion: reduce`.
 
 ## Requirements
 
@@ -95,7 +97,7 @@ Conventions used in this document:
 1. THE SYSTEM SHALL provide `munbyn-itpp047` as a Web_Device_Profile built on `PROFILE_80MM`, with `driver` set to `escpos-raster`, `transport` set to `usb`, a `full` cutter, `paperMm` of 80, and a default print width of 576 dots.
 2. THE SYSTEM SHALL provide `generic-58mm` as a Web_Device_Profile built on `PROFILE_58MM` with the same `driver`, `transport` and cutter, and `paperMm` of 58.
 3. THE SYSTEM SHALL provide `withPrintWidth(profile, dots)`, which returns a copy whose `printer.paperWidth` and `printer.printHeadWidth` both equal `dots`, for `dots` of 384, 512 or 576. For any other value it SHALL return a failure naming `printWidth`.
-4. THE SYSTEM SHALL give every Web_Device_Profile a `chunkBytes` (default 4096) and a `feedDotsPerSecond` (default 800, about 100 mm of paper a second at 8 dots per mm). The design SHALL say that both defaults are estimates.
+4. THE SYSTEM SHALL give every Web_Device_Profile a `chunkBytes` (default 4096) and a `feedDotsPerSecond` (default 2400, about 300 mm of paper a second at 8 dots per mm, see Requirement 20). The design SHALL say that both defaults are estimates.
 5. THE SYSTEM SHALL pass every Web_Device_Profile, with its `web` block removed, through `validateDeviceProfile` without failure, for each allowed print width.
 6. THE SYSTEM SHALL save settings under the Storage_Key `tickertape:<appName>:device`, and SHALL reject an app name that is empty or holds a character other than a letter, a digit or `-`. Two app names SHALL never share a key.
 7. THE SYSTEM SHALL save only the Print_Width_Setting, `paperMm` and the profile name, as JSON, through an injected `StorageLike` with `getItem` and `setItem`.
@@ -125,7 +127,7 @@ Conventions used in this document:
 1. THE SYSTEM SHALL provide `createScreenPrinter({ surface, profile, clock })` that returns a Transport with `id` of `screen`.
 2. THE SYSTEM SHALL make the Screen_Printer the Transport in use WHEN no printer is connected.
 3. THE SYSTEM SHALL draw the dots that `render()` made, read back through the ESC/POS decoder from the bytes it was sent. It SHALL NOT draw from any other source.
-4. WHEN `send` takes a Chunk, THE SYSTEM SHALL add it to the Consumed_Bytes, work out the Paper_Rows, and then show new rows in steps of at most 16 rows. Before each step it SHALL wait `rows / feedDotsPerSecond` seconds on the injected Clock. `send` SHALL return `{ ok: true }` only after the rows of that Chunk are showing.
+4. WHEN `send` takes a Chunk, THE SYSTEM SHALL add it to the Consumed_Bytes, work out the Paper_Rows, and then show new rows in steps of at most 16 rows. Before each step it SHALL wait `rows / feedDotsPerSecond` seconds on the injected Clock, except WHERE Requirement 20 removes the wait. `send` SHALL return `{ ok: true }` only after the rows of that Chunk are showing.
 5. THE SYSTEM SHALL NEVER show more rows than the Paper_Rows of the Consumed_Bytes. WHEN no more bytes arrive, THE SYSTEM SHALL stop the paper.
 6. WHEN the whole job has been sent, THE SYSTEM SHALL show the whole Slip.
 7. WHEN the bytes cannot be read, THE SYSTEM SHALL return `{ ok: false, reason: "draw-failed", acceptedBytes }` and stop the paper where it is.
@@ -157,6 +159,7 @@ Conventions used in this document:
 1. THE SYSTEM SHALL keep a hidden text copy of the receipt, from the `plainText` of the laid-out `Page`, one line per row.
 2. THE SYSTEM SHALL hide the canvas Tiles from assistive technology (`aria-hidden="true"`) and SHALL make the text copy available to it, hidden from sight only.
 3. WHEN the Page has no text, THE SYSTEM SHALL use the Screen_Text line `receiptNoText`.
+4. THE SYSTEM SHALL keep the text copy whole and the same WHEN the feed is quick, WHEN the feed is finished by Finish_Feed and WHEN Reduced_Motion skips the feed. The text copy SHALL be ready before the first row of paper shows.
 
 ### Requirement 9: Saving a PNG and saving the bytes
 
@@ -268,6 +271,7 @@ Conventions used in this document:
 11. THE SYSTEM SHALL make `DevRuler` render nothing unless `developer` is `true`.
 12. THE SYSTEM SHALL test the Controls without a DOM. The decisions SHALL be tested as plain functions, and each Control SHALL be rendered to a string with `@vue/server-renderer` for every state the design lists.
 13. THE SYSTEM SHALL emit no `null`, `undefined` or empty button label in any rendered state.
+14. THE SYSTEM SHALL make `ScreenPrinter` emit `skip` on a tap or click on the paper, and `usePrinting` SHALL expose `finishFeed`, which calls Finish_Feed on the Screen_Printer when it is the Transport in use. The tap SHALL add no button and no Screen_Text line.
 
 ### Requirement 17: The first-real-print checklist
 
@@ -306,3 +310,40 @@ Conventions used in this document:
 4. THE SYSTEM SHALL use the ten Controls from `@tickertape/web/vue`, with `DevRuler` shown only in a development build.
 5. THE SYSTEM SHALL build with no `src` or `href` that points to another site, and a test SHALL scan the built `index.html` for that.
 6. THE SYSTEM SHALL save its settings under the app name `tickertape-demo`.
+7. THE SYSTEM SHALL let a tap on the demo's paper finish the feed, and SHALL give the Screen_Printer the device's Reduced_Motion setting through `browserReducedMotion`.
+
+### Requirement 20: A quick feed, a tap to finish it, and reduced motion
+
+**User Story:** As a visitor who wants to read a story, I want the paper to come out fast, to finish it with one tap if I am impatient, and to see no animation if my device asks for none, so that the feed never stands between me and the words.
+
+#### Acceptance Criteria
+
+1. THE SYSTEM SHALL set the default `feedDotsPerSecond` of `munbyn-itpp047` and `generic-58mm` to 2400, which is about 300 mm of paper a second at 8 dots per mm. A story of 1,250 words, the longest shelf, SHALL finish feeding in 4 seconds or less on both profiles at their default print widths. The design SHALL say that 2400 is an estimate chosen for the screen and not the speed of a real printer.
+2. THE SYSTEM SHALL provide `finishFeed()` on the Screen_Printer. It SHALL return a boolean.
+3. WHEN `finishFeed()` is called while a Job is feeding, THE SYSTEM SHALL stop waiting at once, show every row that the Consumed_Bytes pay for, and show the rows of every later Chunk as it arrives, with no wait, for the rest of that Job. A step that is waiting on the Clock SHALL NOT delay the jump.
+4. THE SYSTEM SHALL NOT show more rows than the Paper_Rows of the Consumed_Bytes, even after `finishFeed()` (Requirement 6.5 still holds).
+5. THE SYSTEM SHALL NOT change any byte, any `send` result, `consumedBytes()` or the final Job_State because of `finishFeed()`. The Slip that is showing at the end SHALL equal, dot for dot, the Slip of a Job that was not skipped.
+6. WHEN no Job is feeding, because none has opened, the paper has stopped (done or failed) or the feed was already finished, THE SYSTEM SHALL return `false` from `finishFeed()` and change nothing. A skip SHALL apply to the current Job only, and `open()` SHALL clear it.
+7. THE SYSTEM SHALL accept an optional `reducedMotion` function in `createScreenPrinter`, read at each `open()`. WHEN it returns `true`, THE SYSTEM SHALL run that Job as if `finishFeed()` had been called at its start: it SHALL NOT call `clock.sleep`, and it SHALL show the rows of each Chunk as that Chunk arrives, in one paint for each Tile touched. The bytes and the Job result SHALL be the same as for an animated Job.
+8. WHEN `reducedMotion` is not given, THE SYSTEM SHALL animate. THE SYSTEM SHALL read the device setting only in the DOM entry, through `browserReducedMotion`, which returns `true` only WHEN `matchMedia("(prefers-reduced-motion: reduce)").matches` is `true`, and `false` WHEN `matchMedia` is missing or throws.
+9. THE SYSTEM SHALL wire the tap and the setting through the Controls as Requirement 16.14 and `usePrinting` say. WHEN a USB printer is the Transport in use, `finishFeed` SHALL return `false` and do nothing.
+10. THE SYSTEM SHALL keep the hidden text copy of Requirement 8 whole in every one of these cases (Requirement 8.4).
+
+## Roadmap answers and where they are met
+
+| Roadmap answer | Requirement |
+| --- | --- |
+| Stage 3: the screen printer draws the real dots from `render()`, in whole screen pixels | 6.3, 7.1 |
+| Stage 3: it is a Transport, so it never runs ahead of the bytes | 6.4, 6.5, 20.4 |
+| Stage 3: long receipts are split into tiles for phones | 7.4, 7.6 |
+| Stage 3: a hidden text copy is kept for screen readers | 8.1 to 8.4 |
+| Stage 3: a cm and ink ruler is for developers only | 10.4 |
+| Stage 3: the core has no Vue | 1.2, 1.3 |
+| Stage 3: USB is found by class and known makers' IDs, then any device | 12.1 to 12.4 |
+| Stage 3: a cancelled chooser means no printer chosen | 13.6 |
+| Stage 3: a cable pulled halfway marks the job failed | 13.4 |
+| Stages 5 and 9: the feed is quick | 4.4, 20.1 |
+| Stages 5 and 9: one tap on the paper finishes the feed at once | 20.2, 20.3, 20.5, 20.6, 20.9, 16.14 |
+| Stages 5 and 9: the bytes and the job result are not changed by the tap | 20.5 |
+| Stages 5 and 9: reduced motion shows the receipt with no animation | 20.7, 20.8, 19.7 |
+| Stages 5 and 9: the hidden text copy for screen readers stays | 8.4, 20.10 |

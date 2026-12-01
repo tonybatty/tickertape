@@ -47,13 +47,13 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 - [ ] 3. Add the device profiles, the saved settings and the browser check
   - [ ] 3.1 Write the profile, settings and support tests
-    - File: `kit/web/test/profile.property.test.ts`: for both Web_Device_Profiles and widths 384, 512 and 576, `withPrintWidth` succeeds, sets `paperWidth` and `printHeadWidth` to the width, and `validateDeviceProfile` accepts the result with its `web` block removed; any other width fails naming `printWidth`; `munbyn-itpp047` has `escpos-raster`, `usb`, a `full` cutter, `paperMm` 80, width 576, `chunkBytes` 4096 and `feedDotsPerSecond` 800. **Property 23: Every profile validates at every width. Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5**
+    - File: `kit/web/test/profile.property.test.ts`: for both Web_Device_Profiles and widths 384, 512 and 576, `withPrintWidth` succeeds, sets `paperWidth` and `printHeadWidth` to the width, and `validateDeviceProfile` accepts the result with its `web` block removed; any other width fails naming `printWidth`; `munbyn-itpp047` has `escpos-raster`, `usb`, a `full` cutter, `paperMm` 80, width 576, `chunkBytes` 4096 and `feedDotsPerSecond` 2400. **Property 23: Every profile validates at every width. Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5**
     - File: `kit/web/test/settings.property.test.ts`: random valid app names and profiles round-trip through an in-memory `StorageLike`; two names never share a key; names that are empty or hold other characters are refused; stored text that is not JSON, has wrong types or a width of 500 gives the fallback; a storage whose `setItem` throws does not throw out of `saveSettings`. **Property 22: Settings stay under their own name. Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9**
     - File: `kit/web/test/support.property.test.ts`: random `env` objects; `canPrint` is true only with `usb` present and `isSecureContext` true; never throws. **Property 24 (first part): Only a browser that can print is offered a printer. Validates: Requirement 14.1.** The `controlsVisible` part is tested in task 13
-    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1_
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1, 20.1_
 
   - [ ] 3.2 Implement the profiles, settings and support check
-    - `kit/web/src/profile.ts`: `WebSettings`, `WebDeviceProfile`, `MUNBYN_ITPP047`, `GENERIC_58MM`, `withPrintWidth`. A comment on `chunkBytes` and `feedDotsPerSecond` says that both are estimates until the first real print
+    - `kit/web/src/profile.ts`: `WebSettings`, `WebDeviceProfile`, `MUNBYN_ITPP047`, `GENERIC_58MM`, `withPrintWidth`. A comment on `chunkBytes` says it is an estimate until the first real print. A comment on `feedDotsPerSecond` (2400 for both profiles) says it is a screen feed speed chosen for a quick feed, not a printer speed, and points to Requirement 20
     - `kit/web/src/settings.ts`: `StorageLike`, `SavedSettings`, `storageKey`, `loadSettings`, `saveSettings`
     - `kit/web/src/support.ts`: `detectSupport`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1_
@@ -117,9 +117,24 @@ Run `pnpm test` from the repo root for every checkpoint.
   - [ ] 8.2 Implement the Screen_Printer, `runJob` and the Surface type
     - `kit/web/src/surface.ts`: `Surface`, `Clock`
     - `kit/web/src/screen-printer.ts`: `createScreenPrinter` as in the design
-    - `kit/web/src/run-job.ts`: `runJob` as in the design. The sample document is imported in tests only, never in `kit/web/src/`
+    - `kit/web/src/run-job.ts`: `runJob` as in the design. The sample document is imported in tests only, never in `kit/web/src/`. The quick feed, `finishFeed` and reduced motion are added in task 8.4
     - Export them from `kit/web/src/index.ts`
     - _Requirements: 2.3, 3.2, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11_
+
+  - [ ] 8.3 Write the quick-feed tests
+    - File: `kit/web/test/gated-clock.ts`: a `Clock` whose `sleep` never settles and records each call, to show that `finishFeed()` alone ends a wait
+    - File: `kit/web/test/screen.skip.property.test.ts`: random Bitmaps, random chunk sizes and a random point for `finishFeed()` (before the first `send`, during a wait, between Chunks, after the last); the `runJob` result, every `send` result, `consumedBytes()` and the final Tiles equal those of an unskipped run; no sleep is requested after the call; every `paintTile` leaves the visible rows at or below the Paper_Rows of the Consumed_Bytes; a call before `open()` does not carry into the next Job. **Property 28: Finishing the feed changes the drawing and nothing else. Validates: Requirements 20.3, 20.4, 20.5, 20.6**
+    - File: `kit/web/test/screen.skip-noop.property.test.ts`: `finishFeed()` returns `false` and changes nothing before `open()`, after done, after a failure and on a second call; it returns `true` once for a Job that was feeding. **Property 29: A tap with nothing feeding does nothing. Validates: Requirement 20.6.** The USB half of Requirement 20.9 is tested in task 13
+    - File: `kit/web/test/screen.reduced.property.test.ts`: with `reducedMotion` returning `true`, the Clock records no sleep, each `send` paints each touched Tile at most once, the bytes, results and final Tiles equal an animated Job; absent or `false` animates; the function is read at `open()` and a change in the middle of a Job does nothing until the next `open()`. **Property 30: Reduced motion never animates. Validates: Requirements 20.7, 20.8**
+    - File: `kit/web/test/screen.story.property.test.ts`: a seeded generator makes stories of 1,250 words (words of 3 to 9 letters, sentences of 5 to 20 words, paragraphs of 3 to 8 sentences); each is put in a document of paragraphs, laid out, rendered and sent through the Screen_Printer for both Web_Device_Profiles at their default print widths on the fake Clock; the total sleep equals `height / feedDotsPerSecond` seconds within one step and is 4 seconds or less; both defaults are 2400. Write the measured row counts and seconds into the stage record (task 18). **Property 31: A 1,250 word story feeds in a few seconds. Validates: Requirements 4.4, 20.1**
+    - File: `kit/web/test/screen.text-copy.property.test.ts`: `onReady` reports `plainText` before the first `send`, and `readerLines` of it is the same for an animated Job, a skipped Job and a reduced-motion Job. The Control half is tested in task 13. **Property 32: The text copy is there before the paper moves and does not change. Validates: Requirements 8.4, 20.10**
+    - _Requirements: 4.4, 8.4, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.10_
+
+  - [ ] 8.4 Add `finishFeed` and reduced motion to the Screen_Printer
+    - In `kit/web/src/screen-printer.ts` add `finishFeed()`, the optional `reducedMotion` option, the `skipping` flag and the `skipped` promise, and race each wait against `skipped`, as the design says. `open()` clears the flag, makes a new promise, and sets the flag WHEN `reducedMotion?.()` is `true`
+    - Do not change `kit/web/src/run-job.ts`. The skip must not be visible to it
+    - If Property 31 fails, raise `feedDotsPerSecond` in `kit/web/src/profile.ts` only, until it passes, and note the new number for the stage record
+    - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7_
 
 - [ ] 9. Build the pretend USB device
   - [ ] 9.1 Write the Fake_Usb tests
@@ -156,30 +171,30 @@ Run `pnpm test` from the repo root for every checkpoint.
     - _Requirements: 2.3, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9_
 
 - [ ] 12. Checkpoint - Ensure all tests pass
-  - Check that `kit/web/src/paper.ts`, `geometry.ts`, `screen-printer.ts`, `run-job.ts`, `usb-find.ts`, `usb-transport.ts` and `usb-vendors.ts`, and `kit/web/test/fake-usb.ts`, exist and export `paperFromBytes`, `createScreenPrinter`, `runJob`, `findDevice`, `createUsbTransport` and `createFakeUsb`
+  - Check that `kit/web/src/paper.ts`, `geometry.ts`, `screen-printer.ts`, `run-job.ts`, `usb-find.ts`, `usb-transport.ts` and `usb-vendors.ts`, and `kit/web/test/fake-usb.ts`, exist and export `paperFromBytes`, `createScreenPrinter` (with a `finishFeed` method and a `reducedMotion` option), `runJob`, `findDevice`, `createUsbTransport` and `createFakeUsb`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
 - [ ] 13. Build the views and the Vue Controls
   - [ ] 13.1 Write the view and Control tests
     - File: `kit/web/test/views.property.test.ts`: for all inputs to `controlsVisible`: `PrinterConnect` only with a receipt shown and `canPrint`; `BrowserNote` if and only if not `canPrint`; `ErrorNotice` only for `failed`; `SavePng` and `SaveBytes` only with a Slip; `DevRuler` if and only if `developer`, which is false by default; `CONTROL_ORDER` has the ten names in the priority order; `errorView` returns the title and the steps of the design table for each Failure_Reason. **Property 17: Developers see the ruler and visitors do not. Validates: Requirement 10.4.** **Property 24 (second part): Only a browser that can print is offered a printer. Validates: Requirements 14.2, 14.3.** **Property 26: The Controls show what they should and nothing else. Validates: Requirements 16.1, 16.4, 16.5, 16.8, 14.2**
     - File: `kit/web/test/controls.ssr.property.test.ts`: render each of the ten Controls with `@vue/server-renderer` in every state in the design (every Job_State, every Failure_Reason, `developer` on and off, `visible` on and off, with and without a reading); the HTML has no `null`, `undefined`, `NaN` or empty button; `PrintButton` is disabled for `drawing` and `sending` only; `DevRuler` renders nothing unless `developer`; `ScreenPrinter` marks its canvas area `aria-hidden` and holds every line of `plainText`; `PrinterStatus` shows a line from the text table; the Controls take their words from a merged `text` prop. **Property 27: Rendered Controls never show null or undefined. Validates: Requirements 16.6, 16.7, 16.9, 16.11, 16.13, 8.1, 8.2, 8.3**
-    - File: `kit/web/test/controls.unit.test.ts`: the print, connect and save events are emitted with the right payloads, using the Control's `emit` called directly through the component's setup with a stub context; `PaperPicker` emits `change` with the new paper and width; before the first Slip, `PrinterConnect` renders nothing
-    - _Requirements: 8.1, 8.2, 8.3, 10.4, 14.2, 14.3, 16.1, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13_
+    - File: `kit/web/test/controls.unit.test.ts`: the print, connect and save events are emitted with the right payloads, using the Control's `emit` called directly through the component's setup with a stub context; `PaperPicker` emits `change` with the new paper and width; before the first Slip, `PrinterConnect` renders nothing; the `ScreenPrinter` click handler emits `skip` and the Control renders no new button and no text for it; `usePrinting` turns `skip` into `finishFeed()` on a Screen_Printer over a Memory_Surface and the gated clock, and `finishFeed` returns `false` and does nothing when the Transport in use is the Usb_Transport (Fake_Usb); `usePrinting` passes `browserReducedMotion` to the Screen_Printer. The text copy of the `ScreenPrinter` Control holds every line of `plainText` in an animated, a skipped and a reduced-motion state (the Control half of Property 32)
+    - _Requirements: 8.1, 8.2, 8.3, 10.4, 14.2, 14.3, 16.1, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 20.9, 20.10_
 
   - [ ] 13.2 Implement the views, the Controls and the hook
     - `kit/web/src/views.ts`: `CONTROL_ORDER`, `controlsVisible`, `statusView`, `errorView`, `connectView`, `rulerView`
-    - `kit/web/src/vue/`: one file for each of the ten Controls, as `defineComponent` with a render function and no template, in the priority order of Requirement 16.1; `use-printing.ts` with `usePrinting`; `index.ts` exports all of them
-    - `kit/web/README.md`: what the package is, the three entries, and the ten Controls in priority order, saying that the first six are the safe minimum
-    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13_
+    - `kit/web/src/vue/`: one file for each of the ten Controls, as `defineComponent` with a render function and no template, in the priority order of Requirement 16.1; `use-printing.ts` with `usePrinting` (with `finishFeed`, and `browserReducedMotion` passed to the Screen_Printer); `ScreenPrinter` emits `skip` on a click on the element that holds the Tiles; `index.ts` exports all of them
+    - `kit/web/README.md`: what the package is, the three entries, and the ten Controls in priority order, saying that the first six are the safe minimum, and one short paragraph on the quick feed, the tap that finishes it (`finishFeed`) and reduced motion
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 20.9, 20.10_
 
 - [ ] 14. Add the DOM glue
   - [ ] 14.1 Write the DOM glue tests
-    - File: `kit/web/test/dom.unit.test.ts`, using hand-made recording objects and no DOM library: `canvasSurface` makes one canvas per Tile, with the Tile width and rows, a whole-pixel CSS size, `image-rendering: pixelated`, and paints pixels equal to `bitmapToRgba`; `browserDownloader` makes a `Blob`, clicks a link with the right name and revokes the URL; `browserStorage` turns a throwing `setItem` into a no-op; `browserEnv` and `browserUsb` read `navigator.usb` and `isSecureContext` from an object they are given and return `undefined` when absent
-    - _Requirements: 7.1, 7.6, 9.6, 14.1_
+    - File: `kit/web/test/dom.unit.test.ts`, using hand-made recording objects and no DOM library: `canvasSurface` makes one canvas per Tile, with the Tile width and rows, a whole-pixel CSS size, `image-rendering: pixelated`, and paints pixels equal to `bitmapToRgba`; `browserDownloader` makes a `Blob`, clicks a link with the right name and revokes the URL; `browserStorage` turns a throwing `setItem` into a no-op; `browserEnv` and `browserUsb` read `navigator.usb` and `isSecureContext` from an object they are given and return `undefined` when absent; `browserReducedMotion` with a hand-made `matchMedia` gives `true` for `matches: true`, `false` for `matches: false`, `false` when `matchMedia` is missing and `false` when it throws, and asks for `(prefers-reduced-motion: reduce)`; `canvasSurface` paints only the rows that are new in each `paintTile` call (the recording context sees a dirty rectangle, not the whole Tile)
+    - _Requirements: 7.1, 7.6, 9.6, 14.1, 20.8_
 
   - [ ] 14.2 Implement `kit/web/src/dom/`
-    - `canvasSurface`, `browserDownloader`, `browserStorage`, `browserUsb`, `browserEnv`, each taking the browser object as an argument with the real one as the default, so tests can pass a stand-in. No decision is made here
-    - _Requirements: 7.1, 7.6, 9.6, 14.1_
+    - `canvasSurface`, `browserDownloader`, `browserStorage`, `browserUsb`, `browserEnv`, `browserReducedMotion`, each taking the browser object as an argument with the real one as the default, so tests can pass a stand-in. No decision is made here
+    - _Requirements: 7.1, 7.6, 9.6, 14.1, 20.8_
 
 - [ ] 15. Write the first-real-print checklist
   - [ ] 15.1 Write the checklist test
@@ -192,21 +207,26 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 - [ ] 16. Build the demo page
   - [ ] 16.1 Write the demo test
-    - File: `kit/web/test/demo.build.test.ts`: run `pnpm --filter @tickertape/web demo:build` into a temporary folder (outside the repo, removed afterwards); `index.html` exists, no `src` or `href` in it begins with `http`, `https` or `//`, and no built file contains `fetch(` to another site; the demo source uses `Print receipt` and `Connect a printer` from the text table and the app name `tickertape-demo`; `DevRuler` is enabled only under `import.meta.env.DEV`
-    - _Requirements: 18.4, 19.1, 19.4, 19.5, 19.6_
+    - File: `kit/web/test/demo.build.test.ts`: run `pnpm --filter @tickertape/web demo:build` into a temporary folder (outside the repo, removed afterwards); `index.html` exists, no `src` or `href` in it begins with `http`, `https` or `//`, and no built file contains `fetch(` to another site; the demo source uses `Print receipt` and `Connect a printer` from the text table and the app name `tickertape-demo`; `DevRuler` is enabled only under `import.meta.env.DEV`; the demo source passes `browserReducedMotion` to the Screen_Printer and handles the `skip` event of the `ScreenPrinter` Control by calling `finishFeed`
+    - _Requirements: 18.4, 19.1, 19.4, 19.5, 19.6, 19.7_
 
   - [ ] 16.2 Write the demo
-    - `kit/web/demo/index.html` and `kit/web/demo/main.ts`, with `kit/web/demo/vite.config.ts` using a relative `base` of `./`. The sample receipt is a small document built in `main.ts` from the layout parts (a title, a few lines, a bar and a cut). The page uses `usePrinting` and the ten Controls. One click on Print receipt feeds the receipt out on screen, and then Connect a printer appears, in a browser that can print. Add `demo:dev` and `demo:build` to `kit/web/package.json` if task 1 did not
+    - `kit/web/demo/index.html` and `kit/web/demo/main.ts`, with `kit/web/demo/vite.config.ts` using a relative `base` of `./`. The sample receipt is a small document built in `main.ts` from the layout parts (a title, a few lines, a bar and a cut). The page uses `usePrinting` and the ten Controls. One click on Print receipt feeds the receipt out on screen, a tap on the paper finishes the feed, the device's reduced-motion setting skips it, and then Connect a printer appears, in a browser that can print. Add `demo:dev` and `demo:build` to `kit/web/package.json` if task 1 did not
     - Run `pnpm --filter @tickertape/web demo:build` and look at the sizes it prints
-    - _Requirements: 6.10, 14.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6_
+    - _Requirements: 6.10, 14.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
 - [ ] 17. Check the whole package
   - [ ] 17.1 Write the coverage check
-    - File: `kit/web/test/coverage.unit.test.ts`: every Requirement number from 1 to 19 appears in `.kiro/specs/browser-printing/tasks.md` at least once, every Property number from 1 to 27 appears in a test file under `kit/web/test/` as `Feature: browser-printing, Property N`, `git diff --name-only master -- kit/core` lists only `kit/core/package.json` when run in a git checkout (the test skips with a stated reason when there is no `master` ref), and no file under `kit/web/` contains an em dash or an exclamation mark in screen text
+    - File: `kit/web/test/coverage.unit.test.ts`: every Requirement number from 1 to 20 appears in `.kiro/specs/browser-printing/tasks.md` at least once, every Property number from 1 to 32 appears in a test file under `kit/web/test/` as `Feature: browser-printing, Property N`, `git diff --name-only master -- kit/core` lists only `kit/core/package.json` when run in a git checkout (the test skips with a stated reason when there is no `master` ref), and no file under `kit/web/` contains an em dash or an exclamation mark in screen text
     - _Requirements: 1.4, 15.5, 18.2_
 
-- [ ] 18. Final checkpoint - Ensure all tests pass
-  - Check that these exist: `kit/web/src/index.ts`, `screen-printer.ts`, `usb-transport.ts`, `usb-vendors.ts`, `text.ts`, `views.ts`, `kit/web/src/vue/index.ts`, `kit/web/src/dom/index.ts`, `kit/web/test/fake-usb.ts`, `kit/web/docs/first-real-print.md`, `kit/web/demo/index.html`, `kit/web/demo/main.ts`; that `kit/web/src/vue/index.ts` exports the ten Controls in the priority order; and that `kit/core/package.json` has an `exports` field and nothing else under `kit/core` changed
+- [ ] 18. Write the stage record
+  - [ ] 18.1 Add the record
+    - File: `records/<date>-browser-printing.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each stage's property tests caught, what surprised us, anything cut and why. Add the measured row counts and feed seconds of the 1,250 word story on 58 mm and 80 mm paper from Property 31, and the final `feedDotsPerSecond` if task 8.4 changed it. State only what was measured, and label anything else as an estimate
+    - _Requirement: none. `.kiro/steering/roadmap.md` asks for one short record at the end of every stage_
+
+- [ ] 19. Final checkpoint - Ensure all tests pass
+  - Check that these exist: `kit/web/src/index.ts`, `screen-printer.ts`, `usb-transport.ts`, `usb-vendors.ts`, `text.ts`, `views.ts`, `kit/web/src/vue/index.ts`, `kit/web/src/dom/index.ts`, `kit/web/test/fake-usb.ts`, `kit/web/docs/first-real-print.md`, `kit/web/demo/index.html`, `kit/web/demo/main.ts`, and the record in `records/`; that `kit/web/src/vue/index.ts` exports the ten Controls in the priority order; and that `kit/core/package.json` has an `exports` field and nothing else under `kit/core` changed
   - Run `pnpm test`, then `pnpm --filter @tickertape/web demo:build`, and check that the built `index.html` has no address that points to another site and that `git status --short` lists no build folder
   - Say in the run record that the canvas, download and `navigator.usb` code ran only against stand-ins, that nothing was tried in a real browser, and that the fake-device tests do not prove the MUNBYN ITPP047
   - If any test fails, a command fails, or a file or export is missing, stop and say why, naming it. Do not ask the user for input
@@ -217,6 +237,7 @@ Run `pnpm test` from the repo root for every checkpoint.
 - Test sub-tasks come before the code they check within a task, and share its wave or an earlier one
 - Each task references specific requirements for traceability
 - This spec changes `kit/core` in one place only: an `exports` field in `kit/core/package.json` (task 1). No source file in `kit/core` changes
+- Stage 5 and 9 answers (a quick feed, one tap to finish it, reduced motion, the text copy stays) are Requirement 20, tasks 8.3 and 8.4, and the amendments in tasks 3, 13, 14 and 16. Tearing at a single tear line, partial cuts and large text belong to the `stub-additions` spec and are not here
 - The first six Controls are the safe minimum. If time runs short, cut from the end of the priority order: `DevRuler`, `PaperPicker`, `SaveBytes`, `SavePng`. The roadmap's cut list puts the ruler and the save-bytes control first
 - Real USB may fail on Wednesday evening. The fake device proves the code and not the MUNBYN ITPP047. The screen printer still carries the demo
 
@@ -230,12 +251,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     { "id": 2, "tasks": ["5"] },
     { "id": 3, "tasks": ["6.1", "6.2", "7.1", "7.2", "9.1", "9.2", "15.1", "15.2"] },
     { "id": 4, "tasks": ["8.1", "8.2", "10.1", "10.2"] },
-    { "id": 5, "tasks": ["11.1", "11.2"] },
+    { "id": 5, "tasks": ["8.3", "8.4", "11.1", "11.2"] },
     { "id": 6, "tasks": ["12"] },
     { "id": 7, "tasks": ["13.1", "13.2", "14.1", "14.2"] },
     { "id": 8, "tasks": ["16.1", "16.2"] },
     { "id": 9, "tasks": ["17.1"] },
-    { "id": 10, "tasks": ["18"] }
+    { "id": 10, "tasks": ["18.1"] },
+    { "id": 11, "tasks": ["19"] }
   ]
 }
 ```
