@@ -39,6 +39,16 @@ export const SCREEN_TEXT = {
 
 export type ScreenText = { [K in keyof typeof SCREEN_TEXT]: string };
 
+/**
+ * Screen text of stub-additions (Requirement 5.8). It sits apart from SCREEN_TEXT, whose strings are
+ * the table of the browser-printing design, so that table and its test stay as they are.
+ */
+export const STUB_TEXT = {
+  tearStubButton: "Tear off stub {n} of {count}",
+};
+
+export type StubText = { [K in keyof typeof STUB_TEXT]: string };
+
 export interface ErrorText {
   title: string;
   /** Full sentences. The Controls number them. */

@@ -1,7 +1,8 @@
-import type { Bitmap, NormalizedDeviceProfile } from "@tickertape/core";
-import { TILE_ROWS, paperGeometry, tileBitmap } from "./geometry.js";
+import type { Bitmap, CutMark, NormalizedDeviceProfile } from "@tickertape/core";
+import { TILE_ROWS, paperGeometry, tileBitmap, tileCount } from "./geometry.js";
 import { paperFromBytes } from "./paper.js";
 import type { WebDeviceProfile } from "./profile.js";
+import { removeRows } from "./stubs.js";
 import type { Clock, Surface } from "./surface.js";
 import { toEscposProfile, type OpenResult, type SendResult, type Transport } from "./transport.js";
 
@@ -22,6 +23,12 @@ export interface ScreenPrinter extends Transport {
   onTear(listener: () => void): () => void;
   /** Ends the waits of the feed for the current Job. Changes no byte and no result. True only while the paper is feeding. */
   finishFeed(): boolean;
+  /** The tear lines and partial cuts of the receipt, from `runJob`. Kept until the next call; `open()` keeps them. */
+  setCutMarks(marks: readonly CutMark[]): void;
+  /** The marks the paper has fed to and that are not torn, in order, with rows as the paper shows them now. */
+  tearPoints(): readonly CutMark[];
+  /** Tears off the stub below tear point `index`. Works only when the paper has stopped. */
+  tearOffAt(index: number): boolean;
 }
 
 export function createScreenPrinter(o: {
@@ -44,6 +51,31 @@ export function createScreenPrinter(o: {
   let skipped: Promise<void> = Promise.resolve();
   let skip: () => void = () => {};
   const listeners = new Set<() => void>();
+  /** The paper decoded from every byte received, before any stub was torn off. */
+  let paper: Bitmap | null = null;
+  let marks: readonly CutMark[] = [];
+  /** Rows taken out by torn stubs, in the rows of `paper`: [from, to). They never overlap. */
+  let removed: [number, number][] = [];
+
+  /** Rows of `paper` above `row` that a torn stub took out. */
+  const removedAbove = (row: number): number =>
+    removed.reduce((sum, [from, to]) => sum + Math.max(0, Math.min(to, row) - from), 0);
+  const isRemoved = (row: number): boolean => removed.some(([from, to]) => row >= from && row < to);
+
+  /** The marks shown and not torn, with their index in `marks`. */
+  function shownMarks(): { index: number; mark: CutMark }[] {
+    return marks.flatMap((mark, index) => (mark.row <= shown && !isRemoved(mark.row) ? [{ index, mark }] : []));
+  }
+
+  function tell(): void {
+    for (const listener of [...listeners]) {
+      try {
+        listener();
+      } catch {
+        // A listener that throws does not stop the others.
+      }
+    }
+  }
 
   /** Paints the Tiles that the rows `from` to `to` touch, each once. */
   function paint(bitmap: Bitmap, from: number, to: number): void {
@@ -76,6 +108,8 @@ export function createScreenPrinter(o: {
         surface.begin({ widthDots: head, marginLeftDots, marginRightDots });
         received = new Uint8Array(0);
         shown = 0;
+        paper = null;
+        removed = [];
         opened = true;
         stopped = false;
         torn = false;
@@ -102,13 +136,14 @@ export function createScreenPrinter(o: {
         const next = new Uint8Array(received.length + chunk.length);
         next.set(received);
         next.set(chunk, received.length);
-        const paper = paperFromBytes(next, next.length, device);
-        if (!paper.ok) {
+        const decoded = paperFromBytes(next, next.length, device);
+        if (!decoded.ok) {
           stopped = true;
           return { ok: false, reason: "draw-failed", acceptedBytes: received.length };
         }
         received = next;
-        const bitmap = paper.bitmap;
+        const bitmap = decoded.bitmap;
+        paper = bitmap;
         const target = bitmap === null ? 0 : bitmap.height;
         if (bitmap !== null) {
           const dotsPerSecond = profile.web.feedDotsPerSecond;
@@ -148,19 +183,45 @@ export function createScreenPrinter(o: {
     },
 
     consumedBytes: () => received.length,
-    shownRows: () => shown,
+    shownRows: () => shown - removedAbove(shown),
 
     tearOff(): boolean {
       if (!opened || !stopped || torn || sending) return false;
       torn = true;
       surface.detach();
-      for (const listener of [...listeners]) {
-        try {
-          listener();
-        } catch {
-          // A listener that throws does not stop the others.
-        }
+      tell();
+      return true;
+    },
+
+    setCutMarks(next: readonly CutMark[]): void {
+      marks = [...next].map((mark) => ({ ...mark })).sort((a, b) => a.row - b.row);
+    },
+
+    tearPoints(): readonly CutMark[] {
+      return shownMarks().map(({ mark }) => ({ style: mark.style, row: mark.row - removedAbove(mark.row) }));
+    },
+
+    tearOffAt(index: number): boolean {
+      if (!opened || !stopped || torn || sending || paper === null) return false;
+      const points = shownMarks();
+      if (!Number.isInteger(index) || index < 0 || index >= points.length) return false;
+      const { index: at, mark } = points[index]!;
+      const end = marks[at + 1]?.row ?? paper.height;
+      const to = Math.min(paper.height, Math.max(mark.row, end));
+      if (to <= mark.row) return false;
+      removed = [...removed, [mark.row, to]];
+      // Removed from the last range to the first, so the rows of the earlier ranges keep their numbers.
+      let visible = paper;
+      for (const [from, until] of [...removed].sort((a, b) => b[0] - a[0])) visible = removeRows(visible, from, until);
+      const tiles = tileCount(visible.height);
+      // The rows below the tear changed, so every Tile is drawn again from the top.
+      surface.clear();
+      for (let i = 0; i < tiles; i++) {
+        const tile = tileBitmap(visible, i);
+        surface.paintTile(i, tile, tile.height);
       }
+      surface.trim(tiles);
+      tell();
       return true;
     },
 

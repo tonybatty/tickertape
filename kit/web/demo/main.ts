@@ -25,6 +25,7 @@ const surface: Surface = {
   paintTile: (index, tile, visibleRows) => current?.paintTile(index, tile, visibleRows),
   detach: () => current?.detach(),
   clear: () => current?.clear(),
+  trim: (tiles) => current?.trim(tiles),
 };
 
 const demo = startDemo({

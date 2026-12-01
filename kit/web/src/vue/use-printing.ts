@@ -1,4 +1,4 @@
-import type { Bitmap, ReceiptDocument } from "@tickertape/core";
+import type { Bitmap, CutMark, ReceiptDocument } from "@tickertape/core";
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 import { initialJob, type JobState } from "../job.js";
 import { withPrintWidth, type WebDeviceProfile } from "../profile.js";
@@ -19,7 +19,8 @@ import { createUsbTransport } from "../usb-transport.js";
 // Downloader, the storage and `reducedMotion`.
 
 export interface UsePrintingOptions {
-  document: ReceiptDocument;
+  /** A document, or a function that makes one for the profile in use (a document of pieces is expanded per paper). */
+  document: ReceiptDocument | ((profile: WebDeviceProfile) => ReceiptDocument);
   profile: WebDeviceProfile;
   appName: string;
   /** What the browser offers. `usb` is `navigator.usb` in a page. */
@@ -55,6 +56,8 @@ export interface Printing {
   connect(): Promise<JobState>;
   connectAny(): Promise<JobState>;
   tearOff(): boolean;
+  /** The screen's stubs: what the ScreenPrinter Control tears off with a tap (stub-additions, Requirement 5.8). */
+  stubs: { tearPoints(): readonly CutMark[]; tearOffAt(index: number): boolean };
   /** Ends the feed on the screen. False when nothing was feeding or a printer is in use. */
   finishFeed(): boolean;
   savePng(): SaveResult;
@@ -78,14 +81,16 @@ export function usePrinting(o: UsePrintingOptions): Printing {
   async function run(transport: Transport): Promise<JobState> {
     active = transport;
     return runJob({
-      document: o.document,
+      document: typeof o.document === "function" ? o.document(profile.value) : o.document,
       profile: profile.value,
       transport,
       onState: (state) => {
         job.value = state;
       },
       onReady: (ready) => {
-        slip.value = ready;
+        slip.value = { bitmap: ready.bitmap, bytes: ready.bytes, plainText: ready.plainText };
+        // The marks go to the Screen_Printer before it opens, so a stub can be torn off once the paper stops.
+        if (screen !== undefined && transport === screen) screen.setCutMarks(ready.cuts);
       },
     });
   }
@@ -133,6 +138,10 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     connectAny: () => connectWith(true),
 
     tearOff: () => screen?.tearOff() ?? false,
+    stubs: {
+      tearPoints: () => (active !== undefined && active === screen ? screen.tearPoints() : []),
+      tearOffAt: (index) => (active !== undefined && active === screen ? screen.tearOffAt(index) : false),
+    },
 
     finishFeed(): boolean {
       if (active === undefined || active.id !== "screen" || screen === undefined) return false;

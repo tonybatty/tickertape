@@ -1,4 +1,4 @@
-import { escposDriver, layout, render, type Bitmap, type ReceiptDocument } from "@tickertape/core";
+import { cutMarks, escposDriver, layout, partialCutRows, render, type Bitmap, type CutMark, type ReceiptDocument } from "@tickertape/core";
 import { initialJob, step, type JobEvent, type JobState } from "./job.js";
 import type { WebDeviceProfile } from "./profile.js";
 import { splitChunks, toEscposProfile, type Transport } from "./transport.js";
@@ -13,7 +13,7 @@ export interface RunJobInput {
   transport: Transport;
   onState(state: JobState): void;
   /** Called once the bytes are ready and before the first `send`. */
-  onReady?(ready: { bitmap: Bitmap; bytes: Uint8Array; plainText: string }): void;
+  onReady?(ready: { bitmap: Bitmap; bytes: Uint8Array; plainText: string; cuts: readonly CutMark[] }): void;
 }
 
 /** Never throws. Always closes the Transport. Returns the final Job_State. */
@@ -37,7 +37,7 @@ export async function runJob(input: RunJobInput): Promise<JobState> {
       return state;
     }
     try {
-      input.onReady?.({ bitmap: prepared.bitmap, bytes: prepared.bytes, plainText: prepared.plainText });
+      input.onReady?.({ bitmap: prepared.bitmap, bytes: prepared.bytes, plainText: prepared.plainText, cuts: prepared.cuts });
     } catch {
       // A callback that throws does not stop the job.
     }
@@ -69,7 +69,9 @@ export async function runJob(input: RunJobInput): Promise<JobState> {
   return state;
 }
 
-function prepare(input: RunJobInput): { bitmap: Bitmap; bytes: Uint8Array; plainText: string; chunks: Uint8Array[] } | undefined {
+function prepare(
+  input: RunJobInput,
+): { bitmap: Bitmap; bytes: Uint8Array; plainText: string; chunks: Uint8Array[]; cuts: CutMark[] } | undefined {
   try {
     const laid = layout(input.document, input.profile.printer);
     if (!laid.ok) return undefined;
@@ -77,12 +79,13 @@ function prepare(input: RunJobInput): { bitmap: Bitmap; bytes: Uint8Array; plain
     if (!drawn.ok) return undefined;
     const device = toEscposProfile(input.profile);
     if (!device.ok) return undefined;
-    const encoded = escposDriver.encode({ receipts: [drawn.bitmap] }, device.profile);
+    const cuts = cutMarks(laid.page);
+    const encoded = escposDriver.encode({ receipts: [drawn.bitmap], cuts: [partialCutRows(cuts)] }, device.profile);
     if (!encoded.ok) return undefined;
     const bytes = encoded.outputs[0]!;
     const split = splitChunks(bytes, input.profile.web.chunkBytes);
     if (!split.ok) return undefined;
-    return { bitmap: drawn.bitmap, bytes, plainText: laid.page.plainText, chunks: split.chunks };
+    return { bitmap: drawn.bitmap, bytes, plainText: laid.page.plainText, chunks: split.chunks, cuts };
   } catch {
     return undefined;
   }

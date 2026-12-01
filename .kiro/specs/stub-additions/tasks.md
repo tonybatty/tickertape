@@ -141,8 +141,8 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 10. The screen printer tears off one stub (needs `browser-printing`)
-  - [ ] 10.1 Write the tests
+- [x] 10. The screen printer tears off one stub (needs `browser-printing`)
+  - [x] 10.1 Write the tests
     - File: `kit/web/test/stubs.property.test.ts`: `stubAtRow` returns the index of the last mark at or above a row and null above the first; `removeRows` takes out exactly `[from, to)` and closes the gap, with the rows above unchanged
     - File: `kit/web/test/screen.stubs.property.test.ts`: random Cut_Marks and paper, a stopped Screen_Printer: after `tearOffAt(i)` the joined Tiles equal the paper without `[mark_i.row, mark_{i+1}.row)` (or to the end), the rows above are the same dots, `tearPoints()` has one fewer mark, the listeners were told once, `surface.trim` was called with the Tile count of the new height; a second call for the same stub, a call with a bad index, and a call while a `send` waits return false and change nothing; `tearOff()` still detaches what is left. **Property 10: A stub tears off where it is tapped. Validates: Requirements 5.3, 5.4, 5.5, 5.6, 5.7**
     - File: `kit/web/test/screen.marks.property.test.ts`: jobs stopped after a random number of Chunks: every mark in `tearPoints()` has a `row` at most `shownRows()`, and `shownRows()` is at most the rows of the consumed bytes; `open()` does not clear the marks; a job with Mid_Cuts is read by `paperFromBytes` at every stop point, with the Bitmap of the whole rows before it. **Property 11: A tear point shows only when the paper has fed to it. Validates: Requirements 5.2, 5.3, 5.9**
@@ -152,7 +152,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Test support change (not a test): `kit/web/test/memory-surface.ts` records and applies `trim`. Its behaviour for every call that existed before must not change
     - _Requirements: 3.5, 5.1 to 5.9, 8.2_
 
-  - [ ] 10.2 Change the screen printer
+  - [x] 10.2 Change the screen printer
     - `kit/web/src/stubs.ts` (new), `surface.ts`, `screen-printer.ts`, `run-job.ts`, `paper.ts`, `index.ts` as in the design
     - Run the whole of `kit/web/test/` and check that every existing test passes unchanged
     - Done only when the full test command, `pnpm test`, passes
