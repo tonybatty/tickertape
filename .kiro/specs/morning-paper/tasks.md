@@ -16,7 +16,7 @@ Order of work: the six slices from the roadmap, in order. Each slice ends in a c
 
 Read these before the first task, all of them, start to finish: `.kiro/steering/roadmap.md` (the Stage 8 answers), `.kiro/steering/receipt-design.md`, `.kiro/steering/writing-style.md`, `.kiro/steering/structure.md`, `.kiro/steering/tech.md`, and in `.kiro/specs/`: `component-library/design.md`, `browser-printing/design.md` and `deploy-workflow/design.md` when present. If a name in `design.md` of this spec does not exist in the code, stop and say which, as Requirement 1.6 says.
 
-Tests use vitest and fast-check, with at least 100 runs per property and a `// Feature: morning-paper, Property N: ...` tag on each. A test is named after its property. Keep generated documents small enough that 100 runs finish in a few seconds. No test may use the network. The Browser_Test uses `playwright` with Chromium and `vite preview` on `127.0.0.1`.
+Tests use vitest and fast-check, with at least 100 runs per property and a `// Feature: morning-paper, Property N: ...` tag on each. Every property test is named `Property N: <title>`, with N and the title exactly as in `design.md`, even where a task writes `Property 17, on the paper` or `first half` to say which part it checks. Where one property is checked in more than one file, each test carries the same name. Keep generated documents small enough that 100 runs finish in a few seconds. No test may use the network. The Browser_Test uses `playwright` with Chromium and `vite preview` on `127.0.0.1`.
 
 A commit needs a passing `pnpm test` (`.kiro/steering/unattended.md`). So write a task's tests first, make them fail for the right reason, then write the code, and commit the test sub-task and the code sub-task together. Tick both in the same commit, and name both in the message.
 
@@ -31,31 +31,45 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 1. Check the ground and set up the package
   - [ ] 1.1 Write the package tests
     - File: `apps/brief/test/package.unit.test.ts`: `apps/brief/package.json` has the name `@tickertape/app-brief`, `@tickertape/core` and `@tickertape/web` as `workspace:*` dependencies, `vue` as a dependency, and `playwright`, `vite`, `fast-check`, `@vue/server-renderer` under `devDependencies`; `NOTICE` mentions `playwright`
-    - File: `apps/brief/test/source-scan.unit.test.ts`: no file in `apps/brief/src/receipt/` contains `from "vue"`, `window.`, `navigator`, `localStorage`, `fetch(`, `document.createElement`, `document.querySelector`, `document.getElementById`, `document.body`, `Date.now`, `new Date(` (except in `date.ts`, which may use `Date.UTC` only), `Math.random` or `performance.now`; `@tickertape/story-library` is imported only in `apps/brief/src/stories.ts`; `@tickertape/deploy` is imported only in `apps/brief/src/site.ts`; no file under `apps/brief/` imports a kit file by path (`kit/` or `../kit`); no file under `kit/` differs from `master` (`git diff --name-only master -- kit` is empty); the test lists the files it scanned and fails if the list is empty. `fetch(`, `XMLHttpRequest` and `WebSocket` appear nowhere in `apps/brief/test/` and only in `apps/brief/src/ui/usePaper.ts` under `src/`
+    - File: `apps/brief/test/source-scan.unit.test.ts`: no file in `apps/brief/src/receipt/` contains `from "vue"`, `window.`, `navigator`, `localStorage`, `fetch(`, `document.createElement`, `document.querySelector`, `document.getElementById`, `document.body`, `Date.now`, `new Date(` (except in `date.ts`, which may use `Date.UTC` only), `Math.random` or `performance.now`; `@tickertape/story-library` is imported only in `apps/brief/src/stories.ts`; `@tickertape/deploy` is imported only in `apps/brief/src/site.ts` (`stories.ts` imports nothing from it); no file under `apps/brief/` imports a kit file by path (`kit/` or `../kit`); the test lists the files it scanned and fails if the list is empty. `fetch(`, `XMLHttpRequest` and `WebSocket` appear nowhere in `apps/brief/test/` and only in `apps/brief/src/ui/usePaper.ts` under `src/`
     - _Requirements: 1.1 to 1.9, 22.1_
 
   - [ ] 1.2 Set up the package
-    - Check the ground, and write the answers in the first commit message body: do `kit/web/src/index.ts`, `kit/web/src/vue/index.ts` and `kit/core/src/components/index.ts` export what `design.md` names (`runJob`, `createScreenPrinter`, `usePrinting`, `ScreenPrinter`, `componentParts`, `contextFor`)? Does `kit/deploy/` exist? Does `story-library/src/index.ts` export `loadStories`? If `kit/web` or the components are missing, stop and say so, because the paper cannot be built without them. If `kit/deploy` or the story library is missing, use the stand-ins of Requirements 1.5 and 23.5 and carry on
+    - Check the ground, and write the answers in the first commit message body: do `kit/web/src/index.ts`, `kit/web/src/vue/index.ts` and `kit/core/src/components/index.ts` export what `design.md` names (`runJob`, `createScreenPrinter`, `usePrinting`, `ScreenPrinter`, `componentParts`, `contextFor`)? Does `kit/deploy/` exist? Does `story-library/src/index.ts` export `loadStories`? If `kit/web` or the components are missing, stop and say so, because the paper cannot be built without them. Prefer the real packages: `kit/deploy` and the story library should be merged to the branch before this app is built, so merge `master` again first if they are not there. If one is still missing, use the stand-ins of Requirements 23.5 and 14.3 and carry on
     - In `apps/brief/package.json` set `dependencies` (`@tickertape/core`, `@tickertape/web` as `workspace:*`, `@tickertape/deploy` and `@tickertape/story-library` as `workspace:*` when the packages exist, `vue` `^3.5.0`), `devDependencies` (`vite`, `playwright`, `fast-check`, `@vue/server-renderer`, `typescript`, `vitest`, at the versions `kit/web/package.json` uses where it has them), and the scripts `dev` (`vite`), `build` (`vite build`), `preview` (`vite preview`) and `typecheck`
-    - Run `pnpm install` and commit `pnpm-lock.yaml`. Then run `pnpm exec playwright install chromium`. If the install of the browser fails, say so in the report and carry on, because the Browser_Test will say it again
-    - Write `apps/brief/index.html`, `apps/brief/vite.config.ts` (using `viteSettings("paper", version)` when `@tickertape/deploy` exists, else base `/tickertape/paper/`), `apps/brief/src/main.ts` (a placeholder that mounts a heading), `apps/brief/src/site.ts`, `apps/brief/src/stories.ts` and `apps/brief/src/kit.ts` as `design.md` describes. Remove `apps/brief/src/.gitkeep`
+    - Run `pnpm install` and commit `pnpm-lock.yaml`. Then run `pnpm exec playwright install chromium`. If the install of the browser fails, stop and say so in the report. Do not carry on
+    - Write `apps/brief/index.html`, `apps/brief/vite.config.ts` (using `viteSettings("paper", version)` when `@tickertape/deploy` exists, else a stand-in that sets base `/tickertape/paper/` and defines `__TICKERTAPE_RELEASE__` as `process.env.TICKERTAPE_RELEASE === "1"`), `apps/brief/src/main.ts` (a placeholder that mounts a heading), `apps/brief/src/site.ts`, `apps/brief/src/stories.ts` and `apps/brief/src/kit.ts` as `design.md` describes. Remove `apps/brief/src/.gitkeep`
     - Add `pnpm exec playwright install --with-deps chromium` to `.github/workflows/ci.yml` after `pnpm install --frozen-lockfile` and before `pnpm test`. Do not touch any other workflow
     - Add `playwright` (Apache 2.0) to `NOTICE`. Add the two data sources in tasks 13 and 17
     - Run `pnpm test`, then `pnpm --filter @tickertape/app-brief build`
     - _Requirements: 1.1 to 1.9, 21.2, 23.1, 23.5_
 
 - [ ] 2. Dates, cities and saved settings
-  - [ ] 2.1 Write the tests
+  - [ ] 2.1 Write the date tests
     - File: `apps/brief/test/receipt/date.property.test.ts`: for random dates from 2000-01-01 to 2100-12-31, `addDays` round trips, `dayNumber` rises by 1 per day, `dateInWords` has the weekday that `Date.UTC(...)` gives, `parseDateKey` accepts real dates and refuses `2026-02-30`, `2026-13-01` and text that is not a date; `dateInZone` for random instants and zones equals the `Intl` date. **Property 4: Dates are right for every day. Validates: Requirements 4.1, 4.2, 4.3**
     - File: `apps/brief/test/receipt/date.unit.test.ts`: `dateInWords("2026-12-01")` is `Tuesday 1 December 2026`; 29 February 2028 exists and 2100-02-29 does not; `dateInZone` of 2026-12-01 23:30 UTC is `2026-12-02` in `Pacific/Auckland` and `2026-12-01` in `Europe/London`
-    - File: `apps/brief/test/receipt/cities.property.test.ts`: the City_List rules and `nearestCity` against a brute-force haversine for random points. **Property 5: The city list obeys its rules. Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.6**
-    - File: `apps/brief/test/receipt/store.property.test.ts`: round trip, bad stored values, throwing `setItem`, keys start with `paper.`, examples when `todos` was never saved, the haunt default by release flag. **Property 22: Saved settings come back, and bad ones never break the app. Validates: Requirements 3.9, 6.2, 6.11, 6.12, 9.1, 15.1, 17.1, 18.5, 23.3**
-    - _Requirements: 3.1 to 3.4, 3.6, 3.9, 4.1 to 4.3, 6.2, 6.11, 6.12, 9.1, 15.1, 17.1, 18.5, 23.3_
+    - _Requirements: 4.1 to 4.3_
 
-  - [ ] 2.2 Write the code
-    - Files: `apps/brief/src/receipt/types.ts`, `date.ts`, `cities.ts` (about 100 cities, London first, with `lat`, `lon` and an IANA `timeZone`, every name printable in `bodyFont.characters`), `store.ts`, and a first `words.ts` with the example to-dos `Phone the dentist` and `Buy milk`
+  - [ ] 2.2 Write the date code
+    - Files: `apps/brief/src/receipt/types.ts` and `date.ts`
+    - _Requirements: 4.1 to 4.3_
+
+  - [ ] 2.3 Write the city tests
+    - File: `apps/brief/test/receipt/cities.property.test.ts`: the City_List rules and `nearestCity` against a brute-force haversine for random points. **Property 5: The city list obeys its rules. Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.6**
+    - _Requirements: 3.1 to 3.4, 3.6_
+
+  - [ ] 2.4 Write the city code
+    - File: `apps/brief/src/receipt/cities.ts` (about 100 cities, London first, with `lat`, `lon` and an IANA `timeZone`, every name printable in `bodyFont.characters`)
     - Check the city list against Requirement 3.3 by running the test, and add cities until it passes. Do not weaken the rule
-    - _Requirements: 3.1 to 3.4, 3.6, 3.9, 4.1 to 4.3, 6.2, 6.11, 6.12, 9.1, 15.1, 17.1, 18.5, 23.3_
+    - _Requirements: 3.1 to 3.4, 3.6_
+
+  - [ ] 2.5 Write the settings tests
+    - File: `apps/brief/test/receipt/store.property.test.ts`: round trip, bad stored values, throwing `setItem`, keys start with `paper.`, examples when `todos` was never saved, the haunt default by release flag. **Property 22: Saved settings come back, and bad ones never break the app. Validates: Requirements 3.9, 6.2, 6.11, 6.12, 9.1, 15.1, 17.1, 18.5, 23.3**
+    - _Requirements: 3.9, 6.2, 6.11, 6.12, 9.1, 15.1, 17.1, 18.5, 23.3_
+
+  - [ ] 2.6 Write the settings code
+    - Files: `apps/brief/src/receipt/store.ts`, and a first `words.ts` with the example to-dos `Phone the dentist` and `Buy milk`
+    - _Requirements: 3.9, 6.2, 6.11, 6.12, 9.1, 15.1, 17.1, 18.5, 23.3_
 
 - [ ] 3. Sun times
   - [ ] 3.1 Write the tests
@@ -65,13 +79,13 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
     - _Requirements: 5.1 to 5.7_
 
   - [ ] 3.2 Write the code
-    - File: `apps/brief/src/receipt/sun.ts` with `sunTimes`, `formatLocalTime`, `formatDuration` and `skyLines` (no `darkHours` yet; task 26 adds it), as `design.md` gives, with the `shortcut` comment. Add the fixed words for the polar days to `words.ts`
+    - File: `apps/brief/src/receipt/sun.ts` with `sunTimes`, `formatLocalTime`, `formatDuration` and `skyLines` (no `darkHours` yet; task 26.2 adds it), as `design.md` gives, with the `shortcut` comment. Add the fixed words for the polar days to `words.ts`
     - _Requirements: 5.1 to 5.7_
 
 - [ ] 4. Kit probe and to-do stubs
   - [ ] 4.1 Write the tests
     - File: `apps/brief/test/fakes/fake-kit.ts`: `fakeKit(overrides)` wraps the real kit so a test can make `expand` throw, and `CAPS_NONE`, `CAPS_ALL`
-    - File: `apps/brief/test/receipt/capabilities.property.test.ts`: `detectCapabilities(realKit)` is true for a capability if and only if the kit accepts the probe (the test makes the same probe by hand); a kit whose `expand` throws gives all false and does not throw. **Property 9: The app works with the kit it has. Validates: Requirements 7.1, 7.2, 7.3, 7.8**
+    - File: `apps/brief/test/receipt/capabilities.property.test.ts`: `detectCapabilities(realKit, PROFILE_58MM)` is true for a capability if and only if the kit accepts the probe (the test makes the same probe by hand: a `bigStub` with a 60-character title, and a tear cut between two stubs checked on the laid-out page, which must not be a full cut); `partialCut` is false for a profile whose `printer.partialCut` is false even when the kit supports it, and true only for a profile with it true; a kit whose `expand` throws gives all false and does not throw. **Property 9: The app works with the kit it has. Validates: Requirements 7.1, 7.2, 7.3, 7.8**
     - File: `apps/brief/test/receipt/todos.property.test.ts`: random lists of 1 to 8 to-dos, at 384, 512 and 576, with `CAPS_NONE` and, when the real kit supports them, `CAPS_ALL`: every word present, reverse order, one stub each, `n - 1` Tear_Lines, none after the last; no `cut` of style `full` or without a style anywhere; no `cut` at all with `CAPS_NONE`; `partial` only with `caps.partialCut` and the setting; `normaliseTodos` trims, drops empty text and text over 60 characters, and keeps at most 8. **Property 7: To-dos print first at the bottom, one stub each. Validates: Requirements 6.1, 6.3, 6.4, 6.5, 7.4, 7.7. Property 8: A full cut is never made between stubs. Validates: Requirements 6.6 to 6.9, 7.6**
     - File: `apps/brief/test/receipt/todos.unit.test.ts`: a to-do of 60 characters and a word of 40 letters break without loss; two to-dos with `CAPS_NONE` give a line of `- ` characters as wide as the columns between them; the Fallback_Stub lines are bold runs
     - _Requirements: 6.1, 6.3 to 6.9, 7.1 to 7.8_
@@ -83,7 +97,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 - [ ] 5. Budget replay and Fits
   - [ ] 5.1 Write the tests
-    - File: `apps/brief/test/receipt/budget.property.test.ts`: documents of groups with the priorities of `PRIORITY` and plain text lines inside, laid out by the real `layout` with random budgets; `decisionsFrom` keeps only Cut_Order Decisions in the kit's order and stops at the first other one; `applyDecisions` removes exactly the removed Sections, uses the variant where a `variant` Decision says, and never changes its input; the result of the budget replay fits the budget when the four cuts are enough. **Property 18, first half: the Sections removed are a prefix of the Cut_Order. Validates: Requirements 15.2 to 15.4, 15.7, 15.8**
+    - File: `apps/brief/test/receipt/budget.property.test.ts`: documents of groups with the priorities of `PRIORITY` and plain text lines inside, laid out by the real `layout` with random budgets; `decisionsFrom` keeps only Cut_Order Decisions in the kit's order and stops at the first other one; `applyDecisions` removes exactly the removed Sections, uses the variant where a `variant` Decision says, and never changes its input; the result of the budget replay fits the budget when the four cuts are enough. **Property 18: The budget cuts in Tony's order and keeps what must stay (first half: the Sections removed are a prefix of the Cut_Order). Validates: Requirements 15.2 to 15.4, 15.7, 15.8**
     - File: `apps/brief/test/receipt/fits.unit.test.ts`: a Fit for each state and reason in `design.md`'s table; Fits are in paper order; a Section of a slice not yet built is not listed
     - _Requirements: 15.2 to 15.8, 16.1 to 16.3, 24.4_
 
@@ -95,6 +109,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
   - [ ] 6.1 Write the tests
     - File: `apps/brief/test/receipt/build.property.test.ts`: random inputs (date, place from the list, to-dos, note, budget, storiesAddress or null, the three widths): the same input gives equal results; Sections are in paper order, `masthead` first and `todos` last; the reading text holds the Place's name and the date in words; a `qrCode` Part exists if and only if the address is set; all items inside the content width; the masthead is not taller at 576 than at 384; every `ok: true`. **Property 1: The same input gives the same paper. Validates: Requirements 2.6, 15.8, 1.3. Property 2: The Sections come in Tony's order. Validates: Requirements 2.2, 2.3, 2.4, 6.3. Property 3: Every paper names its place and date. Validates: Requirements 3.8, 4.4, 3.6. Property 10: The QR code appears only when the address is set. Validates: Requirements 8.2, 8.3, 8.5. Property 24: The paper works at every width. Validates: Requirements 2.7, 2.8, 6.4**
     - File: `apps/brief/test/receipt/build.unit.test.ts`: London on 2026-12-01 with the two example to-dos gives a paper whose reading text starts with `The Morning Paper`; a bad profile gives `{ ok: false }` with a `field` and no throw; with a budget of 1 cm nothing but the Protected_Sections is left and `overBudget` is a positive number; with `PROFILE_58MM` and `PROFILE_80MM` both build
+    - File: `apps/brief/test/receipt/budget-build.property.test.ts`: random inputs and random budgets from 1 to 120 cm, through `buildPaper` with the Sections built so far (later slices extend it): the Protected_Sections that have data are always present; nothing is removed when `lengthCm` of the unreduced paper is within the budget; the text of every removed Section is absent from the page's reading text; `overBudget` is `null` within the budget, and otherwise a number equal to `lengthCm - budgetCm` to one decimal place; the Decisions are equal for equal input. **Property 18: The budget cuts in Tony's order and keeps what must stay (second half). Validates: Requirements 15.2 to 15.8, 4.5, 5.8, 8.5, 9.4**
     - File: `apps/brief/test/receipt/fits.property.test.ts`: for random inputs, a Section's Fit is `left-out` if and only if its text is not in the page's reading text. **Property 19: The Fits tell the truth. Validates: Requirements 16.1 to 16.4**
     - _Requirements: 1.3, 2.1 to 2.9, 3.6, 3.8, 4.4, 4.5, 5.8, 8.1 to 8.5, 9.1 to 9.4, 15.1 to 15.8, 16.1 to 16.4, 24.4_
 
@@ -108,9 +123,9 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
   - [ ] 7.1 Write the harness and the test
     - File: `apps/brief/test/e2e/harness.ts` with `startApp()` and `launchChromium()` as `design.md` gives. `launchChromium` turns a missing browser into the exact message of Requirement 21.3
     - File: `apps/brief/test/e2e/harness.unit.test.ts`: with a fake launcher that throws `Executable doesn't exist at /x`, the error message is exactly the Requirement 21.3 text; any other error is passed on unchanged
-    - File: `apps/brief/test/e2e/print.e2e.test.ts`: for the laptop viewport (1280 by 800) and the phone viewport (390 by 844), with reduced motion on and every host but `127.0.0.1` blocked: open the page; the button named `Print paper` is inside the viewport; click it once; wait for `[data-testid="screen-paper"][data-slip="done"]`; at least one `canvas` inside `[data-testid="screen-paper"]` has a black dot (read with `getImageData`); the paper's text copy holds `The Morning Paper` or `The Daily Haunt`; on the phone, scroll to the end of the page and the button is still inside the viewport. Timeouts: 60,000 ms for each test and 120,000 ms for the build. Close the browser and the server in `afterAll`, whatever happens
-    - The Browser_Test cannot pass until task 8.2 is done. Do not commit it alone: a commit needs a passing `pnpm test`. Commit tasks 7.1, 8.1 and 8.2 together, and name the three tasks in the commit message
-    - _Requirements: 21.1 to 21.8, 18.7, 18.8_
+    - File: `apps/brief/test/e2e/print.e2e.test.ts`: for the laptop viewport (1280 by 800) and the phone viewport (390 by 844), with reduced motion on, the context created with `serviceWorkers: "block"` (a service worker would answer requests that `route` never sees), and every host but `127.0.0.1` blocked: open the page; assert `data-slip` of `screen-paper` is not `done`; count the requests to `api.open-meteo.com` and `api.wikimedia.org` with a `page.on("request")` counter (in this slice both counts are 0 before and after, because no feed code exists; tasks 13.1 and 17.1 require exactly one more after the click); the button named `Print paper` is inside the viewport; click it once; wait for `[data-testid="screen-paper"][data-slip="done"]`; at least one `canvas` inside `[data-testid="screen-paper"]` has a black dot (read with `getImageData`); the paper's text copy holds `The Morning Paper` or `The Daily Haunt`; on the phone, scroll to the end of the page and the button is still inside the viewport; after Print every `localStorage` key and every name from `caches.keys()` starts with `paper` (Requirement 23.3, including the kit's device key `paper:device`). Timeouts: 60,000 ms for each test and 120,000 ms for the build. Close the browser and the server in `afterAll`, whatever happens
+    - The Browser_Test cannot pass until task 8.7 is done. Do not commit it alone: a commit needs a passing `pnpm test`. Commit tasks 7.1 and 8.1 to 8.7 together, and name them in the commit message
+    - _Requirements: 21.1 to 21.8, 21.10, 18.7, 18.8, 23.3_
 
 - [ ] 8. The page
   - [ ] 8.1 Write the view tests
@@ -119,11 +134,32 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
     - File: `apps/brief/test/ui/text.property.test.ts`: every string in `ui/text.ts` and `receipt/words.ts` follows the style rules. **Property 23, strings: Every fixed string follows the style rules. Validates: Requirements 20.1 to 20.5**
     - _Requirements: 3.5 to 3.7, 6.1, 6.2, 6.7, 6.8, 15.1, 16.5, 16.6, 18.1 to 18.11, 19.1 to 19.6, 20.1 to 20.5_
 
-  - [ ] 8.2 Write the page
-    - Before writing, read the real signatures in `kit/web/src/index.ts`, `kit/web/src/dom/index.ts` and `kit/web/src/vue/index.ts`, and the Story dispenser's page in `apps/stories/src/` if it exists. Use only names that exist. If one in `design.md` is missing, stop and say so
-    - Files: `apps/brief/src/ui/text.ts`, `Machine.ts`, `machine.css`, `Form.ts`, `FitsPanel.ts`, `usePaper.ts`, `App.ts`, and `apps/brief/src/main.ts`. The page has the Desk layout, the preview, Print with `usePrinting`, `browserReducedMotion`, the tap to finish the feed, tearing off, and the `data-testid` and `data-slip` attributes of `design.md`. Build the Machine to look like the Story dispenser's (Decision 8)
+  - [ ] 8.2 Write the screen text
+    - File: `apps/brief/src/ui/text.ts`: every screen string as data (the labels and sentences the view tests of 8.1 name)
+    - _Requirements: 18.6, 20.1 to 20.5_
+
+  - [ ] 8.3 Write the page state
+    - Before writing, read the real signatures in `kit/web/src/index.ts`, `kit/web/src/dom/index.ts` and `kit/web/src/vue/index.ts`. Use only names that exist. If one in `design.md` is missing, stop and say so
+    - File: `apps/brief/src/ui/usePaper.ts`: the form state, saved settings, the preview with `runJob` (no feed, never USB), `print()` with `usePrinting` and `browserReducedMotion`, the debounce, the ninth-to-do refusal, "Use my location" with its numbered steps, and the fetches on open, on each Place change and on Print
+    - _Requirements: 3.6, 3.7, 6.1, 6.2, 10.7, 15.1, 18.3, 18.4, 19.1 to 19.3_
+
+  - [ ] 8.4 Write the Machine
+    - Read the Story dispenser's page in `apps/stories/src/` if it exists, and copy its numbers and class names (Decision 8)
+    - Files: `apps/brief/src/ui/Machine.ts` and `machine.css`: the slot, the paper, the kit's `ScreenPrinter`, `PrintButton`, `PrinterStatus`, `ErrorNotice`, `PrinterConnect` and `PaperPicker`, the tap to finish the feed, tearing off, and the `data-testid` and `data-slip` attributes of `design.md`
+    - _Requirements: 18.2, 18.7, 18.8, 19.2 to 19.6_
+
+  - [ ] 8.5 Write the form
+    - File: `apps/brief/src/ui/Form.ts`: the Place choice and "Use my location", the to-do rows with "Add a to-do" and "Remove", the note, "Cut between stubs" (only when `caps.partialCut`), "Paper length", and the first-visit examples and sentence
+    - _Requirements: 3.5, 3.6, 6.1, 6.2, 6.7, 6.8, 15.1, 18.5, 18.6_
+
+  - [ ] 8.6 Write the Fits panel
+    - File: `apps/brief/src/ui/FitsPanel.ts`: one Fit per Section as words, the paper length against the budget, readable by a screen reader, updated when the paper changes
+    - _Requirements: 16.5, 16.6, 18.11_
+
+  - [ ] 8.7 Write the Desk and mount it
+    - Files: `apps/brief/src/ui/App.ts` and `apps/brief/src/main.ts`: the Desk layout (two columns above 900 px, the Machine under the form below it), the fixed Print bar on a phone, the build version, the site link and the keyboard labels
     - Run `pnpm test`. The Browser_Test of task 7.1 must pass now
-    - _Requirements: 3.5 to 3.7, 6.1, 6.2, 6.7, 6.8, 15.1, 16.5, 16.6, 18.1 to 18.11, 19.1 to 19.6, 20.1 to 20.5, 21.4 to 21.5_
+    - _Requirements: 3.8, 18.1, 18.7 to 18.10, 21.4, 21.5_
 
 - [ ] 9. Offline, install and the build version
   - [ ] 9.1 Write the tests
@@ -166,12 +202,12 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 13. Weather on the paper and the page
   - [ ] 13.1 Write the tests
     - Extend `build.property.test.ts` and `fits.property.test.ts`: with weather present the `weather` Section is second, has the place name, the credit line and, for old data, the age line; with none it is absent and the Fit says `No data for today.`; the budget never removes it
-    - Extend `use-paper.unit.test.ts`: the page fetches once on open and once on Print with the fake Fetcher, and at no other time; a failing fetch still prints the paper
-    - Extend `print.e2e.test.ts`: answer `https://api.open-meteo.com/v1/forecast*` with the fixture and `access-control-allow-origin: *` through `route.fulfill`; after Print the text copy holds `Weather in London` and `Open-Meteo`. Add a second case where the route aborts: the paper still prints, and the text copy has no `Weather in`
+    - Extend `use-paper.unit.test.ts`: the page fetches once on open, once on each change of Place (a chosen city or a device place) and once on Print, with the fake Fetcher, and at no other time (typing a to-do or a note, or changing the budget, fetches nothing); a failing fetch still prints the paper
+    - Extend `print.e2e.test.ts`: answer `https://api.open-meteo.com/v1/forecast*` with the fixture and `access-control-allow-origin: *` through `route.fulfill`; after Print the text copy holds `Weather in London` and `Open-Meteo`; the count of Open-Meteo requests is N when the page has opened and exactly N + 1 after the click; every `localStorage` key and cache name still starts with `paper` (`paper.weather` is among the keys). Add a second case where the route aborts: the paper still prints, and the text copy has no `Weather in`
     - _Requirements: 10.4, 10.5, 10.7, 10.9, 11.2, 11.3, 11.8, 16.3, 21.6, 21.9_
 
   - [ ] 13.2 Write the code
-    - Add the `weather` section function and add `"weather"` to `SECTIONS_BUILT`. Wire `loadWeather` into `usePaper.ts` (the real Fetcher is `fetch` there). Add the licence lines to `NOTICE` (Open-Meteo, CC BY 4.0, non-commercial)
+    - Add the `weather` section function and add `"weather"` to `SECTIONS_BUILT`. Wire `loadWeather` into `usePaper.ts` on open, on each Place change and on Print (the real Fetcher is `fetch` there). Add the licence lines to `NOTICE` (Open-Meteo, CC BY 4.0, non-commercial)
     - _Requirements: 10.4 to 10.7, 10.9, 11.2, 11.3, 11.8, 16.3, 22.5_
 
 - [ ] 14. Checkpoint - Slice 2
@@ -205,7 +241,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 17. News on the paper and the page
   - [ ] 17.1 Write the tests
     - Extend the builder, Fits and use-paper tests: the `news` Section follows `weather`, the `onThisDay` Section follows it and is the first the budget removes, the budget never removes `news`, no data gives `No data for today.` for both, `loadNews` follows Property 12 (add its cases to `data.property.test.ts`)
-    - Extend `print.e2e.test.ts`: answer `https://api.wikimedia.org/feed/v1/*` with the fixture; the text copy holds the first headline's first words, `Wikipedia` and `Headlines are shortened`
+    - Extend `print.e2e.test.ts`: answer `https://api.wikimedia.org/feed/v1/*` with the fixture; the text copy holds the first headline's first words, `Wikipedia` and `Headlines are shortened`; the count of Wikimedia requests is exactly one more after the click than before it
     - _Requirements: 11.2, 11.3, 12.7, 12.8, 12.10, 12.11, 15.2, 21.6, 21.9_
 
   - [ ] 17.2 Write the code
@@ -220,7 +256,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 - [ ] 19. The puzzle
   - [ ] 19.1 Write the tests
-    - File: `apps/brief/test/receipt/sudoku.property.test.ts`: for every date from 2026-01-01 to 2027-12-31 (a loop), `puzzleFor` gives a valid solution, `givens` is the solution with squares emptied and no other change, 32 to 40 givens, and `countSolutions(givens, 2)` is 1; for random dates from 2000 to 2100 the same, and the same date gives equal puzzles. **Property 15: Every date has a puzzle with exactly one solution. Validates: Requirements 13.1 to 13.4**
+    - File: `apps/brief/test/receipt/sudoku.property.test.ts`: for every date from 2026-01-01 to 2027-12-31 (a loop), `puzzleFor` gives a valid solution, `givens` is the solution with squares emptied and no other change, 32 to 40 givens, and `countSolutions(givens, 2)` is 1; for random dates from 2000 to 2100 the same, and the same date gives equal puzzles. **Property 15: Every date has a puzzle with exactly one solution. Validates: Requirements 13.1 to 13.4** The test has an explicit timeout of 120,000 ms (the third argument of `it`). The date loop measures its own elapsed time and fails with the date it had reached if it passes 100,000 ms, so a slow `puzzleFor` fails fast. The random part runs `fc.assert(..., { numRuns: 100, interruptAfterTimeLimit: 15000, markInterruptAsFailure: true })`
     - File: `apps/brief/test/receipt/sudoku.unit.test.ts`: `countSolutions` of an empty grid with limit 2 is 2; of a known 17-given puzzle is 1; of a grid with two equal digits in a row is 0; `seededRandom(1)` gives the same first five numbers every run; two neighbouring dates give different puzzles
     - _Requirements: 13.1 to 13.4_
 
@@ -230,7 +266,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 - [ ] 20. The picture
   - [ ] 20.1 Write the tests
-    - File: `apps/brief/test/receipt/sudoku-image.property.test.ts`: for the three widths and random dates, the Bitmap is no wider than the content width, a square is 40 dots at 384 and at most 48 elsewhere, the thick lines are 3 dots and the thin lines 1 dot, every given lies inside its square with a margin of at least 2 dots, and `toImageData` gives a PNG whose decoded dots equal the Bitmap; the picture put through the kit's `layout` and `render` as an `image` Part (alignment `center`, no `fill`, no `widthMm`) has the same dots as the Bitmap at the centred offset; `drawSolution` at 384 is at most 192 dots wide. **Property 16: The sudoku picture is exact and big enough. Validates: Requirements 13.5 to 13.9**
+    - File: `apps/brief/test/receipt/sudoku-image.property.test.ts`: for the three widths and random dates, the Bitmap is no wider than the content width, a square is 40 dots at 384 and at most 48 elsewhere, the thick lines are 3 dots and the thin lines 1 dot, every given lies inside its square with a margin of at least 2 dots, and `toImageData` gives a PNG whose decoded dots equal the Bitmap; the picture put through the kit's `layout` and `render` as an `image` Part (alignment `center`, no `fill`, no `widthMm`) has the same dots as the Bitmap at the centred offset; `drawSolution` has 18-dot squares and digits at scale 2, and is 176 dots wide, at most 192 at 384. **Property 16: The sudoku picture is exact and big enough. Validates: Requirements 13.5 to 13.9**
     - File: `apps/brief/test/receipt/digits.unit.test.ts`: each of the digits 1 to 9 has a pattern of 5 by 7 with at least 5 ink dots, and no two digits have the same pattern
     - _Requirements: 13.5 to 13.9_
 
@@ -267,7 +303,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 24. The story on the paper
   - [ ] 24.1 Write the tests
     - Extend the builder, Fits and budget tests: the `story` Section follows `sudoku`; when present, the reading text holds the story's text whole; it is the third the budget removes, and when removed no word of it remains; no story gives `No one-minute story in this build.`; the credit line holds the edition year and `Public domain`. **Property 17, on the paper. Validates: Requirements 14.4 to 14.7**
-    - Extend `print.e2e.test.ts`: with the real library (or a fake one when the library is missing) the text copy holds the story's title
+    - Extend `print.e2e.test.ts`: with the real library (or, when the library is missing, fake stories that enter only through a harness alias under `apps/brief/test/`, never `src/`) the text copy holds the story's title
     - _Requirements: 14.3 to 14.7, 15.2_
 
   - [ ] 24.2 Write the code
@@ -281,15 +317,30 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 ### Slice 6: the Daily Haunt
 
 - [ ] 26. Dark hours, the moon and the countdown
-  - [ ] 26.1 Write the tests
-    - File: `apps/brief/test/receipt/almanac.ts`: add the new and full moon dates of 2026 from a published list, with the source named
-    - File: `apps/brief/test/receipt/moon.property.test.ts`: `moonPhase` within one day of the table; for every date, `litPercent` from 0 to 100, one of eight names, `ageDays` from 0 up to 29.53; `countdown` has `nights >= 0`, picks Halloween up to 31 October, Christmas Eve from 1 November to 24 December, the next Halloween after 24 December; `countdownLine` for 0 and 1 night. **Property 21: The moon and the countdown are right. Validates: Requirements 17.4, 17.5, 17.7**
+  - [ ] 26.1 Write the dark hours tests
     - File: `apps/brief/test/receipt/dark-hours.unit.test.ts`: London on 2026-12-21 gives a night from about 17:15 to about 06:45 the next day (within 15 minutes of an almanac value named in the file); Tromsø on 2026-06-21 gives `none` and the line `It does not get fully dark tonight.`
-    - _Requirements: 17.3 to 17.5, 17.7_
+    - _Requirements: 17.3, 17.4_
 
-  - [ ] 26.2 Write the code
-    - Files: `apps/brief/src/receipt/moon.ts`, `countdown.ts`, and `darkHours` and its line in `sun.ts`, as `design.md` gives, with the `shortcut` comments
-    - _Requirements: 17.3 to 17.5, 17.7_
+  - [ ] 26.2 Write the dark hours code
+    - File: `apps/brief/src/receipt/sun.ts`: `darkHours` and its line, as `design.md` gives, with the `shortcut` comment
+    - _Requirements: 17.3, 17.4_
+
+  - [ ] 26.3 Write the moon tests
+    - File: `apps/brief/test/receipt/almanac.ts`: add the new and full moon dates of 2026 from a published list, with the source named
+    - File: `apps/brief/test/receipt/moon.property.test.ts`: `moonPhase` within one day of the table; for every date, `litPercent` from 0 to 100, one of eight names, `ageDays` from 0 up to 29.53. **Property 21: The moon and the countdown are right (moon half). Validates: Requirements 17.5**
+    - _Requirements: 17.5_
+
+  - [ ] 26.4 Write the moon code
+    - File: `apps/brief/src/receipt/moon.ts` as `design.md` gives, with the `shortcut` comment
+    - _Requirements: 17.5_
+
+  - [ ] 26.5 Write the countdown tests
+    - File: `apps/brief/test/receipt/countdown.property.test.ts`: `countdown` has `nights >= 0`, picks Halloween up to 31 October, Christmas Eve from 1 November to 24 December, the next Halloween after 24 December; `countdownLine` for 0 and 1 night. **Property 21: The moon and the countdown are right (countdown half). Validates: Requirements 17.7**
+    - _Requirements: 17.7_
+
+  - [ ] 26.6 Write the countdown code
+    - File: `apps/brief/src/receipt/countdown.ts` as `design.md` gives
+    - _Requirements: 17.7_
 
 - [ ] 27. The Daily Haunt on the paper and the page
   - [ ] 27.1 Write the tests
@@ -321,7 +372,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 30. Write the stage record
   - [ ] 30.1 Add the record
     - File: `records/<date>-morning-paper.md`, in the shape of `records/2026-12-01-receipt-layout.md`: result, test counts before and after, what was built, the task and commit table, what each property test caught, what surprised us, anything cut and why
-    - It must say: which stub case was built (Big_Stub or Fallback_Stub) and why; whether `@tickertape/deploy` and `@tickertape/story-library` were on the branch; the news check verdict; that the page fetches once on open as well as on Print (Decision 4); the Daily Haunt default (Decision 6); that the Browser_Test needs `pnpm exec playwright install chromium` and that the publish workflow needs the same step before `pnpm test` (Tony or the deploy spec's builder adds it); the mismatch between the `tickertape:paper:device` key and `clearOwnData` (Research 14); that there is no one-minute ghost story; the real length in centimetres of a full paper at 58 mm and 80 mm, measured from `lengthCm` (not guessed); and that the Machine looking the same as the Story dispenser's needs Tony's eye
+    - It must say: which stub case was built (Big_Stub or Fallback_Stub) and why; whether `@tickertape/deploy` and `@tickertape/story-library` were on the branch (if `@tickertape/deploy` was missing: that there is no service worker and Requirements 23.2 and 23.6 are unmet); the news check verdict; that the page fetches weather and news once on open and on each Place change as well as on Print, which departs from Tony's answer and which he may change (Decision 4); the Daily Haunt default (Decision 6); that the Browser_Test needs `pnpm exec playwright install chromium` and that the publish workflow needs the same step before `pnpm test` (the orchestrator adds it to the publish workflow); that the kit's device key was changed to `<appName>:device` as a bug fix to stage 3 (Research 14), and that the Browser_Test checks every key and cache name starts with `paper`; that there is no one-minute ghost story; the real length in centimetres of a full paper at 58 mm and 80 mm, measured from `lengthCm` (not guessed); and that the Machine looking the same as the Story dispenser's needs Tony's eye
     - State only what was measured, and label the rest as estimates
     - _Requirements: 25.1 to 25.4_
 
@@ -349,51 +400,57 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
   "waves": [
     { "id": 0, "tasks": ["1.1"] },
     { "id": 1, "tasks": ["1.2"] },
-    { "id": 2, "tasks": ["2.1", "3.1"] },
-    { "id": 3, "tasks": ["2.2", "3.2"] },
-    { "id": 4, "tasks": ["4.1", "5.1"] },
-    { "id": 5, "tasks": ["4.2", "5.2"] },
-    { "id": 6, "tasks": ["6.1"] },
-    { "id": 7, "tasks": ["6.2"] },
-    { "id": 8, "tasks": ["7.1"] },
-    { "id": 9, "tasks": ["8.1"] },
-    { "id": 10, "tasks": ["8.2"] },
-    { "id": 11, "tasks": ["9.1"] },
-    { "id": 12, "tasks": ["9.2"] },
-    { "id": 13, "tasks": ["10"] },
-    { "id": 14, "tasks": ["11.1"] },
-    { "id": 15, "tasks": ["11.2"] },
-    { "id": 16, "tasks": ["12.1"] },
-    { "id": 17, "tasks": ["12.2"] },
-    { "id": 18, "tasks": ["13.1"] },
-    { "id": 19, "tasks": ["13.2"] },
-    { "id": 20, "tasks": ["14"] },
-    { "id": 21, "tasks": ["15.1"] },
-    { "id": 22, "tasks": ["15.2"] },
-    { "id": 23, "tasks": ["16.1"] },
-    { "id": 24, "tasks": ["16.2"] },
-    { "id": 25, "tasks": ["17.1"] },
-    { "id": 26, "tasks": ["17.2"] },
-    { "id": 27, "tasks": ["18"] },
-    { "id": 28, "tasks": ["19.1", "20.1"] },
-    { "id": 29, "tasks": ["19.2", "20.2"] },
-    { "id": 30, "tasks": ["21.1"] },
-    { "id": 31, "tasks": ["21.2"] },
-    { "id": 32, "tasks": ["22"] },
-    { "id": 33, "tasks": ["23.1"] },
-    { "id": 34, "tasks": ["23.2"] },
-    { "id": 35, "tasks": ["24.1"] },
-    { "id": 36, "tasks": ["24.2"] },
-    { "id": 37, "tasks": ["25"] },
-    { "id": 38, "tasks": ["26.1"] },
-    { "id": 39, "tasks": ["26.2"] },
-    { "id": 40, "tasks": ["27.1"] },
-    { "id": 41, "tasks": ["27.2"] },
-    { "id": 42, "tasks": ["28"] },
-    { "id": 43, "tasks": ["29.1"] },
-    { "id": 44, "tasks": ["29.2"] },
-    { "id": 45, "tasks": ["30.1"] },
-    { "id": 46, "tasks": ["31"] }
+    { "id": 2, "tasks": ["2.1", "2.3", "2.5", "3.1"] },
+    { "id": 3, "tasks": ["2.2"] },
+    { "id": 4, "tasks": ["2.4"] },
+    { "id": 5, "tasks": ["2.6"] },
+    { "id": 6, "tasks": ["3.2"] },
+    { "id": 7, "tasks": ["4.1", "5.1"] },
+    { "id": 8, "tasks": ["4.2", "5.2"] },
+    { "id": 9, "tasks": ["6.1"] },
+    { "id": 10, "tasks": ["6.2"] },
+    { "id": 11, "tasks": ["7.1"] },
+    { "id": 12, "tasks": ["8.1"] },
+    { "id": 13, "tasks": ["8.2"] },
+    { "id": 14, "tasks": ["8.3", "8.4", "8.5", "8.6"] },
+    { "id": 15, "tasks": ["8.7"] },
+    { "id": 16, "tasks": ["9.1"] },
+    { "id": 17, "tasks": ["9.2"] },
+    { "id": 18, "tasks": ["10"] },
+    { "id": 19, "tasks": ["11.1"] },
+    { "id": 20, "tasks": ["11.2"] },
+    { "id": 21, "tasks": ["12.1"] },
+    { "id": 22, "tasks": ["12.2"] },
+    { "id": 23, "tasks": ["13.1"] },
+    { "id": 24, "tasks": ["13.2"] },
+    { "id": 25, "tasks": ["14"] },
+    { "id": 26, "tasks": ["15.1"] },
+    { "id": 27, "tasks": ["15.2"] },
+    { "id": 28, "tasks": ["16.1"] },
+    { "id": 29, "tasks": ["16.2"] },
+    { "id": 30, "tasks": ["17.1"] },
+    { "id": 31, "tasks": ["17.2"] },
+    { "id": 32, "tasks": ["18"] },
+    { "id": 33, "tasks": ["19.1", "20.1"] },
+    { "id": 34, "tasks": ["19.2"] },
+    { "id": 35, "tasks": ["20.2"] },
+    { "id": 36, "tasks": ["21.1"] },
+    { "id": 37, "tasks": ["21.2"] },
+    { "id": 38, "tasks": ["22"] },
+    { "id": 39, "tasks": ["23.1"] },
+    { "id": 40, "tasks": ["23.2"] },
+    { "id": 41, "tasks": ["24.1"] },
+    { "id": 42, "tasks": ["24.2"] },
+    { "id": 43, "tasks": ["25"] },
+    { "id": 44, "tasks": ["26.1", "26.3", "26.5"] },
+    { "id": 45, "tasks": ["26.2", "26.4", "26.6"] },
+    { "id": 46, "tasks": ["27.1"] },
+    { "id": 47, "tasks": ["27.2"] },
+    { "id": 48, "tasks": ["28"] },
+    { "id": 49, "tasks": ["29.1"] },
+    { "id": 50, "tasks": ["29.2"] },
+    { "id": 51, "tasks": ["30.1"] },
+    { "id": 52, "tasks": ["31"] }
   ]
 }
 ```

@@ -54,20 +54,20 @@ Facts from the repository and the feeds, taken on 1 December 2026. Each shapes t
 11. **Licences.** Wikipedia text is CC BY-SA 4.0. The credit must say that the headlines are shortened. Open-Meteo is CC BY 4.0 and free for non-commercial use. Requirement 12.1 makes the builder check both again and write the answer in `docs/research/morning-paper-feeds.md` before any news code.
 12. **There is no one-minute ghost story.** `docs/research/story-candidates.md` on `spec/story-library` counts ghost stories by shelf: 1 minute 0, 3 minutes 0, 5 minutes 1. With the Daily Haunt on, the story is left out and the Fits_Panel says `No one-minute ghost story`. If the library gains one, the same code prints it.
 13. **The deploy release flag is `TICKERTAPE_RELEASE=1`.** `isReleaseBuild(env)` is true only then. The judge build is the published build, so "on in the judge build" means "on when `__TICKERTAPE_RELEASE__` is true" (Decision 6).
-14. **Settings keys.** The deploy spec's `settingsKey("paper", name)` gives `paper.<name>`. The browser-printing spec saves the device settings under `tickertape:<appName>:device`. That second key does not start with `paper.`, so `clearOwnData` would not remove it. This is a mismatch between those two specs, not this one. The Stage_Record notes it.
+14. **Settings keys.** `settingsKey("paper", name)` gives `paper.<name>`. The browser-printing spec saved the printer choice under `tickertape:<appName>:device`, which `clearOwnData` would not remove. The orchestrator decided: the kit's device key becomes `<appName>:device` (so `paper:device`), as a bug fix to stage 3 outside this spec. Requirement 23.3 stays true, and the Browser_Test checks that every `localStorage` key and cache name after Print starts with `paper`. The Stage_Record notes it.
 
 ## Decisions
 
 1. **One builder.** `buildPaper` makes the document for the preview and for the print. The page never builds parts. This is the only way to keep "preview equals print" true.
 2. **The to-do stub has two builders behind one function.** `todoStub(text, index, caps, context)` returns a Big_Stub when `caps.bigStub` is true and a Fallback_Stub otherwise. The Fallback_Stub is not the kit's `stub` piece (Research 8). It is a `group` of bold `textLine` Parts, centred at 32 columns or the paper's columns if fewer. The two give the same words (Requirement 7.7).
 3. **Capabilities are found by trying.** `detectCapabilities(kit)` expands and lays out three small probe documents. The app never names an export that only `stub-additions` adds. If that spec is built, the probes pass and the paper gets better with no code change.
-4. **One fetch on open.** Tony's answer says weather and news are fetched when he presses print. A first-time visitor must also see a finished paper at once (Requirement 18.4). So the page fetches once when it opens, to fill the preview, and again when Print is pressed. Nothing else triggers a fetch. This is the one place the app does a little more than the answer says. The Stage_Record lists it.
+4. **Fetch on open and on Place change.** Tony's answer says weather and news are fetched when he presses print. A first-time visitor must also see a finished paper at once (Requirement 18.4), and a changed Place must show its own weather. So the page fetches once when it opens, once on each change of Place, and once when Print is pressed. Nothing else triggers a fetch. This departs from Tony's answer, which said only on Print. The Stage_Record lists it, and Tony may change it.
 5. **A done to-do is removed, not ticked.** Tony's answer says no tick boxes and that he can remove the done ones before the next print. Each row has a "Remove" button. A row has no "done" state.
 6. **Daily Haunt default.** On when `__TICKERTAPE_RELEASE__` is true, off otherwise, and a saved choice always wins. Tony's rule is "on in the judge build", and the judge build is the release build.
 7. **Place from the device.** "Use my location" gives `lat` and `lon` rounded to two decimal places (about 1 km), the device's time zone from `Intl.DateTimeFormat().resolvedOptions().timeZone`, and the name `Near <nearest listed city>`. The paper is always named. The position stays on the device.
 8. **The machine is copied, not shared.** The kit has no machine component (slot, paper sheet, framing), and apps may not import each other. `apps/brief/src/ui/Machine.ts` and `machine.css` repeat the Story dispenser's slot, paper and look. The task reads `apps/stories/src/` first and copies its numbers and class names. The rule is that the two look the same, which a visual check by Tony confirms. A later step can move the machine into the kit.
 9. **The sudoku is generated, not stored.** A seeded generator is smaller than a bank of 700 puzzles, gives a new puzzle for every date, and the uniqueness test runs over two years of dates. The cost is a short search at build of the paper (a few milliseconds). `puzzleFor` keeps its last answer.
-10. **The Browser_Test is part of `pnpm test`.** It builds the app, serves it with `vite preview` on `127.0.0.1` and opens it in headless Chromium. It fails with a clear install message if the browser is missing (Requirement 21.3), so a green `pnpm test` always means the page works. CI and the publish workflow need `pnpm exec playwright install --with-deps chromium` before `pnpm test`. Task 1.2 adds it to `.github/workflows/ci.yml`. The publish workflow belongs to `deploy-workflow`, so the Stage_Record asks Tony to add the same line there.
+10. **The Browser_Test is part of `pnpm test`.** It builds the app, serves it with `vite preview` on `127.0.0.1` and opens it in headless Chromium. It fails with a clear install message if the browser is missing (Requirement 21.3), so a green `pnpm test` always means the page works. CI and the publish workflow need `pnpm exec playwright install --with-deps chromium` before `pnpm test`. Task 1.2 adds it to `.github/workflows/ci.yml`. The publish workflow belongs to `deploy-workflow`, so the orchestrator adds the same line there, and the Stage_Record says so.
 11. **Components are render functions.** `apps/brief/src/ui/` uses `defineComponent` and `h`, as `kit/web/src/vue/` does. That needs no Vue plugin for Vite and no new dependency. `shortcut: render functions are wordier than single-file components, switch if the form grows past about 400 lines.`
 12. **Budget numbers are estimates.** 30, 45, 60 and 90 cm, default 60, are the spec's guess at what a full paper needs. A full paper at 58 mm with eight to-dos and a story is probably 60 to 80 cm. The first real print on Wednesday replaces the guess with a measurement, and the Stage_Record asks for it.
 13. **Daylight is the difference of the printed times.** `daylightMinutes = round(sunsetMs / 60000) - round(sunriseMs / 60000)`. Printing hours and minutes from the same two rounded numbers means the three printed values never disagree by a minute.
@@ -301,7 +301,7 @@ width = 9 cell + 4 thick + 6 thin = 9 cell + 18
 
 The grid has four thick lines (outer edges and the two between boxes on each axis, counted as the lines at 0, 3, 6 and 9) and six thin lines. A given is drawn from `DIGIT_PATTERNS` (5 columns by 7 rows) at scale `s = floor((cell - 8) / 7)`, which is 4 at 40 dots and 5 at 48 dots, centred in its square. `shortcut: the digits are a 5 by 7 dot table, not the kit's face, because the kit does not export a Face (Research 2).`
 
-`drawSolution(grid, contentWidth)` draws all 81 digits with `cell = 12`, `scale = 1`, thin lines of 1 dot and thick lines of 2, so it is `9 × 12 + 4 × 2 + 6 = 122` dots wide, under half of 384.
+`drawSolution(grid, contentWidth)` draws all 81 digits with `cell = 18` and digit `scale = 2` (a 10 by 14 dot digit, with a margin of 4 dots across and 2 dots down), thin lines of 1 dot and thick lines of 2, so it is `9 × 18 + 4 × 2 + 6 = 176` dots wide, under half of 384 (192).
 
 `toImageData(bitmap)` calls `pngDriver.encode({ receipts: [bitmap] }, profile)`, turns the bytes into base64 with `btoa` in chunks of 8,192, and returns `{ data, width, height, byteSize }`. The `sudoku` Section is:
 
@@ -370,11 +370,13 @@ export function storyLines(story: Story): { head: string[]; paragraphs: string[]
 
 ```ts
 import { loadStories } from "@tickertape/story-library";
-import { storiesForBuild } from "@tickertape/deploy";
-export const loadPaperStories = (): Story[] => storiesForBuild(env, loadStories);
+export type StorySelector = (load: () => Story[]) => Story[];
+export const loadPaperStories = (select: StorySelector): Story[] => select(loadStories);
 ```
 
-In the local stand-in, `loadPaperStories` returns `[]` and the Fits_Panel says `No stories in this build`.
+`site.ts` exports `selectStories`, which is `(load) => storiesForBuild(env, load)`, so a release build leaves out every story that is not reviewed. `usePaper.ts` calls `loadPaperStories(selectStories)`. `stories.ts` never imports `@tickertape/deploy` (Requirement 1.5).
+
+**Stand-ins.** Prefer the real packages: `kit/deploy` and the story library should be merged before this app is built. If one is missing, the stand-in `site.ts` gives `selectStories(load)` that returns `[]` in a release build (`__TICKERTAPE_RELEASE__` true), because it cannot tell which stories are reviewed and so returns no unreviewed story, and `load()` in any other build. The stand-in `vite.config.ts` defines `__TICKERTAPE_RELEASE__` as `process.env.TICKERTAPE_RELEASE === "1"`. When the story library is missing, `loadPaperStories` returns `[]` and the Fits_Panel says `No one-minute story in this build.` Fake stories for the Browser_Test enter only through a harness alias under `apps/brief/test/` (a Vite `resolve.alias` of `@tickertape/story-library` in the harness build), never through `src/`. Without `@tickertape/deploy` there is no service worker and no manifest, so Requirements 23.2 and 23.6 are unmet, and the Stage_Record says so.
 
 ### To-dos (`receipt/todos.ts`)
 
@@ -400,21 +402,21 @@ export function todosSection(todos: readonly string[], caps: Capabilities, ctx: 
 | `caps.tearCut` | `{ name: "cut", style: "tear" }` |
 | otherwise | one `textLine`: `"- "` repeated, cut to `ctx.columns` characters, trailing space removed |
 
-The partial cut applies only when `caps.partialCut` is true, which needs the profile (Requirement 7.2). A `cut` of style `full` is never produced, and a test scans the document for it.
+The partial cut applies only when `caps.partialCut` is true. That needs the kit's partial cut and the real `profile.printer.partialCut` of the profile in use, because `detectCapabilities` is given the profile and never adds `partialCut` to a printer (Requirement 7.2). A `cut` of style `full` is never produced, and a test scans the document for it.
 
 ### Capabilities (`receipt/capabilities.ts`)
 
 ```ts
-export function detectCapabilities(kit: Kit): Capabilities;
+export function detectCapabilities(kit: Kit, profile: DeviceProfile): Capabilities;
 ```
 
-The three probes use the paper profile `PROFILE_58MM.printer` with `partialCut: true` added for the third:
+The probes use the profile the app was given, `profile.printer`, and never add `partialCut` to it:
 
-1. `bigStub`: `kit.expand({ version, parts: [{ name: "stub", title: "Probe", big: true }] }, kit.componentParts(kit.everydaySkin), kit.standardRegistry, undefined, context).ok`.
-2. `tearCut`: `validate`-level check by `kit.expand({ version, parts: [{ name: "textLine", runs: [...] }, { name: "cut", style: "tear" }] }, [], kit.standardRegistry).ok`.
-3. `partialCut`: `tearCut` and `kit.layout(documentWithPartialCut, printerWithPartialCut).ok`.
+1. `bigStub`: `kit.expand` and `kit.layout` of a document with one `{ name: "stub", title, big: true }`, where `title` is 60 characters (`"abcdefgh ".repeat(7).slice(0, 60)`, whose last character is a letter), using `kit.componentParts(kit.everydaySkin)`. True when both return `ok`.
+2. `tearCut`: a document of two stubs (`textLine` Parts) with `{ name: "cut", style: "tear" }` between them. True when `expand` and `layout` return `ok` and the laid-out page shows that cut as a tear and not as a full cut (the exact field is read from `kit/core/src/layout` in task 4.2). A kit that accepts the style and still lays out a full cut gives false.
+3. `partialCut`: `tearCut` and `profile.printer.partialCut` and `kit.layout` of a document with `{ name: "cut", style: "partial" }` on `profile.printer` returns `ok`.
 
-Each probe is wrapped in `try`, and a throw counts as false. The result is memoised by the app for the session.
+Each probe is wrapped in `try`, and a throw counts as false. The result is memoised by the app for the session and the profile.
 
 ### Budget replay and Fits (`receipt/budget.ts`, `receipt/fits.ts`)
 
@@ -468,7 +470,7 @@ The names are `place`, `todos`, `note`, `haunt`, `partialCut` and `budget`, with
 
 `usePaper.ts` is the one place with state. It holds the form values, loads and saves the settings, runs `loadWeather` and `loadNews` on open and on Print, calls `buildPaper`, and exposes `paper` (a ref of `PaperResult`), `fits`, `print()` and the setters. The preview is drawn with `runJob` on a second screen printer made with `reducedMotion: () => true`, on the same Surface as the `ScreenPrinter` Control, whenever the form or the data changes (after 300 ms of quiet). It is never sent to a USB printer. Print uses the hook `usePrinting({ document, profile, appName: "paper", env, reducedMotion: browserReducedMotion })` and the document of the Paper built at that press.
 
-`shortcut: the app reads the real signatures of runJob, createScreenPrinter and usePrinting in kit/web/src when task 8.2 starts, and uses those. If the document cannot be changed after the hook is made, the app makes a new hook state for each Print. If a name in this design does not exist, the task stops and says so, and does not invent it.`
+`shortcut: the app reads the real signatures of runJob, createScreenPrinter and usePrinting in kit/web/src when tasks 8.3, 8.4 and 8.7 start, and uses those. If the document cannot be changed after the hook is made, the app makes a new hook state for each Print. If a name in this design does not exist, the task stops and says so, and does not invent it.`
 
 The Desk is two columns above 900 px wide. The form is the left column and the Machine is the right, sticky to the top. Below 900 px the Machine sits under the form. The Print button is in a bar at the foot of the form column on a wide screen and `position: fixed; bottom: 0` on a phone, with padding at the foot of the page equal to the bar's height. The Print button, the fixed bar and the Machine have `data-testid` values `print-button`, `print-bar` and `screen-paper`. The page has `data-slip="idle|printing|done|failed"` on `screen-paper`.
 
@@ -491,7 +493,7 @@ export async function launchChromium(): Promise<Browser>;   // throws the messag
 
 `startApp` calls Vite's `build` with `configFile: "apps/brief/vite.config.ts"`, `build.outDir` a folder made with `fs.mkdtemp`, `logLevel: "silent"`, then `preview` with `preview: { host: "127.0.0.1", port: 0, strictPort: false }`. The page URL is the server's first local URL plus the app's base. `stop` closes the server and deletes the folder. `launchChromium` calls `chromium.launch({ headless: true })` and, when it throws a message that contains `Executable doesn't exist` or `playwright install`, throws `Error("Chromium for Playwright is not installed. Run: pnpm exec playwright install chromium, then run pnpm test again.")`. Any other launch error is passed on unchanged.
 
-`print.e2e.test.ts` runs for two viewports. For each: a new context with the viewport and `reducedMotion: "reduce"`; `context.route("**/*", ...)` continues a request only when its host is `127.0.0.1`, answers the two feed addresses with fixture answers and `access-control-allow-origin: *` (from slice 2 and 3), and aborts the rest; open the page; check the Print button is in the viewport; click it once; wait for `[data-testid="screen-paper"][data-slip="done"]`; evaluate the canvases for a black pixel; read the text copy. Per-test timeout 60,000 ms, `beforeAll` timeout 120,000 ms for the build.
+`print.e2e.test.ts` runs for two viewports. For each: a new context with the viewport, `reducedMotion: "reduce"` and `serviceWorkers: "block"` (a service worker would answer requests that `route` never sees); `context.route("**/*", ...)` continues a request only when its host is `127.0.0.1`, answers the two feed addresses with fixture answers and `access-control-allow-origin: *` (from slice 2 and 3), and aborts the rest; open the page; check `data-slip` is not `done`; count the requests to the feed addresses with a request listener; check the Print button is in the viewport; click it once, and require exactly one more request to each feed that the slice fetches; wait for `[data-testid="screen-paper"][data-slip="done"]`; evaluate the canvases for a black pixel; read the text copy; check every `localStorage` key and every name from `caches.keys()` starts with `paper`. Per-test timeout 60,000 ms, `beforeAll` timeout 120,000 ms for the build.
 
 `shortcut: one build for both viewports, one browser for the file. The test needs about 15 to 30 seconds. If it gets slower, build once in a vitest global setup.`
 
@@ -562,7 +564,7 @@ For random lists of 1 to 8 to-dos at the three widths, in both stub cases, the r
 
 ### Property 8: A full cut is never made between stubs
 
-For random inputs, capabilities and the saved partial-cut setting, the document holds no `cut` Part of style `full` or with no style. WHEN `caps.tearCut` is false it holds no `cut` Part at all. A `cut` of style `partial` appears only when `caps.partialCut` is true and the setting is "Partial cut". WHEN the profile has no `partialCut` the setting is not offered and a saved "Partial cut" has no effect.
+For random inputs, capabilities and the saved partial-cut setting, the document holds no `cut` Part of style `full` or with no style. WHEN `caps.tearCut` is false it holds no `cut` Part at all. A `cut` of style `partial` appears only when `caps.partialCut` is true and the setting is "Partial cut". `detectCapabilities(kit, profile)` gives `partialCut` false for a profile whose `printer.partialCut` is false, and then the setting is not offered and a saved "Partial cut" has no effect.
 
 **Validates: Requirements 6.6 to 6.9, 7.6**
 
@@ -610,7 +612,7 @@ For every date from 2026-01-01 to 2027-12-31 (a loop test, not random), `puzzleF
 
 ### Property 16: The sudoku picture is exact and big enough
 
-For the three content widths, `drawSudoku` gives a Bitmap no wider than the content width, with a square of 40 dots at 384, and at most 48 at the others, and only black and white (a Bitmap has no grey). The picture rendered through the kit (`layout` and `render` of a document with the `image` Part) has the same dots as the drawn Bitmap at the offset the centring gives, which shows the kit did not resample it and read it as `lineart`. The thick lines are 3 dots and the thin lines 1 dot. Every given digit lies inside its square with a margin. `drawSolution` is at most half the content width at 384.
+For the three content widths, `drawSudoku` gives a Bitmap no wider than the content width, with a square of 40 dots at 384, and at most 48 at the others, and only black and white (a Bitmap has no grey). The picture rendered through the kit (`layout` and `render` of a document with the `image` Part) has the same dots as the drawn Bitmap at the offset the centring gives, which shows the kit did not resample it and read it as `lineart`. The thick lines are 3 dots and the thin lines 1 dot. Every given digit lies inside its square with a margin. `drawSolution` has 18-dot squares, draws its digits at scale 2, and is 176 dots wide at every content width, which is at most half of 384.
 
 **Validates: Requirements 13.5 to 13.9**
 

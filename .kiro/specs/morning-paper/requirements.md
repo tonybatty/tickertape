@@ -63,7 +63,7 @@ Conventions used in this document:
 2. THE SYSTEM SHALL import the kit by package name only: `@tickertape/core` and `@tickertape/web`, plus `@tickertape/web/dom` and `@tickertape/web/vue`. THE SYSTEM SHALL NOT import a kit file by path.
 3. THE SYSTEM SHALL make no file in `apps/brief/src/receipt/` import `vue`, use the browser's `window`, `navigator`, `localStorage`, `fetch` or DOM `document`, or read the clock. The receipt code takes the current time, storage and the Fetcher as arguments. A test SHALL scan the files and fail on a hit.
 4. THE SYSTEM SHALL list `playwright` as a development dependency of `apps/brief`, and SHALL list `vite`, `vue`, `fast-check` and `@vue/server-renderer` as the kit's `kit/web` does.
-5. THE SYSTEM SHALL import `@tickertape/story-library` in one file only, `apps/brief/src/stories.ts`, and `@tickertape/deploy` in one file only, `apps/brief/src/site.ts`, so that a missing package changes one file.
+5. THE SYSTEM SHALL import `@tickertape/story-library` in one file only, `apps/brief/src/stories.ts`, and `@tickertape/deploy` in one file only, `apps/brief/src/site.ts`, so that a missing package changes one file. `stories.ts` SHALL NOT import `@tickertape/deploy`; it takes the release filter from `site.ts` as an argument.
 6. THE SYSTEM SHALL add no new part to the kit. THE SYSTEM SHALL change no file in `kit/`. WHERE a task needs a kit function that does not exist, THE SYSTEM SHALL stop and say which spec adds it.
 7. THE SYSTEM SHALL need no network, no printer and no browser to pass any test except the Browser_Test (Requirement 21).
 8. THE SYSTEM SHALL bundle every asset. THE SYSTEM SHALL fetch only the two data feeds named in Requirements 10 and 12, and only through the Fetcher.
@@ -75,7 +75,7 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL provide `buildPaper(input, profile, kit)` in `apps/brief/src/receipt/build.ts`. It SHALL be the only code that makes the Paper's document. The preview and the printed paper SHALL both come from it.
+1. THE SYSTEM SHALL provide `buildPaper(input, profile, kit, caps)` in `apps/brief/src/receipt/build.ts`. It SHALL be the only code that makes the Paper's document. The preview and the printed paper SHALL both come from it. `caps` is the Capabilities from `detectCapabilities(kit, profile)` (Requirement 7.2).
 2. THE SYSTEM SHALL order the Sections as follows: `masthead`, `weather`, `news`, `onThisDay`, `sky`, `moon`, `sudoku`, `story`, `storyStub`, `note`, `todos`. The `moon` Section exists only in the Daily Haunt. `onThisDay` follows the headlines, and `moon` follows `sky`.
 3. THE SYSTEM SHALL make each Section one `group` Part with a `priority`, so that the length budget keeps or removes the whole Section.
 4. THE SYSTEM SHALL leave out a Section that has nothing to print, and SHALL NOT print an empty heading. A Section left out for lack of data is a Fit with `state` `left-out` and a reason.
@@ -140,8 +140,8 @@ Conventions used in this document:
 4. THE SYSTEM SHALL print the to-do text in the largest text the kit has (Requirement 7).
 5. THE SYSTEM SHALL put a Tear_Line between two stubs and SHALL NOT put one after the last stub, so that the paper ends at the foot of the first to-do's stub.
 6. THE SYSTEM SHALL use a Tear_Line of characters by default. It works on any printer.
-7. WHERE the kit has the `partialCut` capability and the printer profile says it can make a partial cut, THE SYSTEM SHALL offer a setting named "Cut between stubs", with the choices "Dashed line" and "Partial cut", saved under `paper.partialCut`. WHEN "Partial cut" is chosen, THE SYSTEM SHALL make each Tear_Line a `cut` Part of style `partial`, so that each stub hangs by a tab.
-8. THE SYSTEM SHALL NOT offer the setting when the profile does not say it can make a partial cut, and SHALL ignore a saved "Partial cut" then.
+7. WHERE `caps.partialCut` is true (the kit has the partial cut and the real `profile.printer.partialCut` of the printer in use is true), THE SYSTEM SHALL offer a setting named "Cut between stubs", with the choices "Dashed line" and "Partial cut", saved under `paper.partialCut`. WHEN "Partial cut" is chosen, THE SYSTEM SHALL make each Tear_Line a `cut` Part of style `partial`, so that each stub hangs by a tab.
+8. THE SYSTEM SHALL NOT offer the setting when `caps.partialCut` is false, which includes a profile whose `printer.partialCut` is false, and SHALL ignore a saved "Partial cut" then.
 9. THE SYSTEM SHALL NEVER put a `cut` Part of style `full` between two stubs, or anywhere in the Paper's document. The printer makes its one full cut at the end of the receipt, as the kit always does.
 10. THE SYSTEM SHALL show the Tear_Lines on the screen printer (Requirement 19.4).
 11. WHEN no to-do is saved, THE SYSTEM SHALL leave the `todos` Section out and say so in the Fits_Panel. WHEN no list has ever been saved, THE SYSTEM SHALL show the two example to-dos of Requirement 18.5 instead.
@@ -154,7 +154,7 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL import nothing from `stub-additions` and SHALL NOT name an export, option or file that only that spec adds. THE SYSTEM SHALL find what the kit can do by trying it (Requirement 7.2).
-2. THE SYSTEM SHALL provide `detectCapabilities(kit)` in `apps/brief/src/receipt/capabilities.ts`. It SHALL expand and lay out three small probe documents with the kit it is given and return `{ bigStub, tearCut, partialCut }`. `bigStub` is true only WHEN a `stub` with `big: true` and no `code` expands without an error. `tearCut` is true only WHEN a `cut` with `style: "tear"` validates. `partialCut` is true only WHEN `tearCut` is true and a `cut` with `style: "partial"` lays out on a profile whose `printer.partialCut` is true. The function SHALL NOT throw.
+2. THE SYSTEM SHALL provide `detectCapabilities(kit, profile)` in `apps/brief/src/receipt/capabilities.ts`. It SHALL expand and lay out three small probe documents with the kit it is given and return `{ bigStub, tearCut, partialCut }`. `bigStub` is true only WHEN a `stub` with `big: true`, no `code` and a title of 60 characters expands and lays out without an error. `tearCut` is true only WHEN a document of two stubs with a `cut` of `style: "tear"` between them expands and lays out, and the laid-out page shows that cut as a tear and not as a full cut. `partialCut` is true only WHEN `tearCut` is true, the real `profile.printer.partialCut` is true, and a `cut` with `style: "partial"` lays out on `profile.printer`. The function SHALL NOT throw.
 3. WHEN `bigStub` is true, THE SYSTEM SHALL build each to-do as a kit `stub` with `title` set to the to-do text, `big: true` and no `code`.
 4. WHEN `bigStub` is false, THE SYSTEM SHALL build each to-do as a Fallback_Stub: one stub, in normal bold text, made from standard Parts. A Fallback_Stub SHALL be a `group` of `textLine` Parts whose runs are bold, broken at spaces into lines that fit 32 columns or the paper's columns, whichever is fewer, and set in the middle of the paper. A word longer than the line SHALL be broken at the line's end. No word SHALL be lost.
 5. THE SYSTEM SHALL NOT build the Fallback_Stub with the kit's `stub` piece, because the piece before `stub-additions` takes a title of at most 24 characters and needs a code. The design says so.
@@ -198,7 +198,7 @@ Conventions used in this document:
 4. THE SYSTEM SHALL print under a section bar named `Weather in <Place name>`: the words for the code, the highest and lowest temperature in whole degrees Celsius, the chance of rain as a percentage, and the strongest wind in kilometres an hour. The text SHALL say these are a forecast.
 5. THE SYSTEM SHALL print one credit line under the weather: `Weather data by Open-Meteo.com, CC BY 4.0.`
 6. THE SYSTEM SHALL record in `NOTICE` that Open-Meteo data is under CC BY 4.0 and free for non-commercial use, and SHALL record that the app is non-commercial.
-7. THE SYSTEM SHALL fetch the weather WHEN the visitor presses Print, and once when the page opens, so that the first paper on the screen is whole (design, Decision 4). THE SYSTEM SHALL NOT fetch it on any other event.
+7. THE SYSTEM SHALL fetch the weather WHEN the visitor presses Print, once when the page opens so that the first paper on the screen is whole, and once WHEN the Place changes so that the preview shows the new place's weather (design, Decision 4). THE SYSTEM SHALL NOT fetch it on any other event.
 8. THE SYSTEM SHALL give up on a fetch after 8 seconds and treat that as no network.
 9. THE SYSTEM SHALL keep the weather Section whatever the length budget says.
 
@@ -249,7 +249,7 @@ Conventions used in this document:
 6. THE SYSTEM SHALL make each square 48 dots (6 mm) where the content width has room for the grid, and the largest whole number of dots that fits where it has not. On 58 mm paper (384 dots) a square SHALL be at least 40 dots (5 mm), so that a pen fits.
 7. THE SYSTEM SHALL draw thin lines between squares and thick lines between 3 by 3 boxes, and the givens in digits that fit inside their square with a margin. The digits SHALL come from a table of dot patterns in `apps/brief/src/receipt/digits.ts`. The kit's fonts are not used.
 8. THE SYSTEM SHALL turn the picture into a PNG with the kit's `pngDriver`, set it as the base64 `image` of an `image` Part centred on the paper, with `fill` false and no `widthMm`, so that the kit draws it at its own width. The kit classes a picture with only two tones as `lineart`.
-9. THE SYSTEM SHALL print yesterday's solution small under the sudoku: `puzzleFor(addDays(date, -1)).solution` drawn by `drawSolution(solution, contentWidth)` with squares of at most 12 dots, under the words `Yesterday's answer`. The picture SHALL be no wider than half the content width.
+9. THE SYSTEM SHALL print yesterday's solution small under the sudoku: `puzzleFor(addDays(date, -1)).solution` drawn by `drawSolution(solution, contentWidth)` with squares of 18 dots and digits at scale 2, under the words `Yesterday's answer`. The picture SHALL be no wider than half the content width.
 10. THE SYSTEM SHALL name the Section `sudoku`, print it under a section bar named `Sudoku`, and give it one variant that leaves out yesterday's answer, so that the length budget shortens it before it removes it.
 
 ### Requirement 14: The story
@@ -260,7 +260,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL provide `pickStory(date, stories, { ghostOnly })` in `apps/brief/src/receipt/story.ts`. It SHALL take only the stories whose `shelf` is 1 (up to 250 words), and WHEN `ghostOnly` is true only those whose `ghost` is true.
 2. THE SYSTEM SHALL sort those stories by `id` and choose the one at `dayNumber(date)` modulo their count. It SHALL return the same story for the same date and the same list, and `null` for an empty list.
-3. THE SYSTEM SHALL load the stories in `apps/brief/src/stories.ts` through `storiesForBuild` of `@tickertape/deploy` and `loadStories` of `@tickertape/story-library`, so that the release build leaves out every story that is not reviewed.
+3. THE SYSTEM SHALL load the stories in `apps/brief/src/stories.ts` through `loadStories` of `@tickertape/story-library`, filtered by `selectStories` from `apps/brief/src/site.ts` (which calls `storiesForBuild` of `@tickertape/deploy`), so that the release build leaves out every story that is not reviewed.
 4. THE SYSTEM SHALL print the title, then `by` and the author (and `translated by` and the translator when there is one), then the text, as one `textLine` for each paragraph with a `blankLine` between paragraphs, under a section bar named `A minute's reading`. It SHALL print the story's text whole and never trimmed, edited or reflowed except by the layout's wrapping.
 5. THE SYSTEM SHALL print a credit line with the edition year and the words `Public domain`.
 6. THE SYSTEM SHALL give the Section `story` the priority that puts it third in the Cut_Order. WHEN the length budget removes it, the whole story SHALL go and no part of it SHALL print.
@@ -276,7 +276,7 @@ Conventions used in this document:
 2. THE SYSTEM SHALL give the Sections these priorities: `onThisDay` 10, `moon` 20, `story` 30, `sudoku` 40, and 100 for every Protected_Section, so that the kit's `layout` with `lengthBudgetMm` removes them in the Cut_Order and the masthead, date, weather, headlines, to-dos and stub always stay.
 3. THE SYSTEM SHALL find the budget's Decisions by calling the kit's `layout` with `lengthBudgetMm` set to ten times the centimetres, and reading `layoutReport` for the notes of kind `part-removed` and `variant-used`.
 4. THE SYSTEM SHALL make the document it prints by applying only the Decisions that touch a Section of the Cut_Order, in the order the kit made them, and SHALL stop at the first Decision that touches anything else. It SHALL NOT remove a Protected_Section or a part inside one.
-5. WHEN the paper is still over the budget after those Decisions, THE SYSTEM SHALL print it whole, set `overBudget` to true, and say in the Fits_Panel by how many centimetres.
+5. WHEN the paper is still over the budget after those Decisions, THE SYSTEM SHALL print it whole, set `overBudget` to the number of centimetres over (`lengthCm - budgetCm`, to one decimal place, always above 0), and say it in the Fits_Panel. WHEN the paper is within the budget, `overBudget` SHALL be `null`.
 6. THE SYSTEM SHALL lay out the document it prints once more, with no budget, to give `page` and `lengthCm` (the page's `totalLengthMm` divided by 10, to one decimal place).
 7. THE SYSTEM SHALL remove nothing WHEN the paper is within the budget.
 8. THE SYSTEM SHALL give the same Decisions for the same input.
@@ -366,9 +366,10 @@ Conventions used in this document:
 4. THE SYSTEM SHALL click "Print paper" once, wait for the printer's job to be done, and find a receipt on the screen printer: at least one `canvas` inside `[data-testid="screen-paper"]` with at least one black dot, and the masthead title in the paper's text copy.
 5. THE SYSTEM SHALL run the test at a laptop viewport (1280 by 800) and a phone viewport (390 by 844). At both, the Print button SHALL be inside the viewport at load, and on the phone it SHALL still be inside the viewport after the page is scrolled to its end.
 6. THE SYSTEM SHALL block every request to a host other than `127.0.0.1` in the browser, and WHERE a slice's test needs weather or news, SHALL answer the two feed addresses with a fixed fake answer through `route.fulfill`. The test SHALL NOT reach the network.
-7. THE SYSTEM SHALL emulate reduced motion in the test, so that the feed does not slow it.
+7. THE SYSTEM SHALL emulate reduced motion in the test, so that the feed does not slow it, and SHALL create each browser context with `serviceWorkers: "block"`, so that a service worker cannot answer a request that `route` should see.
 8. THE SYSTEM SHALL close the browser and the preview server whatever happens, and SHALL finish in under 60 seconds.
 9. THE SYSTEM SHALL extend this test in each slice (Requirement 24) so that it checks the slice's part is on the paper.
+10. THE SYSTEM SHALL check in the Browser_Test that `data-slip` is not `done` before the click. WHEN a slice fetches a feed, THE SYSTEM SHALL count that feed's requests and require exactly one more after the click than before it. THE SYSTEM SHALL check that every `localStorage` key and every cache name after Print starts with `paper`.
 
 ### Requirement 22: Tests with fakes, and licences
 
@@ -390,9 +391,9 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL read its base path, its build version and its release flag from `viteSettings("paper", version)` of `@tickertape/deploy` in `apps/brief/vite.config.ts`, and SHALL write the path `/tickertape/paper/` nowhere else in the app.
 2. THE SYSTEM SHALL register a service worker scoped to `/tickertape/paper/` with `registerWorker("paper", navigator)`, and SHALL write the worker and a `manifest.webmanifest` at build with `emitWorker` and `manifestFor("paper", ...)`.
-3. THE SYSTEM SHALL save every setting and every cache under a name that starts with `paper.` or `paper-`, through `settingsKey("paper", name)` and `cacheName`, and SHALL clear only its own with `clearOwnData`.
+3. THE SYSTEM SHALL save every setting and every cache under a name that starts with `paper.` or `paper-`, through `settingsKey("paper", name)` and `cacheName`, and SHALL clear only its own with `clearOwnData`. The kit saves the printer choice under `<appName>:device`, so `paper:device`, which starts with `paper`.
 4. THE SYSTEM SHALL show the build version on the page in an element `<p class="build-version" data-build-version>` that holds `%BUILD_VERSION%` in the source, and SHALL link back to the site with `siteLink()`.
-5. WHEN `@tickertape/deploy` is not on the branch, THE SYSTEM SHALL use a local `apps/brief/src/site.ts` that gives the same names with the base `/tickertape/paper/`, an empty site address and the version `Build local`, and SHALL say so in the Stage_Record. No other file SHALL change.
+5. WHEN `@tickertape/deploy` is not on the branch, THE SYSTEM SHALL use a local `apps/brief/src/site.ts` that gives the same names with the base `/tickertape/paper/`, an empty site address and the version `Build local`, and SHALL say so in the Stage_Record. Only `site.ts` and `vite.config.ts` differ. The stand-in `storiesForBuild(env, load)` returns `[]` in a release build, because the stand-in cannot tell which stories are reviewed and so returns no unreviewed story, and `load()` in any other build. The stand-in `vite.config.ts` defines `__TICKERTAPE_RELEASE__` from `TICKERTAPE_RELEASE=1`. Fake stories for the Browser_Test enter only through a harness alias under `apps/brief/test/`, never through `src/`. Without `@tickertape/deploy` there is no service worker, so Requirements 23.2 and 23.6 are unmet, and the Stage_Record says so. The real packages are preferred: `kit/deploy` and the story library should be merged before this app is built.
 6. THE SYSTEM SHALL open and print with no network once the page has loaded once, and SHALL leave weather and news out or use Last_Good_Data (Requirement 11).
 
 ### Requirement 24: The six slices and their checkpoints
@@ -420,7 +421,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL write `records/<date>-morning-paper.md`, in the shape of `records/2026-12-01-receipt-layout.md`: result, test counts before and after, what was built, the task and commit table, what each property test caught, what surprised us, anything cut and why.
 2. THE SYSTEM SHALL say in it which stub case was built (Big_Stub or Fallback_Stub), whether `@tickertape/deploy` and `@tickertape/story-library` were on the branch, and whether the news check passed.
-3. THE SYSTEM SHALL say in it that the Browser_Test needs `pnpm exec playwright install chromium`, and that the publish workflow and the CI workflow need the same step before `pnpm test`.
+3. THE SYSTEM SHALL say in it that the Browser_Test needs `pnpm exec playwright install chromium`, and that the publish workflow and the CI workflow need the same step before `pnpm test`. The orchestrator adds the step to the publish workflow, and the record says so.
 4. THE SYSTEM SHALL state only what was measured, and label the rest as estimates, including the real lengths of a full paper at 58 mm and 80 mm.
 
 ## Roadmap answers and the requirements that cover them
