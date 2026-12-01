@@ -237,8 +237,8 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Run `pnpm --filter @tickertape/web demo:build` and look at the sizes it prints
     - _Requirements: 6.10, 14.2, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
-- [ ] 17. Check the whole package
-  - [ ] 17.1 Write the coverage check
+- [x] 17. Check the whole package
+  - [x] 17.1 Write the coverage check
     - File: `kit/web/test/coverage.unit.test.ts`: every Requirement number from 1 to 20 appears in `.kiro/specs/browser-printing/tasks.md` at least once, every Property number from 1 to 32 appears in a test file under `kit/web/test/` as the exact tag `Feature: browser-printing, Property N:` with the colon, so `Property 1:` is not matched by `Property 10:`, `git diff --name-only master -- kit/core` lists only `kit/core/package.json` when run in a git checkout (the test skips with a stated reason when there is no `master` ref), and no file under `kit/web/` contains an em dash or an exclamation mark in screen text
     - _Requirements: 1.4, 15.5, 18.2_
 
