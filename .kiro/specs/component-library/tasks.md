@@ -16,13 +16,13 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 ## Tasks
 
-- [ ] 1. Let `expand` pass the paper to a piece
-  - [ ] 1.1 Write the tests
+- [x] 1. Let `expand` pass the paper to a piece
+  - [x] 1.1 Write the tests
     - File: `kit/core/test/components/expand.context.property.test.ts`: for random contexts (including none) and a definition that returns its two arguments, the definition receives exactly the context given, and `undefined` when none is given; documents with no custom parts give equal results with and without a context. **Property 16: A context passes through unchanged. Validates: Requirements 1.1, 1.2**
     - File: `kit/core/test/components/context.unit.test.ts`: `contextFor(PROFILE_58MM.printer)` gives `columns` 32 and `contentWidth` 384; `PROFILE_80MM.printer` gives 48 and 576; a profile with `contentWidth` 300 gives `columns` 25; a bad `paperWidth` returns the failure of `validateProfile` with `field` set; the input profile is unchanged
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ] 1.2 Add the argument and `contextFor`
+  - [x] 1.2 Add the argument and `contextFor`
     - In `kit/core/src/expand.ts` add `context?: unknown` as the fifth parameter of `expand` and as the second parameter of `CustomPartDefinition.expand`, and pass it on in the one place that calls `definition.expand`. Change nothing else in that file
     - Create `kit/core/src/components/types.ts` with `ComponentContext`, and `kit/core/src/components/context.ts` with `contextFor`, which calls `validateProfile` and `metrics`
     - Run the whole of `kit/core/test/` and check that every existing test still passes unchanged

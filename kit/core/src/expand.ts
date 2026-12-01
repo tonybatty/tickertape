@@ -9,7 +9,7 @@ type Path = readonly (string | number)[];
 /** An app-defined Part. `expand` returns standard Parts (Requirement 8.1). */
 export interface CustomPartDefinition {
   name: string;
-  expand: (options: Record<string, unknown>) => unknown;
+  expand: (options: Record<string, unknown>, context?: unknown) => unknown;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -37,6 +37,7 @@ export function expand(
   customParts: readonly CustomPartDefinition[],
   registry: PartRegistry,
   limits?: Partial<Limits>,
+  context?: unknown,
 ): ValidationResult {
   try {
     const resolved = resolveLimits(limits);
@@ -114,7 +115,7 @@ export function expand(
       let returned: unknown;
       try {
         const { name: _name, ...options } = node;
-        returned = definition.expand(options);
+        returned = context === undefined ? definition.expand(options) : definition.expand(options, context);
       } catch (error) {
         errors.push({
           path: at,
