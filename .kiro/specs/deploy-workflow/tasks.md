@@ -246,15 +246,15 @@ Run `pnpm test` from the repo root for every checkpoint.
 - [x] 21. Checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, stop and say why, naming it. Do not ask the user for input
 
-- [ ] 22. Write the stage record
-  - [ ] 22.1 Add the record
+- [x] 22. Write the stage record
+  - [x] 22.1 Add the record
     - File: `records/<date>-deploy-workflow.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what the property tests caught, what surprised us, anything cut and why
     - State plainly that the workflow was never run, that the worker, the artifact check and the release check are proven by fakes and by the text check only, and which of the contract items in task 20.1 were missing, which of the three builds were placeholders, and where the first run would fail if `pnpm stories:check --release` or `loadStories` was missing
     - List what Tony does: make the repository public, turn Pages on, set `origin` in `kit/deploy/site.config.json`, run the release check, press "Run workflow", and compare the Version_Text on the live page with the job summary
     - State only what was measured, and label anything else as an estimate
     - _Requirements: 14.1, 14.2, 14.3_
 
-- [ ] 23. Final checkpoint - Ensure all tests pass
+- [x] 23. Final checkpoint - Ensure all tests pass
   - Check that these exist: `kit/deploy/site.config.json`, `kit/deploy/src/index.ts`, every file named in the design's folder list, `kit/deploy/test/fakes/index.ts`, `.github/workflows/publish.yml`, and `records/<date>-deploy-workflow.md`
   - Run `pnpm test`, then check that `git status --short` lists nothing under `out/`
   - Check that `.github/workflows/publish.yml` has `workflow_dispatch` as its only trigger, and that no command in the tree starts it
