@@ -45,3 +45,7 @@ export type {
   CutPart,
 } from "./types.js";
 export * from "./raster/index.js";
+export { componentParts, everydaySkin, halloweenSkin } from "./components/index.js";
+export { contextFor } from "./components/context.js";
+export { defineSkin } from "./components/skin.js";
+export type { Skin, AcceptedSkin, ComponentDefinition, ComponentContext } from "./components/types.js";
