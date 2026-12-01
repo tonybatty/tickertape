@@ -12,4 +12,5 @@ These rules apply when Kiro builds and nobody is watching.
 - Never edit approved requirements or design.
 - Never weaken a test to make it pass.
 - If stuck, stop and say why.
-- Never push, publish, or deploy.
+- It may push its own feature branches. It never pushes or merges to master.
+- Never publish or deploy.
