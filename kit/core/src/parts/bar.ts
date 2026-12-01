@@ -5,7 +5,7 @@ export const BAR_MIN = -1_000_000_000;
 export const BAR_MAX = 1_000_000_000;
 
 /** A horizontal bar whose value may be negative (Requirements 5.1, 17.1). */
-export const barDefinition: PartDefinition = {
+export const barDefinition = {
   name: "bar",
   description: "A bar showing a finite numeric value, which may be negative.",
   isContainer: false,
@@ -19,4 +19,4 @@ export const barDefinition: PartDefinition = {
     },
     indentOption,
   ],
-};
+} as const satisfies PartDefinition;

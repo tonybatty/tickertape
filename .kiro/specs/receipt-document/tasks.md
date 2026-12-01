@@ -222,8 +222,8 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `cutDefinition` with no options and `allowsPriorityAndVariants: false`
     - _Requirements: 2.1, 19.1_
 
-- [ ] 16. Standard registry, derived types and cross-Part rules
-  - [ ] 16.1 Write unit tests for the standard registry in `kit/core/test/standard-registry.test.ts`
+- [x] 16. Standard registry, derived types and cross-Part rules
+  - [x] 16.1 Write unit tests for the standard registry in `kit/core/test/standard-registry.test.ts`
     - `standardRegistry.names` is exactly the ten names in Requirement 14.1
     - Every definition except `cut` carries `priority` and `variants`
     - A listItem outside a list is rejected through the standard registry
@@ -231,18 +231,18 @@ Each property test is named after its design property, for example `test("Proper
     - Every Part rule applies inside groups, list items and Variants
     - Adding a test-local definition to the standard definitions makes `validate` accept it with no other edits
     - _Requirements: 2.6, 7.1, 7.2, 8.8, 10.3, 10.4, 14.1, 14.6_
-  - [ ] 16.2 Write type-level tests in `kit/core/test/types.test.ts`
+  - [x] 16.2 Write type-level tests in `kit/core/test/types.test.ts`
     - Use vitest `expectTypeOf`. `tsc` checks them as part of `pnpm test`.
     - The derived `TextLinePart`, `TablePart`, `CutPart` and `ReceiptDocument` types have the option names and types from design.md
     - `cut` has no `priority`, and optional options are not `| undefined` under `exactOptionalPropertyTypes`
     - _Requirements: 2.3_
-  - [ ] 16.3 Write unit tests for cross-Part rules in `kit/core/test/structure-rules.test.ts`
+  - [x] 16.3 Write unit tests for cross-Part rules in `kit/core/test/structure-rules.test.ts`
     - Use the standard registry
     - Exactly `maxConsecutiveBlankLines` consecutive blank lines are accepted. One more gives an error at the first line beyond the limit. A blank line here is a `blankLine` Part or a `textLine` whose runs contain only whitespace.
     - The total cells across header, body and footer rows of one table over `maxTableCells` gives an error at the first cell beyond the limit
     - `cut` Parts count toward `maxParts`
     - _Requirements: 9.5, 16.13, 19.3_
-  - [ ] 16.4 Implement `kit/core/src/parts/index.ts` and `kit/core/src/types.ts`
+  - [x] 16.4 Implement `kit/core/src/parts/index.ts` and `kit/core/src/types.ts`
     - `parts/index.ts`: `standardPartDefinitions` (all ten, each declared `as const satisfies PartDefinition`) and `standardRegistry = buildRegistry(standardPartDefinitions)`
     - `types.ts`: Part and `ReceiptDocument` types derived with `z.infer` from the schemas built from the standard definitions, with no hand-written Part interfaces
     - _Requirements: 2.3, 2.6, 14.1_

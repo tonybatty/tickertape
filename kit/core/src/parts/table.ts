@@ -4,7 +4,7 @@ import { indentOption, type PartDefinition } from "../definition.js";
  * Cells in rows under columns. Not a container: its cells are Styled_Text, not
  * Parts (Requirements 16.1 to 16.12, 17.1). Column defaults come from design.md.
  */
-export const tableDefinition: PartDefinition = {
+export const tableDefinition = {
   name: "table",
   description: "A table of Styled_Text cells, with prioritized columns and optional header and footer rows.",
   isContainer: false,
@@ -36,4 +36,4 @@ export const tableDefinition: PartDefinition = {
     },
     indentOption,
   ],
-};
+} as const satisfies PartDefinition;

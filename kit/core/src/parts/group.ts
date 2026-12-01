@@ -1,7 +1,7 @@
 import { indentOption, type PartDefinition } from "../definition.js";
 
 /** A container of child Parts (Requirements 1.5, 10.2, 17.1). */
-export const groupDefinition: PartDefinition = {
+export const groupDefinition = {
   name: "group",
   description: "A container that holds one or more child Parts.",
   isContainer: true,
@@ -16,4 +16,4 @@ export const groupDefinition: PartDefinition = {
     },
     indentOption,
   ],
-};
+} as const satisfies PartDefinition;

@@ -1,7 +1,7 @@
 import { indentOption, type PartDefinition } from "../definition.js";
 
 /** An embedded image (Requirements 6, 17.1). There is no URL or file option by design. */
-export const imageDefinition: PartDefinition = {
+export const imageDefinition = {
   name: "image",
   description:
     "An image embedded as base64 data. If `fill` is true it takes precedence over `widthMm`.",
@@ -36,4 +36,4 @@ export const imageDefinition: PartDefinition = {
     },
     indentOption,
   ],
-};
+} as const satisfies PartDefinition;

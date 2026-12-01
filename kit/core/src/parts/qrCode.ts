@@ -1,7 +1,7 @@
 import { indentOption, type PartDefinition } from "../definition.js";
 
 /** A QR code (Requirements 18, 17.1). `data` is limited by UTF-8 byte length. */
-export const qrCodeDefinition: PartDefinition = {
+export const qrCodeDefinition = {
   name: "qrCode",
   description: "A QR code that encodes a non-empty string.",
   isContainer: false,
@@ -15,4 +15,4 @@ export const qrCodeDefinition: PartDefinition = {
     },
     indentOption,
   ],
-};
+} as const satisfies PartDefinition;

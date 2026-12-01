@@ -1,7 +1,7 @@
 import { indentOption, type PartDefinition } from "../definition.js";
 
 /** An ordered or bulleted list of listItem Parts (Requirements 14.4, 14.7, 17.1). */
-export const listDefinition: PartDefinition = {
+export const listDefinition = {
   name: "list",
   description: "A list of items, each shown with a bullet or a number.",
   isContainer: false,
@@ -22,4 +22,4 @@ export const listDefinition: PartDefinition = {
     },
     indentOption,
   ],
-};
+} as const satisfies PartDefinition;

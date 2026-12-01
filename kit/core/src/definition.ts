@@ -51,11 +51,11 @@ export interface PartDefinition {
 }
 
 /** Shared Indent option (Requirement 17.1). Written once, reused by Part definitions. */
-export const indentOption: OptionDefinition = {
+export const indentOption = {
   name: "indent",
   kind: { kind: "number", min: 0, integer: true },
   required: false,
   default: 0,
   description: "Character_Cells to shift content right.",
   indentUnit: true,
-};
+} as const satisfies OptionDefinition;
