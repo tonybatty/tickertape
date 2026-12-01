@@ -242,12 +242,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/coverage.unit.test.ts`: every Requirement number from 1 to 20 appears in `.kiro/specs/browser-printing/tasks.md` at least once, every Property number from 1 to 32 appears in a test file under `kit/web/test/` as the exact tag `Feature: browser-printing, Property N:` with the colon, so `Property 1:` is not matched by `Property 10:`, `git diff --name-only master -- kit/core` lists only `kit/core/package.json` when run in a git checkout (the test skips with a stated reason when there is no `master` ref), and no file under `kit/web/` contains an em dash or an exclamation mark in screen text
     - _Requirements: 1.4, 15.5, 18.2_
 
-- [ ] 18. Write the stage record
-  - [ ] 18.1 Add the record
+- [x] 18. Write the stage record
+  - [x] 18.1 Add the record
     - File: `records/<date>-browser-printing.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each stage's property tests caught, what surprised us, anything cut and why. Add the measured row counts and feed seconds of the 1,250 word story on 58 mm and 80 mm paper from Property 31. State only what was measured, and label anything else as an estimate
     - _Requirement: none. `.kiro/steering/roadmap.md` asks for one short record at the end of every stage_
 
-- [ ] 19. Final checkpoint - Ensure all tests pass
+- [x] 19. Final checkpoint - Ensure all tests pass
   - Check that these exist: `kit/web/src/index.ts`, `screen-printer.ts`, `usb-transport.ts`, `usb-vendors.ts`, `text.ts`, `views.ts`, `kit/web/src/vue/index.ts`, `kit/web/src/dom/index.ts`, `kit/web/test/fake-usb.ts`, `kit/web/docs/first-real-print.md`, `kit/web/demo/index.html`, `kit/web/demo/main.ts`, and the record in `records/`; that `kit/web/src/vue/index.ts` exports the ten Controls in the priority order; and that `kit/core/package.json` has an `exports` field and nothing else under `kit/core` changed
   - Run `pnpm test`, then `pnpm --filter @tickertape/web demo:build`, and check that the built `index.html` has no address that points to another site and that `git status --short` lists no build folder
   - Say in the run record that the canvas, download and `navigator.usb` code ran only against stand-ins, that nothing was tried in a real browser, and that the fake-device tests do not prove the MUNBYN ITPP047
