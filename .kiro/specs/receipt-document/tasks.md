@@ -250,14 +250,14 @@ Each property test is named after its design property, for example `test("Proper
     - Extend the structural walk from 4.3. Blank-line runs are counted within each sibling list.
     - _Requirements: 9.5, 16.13, 19.3_
 
-- [ ] 17. Test_Input_Generator
-  - [ ] 17.1 Write the Property 11 test in `kit/core/test/properties/generator-coverage.test.ts`
+- [x] 17. Test_Input_Generator
+  - [x] 17.1 Write the Property 11 test in `kit/core/test/properties/generator-coverage.test.ts`
     - **Property 11: The generator covers every Part and every option**
     - Sample 500 documents from `allPartsDocumentArbitrary`
     - Iterate over `standardRegistry.definitions` and each definition's `options`, never a hard-coded list, so that adding a Part or option without generator support fails this test
     - Also assert that the sample contains each optional option both present and absent, table `headerRows` and `footerRows`, Styled_Runs with `bold: true` and with `bold: false`, and `qrCode` and `cut` Parts
     - **Validates: Requirements 2.8, 13.11**
-  - [ ] 17.2 Implement `kit/core/test/support/arbitraries.ts`
+  - [x] 17.2 Implement `kit/core/test/support/arbitraries.ts`
     - Implement `partArbitrary`, `receiptDocumentArbitrary` and `allPartsDocumentArbitrary` as in design.md, driven only by Part Definition metadata
     - The switch on `OptionKind` ends in an exhaustive `never` check
     - Optional options are generated both present and absent, and absent keys are dropped rather than set to `undefined`
