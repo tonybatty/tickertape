@@ -70,6 +70,7 @@ Conventions used in this document:
 - **Quiet_Zone**: The blank border of 4 modules on every side of a QR code, which is part of the QR Placed_Item.
 - **Cut_Row**: The single Row that a cut Part produces.
 - **Truncation_Marker**: A visible character sequence, an ellipsis, that the Layout_Engine places at the point where text was cut to fit.
+- **Marker_Gap**: The one character cell of empty space between the right edge of a list's item markers and the item text.
 - **Hanging_Indent**: An indent where wrapped lines of a list item start under the first character of the item text, not under the item marker.
 - **Length_Budget**: An optional maximum total paper length in mm supplied to the Layout_Engine.
 - **Layout_Options**: The optional settings supplied to the Layout_Engine. The only setting is the Length_Budget.
@@ -161,11 +162,12 @@ Conventions used in this document:
 3. THE Layout_Engine SHALL right-align numeric item markers within the marker width, so that digits of the same place value line up in a column.
 4. THE Layout_Engine SHALL start the text of every item in one list at the same x position.
 5. WHEN a list is nested in a list, THE Layout_Engine SHALL indent the nested list by the marker width plus one character cell of the parent list.
-6. THE Layout_Engine SHALL calculate the Columns for list item text from the Available_Width after the marker width and the indent.
-7. IF the marker width leaves less than one character cell for the item text, THEN THE Layout_Engine SHALL place the item text at a width of one character cell and SHALL add a truncated Layout_Note for the Part.
+6. THE Layout_Engine SHALL calculate the Columns for list item text from the Available_Width after the marker width, the Marker_Gap and the indent.
+7. IF the marker width and the Marker_Gap leave less than one character cell for the item text, THEN THE Layout_Engine SHALL first cut the marker to fit and add a truncated Layout_Note for the Part. IF the marker still cannot fit beside one character cell of text with the Marker_Gap between them, THEN THE Layout_Engine SHALL leave out the Marker_Gap and keep the marker at no more than the width that leaves one character cell for the item text.
 8. WHEN the `markerStyle` of a list is `numbered`, THE Layout_Engine SHALL use the marker text of the item's position counted from 1, followed by a full stop. WHEN it is `bullet`, which is the default, THE Layout_Engine SHALL use a hyphen as the marker text of every item.
 9. WHEN a listItem has `children`, THE Layout_Engine SHALL lay out the children below the item text, with their left edge at the x position of the item text.
 10. WHEN a list has an `indent`, THE Layout_Engine SHALL shift the list, including its markers, right by that many character cells.
+11. THE Layout_Engine SHALL leave a Marker_Gap of one character cell between the right edge of the item markers and the x position of the item text, for both `bullet` and `numbered` lists, so that the text starts at the base x of the list plus the marker width plus one character cell. The Marker_Gap holds no Placed_Item.
 
 ### Requirement 7: Line breaking
 
@@ -297,7 +299,7 @@ Conventions used in this document:
 9. FOR ALL text containing Unsupported_Characters, THE Layout_Report SHALL contain one unsupported-character Layout_Note for each Unsupported_Character, with its correct position (reporting property).
 10. FOR ALL text with only supported characters, THE concatenation of the wrapped lines with line-break spaces removed SHALL equal the source text with the same spaces removed (character-preservation property).
 11. FOR ALL Numeric_Values that fit their Available_Width, THE text of the Numeric_Value in the Page SHALL equal the source text with Invisible_Characters removed. FOR ALL Numeric_Values that do not fit, THE text in the Page SHALL be a leading part of that source text followed by the Truncation_Marker, SHALL fit the Available_Width, and SHALL have a truncated Layout_Note of kind overflow (number-preservation property).
-12. FOR ALL lists with items from 1 to 120, THE x position of the item text SHALL be equal for all items in a list, and the right edge of the item markers SHALL be equal for all items in a list (alignment invariant).
+12. FOR ALL lists with items from 1 to 120, THE x position of the item text SHALL be equal for all items in a list, the right edge of the item markers SHALL be equal for all items in a list, and the item text SHALL start one character cell after that right edge (alignment invariant).
 13. FOR ALL images, THE image Placed_Item width SHALL be no greater than the Available_Width, and, without a fill option and where the image fits both paper widths, THE image width in mm SHALL be the same on every Paper_Width (physical-size property).
 14. FOR ALL Pages, THE Part_Spans SHALL be ordered and non-overlapping, and the total paper length SHALL equal the total Row height divided by Dots_Per_Mm plus the Cutter, with the Cutter left out when the last Row is a Cut_Row (page-consistency property).
 15. FOR ALL valid Receipt_Documents with a Length_Budget, THE total paper length SHALL be no greater than the Length_Budget, or the Page SHALL have a budget-exceeded Layout_Note with no Reducible_Part left to change, and THE Page SHALL contain at least one Part (budget property).

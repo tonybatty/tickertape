@@ -154,14 +154,14 @@ Every test task is required. Within each task the test sub-tasks come first and 
 
   - [x] 6.3 Write unit tests for list boundaries
     - File: `kit/core/test/layout/list.unit.test.ts`
-    - Cover the 9-to-10 marker transition, a marker width that leaves less than one cell for item text, bullet and numbered `markerStyle`, a listItem with `children`, and a list with an `indent`
-    - _Requirements: 6.3, 6.7, 6.8, 6.9, 6.10_
+    - Cover the 9-to-10 marker transition, the one-cell Marker_Gap for bullets and numbers, a marker width that leaves less than one cell for item text, bullet and numbered `markerStyle`, a listItem with `children`, and a list with an `indent`
+    - _Requirements: 6.3, 6.7, 6.8, 6.9, 6.10, 6.11_
 
   - [x] 6.4 Implement the List_Layouter in `kit/core/src/layout/list.ts`
     - Compute every marker (`<n>.` for `numbered`, `-` for `bullet`), take the widest as the shared marker width, right-align numeric markers within it
-    - Start item text at `baseX + markerWidth` for every item and for continuation lines (Hanging_Indent), with Columns from `narrow(listMetrics, font, markerWidth)`; lay out `children` below the item text at the same x
+    - Start item text at `baseX + markerWidth + gap`, where `gap` is one cell (Marker_Gap), for every item and for continuation lines (Hanging_Indent), with Columns from `narrow(listMetrics, font, markerWidth + gap)`; lay out `children` below the item text at the same x
     - Offset a nested list's base x by the parent's marker width plus one cell, and shift the list by its `indent`
-    - When fewer than one cell remains for item text, force one cell and emit a `truncated` Layout_Note
+    - When fewer than one cell remains for item text, cut the marker and emit a `truncated` Layout_Note; when a marker cannot fit beside the gap and one text cell, leave out the gap
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10_
 
 - [x] 7. Implement tables

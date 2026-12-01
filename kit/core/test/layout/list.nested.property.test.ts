@@ -34,7 +34,7 @@ test("Property 15: Nested list indent", () => {
         const parentMarkerWidth = (markerStyle === "numbered" ? `${count}.`.length : 1) * cell;
         const span = result.spans.find((s) => s.path.join("/") === `parts/0/items/${count - 1}`)!;
         const innerSpan = result.spans.find((s) => s.path.join("/") === `parts/0/items/${count - 1}/children/0/items/0`)!;
-        const textX = parentMarkerWidth; // the outer list has no indent
+        const textX = parentMarkerWidth + cell; // the outer list has no indent; one cell of gap follows its markers
         const innerMarker = result.rows[innerSpan.firstRow]!.items[0]!;
         expect(span.rowCount).toBeGreaterThan(innerSpan.rowCount);
         // The nested list's base x is the parent text x plus the parent marker width plus one cell.

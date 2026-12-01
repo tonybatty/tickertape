@@ -19,6 +19,10 @@ test("Property 14: List alignment is uniform across all items", () => {
 
       // A marker cut to fit very narrow paper is Requirement 6.7, covered by the unit tests.
       if (result.notes.some((n) => n["truncation"] === "marker")) return;
+      // So is paper with room for only a marker and one text cell: the gap goes first there (unit test).
+      const widest = (list["markerStyle"] === "numbered" ? `${(list["items"] as unknown[]).length}.`.length : 1) * cell;
+      const indentUsed = Math.min(((list["indent"] as number | undefined) ?? 0) * cell, profile.contentWidth - cell);
+      if (profile.contentWidth - indentUsed < widest + 2 * cell) return;
 
       const items = list["items"] as unknown[];
       const itemSpans = result.spans.filter((s) => s.path.length === 4 && s.path[2] === "items");
@@ -46,10 +50,10 @@ test("Property 14: List alignment is uniform across all items", () => {
       expect(markerRights.size).toBeLessThanOrEqual(1);
       expect(textXs.size).toBeLessThanOrEqual(1);
       if (markerRights.size === 1 && textXs.size === 1) {
-        // The right edge of the markers is the text x, and the shared width is the widest marker's.
-        expect([...markerRights][0]).toBe([...textXs][0]);
+        // One cell of gap sits between the right edge of the markers and the text x.
+        expect([...markerRights][0]! + cell).toBe([...textXs][0]);
         const indentDots = Math.min(((list["indent"] as number | undefined) ?? 0) * cell, profile.contentWidth - cell);
-        expect([...textXs][0]! - indentDots).toBe(widestChars * cell);
+        expect([...textXs][0]! - indentDots).toBe(widestChars * cell + cell);
       }
     }),
     { numRuns: 100 },

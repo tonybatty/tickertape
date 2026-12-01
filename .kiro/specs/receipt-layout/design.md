@@ -223,10 +223,11 @@ A dispatch map `Record<Part["name"] | "listItem", PartLayouter>` covers all ten 
 
 **List_Layouter** (Requirement 6): for a list, it first computes every item's marker text, takes the max marker width, and lays out each item with:
 - marker right-aligned (numeric markers) within that max width, placed at the list's base x (6.2, 6.3);
-- item text starting at `baseX + markerWidth` for every item, which is also the Hanging_Indent x used for continuation lines (6.1, 6.4);
-- a nested list's own base x offset by `markerWidth + font.cellWidth` from its parent (6.5);
-- Columns for item text from `narrow(listMetrics, font, markerWidth)` (6.6, an application of the shared `metrics`/`narrow` formula);
-- if `narrow` would leave less than one cell, item text is forced to exactly one cell's width and a `truncated` Layout_Note is added for the Part (6.7).
+- a Marker_Gap of one cell, `gap = font.cellWidth`, between the right edge of the markers and the item text, holding no Placed_Item (6.11);
+- item text starting at `baseX + markerWidth + gap` for every item, which is also the Hanging_Indent x used for continuation lines (6.1, 6.4, 6.11);
+- a nested list's own base x offset by `markerWidth + font.cellWidth` from the parent's item text x (6.5);
+- Columns for item text from `narrow(listMetrics, font, markerWidth + gap)` (6.6, an application of the shared `metrics`/`narrow` formula);
+- on paper too narrow for the marker, the gap and one text cell, the marker is cut to the whole cells that remain and a `truncated` Layout_Note of `truncation: "marker"` is added; when not even a one-cell marker fits beside the gap and one text cell, the gap is left out and the marker keeps at most the width that leaves one cell for the text (6.7).
 - marker text is `<n>.` counted from 1 when `markerStyle` is `numbered`, and `-` for every item when it is `bullet`, the default (6.8);
 - a listItem's `children` are laid out below the item text with their left edge at the item text x (6.9);
 - the list's own `indent` shifts the whole list, markers included (6.10).
@@ -419,7 +420,7 @@ For all Parts replaced by a Variant under a Length_Budget, the resulting text co
 
 ### Property 14: List alignment is uniform across all items
 
-For all lists with items numbering from 1 to 120, the x position of every item's text is equal across all items in the list, the right edge of every item marker is equal across all items, every marker is allotted the width of the widest marker in the list, and continuation lines of a wrapped item start at that same text x position (Hanging_Indent).
+For all lists with items numbering from 1 to 120, the x position of every item's text is equal across all items in the list, the right edge of every item marker is equal across all items, every marker is allotted the width of the widest marker in the list, the item text starts one cell (the Marker_Gap) to the right of the right edge of the markers, for bullet and numbered lists alike, and continuation lines of a wrapped item start at that same text x position (Hanging_Indent).
 
 **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 15.12**
 

@@ -22,11 +22,15 @@ export const layoutList: PartLayouter = (part, metrics, ctx) => {
   const markers = items.map((_item, i) => (numbered ? `${i + 1}.` : "-"));
   const widest = Math.max(1, ...markers.map((m) => m.length)) * cellWidth;
 
-  // Item text keeps at least one cell. When the marker leaves less, the marker is cut to fit.
-  const room = Math.max(0, inner.availableWidth - cellWidth);
-  const markerWidth = Math.min(widest, Math.floor(room / cellWidth) * cellWidth);
-  const textX = baseX + markerWidth;
-  const textMetrics = narrow(inner, font, markerWidth);
+  // One cell of gap sits between the marker and the item text. Item text keeps at least one cell.
+  // On paper too narrow for marker, gap and a text cell, the marker is cut first, then the gap goes.
+  const wholeCells = (dots: number) => Math.floor(Math.max(0, dots) / cellWidth) * cellWidth;
+  const roomWithGap = wholeCells(inner.availableWidth - 2 * cellWidth);
+  const roomWithoutGap = wholeCells(inner.availableWidth - cellWidth);
+  const markerWidth = roomWithGap > 0 ? Math.min(widest, roomWithGap) : Math.min(widest, roomWithoutGap);
+  const gap = roomWithGap > 0 ? cellWidth : 0;
+  const textX = baseX + markerWidth + gap;
+  const textMetrics = narrow(inner, font, markerWidth + gap);
   if (markerWidth < widest || textMetrics.columns < 1) {
     notes.push({ kind: "truncated", path: ctx.path, truncation: "marker", requested: widest, applied: markerWidth });
   }
@@ -50,7 +54,7 @@ export const layoutList: PartLayouter = (part, metrics, ctx) => {
       const first = itemRows[0]!;
       const markerItem: PlacedItem = {
         kind: "text",
-        x: textX - marker.length * cellWidth,
+        x: textX - gap - marker.length * cellWidth,
         y: 0,
         width: marker.length * cellWidth,
         height: font.lineHeight,
