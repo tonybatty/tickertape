@@ -157,13 +157,13 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create `story-library/scripts/io.ts` (the Node `Io`: `process.stdin.isTTY`, `node:readline/promises` for `ask`, `git config user.name` through `node:child_process`, the local date as `YYYY-MM-DD`, `node:fs` with a temporary file and a rename for `writeFile`, `node:crypto` for `sha256`, `bodyFont.characters` from `@tickertape/core` for `fontCharacters`, and `story-library/.cache/gutenberg/` for the cache, and `data()` returning the real `STORIES`, `REVIEWS`, `REJECTIONS` and `PICKS`) and the thin main `story-library/scripts/review.ts`
     - _Requirements: 8.1 to 8.9, 2.3_
 
-- [ ] 13. The reject command
-  - [ ] 13.1 Write the tests
+- [x] 13. The reject command
+  - [x] 13.1 Write the tests
     - File: `story-library/test/reject.property.test.ts`: for random ids and answers, `runReject` with `isTTY` false returns 1, writes no file and prints the message of Requirement 8.2; with three empty reasons it writes no file and returns 1. **Property 21: The commands refuse without a terminal. Validates: Requirements 9.2, 9.3**
     - File: `story-library/test/reject.unit.test.ts`: with a fake data set given as `fakeIo({ data })`, a reason writes one Rejection with the name, date and reason and nothing else; the reason is trimmed; an empty first answer asks again; a reason over 200 characters asks again; the output says which reserve moves up, or that the shelf has no reserve; a second rejection of the same id writes nothing and says so; the record file is not written. It uses `fakeIo` from `story-library/test/fakes/io.ts`
     - _Requirements: 9.1 to 9.7_
 
-  - [ ] 13.2 Write the reject command
+  - [x] 13.2 Write the reject command
     - Create `story-library/src/commands/reject.ts` (`runReject`), using the `Io` of task 12.2 and the data from `io.data()`, and the thin main `story-library/scripts/reject.ts`
     - _Requirements: 9.1 to 9.7_
 
