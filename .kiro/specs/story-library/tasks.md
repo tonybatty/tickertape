@@ -224,12 +224,12 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create `story-library/src/index.ts` exporting the names of the test above. Export nothing else. If a test finds a file in the import graph that is not allowed, fix the import, not the test
     - _Requirements: 1.2, 1.3, 1.4, 1.5_
 
-- [ ] 19. Write the stage record
-  - [ ] 19.1 Add the record
+- [x] 19. Write the stage record
+  - [x] 19.1 Add the record
     - File: `records/<date>-story-library.md`, with the date the build ends, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each stage's property tests caught, what surprised us, anything cut and why, and the shelf and ghost counts as printed by `pnpm stories:shelves` (copy the output). State where any story differs from `docs/research/story-candidates.md`. State only what was measured, and label anything else as an estimate. Say plainly that no story has been read or reviewed, and that the slur list has not been read
     - _Requirements: 16.1, 16.2_
 
-- [ ] 20. Final checkpoint - Ensure all tests pass
+- [x] 20. Final checkpoint - Ensure all tests pass
   - Check that these exist: `story-library/src/index.ts`, `story-library/src/data/picks.ts`, 18 files in `story-library/src/data/stories/`, `story-library/src/data/slurs.ts`, `story-library/scripts/fetch.ts`, `review.ts`, `reject.ts`, `status.ts`, `shelves.ts`, `check.ts` and `release-plugin.ts`, and the record in `records/`
   - Run `pnpm test`, then `pnpm stories:status`, `pnpm stories:shelves`, `pnpm stories:check` and `pnpm stories:check --release`, and check the exit codes as in task 17. Check that `git status --short` lists no file in `story-library/.cache/` and no file outside `story-library/`, `records/`, the root `package.json`, `pnpm-lock.yaml`, `.gitignore` and `kit/core/package.json`
   - If any test fails, a command fails, or a file is missing, stop and say why, naming it. Do not ask the user for input
