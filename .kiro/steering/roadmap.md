@@ -25,6 +25,7 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 1 | Raster encoding (built) | Dots, ESC/POS bytes, PNG | `pnpm sample:raster` writes a PNG at 58 and 80 mm |
 | 2 | Component library | Ten receipt pieces in `kit/core`, two skins, generated tests | A gallery picture of every piece at 58 and 80 mm, both skins |
 | 3 | Browser printing | Screen printer, USB transport, fake USB device, save bytes, ten screen controls, Vue wrapper, in `kit/web` | A demo page where one click feeds a receipt out on screen |
+| 3b | Stub additions | Large text (the body font at double size), `cut` styles "tear" and "partial", tear at any tear line on screen, stubs with big wrapping text | The to-do stubs in the gallery and on the screen printer |
 | 4 | Story library | A research list, about 18 stories (first choice and reserve), rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
 | 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
 | 6 | Deploy workflow | Pages workflow, relative paths, one address setting | The stories app on a live link, Thursday morning |
@@ -86,6 +87,12 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - Between to-do stubs is a dashed tear line. That is the default, and it works on any printer. A setting lets a printer with a cutter make a partial cut between stubs instead, so each stub hangs by a tab. The setting is offered only when the printer's profile says it can make a partial cut. A full cut is never used between stubs.
   - The screen printer shows the tear lines. Tony can tap a stub to tear it off there too.
   - Build with the kit's tear-off stub piece and the existing `cut` part. No new part unless there is no other way, and Tony is told if one is added.
+  - Layout: the desk. The form is on the left. The right is the same screen printer as the Story dispenser: same slot, same paper, same look. The live paper is a preview from the same render. Print feeds it out of the slot, and tearing off a to-do works there. On a phone the paper sits below the form.
+  - A first-time visitor sees a finished paper at once: London, today, two example to-dos, and one sentence saying what this is. The Print button is visible without scrolling, on a laptop and on a phone. On a phone it stays fixed at the bottom while Tony scrolls the form and the paper.
+  - The place is always named, on screen and on the paper, with a "Use my location" button.
+  - "Fits" shows each part as full, shortened or left out.
+  - Build in slices, with a working app after each one: (1) masthead, date, place, sun times, to-dos and stub, with Print working; (2) weather; (3) news; (4) the sudoku; (5) the story; (6) the Daily Haunt switch. If the night runs out, whatever is finished still works.
+- **Stage 3b, Tony's answers (1 December).** A small spec, `stub-additions`, built after browser printing and before the Morning Paper. It changes existing parts and adds none. Keep it cheap: the 6 mm text is the existing body font drawn at double size, not a new font. The paper must not depend on it. If this spec gets stuck, the to-dos use what the kit has today: one stub each, normal bold text, a dashed line made of characters, and no cuts. The morning record says so.
   - Weather and news are fetched when Tony presses print. With no network, the paper uses the last good data and says how old it is, or leaves that part out. It never invents either. Tests use fakes, never the network. Everything else works offline.
   - With the Daily Haunt switch on: the Halloween look; the sky section becomes The Dark Hours, with full dark and the moon; the story is a ghost story; and a countdown line shows the nights until Halloween or Christmas Eve, whichever comes next.
   - The paper has a budget in centimetres. Over budget, cut in this order: the On this day line, the moon, the story, then the sudoku. The masthead, date, weather, headlines, to-dos and stub always stay. The screen shows each part as full, shortened or left out.
