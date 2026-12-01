@@ -8,7 +8,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
 
 ## Tasks
 
-- [ ] 1. Set up layout types and test arbitraries
+- [x] 1. Set up layout types and test arbitraries
   - Create `kit/core/src/layout/types.ts` with `Font`, `PrinterProfile` (including the optional `qrModuleDots`), `NormalizedProfile`, `LayoutOptions` (only `lengthBudgetMm`), `LayoutResult`, `Page`, `Row` (with `isCut`), `PlacedItem` (kinds `text`, `rule`, `bar`, `image`, `qr` and `cut`), `PartSpan`, `LayoutNote`, `ShapedChar`, `ShapedLine`, `Metrics` and `LayoutContext`, as plain JSON-serializable data types per the design. Import `StyledRun` and the Part types from `../types.js` and do not redefine them
   - Create `kit/core/test/layout/arbitraries.ts` with `fontArbitrary`, `printerProfileArbitrary` (Paper_Width from 384/512/576, optional Content_Width in range, Print_Head_Width ≥ Paper_Width, optional `qrModuleDots`), `layoutOptionsArbitrary`, a Styled_Run text arbitrary that can include Invisible_Characters and Line_Break_Characters, and targeted bar run, table, list (1 to 120 items), image, qrCode and cut arbitraries; reuse the receipt-document Test_Input_Generator for whole documents
   - _Requirements: 1.1, 1.2, 1.3, 8.1, 16.1, 17.1, 18.1, 20.1_
