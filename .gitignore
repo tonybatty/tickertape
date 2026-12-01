@@ -24,3 +24,6 @@ __pycache__/
 
 # Generated output
 out/
+
+# Local git worktrees for parallel builds
+.worktrees/
