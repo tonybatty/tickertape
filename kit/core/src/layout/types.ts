@@ -105,7 +105,7 @@ export type PlacedItemKind = "text" | "rule" | "bar" | "image" | "qr" | "cut";
 
 export interface PlacedItem {
   kind: PlacedItemKind;
-  /** Integer dots. `x` counts from the left edge of the Content_Width, `y` from the top of its Row. */
+  /** Integer dots. In a Row, `y` counts from the top of that Row. In a Page, from the top of the page. */
   x: number;
   y: number;
   width: number;

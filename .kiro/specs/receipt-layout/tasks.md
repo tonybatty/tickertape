@@ -245,8 +245,8 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Place one square `qr` Placed_Item of `(modules + 8) * moduleDots` dots at the indent start; add `qr-scaled` when the module size was reduced; when nothing fits emit the `[QR code does not fit]` Row and a `qr-unfit` Layout_Note; split a tall code into bands that carry `offsetY`
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
 
-- [ ] 9. Assemble the Page and add the `layout` entry point
-  - [ ] 9.1 Write tests for the Page and the entry point
+- [x] 9. Assemble the Page and add the `layout` entry point
+  - [x] 9.1 Write tests for the Page and the entry point
     - Files under `kit/core/test/layout/`, one per property:
       - `layout.nothrow.property.test.ts`: **Property 1: Layout never throws, on valid or invalid input** (Validates: 14.2, 14.8, 15.1)
       - `layout.nomutation.property.test.ts`: **Property 2: Layout does not mutate its inputs** (Validates: 14.3, 15.2)
@@ -261,11 +261,11 @@ Every test task is required. Within each task the test sub-tasks come first and 
       - `layout.coverage.test.ts`: **Property 34: Every registered Part produces something on the page**; build a sample for every name in `standardRegistry`, assert at least one Row and a Part_Span, and a Placed_Item for every name except blankLine, and assert the dispatch keys equal the registered names (Validates: 19.3, 19.4, 15.21)
       - `layout.unit.test.ts`: lay out a small receipt on each of 384, 512 and 576 dots; assert an empty Layout_Report for a document with nothing to report; include one golden receipt with a text line, bar, list, table, image, QR code and cut (Validates: 1.4, 11.8, 14.2)
 
-  - [ ] 9.2 Register the list, table, image and QR layouters in the dispatch map in `kit/core/src/layout/parts.ts`
+  - [x] 9.2 Register the list, table, image and QR layouters in the dispatch map in `kit/core/src/layout/parts.ts`
     - Confirm the map covers all ten standard Parts, with `listItem` reached through list
     - _Requirements: 6.1, 4.1, 10.1, 17.3, 19.3_
 
-  - [ ] 9.3 Implement `assemblePage` in `kit/core/src/layout/page.ts`
+  - [x] 9.3 Implement `assemblePage` in `kit/core/src/layout/page.ts`
     - Compute `totalLengthMm` as total Row height divided by Dots_Per_Mm plus Cutter, leaving the Cutter out when the last Row is a Cut_Row
     - Build Part_Spans from the recorded Row ranges in document order
     - Render Plain_Text with one line per Row, text Rows exactly `columns` wide including placeholders and without style markup, and an empty line for image, bar, QR and cut Rows
@@ -273,7 +273,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Return the accumulated Layout_Report, empty when nothing was reported
     - _Requirements: 3.6, 8.5, 11.1, 11.2, 11.3, 11.4, 11.6, 11.8, 13.2, 13.4_
 
-  - [ ] 9.4 Implement `layout(document, profile, options)` in `kit/core/src/layout/layout.ts`
+  - [x] 9.4 Implement `layout(document, profile, options)` in `kit/core/src/layout/layout.ts`
     - Run `validateProfile`, then `checkParts`, and return either failure unchanged; otherwise lay out the Parts and call `assemblePage`
     - Never throw, never mutate or keep references to inputs in the Page, and import nothing that performs I/O or encodes printer commands
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
