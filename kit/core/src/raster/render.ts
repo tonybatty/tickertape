@@ -71,11 +71,12 @@ export function render(page: Page, profile: PrinterProfile): Result<{ bitmap: Bi
     switch (item.kind) {
       case "text": {
         const text = item.text ?? "";
-        const needed = Array.from(text).length * face.font.cellWidth;
+        const scale = item.scale ?? 1;
+        const needed = Array.from(text).length * face.font.cellWidth * scale;
         if (needed > item.width) {
           return fail("item-out-of-bounds", `Item ${index} (text) is ${needed} dots wide, but its box is ${item.width}.`);
         }
-        result = drawText(bitmap, face, x, y, text, { ...PLAIN, bold: item.bold === true });
+        result = drawText(bitmap, face, x, y, text, { ...PLAIN, bold: item.bold === true, scale });
         break;
       }
       case "bar":

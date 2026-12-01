@@ -22,8 +22,9 @@ export function applyIndent(
 }
 
 /** One Row for a shaped line, with one text Placed_Item for each run of same-bold characters. */
-export function lineToRow(line: ShapedLine, x: number, ctx: LayoutContext): Row {
-  const { cellWidth, lineHeight } = ctx.profile.font;
+export function lineToRow(line: ShapedLine, x: number, ctx: LayoutContext, scale = 1): Row {
+  const cellWidth = ctx.profile.font.cellWidth * scale;
+  const lineHeight = ctx.profile.font.lineHeight * scale;
   const items: PlacedItem[] = [];
   let start = 0;
   while (start < line.chars.length) {
@@ -36,6 +37,7 @@ export function lineToRow(line: ShapedLine, x: number, ctx: LayoutContext): Row 
       y: 0,
       width: (end - start) * cellWidth,
       height: lineHeight,
+      ...(scale > 1 ? { scale } : {}),
       bold,
       text: line.chars
         .slice(start, end)

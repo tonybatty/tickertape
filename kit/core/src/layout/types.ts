@@ -112,6 +112,10 @@ export interface PlacedItem {
   y: number;
   width: number;
   height: number;
+  /** For kind "text". Absent means 1. */
+  scale?: number;
+  /** For kind "cut". Absent means full. */
+  cutStyle?: "partial" | "tear";
   /** For kind "text". */
   bold?: boolean;
   /** For kind "text". */

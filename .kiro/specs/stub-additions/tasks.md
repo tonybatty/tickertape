@@ -33,8 +33,8 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.1_
 
-- [ ] 2. Large text
-  - [ ] 2.1 Write the tests
+- [x] 2. Large text
+  - [x] 2.1 Write the tests
     - File: `kit/core/test/layout/size.unit.test.ts`: `Hello` at size 2 on 384 dots is one Row of 48 dots with one item of width 120, height 48 and `scale` 2; 16 characters fit a line at 384 dots and 24 at 576; a size-2 item has `scale` 2 and a size-1 item has no `scale` key; `plainText` of a size-2 line holds `Hello` whole; `validate` refuses `size` 0, 3 and 1.5 at the `size` path and accepts 1 and 2
     - File: `kit/core/test/layout/size.wrap.property.test.ts`: for random texts (with long words and digits), sizes 1 and 2, indents and the three Test_Widths, every size-2 Row is `2 * lineHeight` tall, has at most `floor((contentWidth - indent * cellWidth) / (2 * cellWidth))` characters, and every item is inside the Content_Width; the reading text of the size-2 Page equals that of size 1. **Property 1: A size-2 line wraps by its own columns and loses nothing. Validates: Requirements 1.3, 1.4, 1.5**
     - File: `kit/core/test/layout/size.default.property.test.ts`: with the existing document arbitraries, writing `size: 1` on every `textLine` gives a Page equal to the one without it, and a Page of a document without `size` has no `scale` key on any item. **Property 2 (size part): Absent options change nothing. Validates: Requirements 1.9, 8.1**
@@ -42,7 +42,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - File: `kit/core/test/components/count.unit.test.ts`: `standardPartDefinitions` holds exactly ten entries and `COMPONENTS` holds exactly ten entries. **Validates: Requirement 8.3**
     - _Requirements: 1.1 to 1.9, 8.3_
 
-  - [ ] 2.2 Add large text
+  - [x] 2.2 Add large text
     - `kit/core/src/parts/textLine.ts`: the `size` option as in the design
     - `kit/core/src/layout/metrics.ts`: the `scale` argument
     - `kit/core/src/layout/rows.ts`: `lineToRow` takes `scale`

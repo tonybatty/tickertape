@@ -20,7 +20,7 @@ describe("derived types", () => {
     expectTypeOf<Required<TextLinePart>["priority"]>().toEqualTypeOf<number>();
     expectTypeOf<Required<TextLinePart>["variants"]>().toEqualTypeOf<readonly TextLinePart[]>();
     expectTypeOf<keyof TextLinePart>().toEqualTypeOf<
-      "name" | "text" | "indent" | "priority" | "variants"
+      "name" | "text" | "indent" | "size" | "priority" | "variants"
     >();
   });
 
