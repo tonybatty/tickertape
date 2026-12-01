@@ -1,6 +1,7 @@
 import type { Surface } from "@tickertape/web";
 import { usePaper, type GeolocationLike, type PaperDeps } from "../../src/ui/usePaper.js";
 import { fakeStorage, type FakeStorage } from "./fake-storage.js";
+import { fakeFetcher } from "./fake-fetcher.js";
 
 export const memorySurface = (): Surface & { painted: number } => {
   const s = {
@@ -41,6 +42,7 @@ export function fakePage(over: Partial<PaperDeps> & { storage?: FakeStorage; geo
   const storage = over.storage ?? fakeStorage();
   const timers = manualTimers();
   const surface = memorySurface();
+  const fetcher = (over.fetcher as ReturnType<typeof fakeFetcher> | undefined) ?? fakeFetcher([{ kind: "throw" }]);
   let usbCalls = 0;
   const paper = usePaper({
     storage,
@@ -61,7 +63,9 @@ export function fakePage(over: Partial<PaperDeps> & { storage?: FakeStorage; geo
     schedule: timers.schedule,
     cancel: timers.cancel,
     timeZone: () => "Europe/London",
+    timeoutMs: 5,
     ...over,
+    fetcher,
   });
-  return { paper, storage, timers, surface, usbCalls: () => usbCalls };
+  return { paper, storage, timers, surface, fetcher, usbCalls: () => usbCalls };
 }

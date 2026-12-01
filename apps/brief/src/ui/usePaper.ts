@@ -9,15 +9,16 @@ import { nearestCity } from "../receipt/cities.js";
 import { dateInZone } from "../receipt/date.js";
 import { EXAMPLE_TODOS, MAX_NOTE_CHARS, hauntOn, loadSettings, saveSetting } from "../receipt/store.js";
 import { MAX_TODOS, MAX_TODO_CHARS } from "../receipt/todos.js";
-import type { Capabilities, PaperResult, Place } from "../receipt/types.js";
+import type { Capabilities, Dated, PaperResult, Place, WeatherDay } from "../receipt/types.js";
+import { loadWeather, type Fetcher } from "../receipt/data.js";
 import type { Story } from "../stories.js";
 import { TEXT, fill } from "./text.js";
 
 // The one place with state. It holds the form, saves the settings, builds the paper with buildPaper,
 // draws the preview with runJob on a screen printer (no feed, never USB) and prints with usePrinting.
 
-/** The page's own fetch. It is the only place `fetch` is written in the app. Slices 2 and 3 use it. */
-export const browserFetcher = (url: string, init: { signal: AbortSignal }) => fetch(url, init);
+/** The page's own fetch. It is the only place `fetch` is written in the app. */
+export const browserFetcher: Fetcher = (url, init) => fetch(url, init);
 
 export interface GeolocationLike {
   getCurrentPosition(
@@ -35,6 +36,8 @@ export interface PaperDeps {
   nowMs: () => number;
   release: boolean;
   stories: () => readonly Story[];
+  fetcher: Fetcher;
+  timeoutMs?: number;
   storiesAddress: string | null;
   reducedMotion: () => boolean;
   geolocation?: GeolocationLike;
@@ -67,6 +70,10 @@ export interface PaperState {
   printing: Printing;
   slip: ComputedRef<SlipState>;
   previewCount: Ref<number>;
+  /** Settles when the fetch on open and its preview are done. */
+  opened: Promise<void>;
+  /** How many times the feeds were fetched. */
+  fetches: Ref<number>;
   setPlace(place: Place): void;
   setTodo(index: number, text: string): void;
   addTodo(): void;
@@ -96,6 +103,18 @@ export function usePaper(deps: PaperDeps): PaperState {
   const paper = shallowRef<PaperResult | null>(null);
   const buildFailed = ref(false);
   const previewCount = ref(0);
+  const weather = shallowRef<Dated<WeatherDay> | null>(null);
+  const fetches = ref(0);
+
+  const today = (): string => dateInZone(deps.nowMs(), place.value.timeZone);
+
+  /** Fetches the feeds once. Called on open, on each Place change and on Print, and at no other time. */
+  async function refreshData(): Promise<void> {
+    fetches.value += 1;
+    const nowMs = deps.nowMs();
+    const dataDeps = { fetcher: deps.fetcher, nowMs, storage: deps.storage, ...(deps.timeoutMs !== undefined ? { timeoutMs: deps.timeoutMs } : {}) };
+    weather.value = await loadWeather(place.value, today(), dataDeps);
+  }
 
   // The document Print uses. usePrinting reads `document` at each print, so a getter hands it the latest.
   let current: ReceiptDocument = { version: "1", parts: [] } as unknown as ReceiptDocument;
@@ -141,7 +160,7 @@ export function usePaper(deps: PaperDeps): PaperState {
         haunt: haunt.value,
         todos: todos.value.map((t) => t.trim()).filter((t) => t.length > 0),
         note: note.value,
-        weather: null,
+        weather: weather.value,
         news: null,
         stories: deps.stories(),
         storiesAddress: deps.storiesAddress,
@@ -185,8 +204,13 @@ export function usePaper(deps: PaperDeps): PaperState {
     saveSetting(deps.storage, "todos", todos.value.map((t) => t.trim()).filter((t) => t.length > 0));
   }
 
-  // The first paper is drawn at once, so a first visit sees a finished paper.
+  // The first paper is drawn at once, so a first visit sees a finished paper, then again with the feeds.
   void preview();
+  const opened = refreshData().then(() => preview());
+
+  function placeChanged(): void {
+    void refreshData().then(() => preview());
+  }
 
   return {
     place,
@@ -208,7 +232,7 @@ export function usePaper(deps: PaperDeps): PaperState {
     setPlace(next) {
       place.value = next;
       saveSetting(deps.storage, "place", next);
-      changed();
+      placeChanged();
     },
     setTodo(index, text) {
       if (index < 0 || index >= todos.value.length) return;
@@ -273,7 +297,7 @@ export function usePaper(deps: PaperDeps): PaperState {
               const near: Place = { id: "device", name: `Near ${nearestCity(lat, lon).name}`, country: "", lat, lon, timeZone: zone };
               place.value = near;
               saveSetting(deps.storage, "place", near);
-              changed();
+              placeChanged();
               resolve();
             },
             () => {
@@ -288,7 +312,10 @@ export function usePaper(deps: PaperDeps): PaperState {
         }
       });
     },
+    opened,
+    fetches,
     async print() {
+      await refreshData();
       const result = rebuild();
       if (!result.ok) return printing.job.value;
       return printing.print();

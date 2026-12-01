@@ -101,3 +101,29 @@ describe("Property 24: The paper works at every width", () => {
     );
   });
 });
+
+describe("Property 2: The Sections come in Tony's order (weather)", () => {
+  it("puts the weather second, names the place, credits it and dates old data", () => {
+    fc.assert(
+      fc.property(inputArb, (input) => {
+        const r = buildPaper({ ...input, budgetCm: 1 }, PROFILE_58MM, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const text = squash(r.page.plainText);
+        const fit = r.fits.find((f) => f.part === "weather")!;
+        if (input.weather === null) {
+          expect(text).not.toContain(squash("Weather in"));
+          expect(fit).toEqual({ part: "weather", state: "left-out", reason: "No data for today." });
+          return;
+        }
+        expect(fit.state).toBe("full");
+        const heading = text.indexOf(squash(`Weather in ${input.place.name}`));
+        expect(heading).toBeGreaterThan(text.indexOf(squash("The Morning Paper")));
+        expect(heading).toBeLessThan(text.indexOf(squash("Another story?")));
+        expect(text).toContain(squash("Weather data by Open-Meteo.com, CC BY 4.0."));
+        expect(text.includes(squash("Weather as it was"))).toBe(input.weather.fetchedAtMs < input.nowMs);
+      }),
+      RUNS,
+    );
+  });
+});

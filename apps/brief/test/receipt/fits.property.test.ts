@@ -12,6 +12,7 @@ import { inputArb, squash } from "../support.js";
 /** A piece of text that only that Section prints. */
 const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   masthead: (i) => dateInWords(i.date),
+  weather: (i) => (i.weather === null ? null : "Weather data by Open-Meteo.com"),
   sky: () => "Worked out on this device",
   storyStub: () => "Another story?",
   note: (i) => (i.note.trim() === "" ? null : i.note.trim()),

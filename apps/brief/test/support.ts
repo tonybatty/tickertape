@@ -19,6 +19,8 @@ export const squash = (text: string): string => text.replace(/\s+/g, "").toLower
 export const todoTextArb = fc.stringMatching(/^[A-Za-z][A-Za-z ]{0,58}[A-Za-z]$/).map((t) => t.replace(/\s+/g, " "));
 export const todosArb = fc.array(todoTextArb, { minLength: 0, maxLength: 8 });
 
+export const NOW_MS = Date.UTC(2026, 11, 1, 9, 0);
+
 export const baseInput = (over: Partial<PaperInput> = {}): PaperInput => ({
   date: "2026-12-01",
   place: CITIES[0]!,
@@ -31,7 +33,7 @@ export const baseInput = (over: Partial<PaperInput> = {}): PaperInput => ({
   storiesAddress: null,
   budgetCm: 60,
   partialCut: false,
-  nowMs: 0,
+  nowMs: NOW_MS,
   ...over,
 });
 
@@ -44,9 +46,23 @@ export const inputArb: fc.Arbitrary<PaperInput> = fc
     address: fc.oneof(fc.constant(null), fc.constant("https://example.org/tickertape/stories/")),
     budgetCm: fc.constantFrom(...BUDGET_CHOICES),
     partialCut: fc.boolean(),
+    weather: fc.option(
+      fc.record({
+        data: fc.record({
+          code: fc.constantFrom(0, 3, 53, 61, 95, 1234),
+          highC: fc.integer({ min: -20, max: 40 }),
+          lowC: fc.integer({ min: -30, max: 30 }),
+          rainPercent: fc.integer({ min: 0, max: 100 }),
+          windKmh: fc.integer({ min: 0, max: 120 }),
+        }),
+        fetchedAtMs: fc.constantFrom(NOW_MS, NOW_MS - 11400000),
+      }),
+      { nil: null },
+    ),
   })
   .map((r) =>
     baseInput({
+      weather: r.weather,
       date: addDays("2000-01-01", r.offset),
       place: r.place,
       todos: r.todos,

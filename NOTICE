@@ -30,6 +30,14 @@ vite 5.4.21
   Builds the browser printing demo, used by the demo build only. MIT licence.
   https://vite.dev
 
+Data sources (Morning Paper)
+----------------------------
+Open-Meteo (https://open-meteo.com/)
+  Weather forecasts fetched by the Morning Paper in the visitor's browser. The data is under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) and the API is free for
+  non-commercial use. Tickertape is non-commercial. The paper prints the credit line
+  "Weather data by Open-Meteo.com, CC BY 4.0."
+
 playwright 1.65.1
   Drives headless Chromium in the Morning Paper's browser test, used by tests only. Apache-2.0 licence.
   Copyright (c) Microsoft Corporation.

@@ -2,6 +2,8 @@ import type { ComponentContext } from "@tickertape/core";
 import { dateInWords } from "./date.js";
 import { skyLines } from "./sun.js";
 import { todosChildren } from "./todos.js";
+import { ageOf } from "./data.js";
+import { weatherHeading, weatherLines } from "./weather.js";
 import type { Capabilities, PaperInput, SectionId } from "./types.js";
 import { WORDS } from "./words.js";
 
@@ -39,7 +41,7 @@ export const PRIORITY: Record<SectionId, number> = {
 export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
-export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "sky", "storyStub", "note", "todos"];
+export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "sky", "storyStub", "note", "todos"];
 
 export interface SectionEnv {
   context: ComponentContext;
@@ -74,6 +76,15 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
     ],
     ...(input.storiesAddress === null ? { note: WORDS.noQr } : {}),
   }),
+  weather: (input) =>
+    input.weather === null
+      ? { absent: WORDS.noData }
+      : {
+          children: [
+            bar(weatherHeading(input.place)),
+            ...weatherLines(input.weather.data, ageOf(input.weather, input.nowMs)).map((l) => text(l)),
+          ],
+        },
   note: (input) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: [bar(WORDS.noteHeading), text(input.note.trim())] }),
   todos: (input, env) => {
     const children = todosChildren(input.todos, env.caps, env.context, input.partialCut);

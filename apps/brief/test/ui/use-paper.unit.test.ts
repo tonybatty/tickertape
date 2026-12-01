@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { keyFor } from "../../src/receipt/store.js";
 import { TEXT } from "../../src/ui/text.js";
 import { fakePage } from "../fakes/fake-page.js";
+import { fakeFetcher } from "../fakes/fake-fetcher.js";
+import { CITIES } from "../../src/receipt/cities.js";
+import { readFileSync } from "node:fs";
+
+const londonFixture = JSON.parse(readFileSync(new URL("../fixtures/open-meteo-london-2026-12-01.json", import.meta.url), "utf8"));
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -63,5 +68,42 @@ describe("usePaper", () => {
     timers.runAll();
     await flush();
     expect(usbCalls()).toBe(0);
+  });
+});
+
+describe("usePaper fetching", () => {
+  const weatherHosts = (urls: string[]) => urls.filter((u) => u.startsWith("https://api.open-meteo.com/")).length;
+
+  it("fetches once on open, once on a place change, once on Print, and at no other time", async () => {
+    const { paper, fetcher, timers } = fakePage({ fetcher: fakeFetcher(() => ({ kind: "good", json: londonFixture })) });
+    await paper.opened;
+    expect(weatherHosts(fetcher.urls)).toBe(1);
+    paper.setTodo(0, "Call the bank");
+    paper.setNote("A note");
+    paper.setBudget(45);
+    timers.runAll();
+    await flush();
+    expect(weatherHosts(fetcher.urls)).toBe(1);
+    paper.setPlace(CITIES.find((c) => c.id === "paris")!);
+    await flush();
+    await flush();
+    expect(weatherHosts(fetcher.urls)).toBe(2);
+    await paper.print();
+    expect(weatherHosts(fetcher.urls)).toBe(3);
+  });
+
+  it("still prints when the fetch fails", async () => {
+    const { paper } = fakePage({ fetcher: fakeFetcher([{ kind: "throw" }]) });
+    await paper.opened;
+    const state = await paper.print();
+    expect(state.kind).toBe("done");
+    expect(paper.paper.value?.ok && paper.paper.value.page.plainText.includes("Weather in")).toBe(false);
+  });
+
+  it("puts the weather on the paper when the fetch works", async () => {
+    const { paper } = fakePage({ fetcher: fakeFetcher(() => ({ kind: "good", json: londonFixture })) });
+    await paper.opened;
+    await paper.print();
+    expect(paper.paper.value?.ok && paper.paper.value.page.plainText.includes("Weather in London")).toBe(true);
   });
 });

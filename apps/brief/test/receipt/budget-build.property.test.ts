@@ -18,6 +18,7 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
         expect(text).toContain(squash("The Morning Paper"));
         expect(text).toContain(squash("Another story?"));
         for (const todo of input.todos) expect(text).toContain(squash(todo));
+        if (input.weather !== null) expect(text).toContain(squash("Weather data by Open-Meteo.com"));
         if (input.note.trim() !== "") expect(text).toContain(squash(input.note.trim()));
         const unreduced = buildPaper({ ...input, budgetCm: 10000 }, PROFILE_58MM, realKit, CAPS_NONE);
         if (unreduced.ok && unreduced.lengthCm <= budgetCm) {

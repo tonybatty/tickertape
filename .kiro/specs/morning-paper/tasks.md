@@ -177,40 +177,40 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 ### Slice 2: weather
 
-- [ ] 11. Weather, read strictly
-  - [ ] 11.1 Write the tests
+- [x] 11. Weather, read strictly
+  - [x] 11.1 Write the tests
     - File: `apps/brief/test/fixtures/open-meteo-london-2026-12-01.json`: a copy of the real answer of 1 December 2026 (code 53, high 13.4, low 10.6, rain 100, wind 21.2), labelled as a sample in `apps/brief/test/fixtures/README.md`
     - File: `apps/brief/test/receipt/weather.property.test.ts`: valid random answers parse and print in words with no `null`, `undefined`, `NaN` or `-0`; invalid answers (wrong date, missing list, string for number, rain chance outside 0 to 100, `null`, text) give `{ ok: false }`; `weatherUrl` has the place's `timezone`, `start_date` and `end_date`, two-decimal coordinates and no key. **Property 11: Weather is read strictly and printed in words. Validates: Requirements 10.1 to 10.5**
     - File: `apps/brief/test/receipt/weather.unit.test.ts`: the fixture gives `Light drizzle` or the table's words for code 53, `High 13 C, low 11 C`, `Chance of rain 100 percent`, `Wind up to 21 km/h`, the word `forecast`, and the credit line `Weather data by Open-Meteo.com, CC BY 4.0.`; every code in the table has words; code 1234 gives `Conditions not available`
     - _Requirements: 10.1 to 10.5_
 
-  - [ ] 11.2 Write the code
+  - [x] 11.2 Write the code
     - File: `apps/brief/src/receipt/weather.ts` as `design.md` gives
     - _Requirements: 10.1 to 10.5_
 
-- [ ] 12. Fetching with Last_Good_Data
-  - [ ] 12.1 Write the tests
+- [x] 12. Fetching with Last_Good_Data
+  - [x] 12.1 Write the tests
     - File: `apps/brief/test/fakes/fake-fetcher.ts` and `fake-storage.ts`
     - File: `apps/brief/test/receipt/data.property.test.ts` (weather part): random sequences of outcomes (good, bad, thrown, hang until aborted) and saved values (none, bad JSON, wrong date, wrong place, saved in the future, good): `loadWeather` returns `null` or data from a good answer for the same date and place; the age is `nowMs - fetchedAtMs`; with no good answer and no usable saved value it returns `null`; it never throws; a hang is ended after `timeoutMs`. The scan of Requirement 22.1 still passes. **Property 12: Data is never invented. Validates: Requirements 11.1 to 11.8, 10.8**
     - File: `apps/brief/test/receipt/data.unit.test.ts`: `formatAge(2520000)` is `42 min`, `formatAge(11400000)` is `3 h 10 min`, an age of 0 prints no line
     - _Requirements: 10.7, 10.8, 11.1 to 11.8_
 
-  - [ ] 12.2 Write the code
+  - [x] 12.2 Write the code
     - File: `apps/brief/src/receipt/data.ts` with `loadWeather`, `formatAge` and the saving, as `design.md` gives
     - _Requirements: 10.7, 10.8, 11.1 to 11.8_
 
-- [ ] 13. Weather on the paper and the page
-  - [ ] 13.1 Write the tests
+- [x] 13. Weather on the paper and the page
+  - [x] 13.1 Write the tests
     - Extend `build.property.test.ts` and `fits.property.test.ts`: with weather present the `weather` Section is second, has the place name, the credit line and, for old data, the age line; with none it is absent and the Fit says `No data for today.`; the budget never removes it
     - Extend `use-paper.unit.test.ts`: the page fetches once on open, once on each change of Place (a chosen city or a device place) and once on Print, with the fake Fetcher, and at no other time (typing a to-do or a note, or changing the budget, fetches nothing); a failing fetch still prints the paper
     - Extend `print.e2e.test.ts`: answer `https://api.open-meteo.com/v1/forecast*` with the fixture and `access-control-allow-origin: *` through `route.fulfill`; after Print the text copy holds `Weather in London` and `Open-Meteo`; the count of Open-Meteo requests is N when the page has opened and exactly N + 1 after the click; every `localStorage` key and cache name still starts with `paper` (`paper.weather` is among the keys). Add a second case where the route aborts: the paper still prints, and the text copy has no `Weather in`
     - _Requirements: 10.4, 10.5, 10.7, 10.9, 11.2, 11.3, 11.8, 16.3, 21.6, 21.9_
 
-  - [ ] 13.2 Write the code
+  - [x] 13.2 Write the code
     - Add the `weather` section function and add `"weather"` to `SECTIONS_BUILT`. Wire `loadWeather` into `usePaper.ts` on open, on each Place change and on Print (the real Fetcher is `fetch` there). Add the licence lines to `NOTICE` (Open-Meteo, CC BY 4.0, non-commercial)
     - _Requirements: 10.4 to 10.7, 10.9, 11.2, 11.3, 11.8, 16.3, 22.5_
 
-- [ ] 14. Checkpoint - Slice 2
+- [x] 14. Checkpoint - Slice 2
   - Run `pnpm test` and `pnpm --filter @tickertape/app-brief build`. Everything passes, including the Browser_Test with weather and with no weather
   - If any test fails, stop and say why, naming it. Do not ask the user for input
 

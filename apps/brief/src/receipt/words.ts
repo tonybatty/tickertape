@@ -27,6 +27,8 @@ export const WORDS = {
   overBudget: "Over the length budget.",
   yesterdayLeftOut: "Yesterday's answer left out to save paper.",
   noQr: "No QR code until the site address is set.",
+  conditionsUnknown: "Conditions not available",
+  weatherCredit: "Weather data by Open-Meteo.com, CC BY 4.0.",
 } as const;
 
 /** Fixed words for each fit reason, by name, for the reasons table. */

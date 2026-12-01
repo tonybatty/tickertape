@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { launchChromium, startApp } from "./harness.js";
@@ -20,20 +21,42 @@ afterAll(async () => {
   await app?.stop().catch(() => undefined);
 });
 
-async function open(viewport: { width: number; height: number }): Promise<{ context: BrowserContext; page: Page; feedRequests: () => Record<string, number> }> {
+const WEATHER = JSON.parse(readFileSync(new URL("../fixtures/open-meteo-london-2026-12-01.json", import.meta.url), "utf8"));
+
+interface Feeds {
+  weather: boolean;
+}
+
+/** The fixture with its date set to the day asked for, so the test does not depend on today's date. */
+function weatherFor(url: string): string {
+  const date = new URL(url).searchParams.get("start_date") ?? "";
+  return JSON.stringify({ ...WEATHER, daily: { ...WEATHER.daily, time: [date] } });
+}
+
+async function open(
+  viewport: { width: number; height: number },
+  feeds: Feeds,
+): Promise<{ context: BrowserContext; page: Page; feedRequests: () => Record<string, number> }> {
   const context = await browser!.newContext({ viewport, reducedMotion: "reduce", serviceWorkers: "block" });
   const counts: Record<string, number> = Object.fromEntries(FEEDS.map((host) => [host, 0]));
   await context.route("**/*", async (route) => {
-    const host = new URL(route.request().url()).hostname;
+    const url = route.request().url();
+    const host = new URL(url).hostname;
     if (host === "127.0.0.1") await route.continue();
-    else await route.abort();
+    else if (host === "api.open-meteo.com" && feeds.weather && url.startsWith("https://api.open-meteo.com/v1/forecast")) {
+      await route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: weatherFor(url) });
+    } else await route.abort();
   });
   const page = await context.newPage();
   page.on("request", (request) => {
     const host = new URL(request.url()).hostname;
     if (host in counts) counts[host]! += 1;
   });
+  const openFetch = page.waitForRequest((r) => r.url().startsWith("https://api.open-meteo.com/"), { timeout: 20_000 });
   await page.goto(app!.url);
+  await openFetch;
+  // Let the answer to the fetch on open arrive and its preview draw.
+  await page.waitForTimeout(300);
   return { context, page, feedRequests: () => ({ ...counts }) };
 }
 
@@ -48,8 +71,21 @@ for (const [name, viewport] of [
   ["phone", { width: 390, height: 844 }],
 ] as const) {
   describe(`Browser_Test on a ${name}`, () => {
+    it("prints with no weather when the feed is unreachable", async () => {
+      const { context, page } = await open(viewport, { weather: false });
+      try {
+        await page.getByRole("button", { name: "Print paper" }).click();
+        await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+        const text = await page.locator('[data-testid="screen-paper"] .tt-reader-text').innerText();
+        expect(text).toContain("The Morning Paper");
+        expect(text).not.toContain("Weather in");
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+
     it("opens the page, prints once and finds a receipt", async () => {
-      const { context, page, feedRequests } = await open(viewport);
+      const { context, page, feedRequests } = await open(viewport, { weather: true });
       try {
         const paper = page.locator('[data-testid="screen-paper"]');
         await paper.waitFor();
@@ -74,8 +110,11 @@ for (const [name, viewport] of [
         const text = await page.locator('[data-testid="screen-paper"] .tt-reader-text').innerText();
         expect(/The Morning Paper|The Daily Haunt/.test(text)).toBe(true);
 
-        // No feed is fetched in slice 1, so both counts stay as they were.
-        expect(feedRequests()).toEqual(before);
+        // Exactly one more weather request after the click than before it.
+        expect(feedRequests()["api.open-meteo.com"]).toBe(before["api.open-meteo.com"]! + 1);
+        expect(before["api.open-meteo.com"]).toBeGreaterThanOrEqual(1);
+        expect(text).toContain("Weather in London");
+        expect(text).toContain("Open-Meteo");
 
         if (name === "phone") {
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -88,6 +127,7 @@ for (const [name, viewport] of [
           return [...keys, ...caches];
         });
         for (const key of names) expect(key.startsWith("paper"), key).toBe(true);
+        expect(names).toContain("paper.weather");
       } finally {
         await context.close();
       }

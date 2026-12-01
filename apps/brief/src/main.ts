@@ -5,7 +5,7 @@ import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAdd
 import { loadPaperStories } from "./stories.js";
 import { App } from "./ui/App.js";
 import "./ui/machine.css";
-import { usePaper } from "./ui/usePaper.js";
+import { browserFetcher, usePaper } from "./ui/usePaper.js";
 
 // The browser glue: the canvas Surface, the clock, storage and the worker. Decisions live in usePaper and the kit.
 
@@ -27,6 +27,7 @@ const paper = usePaper({
   nowMs: () => Date.now(),
   release: RELEASE_BUILD,
   stories: () => stories,
+  fetcher: browserFetcher,
   storiesAddress: storiesAddress(),
   reducedMotion: () => browserReducedMotion(),
   ...(typeof navigator !== "undefined" && navigator.geolocation !== undefined ? { geolocation: navigator.geolocation } : {}),
