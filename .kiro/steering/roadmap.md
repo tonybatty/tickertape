@@ -98,6 +98,13 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - The paper has a budget in centimetres. Over budget, cut in this order: the On this day line, the moon, the story, then the sudoku. The masthead, date, weather, headlines, to-dos and stub always stay. The screen shows each part as full, shortened or left out.
   - The same date, place, settings and data always give the same paper.
   - The city list has about 100 cities, London first, each with its time zone, and a "Use my location" button.
+- **Stage 9, Tony's answers (1 December).**
+  - Layout: the receipt says hello. The page opens with the same screen printer as the apps, which feeds out a short receipt saying what Tickertape is.
+  - The name and the one sentence are real text at the top of the page from the first moment, not only inside the receipt. A judge who looks for one second still knows what this is. The two app cards are visible without scrolling on a laptop.
+  - The hello receipt is made by the kit, from a real receipt document, with the same render as the apps. The few lines of code of that document are shown beside or below the receipt. That is the pitch: this small thing made that receipt.
+  - Claim nothing that is not true. The kit is not published as a package, so there is no `pnpm add` line. The page shows how to use the kit from the repository. It shows only links that work. No Video link until Tony gives one.
+  - The feed is quick, a tap skips it, and reduced motion skips it. The hidden text copy for screen readers stays.
+  - One line says that both apps work with no printer, and names the browsers that can print to a real one over USB: desktop and Android Chrome, Edge and Opera. Safari and Firefox cannot.
 - **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
 - **Stage 11.** Runs only if Thursday ends early. In this order: a skill that composes a receipt from the kit's parts, a skill that starts a third app by writing its spec, the `mcp-server` (two tools: check a document, return a preview picture), then the Power.
 
