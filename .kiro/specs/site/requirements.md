@@ -137,7 +137,7 @@ Conventions used in this document:
 1. THE SYSTEM SHALL have only Links of these kinds: an address under `siteBase()` that resolves to a file in the Built_Page; `appLink("stories")` and `appLink("paper")`; and the Repository_URL, or the Repository_URL followed by `/tree/master/` or `/blob/master/` and a path that exists in the working tree of the repository.
 2. THE SYSTEM SHALL have no other external Link, no `mailto:`, no `tel:`, no `#` that points to an id that is not on the Page, and no empty `href`.
 3. THE SYSTEM SHALL show no Video link, and no text or Link that names a video, YouTube or a demo film, until the owner gives a link. This spec does not add one.
-4. THE SYSTEM SHALL resolve `appLink("stories")` and `appLink("paper")` only when the folder `apps/stories` and the folder `apps/brief` each hold an `index.html` and a `build` script. The test SHALL check this so that the Page never links to an app that is not built.
+4. THE SYSTEM SHALL resolve `appLink("stories")` and `appLink("paper")` only when the folder `apps/stories` and the folder `apps/brief` each hold an `index.html` and a `build` script. The test SHALL also build each app and require that its build output holds an `index.html`, so that the Page never links to an app that is not built.
 5. THE SYSTEM SHALL load nothing from another site. Every `src` and `href` of a stylesheet, script, image or font SHALL be an address under `siteBase()`.
 6. THE SYSTEM SHALL set `rel="noopener"` on every Link that opens another site, and SHALL open none of them in a new window unless the visitor asks.
 7. THE SYSTEM SHALL write no address by hand. The links to the site and the apps SHALL come from `siteLink()` and `appLink(app)` through the build, and a scan test SHALL fail if a file in `site/` outside its tests holds the string `/tickertape/`.
@@ -151,7 +151,7 @@ Conventions used in this document:
 1. THE SYSTEM SHALL show the Browser_Line, as text in the HTML the server sends, on the Page below the App_Cards or beside them.
 2. THE SYSTEM SHALL make the Browser_Line say three things: both apps work with no printer, on a screen printer; Chrome, Edge and Opera, on a computer or an Android phone, can print to a real printer over USB; Safari and Firefox cannot.
 3. THE SYSTEM SHALL name each of Chrome, Edge, Opera, Safari and Firefox exactly once in the Browser_Line, and SHALL say `computer` and `Android`.
-4. THE SYSTEM SHALL write the Browser_Line as one or two short sentences, in the writing style of `.kiro/steering/writing-style.md`.
+4. THE SYSTEM SHALL write the Browser_Line as exactly two short sentences, in the writing style of `.kiro/steering/writing-style.md`: the first says both apps work with no printer, the second names Chrome, Edge and Opera before the word `but`, and Safari and Firefox after it.
 5. THE SYSTEM SHALL write the Browser_Line itself. It SHALL NOT take the `browserNote` of `@tickertape/web`, which names only Chrome and Edge.
 
 ### Requirement 10: A real browser tests the built page
