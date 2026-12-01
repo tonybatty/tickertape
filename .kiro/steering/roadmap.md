@@ -56,6 +56,13 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - No repeats. A shelf prints no story twice until it has printed every story on it. The app remembers this between visits.
   - The agent decides which stories are ghost stories and records why, one line each. Tony confirms that line as part of the story's review.
   - The shelf report says so if any shelf has no ghost story.
+  - Layout: the machine. One column. The receipt comes out of a printer slot, and the story's own receipt is the page.
+  - Reading comes first. When the feed ends, the receipt tears off and settles with the top of the story in view. Tony reads down by scrolling as normal and never hunts for the start.
+  - The slot and the three buttons stay fixed at the bottom of the screen while Tony reads, so the next story is one tap away.
+  - The feed is quick and can be skipped. One tap on the paper finishes the feed at once. If the device asks for reduced motion, the receipt appears with no animation.
+  - On a laptop the machine sits centred at a sensible width, with the Halloween look around it. It must not look like a phone screen lost on an empty page.
+  - The hidden text copy for screen readers stays.
+  - Stage 3 must support this. The screen printer gets a call that finishes the feed at once, and it skips the animation for reduced motion. Both are added to the browser-printing spec before it is built.
 - **Stage 8.** The same date, settings and data always give the same paper. The paper has a budget in centimetres. The screen shows each part as full, shortened or left out. The card for a second story has a QR code only once the site address is set. The city list has about 100 cities, London first, with a "Use my location" button. There is no puzzle.
 - **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
 - **Stage 11.** Runs only if Thursday ends early. In this order: a skill that composes a receipt from the kit's parts, a skill that starts a third app by writing its spec, the `mcp-server` (two tools: check a document, return a preview picture), then the Power.
