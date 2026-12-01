@@ -117,7 +117,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/web/src/save.ts`: `Downloader`, `saveFileName`, `savePng`, `saveBytes`; export them from `kit/web/src/index.ts`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-- [ ] 8. Build the on-screen printer
+- [x] 8. Build the on-screen printer
   - [x] 8.1 Write the Screen_Printer tests
     - File: `kit/web/test/fake-clock.ts`: a `Clock` that resolves at once and adds each sleep to a total
     - File: `kit/web/test/memory-surface.ts`: a `Surface` that records every call, holds each Tile and its visible rows, and gives the joined Bitmap and the total visible rows
@@ -135,7 +135,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Export them from `kit/web/src/index.ts`
     - _Requirements: 2.3, 3.2, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11_
 
-  - [ ] 8.3 Write the quick-feed tests
+  - [x] 8.3 Write the quick-feed tests
     - File: `kit/web/test/gated-clock.ts`: a `Clock` whose `sleep` never settles and records each call, to show that `finishFeed()` alone ends a wait
     - File: `kit/web/test/screen.skip.property.test.ts`: random Bitmaps, random chunk sizes and a call to `finishFeed()` after the Nth sleep request, where N is drawn from 1 to the number of sleeps the baseline run made (the baseline is run first and its sleeps counted); this call always ends the run, because the skipped run uses the gated clock, so only `finishFeed()` can end a wait; every test run is bounded by a timeout of 5 seconds, and a hang fails it; the no-op points (before `open()`, after `runJob` returns, a second call) are tested by Property 29, not here; the baseline is the same Job run unskipped on the fake `Clock` of `kit/web/test/fake-clock.ts`; the `runJob` result, every `send` result, `consumedBytes()` and the final Tiles equal those of the baseline; a call after `runJob` returns gives `false` and changes nothing; no sleep is requested after the call; every `paintTile` leaves the visible rows at or below the Paper_Rows of the Consumed_Bytes; a call before `open()` does not carry into the next Job. **Property 28: Finishing the feed changes the drawing and nothing else. Validates: Requirements 20.3, 20.4, 20.5, 20.6**
     - File: `kit/web/test/screen.skip-noop.property.test.ts`: `finishFeed()` returns `false` and changes nothing before `open()`, after done, after a failure and on a second call; it returns `true` once for a Job that was feeding. **Property 29: A tap with nothing feeding does nothing. Validates: Requirements 20.6, 20.9.** The USB half of Requirement 20.9 is tested in task 13
@@ -144,7 +144,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/screen.text-copy.property.test.ts`: `onReady` reports `plainText` before the first `send`, and `readerLines` of it is the same for an animated Job, a skipped Job and a reduced-motion Job. The Control half is tested in task 13. **Property 32: The text copy is there before the paper moves and does not change. Validates: Requirements 8.4, 20.10**
     - _Requirements: 4.4, 8.4, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.10_
 
-  - [ ] 8.4 Add `finishFeed` and reduced motion to the Screen_Printer
+  - [x] 8.4 Add `finishFeed` and reduced motion to the Screen_Printer
     - In `kit/web/src/screen-printer.ts` add `finishFeed()`, the optional `reducedMotion` option, the `skipping` flag and the `skipped` promise, and race each wait against `skipped`, as the design says. `open()` clears the flag, makes a new promise, and sets the flag WHEN `reducedMotion?.()` is `true`
     - Do not change `kit/web/src/run-job.ts`. The skip must not be visible to it
     - The default `feedDotsPerSecond` is fixed at 2400 by Requirements 4.4 and 20.1. If Property 31 fails, do not change the number or the test: stop, and report the measured seconds for both profiles

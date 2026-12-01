@@ -77,6 +77,8 @@ export interface Printed {
   printer: ScreenPrinter;
   surface: MemorySurface;
   sends: SendResult[];
+  /** True when `onReady` had already reported before the first `send`. */
+  readyBeforeFirstSend: boolean;
   /** Every Job_State `runJob` reported, in order. */
   stateLog: JobState[];
 }
@@ -101,18 +103,20 @@ export async function printDocument(o: {
   });
   o.prepare?.(printer, surface);
   const sends: SendResult[] = [];
+  let ready: { bitmap: Bitmap; bytes: Uint8Array; plainText: string } | undefined;
+  let readyBeforeFirstSend = false;
   const inner: Transport = o.wrap?.(printer) ?? printer;
   const recording: Transport = {
     id: inner.id,
     open: () => inner.open(),
     async send(chunk) {
+      if (sends.length === 0) readyBeforeFirstSend = ready !== undefined;
       const result = await inner.send(chunk);
       sends.push(result);
       return result;
     },
     close: () => inner.close(),
   };
-  let ready: { bitmap: Bitmap; bytes: Uint8Array; plainText: string } | undefined;
   const stateLog: JobState[] = [];
   const state = await runJob({
     document: o.document,
@@ -124,5 +128,18 @@ export async function printDocument(o: {
     },
   });
   if (ready === undefined) throw new Error("The job never got ready.");
-  return { state, ...ready, printer, surface, sends, stateLog };
+  return { state, ...ready, printer, surface, sends, readyBeforeFirstSend, stateLog };
+}
+
+/** Rejects when `work` does not finish in `ms`, so a hang fails a test and does not stall the run. */
+export async function withTimeout<T>(work: Promise<T>, ms = 5000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const hang = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`The job did not finish in ${ms} ms.`)), ms);
+  });
+  try {
+    return await Promise.race([work, hang]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
