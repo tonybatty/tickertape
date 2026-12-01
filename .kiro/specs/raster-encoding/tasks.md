@@ -93,18 +93,18 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Check that `kit/core/src/raster/bitmap.ts`, `error.ts`, `text.ts` and `fonts/faces.ts` exist and export `createBitmap`, `diffBitmaps`, `drawText`, `bodyFont` and `smallFont`, and that `kit/core/src/raster/fonts/data/LICENSE-spleen` exists
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 7. Convert images to dots
-  - [ ] 7.1 Write the image properties
+- [x] 7. Convert images to dots
+  - [x] 7.1 Write the image properties
     - File: `kit/core/test/raster/image.pale.property.test.ts`: images whose pixels are all 224 or above give at most 20% ink in every Image_Kind, and 0 when all are 255; images whose pixels are all below 32 give at least 80% ink. **Property 7: A pale image never becomes a slab. Validates: Requirements 5.5, 5.6, 5.7**
     - File: `kit/core/test/raster/image.bands.property.test.ts`: build `image` items by hand, split into bands with `splitIntoBands` from `kit/core/src/layout/image.ts` at two different limits, draw both, and assert equal Bitmaps; the converted whole image has exactly the item width and `max(1, round(width * h / w))` rows; converting twice gives equal dots. **Property 8: Image bands join without a seam and sizes are exact. Validates: Requirements 5.4, 5.8**
     - Test images are made with a helper `kit/core/test/raster/png.helpers.ts` that builds PNG base64 with `fast-png`
     - _Requirements: 5.4, 5.5, 5.6, 5.7, 5.8_
 
-  - [ ] 7.2 Write the image unit tests
+  - [x] 7.2 Write the image unit tests
     - File: `kit/core/test/raster/image.unit.test.ts`: decode of 1-bit grey, 8-bit grey, grey with alpha, RGB, RGBA (alpha blended over white), palette and 16-bit images; invalid base64 or non-PNG bytes gives `image-decode-failed`; a PNG whose size differs from the declared one gives `image-size-mismatch`; classification of a flat grey image, a black and white logo, a gradient and a noisy photo; area-average shrink of a 2 by 2 checker to 1 by 1 gives 128; a white image gives no ink; a black logo on white gives a clean threshold with no dither noise
     - _Requirements: 5.1, 5.2, 5.3, 5.5, 5.6_
 
-  - [ ] 7.3 Implement `kit/core/src/raster/image.ts`
+  - [x] 7.3 Implement `kit/core/src/raster/image.ts`
     - `decodeImage`, `resampleLuma`, `classifyImage`, `lumaToDots`, `drawImageItem` and the per-call `ImageCache` as in the design, in integer arithmetic, catching library errors into Raster_Errors
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8_
 
