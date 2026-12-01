@@ -147,15 +147,15 @@ Each property test is named after its design property, for example `test("Proper
     - The imageData schema from 3.2 must decode strictly, rejecting non-base64 input instead of relying on lenient `Buffer` decoding. Adjust `kit/core/src/schema/options.ts` if the 9.1 tests show it does not.
     - _Requirements: 2.1, 6.1, 6.2, 6.3, 6.6, 6.7, 6.8, 6.9, 6.12, 17.1_
 
-- [ ] 10. group Part
-  - [ ] 10.1 Write unit tests in `kit/core/test/parts/group.test.ts`
+- [x] 10. group Part
+  - [x] 10.1 Write unit tests in `kit/core/test/parts/group.test.ts`
     - Use a registry of `groupDefinition` plus a test-local leaf Part
     - `children` holds child Parts that follow top-level rules
     - An empty `children` list gives an error at the group's path
     - Nested groups validate, and an invalid grandchild is reported at its full path
     - `indent` is accepted
     - _Requirements: 1.5, 10.2, 10.3, 17.1_
-  - [ ] 10.2 Implement `kit/core/src/parts/group.ts`
+  - [x] 10.2 Implement `kit/core/src/parts/group.ts`
     - Declare `groupDefinition` with `isContainer: true`, `requiresNonEmptyChildren: true`, required `children`, and `indentOption`
     - _Requirements: 2.1, 1.5, 10.2, 17.1_
 
