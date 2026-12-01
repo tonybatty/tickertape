@@ -150,12 +150,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - The default `feedDotsPerSecond` is fixed at 2400 by Requirements 4.4 and 20.1. If Property 31 fails, do not change the number or the test: stop, and report the measured seconds for both profiles
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7_
 
-- [ ] 9. Build the pretend USB device
-  - [ ] 9.1 Write the Fake_Usb tests
+- [x] 9. Build the pretend USB device
+  - [x] 9.1 Write the Fake_Usb tests
     - File: `kit/web/test/fake-usb.unit.test.ts`: the chooser cancels when told to; the claim is refused when told to; with `dropAfterBytes` 0, 1 and the last byte, the device holds exactly the bytes up to N, rejects every later write and fires `disconnect`; a slow device waits on the clock for each write; known devices come back from `getDevices()`; the log lists the calls in order; a device with no interface of class 7 and no OUT endpoint can be made
     - _Requirements: 11.3, 11.4, 11.5_
 
-  - [ ] 9.2 Implement the `UsbLike` types and the Fake_Usb
+  - [x] 9.2 Implement the `UsbLike` types and the Fake_Usb
     - `kit/web/src/usb-like.ts`: `UsbLike`, `UsbDeviceLike`, `UsbConfigurationLike`, `UsbInterfaceLike`, `UsbAlternateLike`, `UsbEndpointLike`, `UsbFilter`
     - `kit/web/test/fake-usb.ts`: `createFakeUsb` as in the design
     - _Requirements: 11.1, 11.2, 11.3, 11.4_

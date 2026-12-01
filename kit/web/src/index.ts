@@ -24,3 +24,12 @@ export { createScreenPrinter } from "./screen-printer.js";
 export type { ScreenPrinter } from "./screen-printer.js";
 export { runJob } from "./run-job.js";
 export type { RunJobInput } from "./run-job.js";
+export type {
+  UsbAlternateLike,
+  UsbConfigurationLike,
+  UsbDeviceLike,
+  UsbEndpointLike,
+  UsbFilter,
+  UsbInterfaceLike,
+  UsbLike,
+} from "./usb-like.js";
