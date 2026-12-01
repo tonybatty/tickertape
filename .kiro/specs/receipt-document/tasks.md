@@ -170,8 +170,8 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `listItemDefinition` with `isContainer: true`, required `text`, optional `children`, and no indent
     - _Requirements: 2.1, 14.3, 17.3_
 
-- [ ] 12. list Part
-  - [ ] 12.1 Write unit tests in `kit/core/test/parts/list.test.ts`
+- [x] 12. list Part
+  - [x] 12.1 Write unit tests in `kit/core/test/parts/list.test.ts`
     - Use a registry of `listDefinition`, `listItemDefinition` and a test-local leaf Part
     - `items` needs at least one listItem
     - A non-listItem in `items` gives an error at that Part's path
@@ -179,7 +179,7 @@ Each property test is named after its design property, for example `test("Proper
     - `markerStyle` accepts `numbered`/`bullet` (default `bullet`) and rejects other values at its path
     - `indent` is accepted
     - _Requirements: 14.4, 14.5, 14.6, 14.7, 14.8, 17.1_
-  - [ ] 12.2 Implement `kit/core/src/parts/list.ts`
+  - [x] 12.2 Implement `kit/core/src/parts/list.ts`
     - Declare `listDefinition` with required `items` (listItems kind), optional `markerStyle`, and `indentOption`
     - _Requirements: 2.1, 14.4, 14.7, 17.1_
 
