@@ -133,14 +133,14 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create the thin main `story-library/scripts/shelves.ts`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ] 11. The check
-  - [ ] 11.1 Write the tests
+- [x] 11. The check
+  - [x] 11.1 Write the tests
     - File: `story-library/test/check.property.test.ts`: for random data, the shelves named in the `--release` messages of `checkLibrary` are exactly the shelves for which `selectStories(..., { release: true })` is empty, no non-empty shelf is named, and the exit code is 1 when any is named. **Property 13: The check names every empty shelf. Validates: Requirements 13.4, 13.7**
     - Same file: for sound random data and one break out of: a stored hash that is not the hash of the text, a Text over 1,250 words, a `ghostReason` that is empty or has a line break or is over 200 characters, a duplicate id, a Review for an unknown id, a Rejection for an unknown id, a wrong stored unprintable list, a screening hit outside the exceptions, `checkLibrary` gives exit code 1 and a problem that names the story (or the file for an unknown id); held-back and awaiting stories alone give exit code 0 with notices. **Property 14: The check fails for each broken rule and says which. Validates: Requirements 13.2, 13.3, 3.4, 7.2**
     - File: `story-library/test/check.unit.test.ts`: the check text over a small fake data set matches the expected text exactly, including the empty-shelf message of the design with its two numbered steps and the step for a shelf with nothing awaiting review; `checkLibrary` with `release` true and `reviewedBy` null fails with the message of Requirement 6.7, and with `release` false gives only notices; a screening hit that is in `exceptions` passes and is listed; with a fake data set that has an empty shelf and an unread slur list, the shelf messages come before the slur message; the text is equal on two calls
     - _Requirements: 3.4, 6.5, 6.7, 7.2, 13.1 to 13.8_
 
-  - [ ] 11.2 Write the check
+  - [x] 11.2 Write the check
     - Create `story-library/src/check.ts` (`checkLibrary`, `CheckResult`), as in the design. The check takes the font set and the hash function as arguments
     - Create the thin main `story-library/scripts/check.ts`. It reads the data, calls `checkLibrary` with `bodyFont.characters`, a SHA-256 from `node:crypto` and `process.argv.includes("--release")`, prints the text, and exits with the code
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8_
