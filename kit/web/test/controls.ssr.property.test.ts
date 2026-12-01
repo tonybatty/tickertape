@@ -137,7 +137,9 @@ describe("Property 27: Rendered Controls never show null or undefined", () => {
 describe("Property 27 and 32: ScreenPrinter", () => {
   test("it marks the canvas area aria-hidden and holds every line of plainText", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.stringMatching(/^[A-Za-z0-9]{1,12}$/), { minLength: 1, maxLength: 10 }), fc.boolean(), async (lines, surfaceReady) => {
+      // A random line can itself spell "null" or "NaN" (seed 723918592 gave "nullA"), which the
+      // last check would then find in the line, not in the Control. Lines never hold those words.
+      fc.asyncProperty(fc.array(fc.stringMatching(/^[A-Za-z0-9]{1,12}$/).filter((s) => !/null|undefined|NaN/.test(s)), { minLength: 1, maxLength: 10 }), fc.boolean(), async (lines, surfaceReady) => {
         const out = await html(ScreenPrinter, { surfaceReady, plainText: lines.join("\n"), text });
         expect(out).toMatch(/aria-hidden="true"/);
         for (const line of lines) expect(out).toContain(line);
