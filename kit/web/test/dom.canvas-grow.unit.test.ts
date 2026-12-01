@@ -74,4 +74,38 @@ describe("canvasSurface growth", () => {
     expect(canvas.style.width).toBe(`${576 * scale}px`);
     expect(Array.from(canvas.pixels)).toEqual(Array.from(bitmapToRgba(big, 1200)));
   });
+
+  test("at a device pixel ratio of 2 the grown canvas keeps whole-pixel CSS sizes, and rows past the visible ones stay blank", () => {
+    const { doc, canvases } = growableDocument();
+    const container = {
+      clientWidth: 1300,
+      appendChild: () => undefined,
+      removeChild: () => undefined,
+      setAttribute: () => undefined,
+      removeAttribute: () => undefined,
+    };
+    const ratio = 2;
+    const surface = canvasSurface(container, doc as never, ratio);
+    surface.begin({ widthDots: 576, marginLeftDots: 32, marginRightDots: 32 });
+    const scale = Math.floor((1300 * ratio) / 640);
+    expect(scale).toBeGreaterThanOrEqual(2);
+    const small = bitmapOf(576, 56, 9);
+    const big = bitmapOf(576, 1200, 9);
+    big.data.set(small.data);
+    surface.paintTile(0, small, 56);
+    // The Tile has grown to 1200 rows, but only 700 have been consumed so far (Property 12).
+    surface.paintTile(0, big, 700);
+    const canvas = canvases[0]!;
+    expect(canvas.height).toBe(1200);
+    const cssHeight = (1200 * scale) / ratio;
+    const cssWidth = (576 * scale) / ratio;
+    expect(Number.isInteger(cssHeight)).toBe(true);
+    expect(Number.isInteger(cssWidth)).toBe(true);
+    expect(canvas.style.height).toBe(`${cssHeight}px`);
+    expect(canvas.style.width).toBe(`${cssWidth}px`);
+    expect(canvas.style.imageRendering).toBe("pixelated");
+    const row = 576 * 4;
+    expect(Array.from(canvas.pixels.subarray(0, 700 * row))).toEqual(Array.from(bitmapToRgba(big, 700)));
+    expect(canvas.pixels.subarray(700 * row).every((v) => v === 0)).toBe(true);
+  });
 });
