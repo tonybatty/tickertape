@@ -246,7 +246,7 @@ Each property test is named after its design property, for example `test("Proper
     - `parts/index.ts`: `standardPartDefinitions` (all ten, each declared `as const satisfies PartDefinition`) and `standardRegistry = buildRegistry(standardPartDefinitions)`
     - `types.ts`: Part and `ReceiptDocument` types derived with `z.infer` from the schemas built from the standard definitions, with no hand-written Part interfaces
     - _Requirements: 2.3, 2.6, 14.1_
-  - [ ] 16.5 Add the blank-line run and table cell-count rules to `kit/core/src/validate/structure.ts`
+  - [x] 16.5 Add the blank-line run and table cell-count rules to `kit/core/src/validate/structure.ts`
     - Extend the structural walk from 4.3. Blank-line runs are counted within each sibling list.
     - _Requirements: 9.5, 16.13, 19.3_
 
