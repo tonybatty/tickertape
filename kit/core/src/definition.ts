@@ -1,0 +1,41 @@
+export type OptionKind =
+  | { kind: "string"; maxLength?: number; nonEmpty?: boolean }
+  | { kind: "number"; min?: number; max?: number; allowNegative?: boolean; integer?: boolean }
+  | { kind: "boolean" }
+  | { kind: "enum"; values: readonly string[] }
+  | { kind: "styledText" }
+  | { kind: "imageData" }
+  | { kind: "children"; nonEmpty?: boolean }
+  | { kind: "listItems" }
+  | { kind: "tableColumns" }
+  | { kind: "tableRows" };
+
+export interface OptionDefinition {
+  name: string;
+  kind: OptionKind;
+  required: boolean;
+  default?: unknown;
+  description: string;
+  /** True for the shared Indent option, measured in Character_Cells. */
+  indentUnit?: boolean;
+}
+
+export interface PartDefinition {
+  name: string;
+  description: string;
+  isContainer: boolean;
+  options: readonly OptionDefinition[];
+  requiresNonEmptyChildren?: boolean;
+  /** False only for `cut`. */
+  allowsPriorityAndVariants: boolean;
+}
+
+/** Shared Indent option (Requirement 17.1). Written once, reused by Part definitions. */
+export const indentOption: OptionDefinition = {
+  name: "indent",
+  kind: { kind: "number", min: 0, integer: true },
+  required: false,
+  default: 0,
+  description: "Character_Cells to shift content right.",
+  indentUnit: true,
+};

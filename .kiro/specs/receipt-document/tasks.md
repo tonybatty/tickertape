@@ -16,26 +16,26 @@ Each property test is named after its design property, for example `test("Proper
   - Run `pnpm install` so `pnpm-lock.yaml` is updated, then confirm `pnpm test` still passes with the existing placeholder test
   - _Requirements: 2.2, 2.4, 2.5_
 
-- [ ] 2. Limits, Part Definition model and Part Registry
-  - [ ] 2.1 Write unit tests for Limits resolution in `kit/core/test/limits.test.ts`
+- [x] 2. Limits, Part Definition model and Part Registry
+  - [x] 2.1 Write unit tests for Limits resolution in `kit/core/test/limits.test.ts`
     - `DEFAULT_LIMITS` holds the concrete values in design.md (maxParts 2000, maxConsecutiveBlankLines 20, maxNestingDepth 32, maxTextLength 2000, maxImageDimension 4096, maxImageBytes 5_000_000, maxImageWidthMm 200, maxIndent 64, maxQrDataLength 2953, maxTableColumns 16, maxTableCells 4000, maxExpansionDepth 10, priorityRange 0..100)
     - A partial Limits object overrides only the fields it supplies, and no Limits means Default_Limits
     - A supplied numeric field that is zero, negative, fractional, NaN or not a number gives a failure that names that field
     - _Requirements: 9.1, 9.2, 9.3, 9.7_
 
-  - [ ] 2.2 Implement `kit/core/src/limits.ts`
+  - [x] 2.2 Implement `kit/core/src/limits.ts`
     - Export the `Limits` interface, `DEFAULT_LIMITS` and `resolveLimits(partial)`, which returns either resolved Limits or a failure listing the invalid fields as `ValidationError`s at path `["limits", <field>]`
     - Export the shared `ValidationError` and `ValidationResult` types from `kit/core/src/result.ts`
     - _Requirements: 9.1, 9.2, 9.3, 9.7_
 
-  - [ ] 2.3 Write unit tests for the Part Registry in `kit/core/test/registry.test.ts`
+  - [x] 2.3 Write unit tests for the Part Registry in `kit/core/test/registry.test.ts`
     - Use small test-local Part Definitions
     - `buildRegistry` throws on two definitions with the same name
     - `names` and `get` return the registered definitions
     - A definition with `allowsPriorityAndVariants: true` gets the implicit `priority` and `variants` options merged in. A definition with `allowsPriorityAndVariants: false` gets neither.
     - _Requirements: 2.1, 7.1, 7.2, 19.1_
 
-  - [ ] 2.4 Implement `kit/core/src/definition.ts` and `kit/core/src/registry.ts`
+  - [x] 2.4 Implement `kit/core/src/definition.ts` and `kit/core/src/registry.ts`
     - `definition.ts`: the `OptionKind` union, `OptionDefinition` and `PartDefinition` from design.md, and the shared `indentOption` (non-negative integer in Character_Cells, default 0)
     - `registry.ts`: `PartRegistry` and `buildRegistry`. The implicit `priority`/`variants` options are merged here and nowhere else.
     - _Requirements: 2.1, 2.6, 7.1, 7.2, 17.1_
