@@ -1,0 +1,80 @@
+---
+inclusion: always
+---
+
+# Roadmap
+
+Agreed on 1 December 2026. Read this before planning or ordering work. If a stage changes, change this file in the same commit.
+
+## Deadline
+
+- Build freeze: Thursday 3 December, at night. After the freeze nothing new is built.
+- Friday 4 December is for the video, the write-up and submitting. Submit by 18:00 UK time.
+- Hard deadline: Friday 4 December, 22:00 UK time (2:00 pm Pacific). No extensions.
+
+## Stages, in build order
+
+Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be shorter. At the end of every stage, add one short record to `records/`.
+
+| # | Stage | It delivers | What Tony can try |
+| --- | --- | --- | --- |
+| 1 | Raster encoding (built) | Dots, ESC/POS bytes, PNG | `pnpm sample:raster` writes a PNG at 58 and 80 mm |
+| 2 | Component library | Ten receipt pieces in `kit/core`, two skins, generated tests | A gallery picture of every piece at 58 and 80 mm, both skins |
+| 3 | Browser printing | Screen printer, USB transport, fake USB device, save bytes, ten screen controls, Vue wrapper, in `kit/web` | A demo page where one click feeds a receipt out on screen |
+| 4 | Story library | 12 stories, rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
+| 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
+| 6 | Deploy workflow | Pages workflow, relative paths, one address setting | The stories app on a live link, Thursday morning |
+| 7 | First real print | Epson over USB, or a fix list | A real story on paper, Wednesday evening |
+| 8 | Daily Haunt app | Sun, dark hour and moon from date and place, one builder, length budget, story card | Today's paper and the Christmas Eve paper |
+| 9 | Site | One page: a receipt in two seconds, links | The top page of the site |
+| 10 | Judge pack | README, tidy `.kiro`, facts for the write-up, video | Release check, then the video |
+| 11 | Kit skills, `mcp-server`, Power | See below | A preview picture from an agent |
+| 12 | Weather | Open-Meteo part, with the last good data | Weather on the paper |
+
+Stage 7 sits at Wednesday evening only because the printer arrives then. It does not block the stages around it.
+
+### Stage notes
+
+- **Stage 2.** Ten pieces: masthead, section bar, badge, callout, field with leader dots, tear-off stub, bar chart, tick list, drop cap, ornament. Each is built only from layout parts. A masthead widens on 80 mm paper without growing taller. A stub keeps its 58 mm size. A skin that would change a column count is refused. A drop cap sets a letter, never a quotation mark.
+- **Stage 3.** The screen printer draws the real dots from `render()`, in whole screen pixels. It is a Transport, so it never runs ahead of the bytes. Long receipts are split into tiles for phones. A hidden text copy is kept for screen readers. A cm and ink ruler is for developers only. The core has no Vue. USB is found by class and known makers' IDs, then any device. A cancelled chooser means no printer chosen. A cable pulled halfway marks the job failed.
+- **Stage 4.** Shelves: up to 250 words for 1 minute, up to 750 for 3, up to 1,250 for 5. A story goes on the shortest shelf it fits. Public domain means the author and translator both died before 1956 and the edition came out before 1931. Each fact has a source. Stories are never trimmed or edited. A text is screened against a slur list kept as data, and any hit fails the build. Tony reads every story, and the library records who and when. A story missing any of these does not ship, and the build says which. Editions: Lucy Crane for Grimm, Dulcken for Andersen, Constance Garnett for Chekhov, Townsend for Aesop, the Raven Edition for Poe. "Fat and Thin" is left out. Ghost stories come first, with a switch.
+- **Stage 5 and 6.** Every address works under `/tickertape/`. Settings are saved under each app's own name. The build version shows in each app. The web address lives in one setting. Tony makes the repository public and turns Pages on, after the release check. The workflow never publishes by itself.
+- **Stage 8.** The same date, settings and data always give the same paper. The paper has a budget in centimetres. The screen shows each part as full, shortened or left out. The card for a second story has a QR code only once the site address is set. The city list has about 100 cities, London first, with a "Use my location" button. There is no puzzle.
+- **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
+- **Stage 11.** Runs only if Thursday ends early. In this order: a skill that composes a receipt from the kit's parts, a skill that starts a third app by writing its spec, the `mcp-server` (two tools: check a document, return a preview picture), then the Power.
+- **Stage 12.** The last item. Cut it first.
+
+## Cut list
+
+Cut in this order if time runs short:
+
+1. Weather.
+2. The Power.
+3. The `mcp-server`.
+4. The two kit skills.
+5. Haunt's budget screen, down to one line.
+6. The ruler and the save-bytes control.
+7. Stories, from 12 down to 8.
+8. Components, from 10 down to 6: masthead, section bar, badge, callout, tick list, ornament.
+
+Never cut: the screen printer, the stories app, the Haunt, the site, the README, the video.
+
+## What Tony does
+
+- Wednesday: check the slur list. Read the 12 stories and record each review.
+- Wednesday evening: run the first real print.
+- Thursday morning: after the release check, make the repository public and turn Pages on.
+- Friday: record the video, write the write-up, submit.
+
+## Risks
+
+- Real USB may fail on Wednesday. The fake device proves the code, not the Epson. The screen printer still carries the demo.
+- Few ghost stories may fit under 1,250 words. The count script says so before 12 are promised.
+- The Haunt is the biggest app. It has the most to cut if Thursday slips.
+
+## Later
+
+Not this week:
+
+- The station. It is one browser window beside the printer. It takes receipt documents, lays each out for its own paper, prints them in order, and prints the nightly paper once, on time. It is the "device beside the printer" in `product.md`.
+- The full morning paper.
