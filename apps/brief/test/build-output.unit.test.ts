@@ -2,6 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cacheName, siteLink } from "@tickertape/deploy";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "./e2e/harness.js";
 
@@ -32,6 +33,28 @@ describe("the built app", () => {
     expect(await readFile(join(out, "sw.js"), "utf8")).toContain("createTickertapeWorker");
     const manifest = JSON.parse(await readFile(join(out, "manifest.webmanifest"), "utf8"));
     for (const key of ["scope", "start_url", "id"]) expect(manifest[key]).toBe("/tickertape/paper/");
+  });
+
+  it("names the paper cache starting with paper", async () => {
+    const worker = await readFile(join(out, "sw.js"), "utf8");
+    const config = /createTickertapeWorker\((\{.*\}), self\)/s.exec(worker);
+    expect(config).not.toBeNull();
+    const { app, commit } = JSON.parse(config![1]!) as { app: string; commit: string };
+    expect(app).toBe("paper");
+    expect(cacheName(app, "shell", commit).startsWith("paper")).toBe(true);
+    // The worker opens its cache as app + "-shell-" + commit, the same shape cacheName gives.
+    expect(worker).toContain('app + "-shell-" + config.commit');
+    expect(cacheName(app, "shell", commit)).toBe(`paper-shell-${commit}`);
+  });
+
+  it("links back to the site with siteLink()", async () => {
+    const html = await readFile(join(out, "index.html"), "utf8");
+    const js = (await Promise.all((await allFiles(out)).filter((f) => f.endsWith(".js") && !f.endsWith("sw.js")).map((f) => readFile(f, "utf8")))).join("\n");
+    const href = siteLink();
+    expect(href.length).toBeGreaterThan(0);
+    // The link is drawn by the app's script, so it is in the bundle, with the text the Desk shows.
+    expect(html + js).toContain("More from Tickertape");
+    expect(js).toContain(JSON.stringify(href).slice(1, -1));
   });
 
   it("does not name the other app's path except for the QR address", async () => {

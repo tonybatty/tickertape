@@ -36,7 +36,7 @@ All 31 tasks are ticked. `pnpm test` passed after every slice. Before this run, 
 ## Things Tony should know
 
 1. **Stubs: Big_Stub, with the fallback kept.** The run started on `master` without stage 3b, so the Fallback_Stub and the line of `- ` characters were built and tested first. Stage 3b was merged in after slice 4. `detectCapabilities` then found the big stub and the tear cut, so the paper uses them with no change to the paper code. The fallback is still tested with all capabilities forced off. The probe first missed the tear cut: the kit names a placed cut's style `cutStyle`, not `style`. That was fixed in `6d80dee`.
-2. **A tear line above the top stub.** Following your stage 3b review note, a tear sits above every to-do stub, the top one included, and none after the last. Requirement 6.5 only names the tears between stubs. It was not edited, so the spec now says less than the code does.
+2. **A tear line above the top stub.** Following your stage 3b review note, a tear sits above every to-do stub, the top one included, and none after the last. Requirement 6.5, Property 7 and the task text now say `n` tear lines for `n` stubs.
 3. **`@tickertape/deploy` and `@tickertape/story-library` were both on the branch** and are used. `kit/deploy/package.json` has no `exports`, and its index also exports `emitWorker`, which needs `node:fs`. So two small files at the root map the name: `deploy-entry.ts` for Node, Vitest and TypeScript, and `deploy-browser-entry.ts` for the app's browser build. They go when `kit/deploy` gets proper entries. The service worker and the manifest are built.
 4. **News check verdict: usable.** Both feeds answered 200 with `access-control-allow-origin: *` and no key. Wikipedia's text is CC BY-SA 4.0. The paper prints the credit and says the headlines are shortened. The licence address is in `NOTICE`, not on the paper.
 5. **Fetching departs from your answer (Decision 4).** The page fetches weather and news once when it opens and once on each change of place, as well as on Print. You said only on Print. You may change it.
@@ -51,7 +51,7 @@ All 31 tasks are ticked. `pnpm test` passed after every slice. Before this run, 
 
 ## What each property test caught
 
-- Property 6 (sun times): the short Fourier series in the design was 4 minutes out at Reykjavik in March, past the 3 minutes allowed. `sun.ts` now uses the NOAA spreadsheet formulas at each event's own time. The almanac has one date for each of six places (timeanddate.com), not four, to keep requests low.
+- Property 6 (sun times): the short Fourier series in the design was 4 minutes out at Reykjavik in March, past the 3 minutes allowed. `sun.ts` now uses the NOAA spreadsheet formulas at each event's own time. The almanac has the 24 rows the task asks for: four dates for each of six places, from the sunrise-sunset.org API (timeanddate.com blocks scripted reads). Two Tromso rows are polar kinds, checked by kind and not by time.
 - Property 19 (Fits): caught a Section with no marker when the sudoku was added.
 - Property 20 (Daily Haunt): the Halloween skin sets titles in capitals, so the checks compare without case.
 - The Browser_Test caught the canvas bug above, the canvas spilling out of its column, and a space left where a tag was in the news ("Party , led").
@@ -63,4 +63,4 @@ All 31 tasks are ticked. `pnpm test` passed after every slice. Before this run, 
 
 ## Cut, and why
 
-Nothing in the task list was cut. The almanac has fewer rows than the task asked, as said above.
+Nothing in the task list was cut.

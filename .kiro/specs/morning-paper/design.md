@@ -558,7 +558,7 @@ For the dates and places in the almanac table (London, Reykjavik, Singapore, Syd
 
 ### Property 7: To-dos print first at the bottom, one stub each
 
-For random lists of 1 to 8 to-dos at the three widths, in both stub cases, the reading text of the `todos` Section holds every to-do's words, the to-dos appear in reverse list order (the first to-do last), there is one stub for each to-do, there are `n - 1` Tear_Lines and none after the last stub, and no word is lost (compared with spaces removed and in lower case).
+For random lists of 1 to 8 to-dos at the three widths, in both stub cases, the reading text of the `todos` Section holds every to-do's words, the to-dos appear in reverse list order (the first to-do last), there is one stub for each to-do, there are `n` Tear_Lines (one above every stub, the top one included) and none after the last stub, and no word is lost (compared with spaces removed and in lower case).
 
 **Validates: Requirements 6.1, 6.3, 6.4, 6.5, 7.4, 7.7**
 

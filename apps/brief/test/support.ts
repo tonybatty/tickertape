@@ -47,6 +47,7 @@ export const inputArb: fc.Arbitrary<PaperInput> = fc
     address: fc.oneof(fc.constant(null), fc.constant("https://example.org/tickertape/stories/")),
     budgetCm: fc.constantFrom(...BUDGET_CHOICES),
     partialCut: fc.boolean(),
+    haunt: fc.boolean(),
     weather: fc.option(
       fc.record({
         data: fc.record({
@@ -89,6 +90,7 @@ export const inputArb: fc.Arbitrary<PaperInput> = fc
       storiesAddress: r.address,
       budgetCm: r.budgetCm,
       partialCut: r.partialCut,
+      haunt: r.haunt,
     }),
   );
 

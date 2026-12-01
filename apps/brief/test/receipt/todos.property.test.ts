@@ -15,7 +15,7 @@ const capSets = [CAPS_NONE, ...(real.bigStub && real.tearCut ? [CAPS_ALL] : [])]
 const listArb = fc.array(todoTextArb, { minLength: 1, maxLength: 8 });
 
 describe("Property 7: To-dos print first at the bottom, one stub each", () => {
-  it("prints every word, in reverse order, one stub each, n - 1 tear lines", () => {
+  it("prints every word, in reverse order, one stub each, n tear lines (one above every stub)", () => {
     fc.assert(
       fc.property(listArb, fc.constantFrom(...PROFILES), fc.constantFrom(...capSets), (todos, profile, caps) => {
         const ctx = realKit.contextFor(profile.printer);

@@ -17,6 +17,7 @@ const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   news: (i) => (i.news === null ? null : "News from Wikipedia"),
   onThisDay: (i) => (i.news?.data.onThisDay ? `On this day in ${i.news.data.onThisDay.year}:` : null),
   sky: () => "Worked out on this device",
+  moon: () => "percent lit",
   sudoku: () => "Sudoku",
   story: (i) => pickStory(i.date, i.stories, { ghostOnly: i.haunt })?.text ?? null,
   storyStub: () => "Another story?",

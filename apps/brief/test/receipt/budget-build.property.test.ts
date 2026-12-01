@@ -15,7 +15,7 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
         expect(r.ok).toBe(true);
         if (!r.ok) return;
         const text = squash(r.page.plainText);
-        expect(text).toContain(squash("The Morning Paper"));
+        expect(text).toContain(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper"));
         expect(text).toContain(squash("Another story?"));
         for (const todo of input.todos) expect(text).toContain(squash(todo));
         if (input.weather !== null) expect(text).toContain(squash("Weather data by Open-Meteo.com"));

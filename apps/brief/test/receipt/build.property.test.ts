@@ -38,7 +38,7 @@ describe("Property 2: The Sections come in Tony's order", () => {
         expect(r.ok).toBe(true);
         if (!r.ok) return;
         const text = squash(r.page.plainText);
-        const title = text.indexOf(squash("The Morning Paper"));
+        const title = text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper"));
         expect(title).toBeGreaterThanOrEqual(0);
         const sky = text.indexOf(squash("Worked out on this device"));
         const stub = text.indexOf(squash("Another story?"));
@@ -76,7 +76,7 @@ describe("Property 10: The QR code appears only when the address is set", () => 
         const qrs = r.page.placedItems.filter((i) => i.kind === "qr");
         expect(qrs.length > 0).toBe(input.storiesAddress !== null);
         if (input.storiesAddress !== null) expect(qrs[0]!.data).toBe(input.storiesAddress);
-        expect(r.page.plainText).toContain("Another story?");
+        expect(squash(r.page.plainText)).toContain(squash("Another story?"));
       }),
       RUNS,
     );
@@ -92,7 +92,17 @@ describe("Property 24: The paper works at every width", () => {
           const r = buildPaper(input, profile, realKit, CAPS_NONE);
           expect(r.ok).toBe(true);
           if (!r.ok) return;
-          for (const item of r.page.placedItems) expect(item.x + item.width).toBeLessThanOrEqual(profile.printer.paperWidth);
+          const contentWidth = profile.printer.contentWidth ?? profile.printer.paperWidth;
+          for (const item of r.page.placedItems) expect(item.x + item.width).toBeLessThanOrEqual(contentWidth);
+          // CAPS_NONE: the stubs are separated by tear lines of characters, and the last n of them belong to the
+          // n to-dos. Each stub's tear line is as wide as every other, and inside the content width.
+          const tears = r.page.placedItems.filter((i) => i.kind === "text" && /^(- )+-?\s*$/.test(i.text ?? ""));
+          const todoTears = tears.slice(Math.max(0, tears.length - input.todos.length));
+          expect(todoTears.length).toBe(input.todos.length);
+          for (const t of todoTears) {
+            expect(t.width).toBe(todoTears[0]!.width);
+            expect(t.x + t.width).toBeLessThanOrEqual(contentWidth);
+          }
           const span = r.page.partSpans.find((s) => s.path.length === 2 && s.path[1] === 0);
           heights.push(span?.rowCount ?? 0);
           expect(allParts(r.document).length).toBeGreaterThan(0);
@@ -121,7 +131,7 @@ describe("Property 2: The Sections come in Tony's order (weather)", () => {
         }
         expect(fit.state).toBe("full");
         const heading = text.indexOf(squash(`Weather in ${input.place.name}`));
-        expect(heading).toBeGreaterThan(text.indexOf(squash("The Morning Paper")));
+        expect(heading).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper")));
         expect(heading).toBeLessThan(text.indexOf(squash("Another story?")));
         expect(text).toContain(squash("Weather data by Open-Meteo.com, CC BY 4.0."));
         expect(text.includes(squash("Weather as it was"))).toBe(input.weather.fetchedAtMs < input.nowMs);
@@ -147,7 +157,7 @@ describe("Property 2: The Sections come in Tony's order (news)", () => {
           return;
         }
         const at = text.indexOf(squash("The news"));
-        expect(at).toBeGreaterThan(text.indexOf(squash("The Morning Paper")));
+        expect(at).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper")));
         if (input.weather !== null) expect(at).toBeGreaterThan(text.indexOf(squash("Weather in")));
         expect(text).toContain(squash("News from Wikipedia, CC BY-SA 4.0. Headlines are shortened."));
         if (input.news.data.onThisDay !== null) {
@@ -214,7 +224,7 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
         const story = pickStory(input.date, input.stories, { ghostOnly: input.haunt });
         const fit = r.fits.find((f) => f.part === "story")!;
         if (story === null) {
-          expect(fit).toEqual({ part: "story", state: "left-out", reason: "No one-minute story in this build." });
+          expect(fit).toEqual({ part: "story", state: "left-out", reason: input.haunt ? "No one-minute ghost story." : "No one-minute story in this build." });
           return;
         }
         if (fit.state === "left-out") {

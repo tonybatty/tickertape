@@ -14,12 +14,13 @@ const near = (a: string, b: string): number => {
 };
 
 describe("Property 6: Sun times are worked out right and printed in local time", () => {
-  it("matches the almanac within 3 minutes", () => {
+  it("matches all 24 almanac rows, times within 3 minutes", () => {
+    expect(SUN_ALMANAC.length).toBe(24);
     for (const row of SUN_ALMANAC) {
       const city = cityById(row.cityId)!;
       const sun = sunTimes(row.date, city.lat, city.lon);
-      expect(sun.kind).toBe("day");
-      if (sun.kind !== "day") continue;
+      expect(sun.kind, `${row.cityId} ${row.date} kind`).toBe(row.kind);
+      if (sun.kind !== "day" || row.kind !== "day") continue;
       expect(near(formatLocalTime(sun.sunriseMs, city.timeZone), row.sunrise), `${row.cityId} ${row.date} sunrise`).toBeLessThanOrEqual(3);
       expect(near(formatLocalTime(sun.sunsetMs, city.timeZone), row.sunset), `${row.cityId} ${row.date} sunset`).toBeLessThanOrEqual(3);
     }

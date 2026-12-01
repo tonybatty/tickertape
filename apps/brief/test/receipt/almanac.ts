@@ -1,24 +1,51 @@
-// Published sun times, in local time, read on 1 December 2026 from timeanddate.com's monthly tables
-// (https://www.timeanddate.com/sun/<country>/<city>?month=M&year=2026). They are not from sun.ts.
-// The task asked for six places on four dates each. Only one date per place was read tonight, to keep the
-// number of requests low. The missing rows are left out, as the task says, and the record says so.
-// Tromsø is checked by kind (polar day and polar night) in the property test, not by time.
+// Published sun times for 2026: six places on four dates each (21 March, 21 June, 23 September, 21 December).
+// Source: the sunrise-sunset.org API (https://api.sunrise-sunset.org/json?lat=<lat>&lng=<lon>&date=<date>&formatted=0),
+// read on 1 December 2026 with each city's latitude and longitude from cities.ts. The API gives UTC; the times below are
+// converted to each city's own time zone with Intl and cut to the minute. They are not from sun.ts.
+// timeanddate.com blocks scripted reads, so it could not be used for the whole table. Its pages agreed with this source
+// to the minute for London on 21 June and 21 December, which were read by hand first.
+// Tromso has no sunrise or sunset on 21 June (polar day) or 21 December (polar night). Those two rows name the kind,
+// and the sun test checks the kind instead of a time. A sunset after midnight (Reykjavik, 21 June) is 00:04 the next morning.
 
 export interface AlmanacRow {
   cityId: string;
   date: string;
+  /** "day" rows carry times. Polar rows carry the kind only. */
+  kind: "day" | "polar-day" | "polar-night";
   sunrise: string;
   sunset: string;
   source: string;
 }
 
+const SOURCE = "sunrise-sunset.org API, read 2026-12-01";
+const day = (cityId: string, date: string, sunrise: string, sunset: string): AlmanacRow => ({ cityId, date, kind: "day", sunrise, sunset, source: SOURCE });
+const polar = (cityId: string, date: string, kind: "polar-day" | "polar-night"): AlmanacRow => ({ cityId, date, kind, sunrise: "", sunset: "", source: SOURCE });
+
 export const SUN_ALMANAC: readonly AlmanacRow[] = [
-  { cityId: "london", date: "2026-12-21", sunrise: "08:03", sunset: "15:53", source: "timeanddate.com/sun/uk/london, December 2026" },
-  { cityId: "london", date: "2026-06-21", sunrise: "04:43", sunset: "21:21", source: "timeanddate.com/sun/uk/london, June 2026" },
-  { cityId: "reykjavik", date: "2026-03-21", sunrise: "07:25", sunset: "19:46", source: "timeanddate.com/sun/iceland/reykjavik, March 2026" },
-  { cityId: "singapore", date: "2026-06-21", sunrise: "07:00", sunset: "19:12", source: "timeanddate.com/sun/singapore/singapore, June 2026" },
-  { cityId: "sydney", date: "2026-12-21", sunrise: "05:40", sunset: "20:05", source: "timeanddate.com/sun/australia/sydney, December 2026" },
-  { cityId: "auckland", date: "2026-09-23", sunrise: "06:09", sunset: "18:17", source: "timeanddate.com/sun/new-zealand/auckland, September 2026" },
+  day("london", "2026-03-21", "06:00", "18:14"),
+  day("london", "2026-06-21", "04:43", "21:21"),
+  day("london", "2026-09-23", "06:48", "18:57"),
+  day("london", "2026-12-21", "08:03", "15:53"),
+  day("reykjavik", "2026-03-21", "07:23", "19:45"),
+  day("reykjavik", "2026-06-21", "02:54", "00:04"),
+  day("reykjavik", "2026-09-23", "07:14", "19:26"),
+  day("reykjavik", "2026-12-21", "11:21", "15:29"),
+  day("singapore", "2026-03-21", "07:08", "19:15"),
+  day("singapore", "2026-06-21", "07:00", "19:12"),
+  day("singapore", "2026-09-23", "06:53", "19:00"),
+  day("singapore", "2026-12-21", "07:01", "19:04"),
+  day("sydney", "2026-03-21", "06:58", "19:06"),
+  day("sydney", "2026-06-21", "06:59", "16:53"),
+  day("sydney", "2026-09-23", "05:43", "17:51"),
+  day("sydney", "2026-12-21", "05:40", "20:05"),
+  day("auckland", "2026-03-21", "07:24", "19:32"),
+  day("auckland", "2026-06-21", "07:33", "17:11"),
+  day("auckland", "2026-09-23", "06:09", "18:17"),
+  day("auckland", "2026-12-21", "05:58", "20:39"),
+  day("tromso", "2026-03-21", "05:37", "18:04"),
+  polar("tromso", "2026-06-21", "polar-day"),
+  day("tromso", "2026-09-23", "06:28", "18:44"),
+  polar("tromso", "2026-12-21", "polar-night"),
 ];
 
 /** Astronomical twilight for London, same source: ends 17:57 on 21 December, starts 05:59 on 22 December. */

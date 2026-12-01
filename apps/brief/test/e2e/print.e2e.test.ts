@@ -148,6 +148,22 @@ for (const [name, viewport] of [
           });
         });
         expect(inked).toBe(true);
+        // Every dot is a whole number of screen pixels across and the canvas is drawn pixelated.
+        const sizes = await page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLCanvasElement>('[data-testid="screen-paper"] canvas')).map((c) => ({
+            cssWidth: c.getBoundingClientRect().width,
+            dots: c.width,
+            ratio: window.devicePixelRatio,
+            rendering: getComputedStyle(c).imageRendering,
+          })),
+        );
+        expect(sizes.length).toBeGreaterThan(0);
+        for (const s of sizes) {
+          const pixelsPerDot = (s.cssWidth * s.ratio) / s.dots;
+          expect(Math.abs(pixelsPerDot - Math.round(pixelsPerDot)), `${pixelsPerDot} screen pixels per dot`).toBeLessThan(0.01);
+          expect(Math.round(pixelsPerDot)).toBeGreaterThanOrEqual(1);
+          expect(s.rendering).toBe("pixelated");
+        }
         // The whole paper is on the screen, not only the rows of the first chunk: a full paper with a
         // sudoku is far longer than 1000 dots.
         const rows = await page.evaluate(() =>
