@@ -72,20 +72,20 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/core/src/raster/fonts/faces.ts` exports `bodyFace`, `smallFace`, `bodyFont`, `smallFont` and `faceFor`
     - _Requirements: 2.3, 2.4, 2.5, 2.6, 2.7, 2.8_
 
-- [ ] 5. Draw styled text
-  - [ ] 5.1 Write the bold tests
+- [x] 5. Draw styled text
+  - [x] 5.1 Write the bold tests
     - File: `kit/core/test/raster/bold.property.test.ts`
     - For each of `M`, `m`, `W`, `w` in both Faces: bold ink count is above regular and at most twice regular; each row's run count in bold is at least that of regular; no ink lies outside the cell. For every glyph in both Faces, the run-count and in-cell checks hold
     - **Property 5: Bold thickens and never joins strokes**
     - **Validates: Requirements 4.1, 4.2**
 
-  - [ ] 5.2 Write the style tests
+  - [x] 5.2 Write the style tests
     - File: `kit/core/test/raster/styles.property.test.ts`
     - For random text (supported characters) and scale 1 to 4: a scaled Bitmap equals the unscaled one with each dot repeated n by n; slanted rows equal plain rows shifted by `round((mid - row) / 4)`; underline rows are solid across the run; inverse equals the plain run's complement inside the cells; a scale of 0, 1.5, -1 or `NaN` returns `invalid-scale`; the order of styles gives the result named in the design when all are set
     - **Property 6: Styles are exact in dots**
     - **Validates: Requirements 4.3, 4.4, 4.5, 4.6, 4.7**
 
-  - [ ] 5.3 Implement `kit/core/src/raster/text.ts`
+  - [x] 5.3 Implement `kit/core/src/raster/text.ts`
     - `TextStyle`, `PLAIN`, `drawText` as in the design, using `faceFor`'s Faces; return `unsupported-glyph` naming the character for a code point the Face lacks and draw nothing in that case
     - _Requirements: 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 3.4_
 
