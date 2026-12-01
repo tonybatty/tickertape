@@ -112,23 +112,23 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create `story-library/src/store.ts` with `serialiseReviews`, `serialiseRejections` and `serialiseStory`, as in the design. `serialiseStory` writes each file as `export const RECORD: StoryRecord = { ... };`, with the keys in the order of the `StoryRecord` type. Rewrite `story-library/src/data/reviews.ts` and `story-library/src/data/rejections.ts` with `serialiseReviews([])` and `serialiseRejections([])`
     - _Requirements: 8.4, 8.6, 9.4, 2.8_
 
-- [ ] 9. The status report
-  - [ ] 9.1 Write the tests
+- [x] 9. The status report
+  - [x] 9.1 Write the tests
     - File: `story-library/test/status.property.test.ts`: for random data, `statusReport` lists each story once; a rejected story is `rejected` whatever else is true; a held-back story that is not rejected is `held back`; a reserve that is not Active and not rejected and not held back is `reserve`; a story with a valid Review is `reviewed`; every other is `awaiting review`; a lapsed Review says why. **Property 12: Every story has exactly one status, in the order given. Validates: Requirements 11.2, 11.3**
     - File: `story-library/test/status.unit.test.ts`: the status report over a small fake data set (built with `fakeRecord`) matches the expected text exactly, including the shelf counts, `Shelf 1 (1 minute) has no ghost story.`, the line about the unread slur list, and the reasons of a held-back story (the Fact and, for an author, the name); the report is equal on two calls
     - _Requirements: 6.7, 7.4, 11.1 to 11.5, 4.4_
 
-  - [ ] 9.2 Write the status report
+  - [x] 9.2 Write the status report
     - Create `story-library/src/status.ts` (`StatusKind`, `StoryStatus`, `statusOf`, `statusReport`), as in the design. They return text and print nothing
     - Create the thin main `story-library/scripts/status.ts`. It reads the data, calls `statusReport`, prints the text, and exits with 0
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
-- [ ] 10. The shelf report
-  - [ ] 10.1 Write the tests
+- [x] 10. The shelf report
+  - [x] 10.1 Write the tests
     - File: `story-library/test/shelves.unit.test.ts`: the shelf report over a small fake data set matches the expected text exactly, including the Active count against `SHELF_TARGET`, the reviewed and awaiting counts, `no ghost story on this shelf`, `this shelf would be empty in the release build`, the thin-shelf line with the counts, the list of ids Tony can review next in the order the release build needs them, and each held-back story with its reasons; the report is equal on two calls
     - _Requirements: 4.4, 7.4, 10.5, 12.1 to 12.5_
 
-  - [ ] 10.2 Write the shelf report
+  - [x] 10.2 Write the shelf report
     - Create `story-library/src/shelves.ts` (`shelfReport`), as in the design, using `statusOf` from `status.ts`
     - Create the thin main `story-library/scripts/shelves.ts`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
