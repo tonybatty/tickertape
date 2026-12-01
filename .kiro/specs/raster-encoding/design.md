@@ -23,7 +23,7 @@ All code is in `kit/core/src/raster/`, beside `kit/core/src/layout/`. It uses th
 3. An `image` item has `x, y, width, height, offsetY` but no picture, and a `qr` item has `data, modules, moduleDots, offsetY`. The picture is missing, so task 2 adds one optional field, `image?: ImageData`, to `PlacedItem` and sets it in `layoutImage`. The alternative, passing the document in as well and matching items to Parts by Row index, breaks as soon as budget reduction swaps a Variant. The field is the same kind of thing as `data` on a `qr` item.
 4. `Font` is `{ characters, cellWidth, lineHeight }` and has no glyph data. The Faces own the glyphs and export a `Font` built from them, so a profile's `font` and the Face agree by construction.
 
-**Spleen has no 9x17 size.** Spleen ships 5x8, 6x12, 8x16, 12x24, 16x32 and 32x64. The "9x17" the brief asks for is the ESC/POS Font B cell. The Small_Face is therefore the unchanged Spleen 8x16 glyphs at the top left of a 9 by 17 cell. At 384 dots this gives 42 columns, at 576 dots 64 columns, which is what a Font B receipt has. The 12x24 BDF is used as it is. Neither BDF file is edited. Padding is applied when the Glyph_Table is generated, and a checksum test guards the BDF files.
+**Spleen has no 9x17 size.** Spleen ships 5x8, 6x12, 8x16, 12x24, 16x32 and 32x64. The 9x17 cell that Requirement 2 describes is the ESC/POS Font B cell. The Small_Face is therefore the unchanged Spleen 8x16 glyphs at the top left of a 9 by 17 cell. At 384 dots this gives 42 columns, at 576 dots 64 columns, which is what a Font B receipt has. The 12x24 BDF is used as it is. Neither BDF file is edited. Padding is applied when the Glyph_Table is generated, and a checksum test guards the BDF files.
 
 **Spleen's licence** is BSD 2-Clause, copyright Frederic Cambus. The text is fetched from the Spleen repository into `LICENSE-spleen` and copied into `NOTICE`.
 
@@ -44,7 +44,7 @@ All code is in `kit/core/src/raster/`, beside `kit/core/src/layout/`. It uses th
 | `GS V` | `1D 56 00` or `1D 56 01` | Full or partial cut |
 | `ESC J` | `1B 4A n` | Feed `n` dots |
 
-**Cash drawer.** The pulse command `ESC p` is never written. The brief asks to disable the pulse "where supported". There is no one standard command for that: printers differ (some use a memory switch set with `GS ( E`, some have no way). So the profile carries the exact bytes in `escpos.drawerOff`, and the Driver writes them once after `ESC @`. Whoever writes a real profile takes the bytes from that printer's manual. This is the one printer-specific unknown in this spec, and it is data, not code.
+**Cash drawer.** The pulse command `ESC p` is never written. The pulse is to be disabled where the printer supports that. There is no one standard command for that: printers differ (some use a memory switch set with `GS ( E`, some have no way). So the profile carries the exact bytes in `escpos.drawerOff`, and the Driver writes them once after `ESC @`. Whoever writes a real profile takes the bytes from that printer's manual. This is the one printer-specific unknown in this spec, and it is data, not code.
 
 **Slant, underline, inverse and scale are not reachable from a document.** `StyledRun` is `{ text, bold }`, and the receipt-document spec fixes exactly those two keys. `render` therefore passes only `bold`. `drawText` takes the full Text_Style so that the features are built, tested and ready when the document model grows.
 
