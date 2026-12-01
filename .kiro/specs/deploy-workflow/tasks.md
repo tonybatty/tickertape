@@ -159,31 +159,31 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Files: `kit/deploy/src/guard.ts` (`checkRef`) and `kit/deploy/scripts/check-ref.ts` (reads `GITHUB_REF`, calls `checkRef`, prints the message and exits 1 on failure)
     - _Requirements: 1.2, 1.3_
 
-- [ ] 14. Build the workflow check
-  - [ ] 14.1 Write the tests
+- [x] 14. Build the workflow check
+  - [x] 14.1 Write the tests
     - File: `kit/deploy/test/workflow.property.test.ts`: **Property 1: Only a manual trigger. Validates: Requirements 1.1, 2.8**, and **Property 3: Nothing goes live if a check fails. Validates: Requirements 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.4, 10.7, 11.1, 11.4**. Break a good fixture text one way at a time, including the `deploys-other-artifact` breaks, a break that removes `TICKERTAPE_RELEASE: "1"` from the `build` job (expects `no-release-flag`), and a break that removes the step that writes the Version_Text to `$GITHUB_STEP_SUMMARY` (expects `no-version-summary`). Keep the good fixture in `kit/deploy/test/fixtures/publish.good.yml`, a copy of the outline in the design
     - _Requirements: 1.1, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.4, 10.7, 11.1, 11.4_
 
-  - [ ] 14.2 Write the code
+  - [x] 14.2 Write the code
     - File: `kit/deploy/src/workflow-check.ts` (`checkWorkflowText`). It uses no YAML library. It reads top-level keys and job keys by their indent, as the design says, and names every violation the design lists, `no-release-flag` and `no-version-summary` included
     - _Requirements: 1.1, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.4, 10.7, 11.1_
 
-- [ ] 15. Build the scans
-  - [ ] 15.1 Write the tests
+- [x] 15. Build the scans
+  - [x] 15.1 Write the tests
     - File: `kit/deploy/test/scans.property.test.ts`: **Property 21: Nothing in the tree starts the workflow or turns Pages on. Validates: Requirements 1.5, 1.6**, **Property 22: No test needs the network. Validates: Requirements 13.1, 13.2**, and **Property 9 (part 2): Each app clears only its own. Validates: Requirements 9.7**. Build every banned string in the fixtures from pieces, so the test files do not match their own scan. The scan of `.github/` passes while the folder has no `publish.yml` yet
     - _Requirements: 1.5, 1.6, 9.7, 13.1, 13.2_
 
-  - [ ] 15.2 Write the code
+  - [x] 15.2 Write the code
     - File: `kit/deploy/src/scans.ts`: `scanForPublishStarts`, `scanForPagesEnable` (finds `actions/configure-pages` and `enablement`), `scanForBannedStorageCalls`, `scanForNetworkUse`
     - _Requirements: 1.5, 1.6, 9.7, 13.1_
 
 - [ ] 16. Build the release check
-  - [ ] 16.1 Write the tests
+  - [x] 16.1 Write the tests
     - File: `kit/deploy/test/release-check.property.test.ts`: **Property 20: The release check names what failed. Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7**. Use `fakeGit` and `memFiles`. Plant a fake secret made from pieces (for example `"AK" + "IA" + "ABCDEFGHIJKLMNOP"`) so the real history never holds one
     - File: `kit/deploy/test/release-check.unit.test.ts`: the seven lines print in the order of `.kiro/steering/release-check.md`; the output of a failing item has the commit and file and not the secret; a fake history over 50 MB with no secret passes item 4, carries a warning that gives its size, and was read to the end (a secret planted at the very end is still found); an allow-list entry (commit, file, reason) skips one hit and no other
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 16.2 Write the code
+  - [x] 16.2 Write the code
     - Files: `kit/deploy/src/release-check.ts` (`runReleaseCheck(deps)` with `deps` as `{ readFile, exists, git }`, and `formatReleaseCheck`) and `kit/deploy/src/secret-patterns.ts` (`SECRET_PATTERNS`, `SECRET_ALLOW`)
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
 
