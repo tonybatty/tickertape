@@ -15,7 +15,7 @@ const fail = (field: string, message: string): FieldFailure => ({ ok: false, fie
 export function validateProfile(
   profile: PrinterProfile,
 ): { ok: true; profile: NormalizedProfile } | FieldFailure {
-  const { paperWidth, contentWidth, dotsPerMm, cutterMm, bandLimit, printHeadWidth, font, qrModuleDots } = profile;
+  const { paperWidth, contentWidth, dotsPerMm, cutterMm, bandLimit, printHeadWidth, font, qrModuleDots, partialCut } = profile;
 
   if (!PAPER_WIDTHS.includes(paperWidth)) {
     return fail("paperWidth", "paperWidth must be 384, 512 or 576 dots.");
@@ -29,6 +29,9 @@ export function validateProfile(
   }
   if (qrModuleDots !== undefined && !(Number.isInteger(qrModuleDots) && qrModuleDots > 0)) {
     return fail("qrModuleDots", "qrModuleDots must be a whole number above 0.");
+  }
+  if (partialCut !== undefined && typeof partialCut !== "boolean") {
+    return fail("partialCut", "partialCut must be true or false.");
   }
   if (typeof cutterMm !== "number" || !Number.isFinite(cutterMm) || cutterMm < 0) {
     return fail("cutterMm", "cutterMm must be a number of 0 or more.");
@@ -58,6 +61,7 @@ export function validateProfile(
       printHeadWidth,
       font,
       qrModuleDots: qrModuleDots ?? DEFAULT_QR_MODULE_DOTS,
+      partialCut: partialCut ?? false,
       placementOffset: Math.floor((printHeadWidth - paperWidth) / 2),
     },
   };

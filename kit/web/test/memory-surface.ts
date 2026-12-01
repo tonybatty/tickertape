@@ -45,6 +45,10 @@ export function createMemorySurface(): MemorySurface {
       calls.push("clear");
       tiles.clear();
     },
+    trim(count) {
+      calls.push(`trim ${count}`);
+      for (const index of [...tiles.keys()]) if (index >= count) tiles.delete(index);
+    },
     detachCount: () => detaches,
     tileHeights: () => [...tiles.keys()].sort((a, b) => a - b).map((index) => tiles.get(index)!.tile.height),
     totalVisibleRows() {

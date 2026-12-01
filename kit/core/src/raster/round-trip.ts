@@ -45,6 +45,17 @@ export function roundTrip(driver: Driver, job: Job, profile: NormalizedDevicePro
         : `${diff.differing} dots differ, the first at ${diff.first!.x},${diff.first!.y}`;
       return { ok: false, problem: `receipt ${index}: ${where}`, receiptIndex: index, ...(diff.first ? { first: diff.first } : {}) };
     }
+    if (driver.id === "escpos-raster") {
+      const want = (job.cuts?.[index] ?? []).filter((row) => row !== original.height);
+      const have = got.partialCutRows ?? [];
+      if (want.length !== have.length || want.some((row, i) => row !== have[i])) {
+        return {
+          ok: false,
+          problem: `receipt ${index} had partial cuts at ${want.join(", ") || "none"} but decoded ${have.join(", ") || "none"}.`,
+          receiptIndex: index,
+        };
+      }
+    }
     const wantEnded = driver.id === "png" ? "end" : profile.cutter === "none" ? "feed" : "cut";
     if (got.ended !== wantEnded) {
       return { ok: false, problem: `receipt ${index} ended with ${got.ended}, expected ${wantEnded}.`, receiptIndex: index };

@@ -238,6 +238,14 @@ Built files, changed in place:
 - `kit/web/src/surface.ts`, `screen-printer.ts`, `run-job.ts`, `paper.ts`, `index.ts`, `text.ts`, `kit/web/src/vue/ScreenPrinter.ts`, `kit/web/test/memory-surface.ts` (test support), `kit/web/demo/main.ts` (after `browser-printing`)
 - `package.json` at the root (one script)
 
+Added during the build, each needed to keep the build or an earlier test whole:
+
+- `kit/core/test/support/arbitraries.ts` (test support): generates `textLine.size` and `cut.style` only at their defaults, so the older property tests keep their meaning.
+- `kit/web/src/dom/canvas-surface.ts`: `Surface` has a new required `trim`, so the canvas Surface needs one.
+- `kit/web/src/vue/use-printing.ts`: the only caller of `runJob` that holds the Screen_Printer, so it passes the cut marks on and gives the Control its stubs.
+- `kit/web/src/vue/index.ts`: exports the new Control types.
+- `kit/web/demo/demo.ts`: holds the demo's flow, so the to-do button is added here. The design's `kit/web/demo/main.ts` only calls it.
+
 New files: `kit/core/src/raster/cut-marks.ts`, `kit/web/src/stubs.ts`, `kit/core/scripts/todo-document.ts`, `kit/core/scripts/render-todo-gallery.ts`, the new tests, two goldens, and the record.
 
 No other built file changes. The standard parts, `expand.ts`, the registry, the budget, the PNG driver and the four gallery goldens stay as they are.

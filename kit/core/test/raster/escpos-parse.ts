@@ -36,7 +36,8 @@ export function parseEscpos(bytes: Uint8Array, drawerOff: readonly number[] = []
       at = start + dataLength;
     } else if (b0 === 0x1d && b1 === 0x56) {
       commands.push({ type: "cut", offset: at, mode: b2! });
-      at += 3;
+      // GS V 66 n, the Mid_Cut of stub-additions, is four bytes. Every other mode is three, as before.
+      at += b2 === 0x42 ? 4 : 3;
     } else if (b0 === 0x1b && b1 === 0x4a) {
       commands.push({ type: "feed", offset: at, n: b2! });
       at += 3;

@@ -1,9 +1,9 @@
 import type { Font, LayoutNote, Metrics, PathSegment } from "./types.js";
 
 /** The one place that turns a width in dots into a count of character cells. */
-export function metrics(availableWidth: number, font: Font): Metrics {
+export function metrics(availableWidth: number, font: Font, scale = 1): Metrics {
   const width = Math.max(0, availableWidth);
-  return { availableWidth: width, columns: Math.floor(width / font.cellWidth) };
+  return { availableWidth: width, columns: Math.floor(width / (font.cellWidth * scale)) };
 }
 
 /** Reduces a parent's width by `reserveDots` (an indent, a list marker, a column gap). Never goes below 0. */

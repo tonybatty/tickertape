@@ -59,6 +59,13 @@ export function validateDeviceProfile(profile: DeviceProfile): Result<{ profile:
   }
   if (!CUTTERS.includes(profile.cutter as string)) return bad("cutter", 'cutter must be "full", "partial" or "none".');
 
+  if (profile.printer.partialCut === true && profile.cutter === "none") {
+    return bad(
+      "printer.partialCut",
+      'The printer has no cutter, so it cannot make a partial cut. Set cutter to "partial" or "full", or remove partialCut.',
+    );
+  }
+
   const { bandRows, tearFeedMm, drawerOff } = profile.escpos ?? {};
   if (bandRows !== undefined && !(Number.isInteger(bandRows) && bandRows >= 1 && bandRows <= MAX_BAND_ROWS)) {
     return bad("escpos.bandRows", `escpos.bandRows must be a whole number from 1 to ${MAX_BAND_ROWS}.`);
@@ -75,7 +82,10 @@ export function validateDeviceProfile(profile: DeviceProfile): Result<{ profile:
 
   const normalized: NormalizedDeviceProfile = {
     name: profile.name,
-    printer: printer.profile,
+    printer:
+      profile.cutter === "partial" && profile.printer.partialCut === undefined
+        ? { ...printer.profile, partialCut: true }
+        : printer.profile,
     driver: profile.driver,
     cutter: profile.cutter,
     escpos: {
