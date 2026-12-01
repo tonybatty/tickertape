@@ -337,8 +337,8 @@ Each property test is named after its design property, for example `test("Proper
     - `generateJsonSchema(registry, limits?)` calls `z.toJSONSchema(rootSchema, { cycles: "ref" })` on the schema from `buildSchemas`
     - _Requirements: 2.4, 2.7, 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ] 22. Expander
-  - [ ] 22.1 Write unit tests in `kit/core/test/expand.test.ts`
+- [x] 22. Expander
+  - [x] 22.1 Write unit tests in `kit/core/test/expand.test.ts`
     - A Custom_Part at the top level, inside a group, inside a listItem and inside a Variant is replaced by its standard Parts
     - The output contains only registry Parts
     - A definition returning invalid Parts gives an error at the Custom_Part's path
@@ -347,10 +347,10 @@ Each property test is named after its design property, for example `test("Proper
     - A throwing definition gives an error at its path, and other Custom_Parts still expand
     - The expanded document passes `validate` with no Custom_Part definitions
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.9_
-  - [ ] 22.2 Write the Property 8 test in `kit/core/test/properties/expansion.test.ts`
+  - [x] 22.2 Write the Property 8 test in `kit/core/test/properties/expansion.test.ts`
     - **Property 8: Expansion of well-behaved Custom Parts is always accepted**
     - **Validates: Requirements 8.2, 8.3, 13.8**
-  - [ ] 22.3 Implement `kit/core/src/expand.ts`
+  - [x] 22.3 Implement `kit/core/src/expand.ts`
     - `expand(document, customParts, registry, limits?)` as in design.md: a `try/catch` per Custom_Part, depth and Part-count tracking, then a final `validate`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.9_
 
