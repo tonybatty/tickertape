@@ -80,5 +80,10 @@ export function canvasSurface(
       tiles.length = 0;
       container.removeAttribute("data-torn");
     },
+
+    trim(count): void {
+      for (const held of tiles.slice(Math.max(0, count))) if (held !== undefined) container.removeChild(held.canvas as never);
+      tiles.length = Math.min(tiles.length, Math.max(0, count));
+    },
   };
 }

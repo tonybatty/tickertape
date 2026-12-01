@@ -9,6 +9,8 @@ import type { DriverId, NormalizedDeviceProfile } from "./profile.js";
 /** One or more receipts sent together, one Bitmap each. */
 export interface Job {
   receipts: readonly Bitmap[];
+  /** For each receipt, the ascending dot rows where a partial cut goes in the middle of it (stub-additions, Requirement 4). */
+  cuts?: readonly (readonly number[])[];
 }
 
 export interface DecodedReceipt {
@@ -17,6 +19,8 @@ export interface DecodedReceipt {
   ended: "cut" | "feed" | "end";
   /** Dots of paper fed at the end, from `ESC J` feeds. 0 for a cut or a file. */
   feedDots: number;
+  /** Dot rows of the partial cuts inside the receipt, in order. Present only when there is one or more. */
+  partialCutRows?: readonly number[];
 }
 
 export type EncodeResult = Result<{ outputs: readonly Uint8Array[] }>;
@@ -39,6 +43,28 @@ export function checkJob(job: Job): Result {
     const checked = checkBitmap(job.receipts[index]!);
     if (!checked.ok) {
       return fail("invalid-bitmap", `Receipt ${index}: ${checked.error.message}`, { receiptIndex: index });
+    }
+  }
+  if (job.cuts !== undefined) {
+    if (!Array.isArray(job.cuts) || job.cuts.length !== job.receipts.length) {
+      return fail("invalid-cuts", `The job has ${job.receipts.length} receipts, so cuts must be a list of ${job.receipts.length} lists of rows.`);
+    }
+    for (let index = 0; index < job.receipts.length; index++) {
+      const rows: unknown = job.cuts[index];
+      const height = job.receipts[index]!.height;
+      const good =
+        Array.isArray(rows) &&
+        rows.every(
+          (row: unknown, i: number) =>
+            Number.isInteger(row) && (row as number) >= 1 && (row as number) <= height && (i === 0 || (row as number) > (rows[i - 1] as number)),
+        );
+      if (!good) {
+        return fail(
+          "invalid-cuts",
+          `Receipt ${index}: the cut rows must be whole numbers in ascending order, from 1 to the height of the receipt (${height}).`,
+          { receiptIndex: index },
+        );
+      }
     }
   }
   return { ok: true };

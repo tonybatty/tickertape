@@ -10,6 +10,8 @@ export interface Surface {
   paintTile(index: number, tile: Bitmap, visibleRows: number): void;
   detach(): void;
   clear(): void;
+  /** Drops the Tiles from index `tiles` on, after a stub is torn off (stub-additions, Requirement 5.5). */
+  trim(tiles: number): void;
 }
 
 export interface Clock {

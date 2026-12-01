@@ -1,33 +1,89 @@
-import { defineComponent, h } from "vue";
+import type { CutMark } from "@tickertape/core";
+import { defineComponent, h, type PropType } from "vue";
+import { paperGeometry } from "../geometry.js";
 import { readerLines } from "../reader-text.js";
+import { stubAtRow, tapRow } from "../stubs.js";
+import { STUB_TEXT, fillText, type StubText } from "../text.js";
 import { textProp } from "./shared.js";
 
 // Hidden from the eye and kept for screen readers (Requirement 8).
 const READER_ONLY =
   "position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
 
+/** What the Control needs to tear off one stub (stub-additions, Requirement 5.8). */
+export interface StubPrinter {
+  tearPoints(): readonly CutMark[];
+  tearOffAt(index: number): boolean;
+}
+
+/** The facts `paperGeometry` needs to turn a tap into a dot row. */
+export interface PaperFacts {
+  widthDots: number;
+  paperMm: number;
+  dotsPerMm: number;
+}
+
+interface TapEvent {
+  clientY?: number;
+  offsetY?: number;
+  currentTarget?: { clientWidth?: number; getBoundingClientRect?: () => { top: number } } | null;
+}
+
 export const ScreenPrinter = defineComponent({
   name: "ScreenPrinter",
   // surfaceReady: a Slip is on the paper, so the tear button shows.
-  props: { surfaceReady: { type: Boolean, default: false }, plainText: { type: String, default: "" }, text: textProp },
+  props: {
+    surfaceReady: { type: Boolean, default: false },
+    plainText: { type: String, default: "" },
+    text: textProp,
+    /** The screen's stubs. Absent means no stub can be torn off alone. */
+    printer: { type: Object as PropType<StubPrinter | null>, default: null },
+    paper: { type: Object as PropType<PaperFacts | null>, default: null },
+    stubText: { type: Object as PropType<StubText>, default: () => STUB_TEXT },
+  },
   // `surface` carries the element that holds the Tiles. The page gives it to the DOM entry.
-  emits: ["surface", "tear", "skip"],
+  emits: ["surface", "tear", "skip", "tearStub"],
   setup(props, { emit }) {
     let given: unknown = null;
     const holder = (element: unknown): void => {
       if (element !== null && element !== given) emit("surface", element);
       given = element;
     };
-    return () =>
-      h("div", { class: "tt-screen-printer" }, [
-        // A tap on the paper finishes the feed. It adds no button and no text.
-        h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: () => emit("skip") }),
+    const tearAt = (index: number): void => {
+      if (props.printer?.tearOffAt(index) === true) emit("tearStub", index);
+    };
+    const onTap = (event: TapEvent): void => {
+      // A tap on the paper finishes the feed, and on a stopped slip tears off the stub under it.
+      emit("skip");
+      const printer = props.printer ?? null;
+      const paper = props.paper ?? null;
+      if (printer === null || paper === null) return;
+      const target = event.currentTarget ?? null;
+      const top = target?.getBoundingClientRect?.().top;
+      const offset = top !== undefined && event.clientY !== undefined ? event.clientY - top : (event.offsetY ?? 0);
+      const ratio = typeof globalThis.devicePixelRatio === "number" && globalThis.devicePixelRatio > 0 ? globalThis.devicePixelRatio : 1;
+      const { scale } = paperGeometry(paper.widthDots, paper.paperMm, paper.dotsPerMm, (target?.clientWidth ?? 0) * ratio);
+      const index = stubAtRow(printer.tearPoints(), tapRow(offset, scale, ratio));
+      if (index !== null) tearAt(index);
+    };
+    return () => {
+      const points = props.printer?.tearPoints() ?? [];
+      return h("div", { class: "tt-screen-printer" }, [
+        h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
           "div",
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
+        ...points.map((_point, index) =>
+          h(
+            "button",
+            { type: "button", class: "tt-tear-stub", onClick: () => tearAt(index) },
+            fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
+          ),
+        ),
         ...(props.surfaceReady ? [h("button", { type: "button", onClick: () => emit("tear") }, props.text.tearButton)] : []),
       ]);
+    };
   },
 });

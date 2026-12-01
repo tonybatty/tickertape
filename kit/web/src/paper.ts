@@ -11,6 +11,7 @@ import { webFail, type Result } from "./transport.js";
 //   <drawerOff bytes>              straight after ESC @
 //   1D 76 30 m xL xH yL yH d...    a Band, m = 0, xL + 256 xH bytes a row, yL + 256 yH rows
 //   1D 56 00 | 1D 56 01            a cut
+//   1D 56 42 n                     a partial cut in the middle of a receipt (stub-additions)
 //   1B 4A n                        a feed
 
 const ESC = 0x1b;
@@ -56,7 +57,9 @@ function paperUnsafe(bytes: Uint8Array, consumed: number, profile: NormalizedDev
       if (!known) return malformed(at, `The bytes ${b0.toString(16)} ${b1.toString(16)} are not a command this reader knows.`);
     }
     if (b0 === GS && b1 === 0x76 && b2 !== undefined && b2 !== 0x30) return malformed(at, "A Band must start 1D 76 30.");
-    if (b0 === GS && b1 === 0x56 && b2 !== undefined && b2 !== 0x00 && b2 !== 0x01) return malformed(at, "A cut must be 1D 56 00 or 1D 56 01.");
+    if (b0 === GS && b1 === 0x56 && b2 !== undefined && b2 !== 0x00 && b2 !== 0x01 && b2 !== 0x42) {
+      return malformed(at, "A cut must be 1D 56 00, 1D 56 01 or 1D 56 42 n.");
+    }
 
     if (b0 === GS && b1 === 0x76) {
       if (at + 8 > n) break; // The header is not all here yet.
@@ -81,10 +84,11 @@ function paperUnsafe(bytes: Uint8Array, consumed: number, profile: NormalizedDev
       }
       break;
     }
-    // A cut or a feed is three bytes.
-    if (at + 3 > n) break;
-    pieces.push(bytes.subarray(at, at + 3));
-    at += 3;
+    // A partial cut in the middle of a receipt (1D 56 42 n, stub-additions) is four bytes. A cut or a feed is three.
+    const size = b0 === GS && b1 === 0x56 && b2 === 0x42 ? 4 : 3;
+    if (at + size > n) break;
+    pieces.push(bytes.subarray(at, at + size));
+    at += size;
   }
 
   const cut = new Uint8Array(pieces.reduce((sum, piece) => sum + piece.length, 0));

@@ -10,8 +10,8 @@ export type { PrintWidth, WebDeviceProfile, WebSettings } from "./profile.js";
 export { loadSettings, saveSettings, storageKey } from "./settings.js";
 export type { SavedSettings, StorageLike } from "./settings.js";
 export { detectSupport } from "./support.js";
-export { ERROR_TEXT, SCREEN_TEXT, fillText, mergeText } from "./text.js";
-export type { ErrorText, ErrorTextMap, ScreenText } from "./text.js";
+export { ERROR_TEXT, SCREEN_TEXT, STUB_TEXT, fillText, mergeText } from "./text.js";
+export type { ErrorText, ErrorTextMap, ScreenText, StubText } from "./text.js";
 export { bitmapToRgba, paperFromBytes } from "./paper.js";
 export { TILE_ROWS, paperGeometry, tileBitmap, tileCount } from "./geometry.js";
 export type { PaperGeometry } from "./geometry.js";
@@ -22,6 +22,7 @@ export type { Downloader, SaveResult } from "./save.js";
 export type { Clock, Surface } from "./surface.js";
 export { createScreenPrinter } from "./screen-printer.js";
 export type { ScreenPrinter } from "./screen-printer.js";
+export { removeRows, stubAtRow, tapRow } from "./stubs.js";
 export { runJob } from "./run-job.js";
 export type { RunJobInput } from "./run-job.js";
 export type {

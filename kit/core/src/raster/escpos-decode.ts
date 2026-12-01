@@ -42,6 +42,7 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
   let rows: Uint8Array[] = [];
   let feedDots = 0;
   let feeding = false;
+  let midCuts: number[] = [];
 
   const finish = (ended: "cut" | "feed"): void => {
     const data = new Uint8Array(rows.reduce((sum, chunk) => sum + chunk.length, 0));
@@ -51,7 +52,8 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
       position += chunk.length;
     }
     const bitmap: Bitmap = { width: headBytes * 8, height: data.length / headBytes, data };
-    receipts.push({ bitmap, ended, feedDots });
+    receipts.push(midCuts.length > 0 ? { bitmap, ended, feedDots, partialCutRows: midCuts } : { bitmap, ended, feedDots });
+    midCuts = [];
     rows = [];
     feedDots = 0;
     feeding = false;
@@ -81,6 +83,15 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
       if (feeding) return malformed(at, "A cut came straight after a feed.");
       finish("cut");
       at += 3;
+    } else if (b0 === 0x1d && b1 === 0x56 && b2 === 0x42) {
+      // 1D 56 42 n: a partial cut in the middle of a receipt (stub-additions, Requirement 4.7).
+      if (rows.length === 0) return malformed(at, "A partial cut came with no picture before it.");
+      if (feeding) return malformed(at, "A partial cut came straight after a feed.");
+      if (at + 4 > bytes.length) return malformed(at, "A partial cut is cut short.");
+      if (bytes[at + 3] !== 0) return malformed(at, `A partial cut feeds ${bytes[at + 3]} units, but only 0 is supported.`);
+      if (!profile.printer.partialCut) return malformed(at, "A partial cut came, but the profile says this printer cannot make one.");
+      midCuts.push(rows.reduce((sum, chunk) => sum + chunk.length, 0) / headBytes);
+      at += 4;
     } else if (b0 === 0x1b && b1 === 0x4a && b2 !== undefined) {
       if (rows.length === 0) return malformed(at, "A feed came with no picture before it.");
       feeding = true;

@@ -1,6 +1,7 @@
 // The Vue entry of @tickertape/web: the ten Controls in priority order, then the usePrinting hook.
 // The first six are the safe minimum. If time runs short, cut from the end.
 export { ScreenPrinter } from "./ScreenPrinter.js";
+export type { PaperFacts, StubPrinter } from "./ScreenPrinter.js";
 export { PrintButton } from "./PrintButton.js";
 export { PrinterConnect } from "./PrinterConnect.js";
 export { PrinterStatus } from "./PrinterStatus.js";
