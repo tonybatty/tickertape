@@ -183,8 +183,8 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `listDefinition` with required `items` (listItems kind), optional `markerStyle`, and `indentOption`
     - _Requirements: 2.1, 14.4, 14.7, 17.1_
 
-- [ ] 13. table Part
-  - [ ] 13.1 Write unit tests in `kit/core/test/parts/table.test.ts`
+- [x] 13. table Part
+  - [x] 13.1 Write unit tests in `kit/core/test/parts/table.test.ts`
     - `columns` is required and non-empty
     - A column `priority` outside `priorityRange` or fractional gives an error at its path
     - A column `minWidth` that is not a positive integer or exceeds `maxTextLength` gives an error at its path
@@ -196,7 +196,7 @@ Each property test is named after its design property, for example `test("Proper
     - Cells must be Styled_Text
     - `indent` is accepted
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 17.1_
-  - [ ] 13.2 Implement `kit/core/src/parts/table.ts`
+  - [x] 13.2 Implement `kit/core/src/parts/table.ts`
     - Declare `tableDefinition` (not a container) with `columns` (tableColumns kind), `rows`, `headerRows` and `footerRows` (tableRows kind), and `indentOption`
     - Declare the column `priority`/`minWidth` defaults on this definition. Take the values from design.md. If design.md still names none, stop and say so (see Notes).
     - Report a column-count error at the first extra column's index, not at the array path. Adjust `kit/core/src/schema/options.ts` if needed.

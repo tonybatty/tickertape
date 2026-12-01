@@ -17,7 +17,11 @@ export type OptionKind =
   | { kind: "imageData" }
   | { kind: "children"; nonEmpty?: boolean }
   | { kind: "listItems" }
-  | { kind: "tableColumns" }
+  | {
+      kind: "tableColumns";
+      /** Defaults for a Table_Column's optional options (Requirement 16.2). Metadata only, never applied. */
+      columnDefaults?: { priority: number; minWidth: number };
+    }
   | { kind: "tableRows" };
 
 export interface OptionDefinition {

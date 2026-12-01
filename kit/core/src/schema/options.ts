@@ -101,15 +101,26 @@ function imageData(limits: Limits): z.ZodType {
     });
 }
 
-function tableColumns(limits: Limits): z.ZodType {
+function tableColumns(
+  kind: Extract<OptionKind, { kind: "tableColumns" }>,
+  limits: Limits,
+): z.ZodType {
+  const defaults = kind.columnDefaults;
   const column = z.strictObject({
     priority: z
       .number()
       .int()
       .min(limits.priorityRange.min)
       .max(limits.priorityRange.max)
+      .meta(defaults ? { default: defaults.priority } : {})
       .optional(),
-    minWidth: z.number().int().positive().max(limits.maxTextLength).optional(),
+    minWidth: z
+      .number()
+      .int()
+      .positive()
+      .max(limits.maxTextLength)
+      .meta(defaults ? { default: defaults.minWidth } : {})
+      .optional(),
   });
   return z
     .array(column)
@@ -160,7 +171,7 @@ export function valueSchema(kind: OptionKind, ctx: OptionContext): z.ZodType {
       return z.array(item).min(1, "A list needs at least one listItem.");
     }
     case "tableColumns":
-      return tableColumns(ctx.limits);
+      return tableColumns(kind, ctx.limits);
     case "tableRows":
       return tableRows(ctx.limits);
     default: {
