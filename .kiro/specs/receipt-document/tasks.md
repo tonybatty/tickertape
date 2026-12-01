@@ -159,14 +159,14 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `groupDefinition` with `isContainer: true`, `requiresNonEmptyChildren: true`, required `children`, and `indentOption`
     - _Requirements: 2.1, 1.5, 10.2, 17.1_
 
-- [ ] 11. listItem Part
-  - [ ] 11.1 Write unit tests in `kit/core/test/parts/listItem.test.ts`
+- [x] 11. listItem Part
+  - [x] 11.1 Write unit tests in `kit/core/test/parts/listItem.test.ts`
     - Use a registry of `listItemDefinition` plus a test-local holder Part with a `listItems` option and a test-local leaf Part
     - `text` is required Styled_Text, and a listItem with no `text` gives an error at the item's path
     - Optional `children` holds child Parts
     - `indent` is rejected at its path
     - _Requirements: 10.1, 14.3, 17.3_
-  - [ ] 11.2 Implement `kit/core/src/parts/listItem.ts`
+  - [x] 11.2 Implement `kit/core/src/parts/listItem.ts`
     - Declare `listItemDefinition` with `isContainer: true`, required `text`, optional `children`, and no indent
     - _Requirements: 2.1, 14.3, 17.3_
 
