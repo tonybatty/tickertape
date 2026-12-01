@@ -170,14 +170,14 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `encodeEscpos(job, profile)` and `tearLineBitmap(width)` as in the design; check everything first and only then build bytes, so a failure returns no bytes
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-- [ ] 13. Decode ESC/POS and prove the round trip
-  - [ ] 13.1 Write the round-trip and decoder tests
+- [x] 13. Decode ESC/POS and prove the round trip
+  - [x] 13.1 Write the round-trip and decoder tests
     - File: `kit/core/test/raster/escpos.roundtrip.property.test.ts`: Jobs of 1 to 5 random Bitmaps `printHeadWidth` wide (a multiple of 8) and 1 to 700 rows; with `full` and `partial`, decode returns equal Bitmaps; with `none`, each Bitmap followed by `tearLineBitmap`, `ended` equal to `feed`, `feedDots` equal to the sum of the feeds. **Property 11: ESC/POS encode then decode returns the original. Validates: Requirements 9.3, 9.4, 10.4, 10.5, 13.1, 13.6**
     - File: `kit/core/test/raster/escpos.decode.property.test.ts`: random byte arrays, and valid output cut at any length or changed at one byte; `decode` returns a result and does not throw; a cut-off Job gives `malformed-escpos` with an offset inside the input; a missing `drawerOff` gives `malformed-escpos`. **Property 17: Decoders reject bad bytes and never throw (ESC/POS part). Validates: Requirements 13.2, 13.3, 13.4**
     - File: `kit/core/test/raster/fault.property.test.ts`: wrap the real Driver's `encode` in the test so that it changes the output in each of the six ways in Requirement 16.2, and assert `roundTrip` returns `ok: false` for each, and `ok: true` for the real Driver. The wrappers live only in this test file. **Property 18: A broken encoder fails the round trip. Validates: Requirements 16.1, 16.2, 16.3**
     - _Requirements: 9.3, 9.4, 10.4, 10.5, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 16.1, 16.2, 16.3_
 
-  - [ ] 13.2 Implement the decoder and the Driver
+  - [x] 13.2 Implement the decoder and the Driver
     - `kit/core/src/raster/escpos-decode.ts` from the byte table in the design, not by reading the encoder; `kit/core/src/raster/escpos.ts` exporting `escposDriver`; `kit/core/src/raster/round-trip.ts` exporting `roundTrip`
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 16.1_
 
