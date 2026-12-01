@@ -64,13 +64,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/web/src/support.ts`: `detectSupport`
     - _Requirements: 14.1_
 
-- [ ] 4. Write the screen text as data
-  - [ ] 4.1 Write the text tests
+- [x] 4. Write the screen text as data
+  - [x] 4.1 Write the text tests
     - File: `kit/web/test/text.property.test.ts`: for every string in `SCREEN_TEXT`, every error title and every error step, and for `fillText` with random and missing values: no em dash, no en dash, no `!`, no `null`, no `undefined`, no `Error`, no `Exception`, no `{`, no US spelling from the list `center`, `color`, `meter`, `gray`, `favorite`; each Failure_Reason has at least two steps; `mergeText` replaces known keys and ignores unknown ones; a missing value gives the `notAvailable` line. **Property 25: Screen text follows the style rules. Validates: Requirements 15.2, 15.3, 15.5, 15.6**
     - File: `kit/web/test/text.unit.test.ts`: the default table equals the "Screen text" and error tables in `design.md` string for string (the test holds the expected strings itself); `statusPrinting` filled with 40 reads `Printing, 40% sent.`
     - _Requirements: 14.4, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
 
-  - [ ] 4.2 Implement `kit/web/src/text.ts`
+  - [x] 4.2 Implement `kit/web/src/text.ts`
     - `SCREEN_TEXT`, `ERROR_TEXT`, `mergeText`, `fillText`, and the `ScreenText` and `ErrorTextMap` types. No string for a Control is written anywhere else
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.6_
 
