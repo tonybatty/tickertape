@@ -31,8 +31,8 @@ Run `pnpm test` from the repo root for every checkpoint.
     - In `NOTICE`, add one entry each for `vue`, `@vue/server-renderer`, `vite` and `fast-check`: name, version from the lock file, licence name as given in the package's own `package.json`, and its project URL. Mark the ones used only by tests or by the demo build
     - _Requirements: 1.6_
 
-- [ ] 2. Build the job machine, the Transport contract and the chunk splitter
-  - [ ] 2.1 Write the job and chunk tests
+- [x] 2. Build the job machine, the Transport contract and the chunk splitter
+  - [x] 2.1 Write the job and chunk tests
     - File: `kit/web/test/job.done.property.test.ts`: random event sequences (including illegal ones) from `initialJob()`; `step` never throws; `done` appears only after `start`, `drawn` N, then exactly N `chunkAccepted` with no refusal, cancellation or `drawFailed` before the last. **Property 1: A job is done only when every chunk was accepted. Validates: Requirements 3.1, 3.3, 3.4, 3.7, 3.8**
     - File: `kit/web/test/job.final.property.test.ts`: from `done`, `failed` and `no-printer-chosen`, every event returns an equal state; `chooserCancelled` never gives `failed`; `chunkRefused` never gives `no-printer-chosen`. **Property 2: Failed, done and no printer chosen are final. Validates: Requirements 3.5, 3.6**
     - File: `kit/web/test/chunks.property.test.ts`: byte arrays of 1 to 20,000 bytes and `chunkBytes` of 1 to 5,000: each chunk at most `chunkBytes`, all but the last exactly that, concatenation equals the input; zero, negative, fractional `chunkBytes` and empty bytes give a failure. **Property 3: Chunks rebuild the bytes. Validates: Requirements 2.4, 2.5**
@@ -40,7 +40,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/transport.unit.test.ts`: the five Failure_Reasons exist as a list; a `Transport` made by hand type-checks; `toEscposProfile` of `PROFILE_80MM` has `driver` `escpos-raster` while `PROFILE_80MM.driver` is still `png`
     - _Requirements: 2.1, 2.2, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
 
-  - [ ] 2.2 Implement `kit/web/src/job.ts` and `kit/web/src/transport.ts`
+  - [x] 2.2 Implement `kit/web/src/job.ts` and `kit/web/src/transport.ts`
     - `JobState`, `JobEvent`, `initialJob`, `step` as in the design; `Transport`, `OpenResult`, `SendResult`, `FailureReason`, `WebError`, `splitChunks`, `toEscposProfile`
     - Export them from `kit/web/src/index.ts`
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
