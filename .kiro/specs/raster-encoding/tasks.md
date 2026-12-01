@@ -195,19 +195,19 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Check that `kit/core/src/raster/escpos.ts`, `png.ts`, `drivers.ts`, `profile.ts` and `round-trip.ts` exist and export `escposDriver`, `pngDriver`, `getDriver`, `validateDeviceProfile` and `roundTrip`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 16. Add the sample receipt and the golden images
-  - [ ] 16.1 Write the golden test harness
+- [x] 16. Add the sample receipt and the golden images
+  - [x] 16.1 Write the golden test harness
     - File: `kit/core/test/raster/golden.helpers.ts`: `expectGolden(name, bitmap)` reads `kit/core/test/raster/golden/<name>.png` with the PNG Driver's decoder, compares with `diffBitmaps`, and fails with the count and first differing dot; with `UPDATE_GOLDEN=1` it writes the file instead; with a missing file and no `UPDATE_GOLDEN` it fails naming the file
     - File: `kit/core/test/raster/golden.test.ts`: cases `receipt-58mm`, `receipt-80mm` (the sample document through `layout` and `render`), `image-flat`, `image-lineart`, `image-photo`, `bold-body`, `bold-small` (`M m W w`, regular above bold), `qr`, `styles` (bold, slant, underline, inverse and scale 2 through `drawText`)
     - File: `kit/core/test/raster/golden.harness.unit.test.ts`: a changed dot is reported with its position; a missing file fails; `UPDATE_GOLDEN` unset never writes
     - **Validates: Requirements 14.1, 14.2, 14.3, 14.4**
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 15.4_
 
-  - [ ] 16.2 Write the sample document
+  - [x] 16.2 Write the sample document
     - `kit/core/scripts/sample-document.ts` exports `sampleDocument` (a `ReceiptDocument`) with bold text, a wrapped paragraph, a table with a header and footer, a bar run with a negative value, a QR code, one image of each Image_Kind (small PNGs built in the file with `fast-png`: a gradient photo, a black and white logo, a nearly white drawing) and a cut. Validate it with `validate` in a unit test, and check it lays out with both presets without a `qr-unfit` or `part-removed` note
     - _Requirements: 15.4_
 
-  - [ ] 16.3 Generate and check the golden images
+  - [x] 16.3 Generate and check the golden images
     - Run `UPDATE_GOLDEN=1 pnpm vitest run kit/core/test/raster/golden.test.ts` once, then `pnpm test` without it, and commit the PNGs
     - Open each golden PNG with the image viewer. Confirm the text is readable, the QR code is a sharp black and white pattern, the nearly white drawing is mostly white, and no image is a black slab. If any is wrong, fix the code and not the golden, and if it cannot be fixed, stop and say why
     - _Requirements: 14.1, 14.2, 5.7_
