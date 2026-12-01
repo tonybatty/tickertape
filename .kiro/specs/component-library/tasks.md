@@ -73,12 +73,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Add the `masthead` marks to both skins in `skins.ts`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
 
-- [ ] 5. Section bar
-  - [ ] 5.1 Write the tests
+- [x] 5. Section bar
+  - [x] 5.1 Write the tests
     - File: `kit/core/test/components/sectionBar.test.ts`: call `describeComponent(sectionBar)`; example: a 60-character title wraps at 384 dots and keeps every word, and the rule row is `columns` cells wide at 384 and 576 dots
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-  - [ ] 5.2 Write the section bar
+  - [x] 5.2 Write the section bar
     - File: `kit/core/src/components/sectionBar.ts`: option `title`, Skin_Field `rule` (1), `fills`, `sample` of `Tonight on the shelf`; add its marks to both skins
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 

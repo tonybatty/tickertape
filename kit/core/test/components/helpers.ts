@@ -11,7 +11,7 @@ import { render } from "../../src/raster/render.js";
 import type { Bitmap } from "../../src/raster/bitmap.js";
 import type { ReceiptDocument } from "../../src/types.js";
 import { CURRENT_VERSION } from "../../src/version.js";
-import { profileFor, type TestWidth } from "./describeComponent.js";
+import { profileFor, readingText, type TestWidth } from "./describeComponent.js";
 
 export { everydaySkinData, halloweenSkinData };
 
@@ -58,6 +58,9 @@ export function bitmapOf(page: Page, width: TestWidth): Bitmap {
 export const rowsOf = (page: Page): string[] => page.plainText.split("\n");
 
 export const textItems = (page: Page): PlacedItem[] => page.placedItems.filter((item) => item.kind === "text");
+
+/** The text of a Page in reading order with spaces removed and A to Z in lower case. */
+export const readingTextOf = (page: Page): string => readingText(page);
 
 /** The height of the page in dots, from the Row count of the plain text. */
 export const heightOf = (page: Page): number => page.totalLengthMm;
