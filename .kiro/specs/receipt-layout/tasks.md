@@ -36,71 +36,71 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Read every numeric input from the profile, font or Part options, with no literals tied to a Paper_Width
     - _Requirements: 1.9, 2.1, 2.2, 2.3, 2.4, 2.6_
 
-- [ ] 3. Implement text shaping
-  - [ ] 3.1 Write unit tests for character handling
+- [x] 3. Implement text shaping
+  - [x] 3.1 Write unit tests for character handling
     - File: `kit/core/test/layout/chars.unit.test.ts`
     - Cover £, €, the degree symbol, accented letters and curly quotes placed unchanged; a surrogate-pair character counted as one cell; an Unsupported_Character placeholder and its Layout_Note position counted in the source including Invisible_Characters; each Invisible_Character (U+00AD, U+200B, U+200C, U+200D, U+2060, U+FEFF) removed; each Line_Break_Character and the U+000D U+000A pair turned into one break; Numeric_Value grammar examples and non-examples
     - _Requirements: 3.1, 3.2, 3.7, 5.4, 20.1, 20.2, 20.4, 20.5_
 
-  - [ ] 3.2 Implement character resolution in `kit/core/src/layout/chars.ts`
+  - [x] 3.2 Implement character resolution in `kit/core/src/layout/chars.ts`
     - Flatten Styled_Runs into `{ codePoint, bold, sourceIndex }` with `Array.from`, keeping each run's bold flag
     - Drop Invisible_Characters before anything else and turn Line_Break_Characters into break markers
     - Replace characters missing from `font.characters` with a one-cell placeholder and emit one `unsupported-character` Layout_Note per occurrence with the character, Path and source code-point position
     - Implement the Numeric_Value test
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 5.4, 8.2, 8.4, 20.1, 20.2, 20.4, 20.5_
 
-  - [ ] 3.3 Write property test for word-preserving wrapping
+  - [x] 3.3 Write property test for word-preserving wrapping
     - File: `kit/core/test/layout/wrap.preserve.property.test.ts`
     - Compare against the source text with Invisible_Characters removed
     - **Property 16: Word wrapping preserves words and inserts nothing**
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.5, 15.4, 15.10, 15.18**
 
-  - [ ] 3.4 Write property test for wrap monotonicity
+  - [x] 3.4 Write property test for wrap monotonicity
     - File: `kit/core/test/layout/wrap.monotonic.property.test.ts`
     - **Property 17: Wrapping is monotonic in available width**
     - **Validates: Requirements 15.5**
 
-  - [ ] 3.5 Write property test for line breaks
+  - [x] 3.5 Write property test for line breaks
     - File: `kit/core/test/layout/wrap.breaks.property.test.ts`
     - **Property 19: Explicit line breaks always start a new Row**
     - **Validates: Requirements 7.7**
 
-  - [ ] 3.6 Write property test for bold runs across wraps
+  - [x] 3.6 Write property test for bold runs across wraps
     - File: `kit/core/test/layout/styled.bold.property.test.ts`
     - **Property 20: Bold styling maps exactly onto its Styled_Run, across wraps**
     - **Validates: Requirements 8.2, 8.3**
 
-  - [ ] 3.7 Write property test for bold not moving breaks
+  - [x] 3.7 Write property test for bold not moving breaks
     - File: `kit/core/test/layout/styled.breaks.property.test.ts`
     - **Property 21: Bold does not change where lines break**
     - **Validates: Requirements 8.4**
 
-  - [ ] 3.8 Write property test for invisible characters and line breaks
+  - [x] 3.8 Write property test for invisible characters and line breaks
     - File: `kit/core/test/layout/text.invisible.property.test.ts`
     - Insert soft hyphens, zero-width characters and every Line_Break_Character at random positions and assert that none is printed, no Layout_Note is added for them, the lines equal those of the cleaned text, a trailing break adds no Row, and unsupported-character positions still count them
     - **Property 33: Invisible characters and line breaks never print**
     - **Validates: Requirements 3.2, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 15.20**
 
-  - [ ] 3.9 Write unit tests for wrapping edge cases
+  - [x] 3.9 Write unit tests for wrapping edge cases
     - File: `kit/core/test/layout/text.unit.test.ts`
     - Cover a word with interior punctuation, a text made only of Invisible_Characters (one empty Row), two breaks in a row (one empty Row between), and a Numeric_Value of exactly `columns` and of `columns + 1` characters (the Overflow_Cut boundary)
     - _Requirements: 5.7, 7.2, 20.6, 20.7_
 
-  - [ ] 3.10 Implement `shapeText` in `kit/core/src/layout/text.ts`
+  - [x] 3.10 Implement `shapeText` in `kit/core/src/layout/text.ts`
     - Split on break markers first, then greedily wrap each segment at `columns`
     - Break at the last fitting space and drop that space; for an over-long word break after interior punctuation, else hard-break at `columns`; never insert a character
     - Never wrap or split a Numeric_Value; when one is wider than `columns` apply the Overflow_Cut (first `columns - 1` code points plus the Truncation_Marker, a `truncated` Layout_Note of kind `overflow`)
     - Carry each character's bold flag through every break; return one empty line for text with nothing left and no extra line for a trailing break
     - _Requirements: 5.4, 5.7, 5.9, 5.10, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 8.3, 8.4, 20.3, 20.6, 20.7_
 
-  - [ ] 3.11 Write property tests for truncation and the Overflow_Cut
+  - [x] 3.11 Write property tests for truncation and the Overflow_Cut
     - Files: `kit/core/test/layout/truncate.property.test.ts` and `kit/core/test/layout/overflow.property.test.ts`
     - Check that every Numeric_Value wider than `columns` becomes its first `columns - 1` code points plus the marker, never exceeds `columns`, and has a `truncated` Layout_Note of kind `overflow`
     - **Property 11: Truncation always ends in the marker and stays in bounds**
     - **Property 39: A number that cannot fit is cut with a mark, reported, and stays on the paper**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.7, 5.9, 5.10, 7.6, 15.11**
 
-  - [ ] 3.12 Implement single-line truncation in `kit/core/src/layout/truncate.ts`
+  - [x] 3.12 Implement single-line truncation in `kit/core/src/layout/truncate.ts`
     - For non-numeric text over a hard one-line budget, keep as many code points as fit alongside the ellipsis Truncation_Marker, append the marker, and emit a `truncated` Layout_Note with the Path and removed-character count
     - Route a Numeric_Value to the Overflow_Cut instead
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.7_
