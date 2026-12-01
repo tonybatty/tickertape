@@ -265,7 +265,7 @@ Each property test is named after its design property, for example `test("Proper
     - Place this file under `test/support` so `fast-check` stays a devDependency. Vitest does not collect it because it is not a `*.test.ts` file.
     - _Requirements: 2.5, 2.6, 2.8_
 
-- [ ] 18. Checkpoint: Parts and generator
+- [x] 18. Checkpoint: Parts and generator
   - Run `pnpm test` at the repo root. All tests must pass. If something is unclear, or a test cannot be made to pass without weakening it or changing the approved requirements or design, stop and state why.
 
 - [ ] 19. Validator correctness properties
