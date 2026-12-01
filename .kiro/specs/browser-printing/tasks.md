@@ -218,11 +218,11 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 - [x] 15. Write the first-real-print checklist
   - [x] 15.1 Write the checklist test
-    - File: `kit/web/test/checklist.unit.test.ts`: `kit/web/docs/first-real-print.md` exists, is under 60 lines, and contains `576`, `512`, `Save print file`, `drawer` and the Storage_Key form `tickertape:`; it has no em dash and no `!`; it says the fake-device tests do not prove the MUNBYN ITPP047
+    - File: `kit/web/test/checklist.unit.test.ts`: `kit/web/docs/first-real-print.md` exists, is under 60 lines, and contains `576`, `512`, `Save print file`, `drawer` and the Storage_Key form `:device`; it has no em dash and no `!`; it says the fake-device tests do not prove the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
   - [x] 15.2 Write `kit/web/docs/first-real-print.md`
-    - Short, British English, numbered steps: print the printer's self-test page; read the print width from it as 576 or 512 dots; set it with the Paper picker (or the saved setting `tickertape:<appName>:device`); print the demo receipt. If the print is garbage: first the width, then the driver (is it ESC/POS raster, not PNG), then the drawer bytes. The cheapest fallback is Save print file, which gives the exact bytes to try another way. A last line says the fake-device tests prove the code and not the MUNBYN ITPP047
+    - Short, British English, numbered steps: print the printer's self-test page; read the print width from it as 576 or 512 dots; set it with the Paper picker (or the saved setting `<appName>:device`); print the demo receipt. If the print is garbage: first the width, then the driver (is it ESC/POS raster, not PNG), then the drawer bytes. The cheapest fallback is Save print file, which gives the exact bytes to try another way. A last line says the fake-device tests prove the code and not the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
 - [x] 16. Build the demo page

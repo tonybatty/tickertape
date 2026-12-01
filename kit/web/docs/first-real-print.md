@@ -7,7 +7,7 @@ Use this the first time the MUNBYN ITPP047 prints from the browser. Use Chrome o
 1. Plug the printer in, load paper and switch it on.
 2. Print the printer's self-test page. Hold the feed button while you switch it on, or use the menu in the printer's manual.
 3. Read the print width on the self-test page. It is 576 dots or 512 dots. If it gives millimetres, 72 mm is 576 dots and 64 mm is 512 dots.
-4. Set that width. Use the Paper picker and choose 80 mm paper and the width you read. The choice is saved in the browser under `tickertape:<appName>:device`, where `<appName>` is the name of the app.
+4. Set that width. Use the Paper picker and choose 80 mm paper and the width you read. The choice is saved in the browser under `<appName>:device`, where `<appName>` is the name of the app.
 5. Choose Print receipt. The receipt appears on the screen.
 6. Choose Connect a printer. Pick the printer from the list. If it is not there, choose Show all USB devices.
 7. Compare the paper with the screen. They should match, line for line.

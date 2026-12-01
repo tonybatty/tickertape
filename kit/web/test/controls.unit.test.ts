@@ -262,6 +262,6 @@ describe("usePrinting", () => {
     hook.setPaper(58, 384);
     expect(hook.profile.value.web.paperMm).toBe(58);
     expect(hook.profile.value.printer.printHeadWidth).toBe(384);
-    expect(JSON.parse(store.get("tickertape:unit-test:device")!)).toMatchObject({ paperMm: 58, printWidth: 384 });
+    expect(JSON.parse(store.get("unit-test:device")!)).toMatchObject({ paperMm: 58, printWidth: 384 });
   });
 });

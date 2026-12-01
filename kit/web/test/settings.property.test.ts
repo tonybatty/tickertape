@@ -37,7 +37,7 @@ describe("Property 22: Settings stay under their own name", () => {
     fc.assert(
       fc.property(appName, (name) => {
         const key = storageKey(name);
-        expect(key).toEqual({ ok: true, key: `tickertape:${name}:device` });
+        expect(key).toEqual({ ok: true, key: `${name}:device` });
       }),
       { numRuns: 100 },
     );
@@ -62,7 +62,7 @@ describe("Property 22: Settings stay under their own name", () => {
       fc.property(appName, profileArb, (name, profile) => {
         const storage = memoryStorage();
         saveSettings(storage, name, profile);
-        const raw = storage.map.get(`tickertape:${name}:device`);
+        const raw = storage.map.get(`${name}:device`);
         expect(raw).toBeDefined();
         expect(JSON.parse(raw!)).toEqual({
           profile: profile.name,
@@ -136,7 +136,7 @@ describe("Property 22: Settings stay under their own name", () => {
     fc.assert(
       fc.property(appName, junk, baseArb, (name, text, fallback) => {
         const storage = memoryStorage();
-        storage.setItem(`tickertape:${name}:device`, text);
+        storage.setItem(`${name}:device`, text);
         expect(loadSettings(storage, name, fallback)).toEqual(fallback);
       }),
       { numRuns: 100 },

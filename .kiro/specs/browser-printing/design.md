@@ -233,7 +233,7 @@ function withPrintWidth(p: WebDeviceProfile, dots: number): Result<{ profile: We
 interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }
 interface SavedSettings { profile: string; paperMm: 58 | 80; printWidth: 384 | 512 | 576 }
 
-function storageKey(appName: string): Result<{ key: string }>;     // "tickertape:<appName>:device"
+function storageKey(appName: string): Result<{ key: string }>;     // "<appName>:device"
 function loadSettings(storage: StorageLike, appName: string, fallback: WebDeviceProfile): WebDeviceProfile;
 function saveSettings(storage: StorageLike, appName: string, profile: WebDeviceProfile): void;
 ```

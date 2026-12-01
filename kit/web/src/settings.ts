@@ -17,12 +17,12 @@ export interface SavedSettings {
 
 const APP_NAME = /^[A-Za-z0-9-]+$/;
 
-/** `tickertape:<appName>:device`. The name holds no `:`, so two names never share a key. */
+/** `<appName>:device`. Every settings key starts with the app name (roadmap, Stage 6), and the name holds no `:`, so two names never share a key. */
 export function storageKey(appName: string): Result<{ key: string }> {
   if (typeof appName !== "string" || !APP_NAME.test(appName)) {
     return webFail("invalid-app-name", "The app name must use letters, digits and - only.", "appName");
   }
-  return { ok: true, key: `tickertape:${appName}:device` };
+  return { ok: true, key: `${appName}:device` };
 }
 
 function readSaved(text: string): SavedSettings | null {
