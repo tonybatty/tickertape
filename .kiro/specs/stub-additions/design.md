@@ -24,6 +24,10 @@ document --expand(stub)--> parts --layout--> Page --cutMarks--> Cut_Marks
                                              tearPoints() / tearOffAt(i) / stubAtRow()
 ```
 
+### Build order
+
+This spec is built only after `component-library` and `browser-printing` are merged. If a file it changes (`kit/core/src/components/stub.ts`, `sizes.ts`, `kit/web/src/screen-printer.ts`, `run-job.ts`) is missing, the builder stops and reports which one. No part of this spec is skipped.
+
 ### The Morning Paper does not depend on this
 
 Nothing in the kit, the apps or the Morning Paper's slice 1 imports anything this spec adds. If this spec is not finished, the Morning Paper prints each to-do as one `stub` with normal bold text, a line of characters between stubs, and no `cut`. This spec's final record says what was built.
@@ -39,7 +43,7 @@ These facts come from reading the built code. Each shapes the design.
 5. **`drawText` already scales.** `TextStyle.scale` in `kit/core/src/raster/text.ts` draws each glyph dot as `scale` by `scale` dots, after the bold rule. `render` always passes `PLAIN` (scale 1). So size 2 needs no new drawing code, only a `scale` on the Placed_Item and the width check that uses it.
 6. **Columns come from `metrics`.** `metrics(availableWidth, font)` in `kit/core/src/layout/metrics.ts` is the one place that turns dots into a column count. It gets an optional third argument `scale`.
 7. **A Styled_Run is exactly `{ text, bold }`** (`kit/core/src/types.ts`, Requirement 15.1 of receipt-document, which this spec does not touch). So size cannot be a run option. It is an option of the `textLine` Part, like `indent`.
-8. **Types are computed from the definitions.** `CutPart` and `TextLinePart` come from `parts/cut.ts` and `parts/textLine.ts`. Two assertions in `kit/core/test/types.test.ts` list their keys exactly (`keyof TextLinePart` and `CutPart` equal to `{ name: "cut" }`). `pnpm test` runs `tsc` over tests, so these two assertions fail the build after a new option. They are the only existing tests that cannot pass unchanged. Requirement 8.2 names them.
+8. **Types are computed from the definitions.** `CutPart` and `TextLinePart` come from `parts/cut.ts` and `parts/textLine.ts`. Two assertions in `kit/core/test/types.test.ts` list their keys exactly (`keyof TextLinePart` and `CutPart` equal to `{ name: "cut" }`). `pnpm test` runs `tsc` over tests, so these two assertions fail the build after a new option. They are the only existing tests that cannot pass unchanged. The test `cut has only a name` is renamed `cut has only a name and a style`, because its check is widened. Requirement 8.2 names them.
 9. **The screen printer holds bytes, not the Page.** `createScreenPrinter` (browser-printing design) decodes the consumed bytes to find the rows. The tear points come from the Page, not from the bytes, because a `tear` is only ink. `runJob` has the Page and hands the marks over. A Cut_Mark is shown only once its row has fed, so the paper still never runs ahead of the bytes.
 10. **`paperFromBytes` walks commands by hand** and knows `GS V` as three bytes. It must learn the four-byte Mid_Cut, or it fails with `malformed-escpos` on a job that has one.
 11. **Overflow cuts text.** `shapeText` gives a Numeric_Value that is too wide the Overflow_Cut (`…`, characters lost, `truncated` note). The stub breaks its own lines, so a long number in a to-do is split, not cut.
@@ -192,7 +196,7 @@ The printer keeps the decoded `paper` Bitmap and a list of removed ranges in ori
 | `note` | optional, 1 to 30 | unchanged |
 | `big` | none | optional boolean, default false |
 
-`kit/core/src/components/sizes.ts` gets `bigStubColumns(c) = metrics(STUB_DOTS, font, 2).columns` through the context's `cellWidth`: `Math.floor(STUB_DOTS / (2 * c.cellWidth))`, which is 16 on the body face. `stubColumns` stays.
+`kit/core/src/components/sizes.ts` gets `bigStubColumns(c) = metrics(STUB_DOTS, { characters: new Set(), cellWidth: c.cellWidth, lineHeight: c.lineHeight }, 2).columns`, which is 16 on the body face. `ComponentContext` has no `Font`, and `metrics` reads only `cellWidth` from it, so the stub builds that small value. The stub never divides `STUB_DOTS` itself. `stubColumns` stays.
 
 `build` works as before, with these changes. Let `o = floor((columns - s) / 2)` and `s = stubColumns`.
 
@@ -229,9 +233,9 @@ Built files, changed in place:
 - `kit/core/src/parts/textLine.ts`, `kit/core/src/parts/cut.ts`
 - `kit/core/src/layout/types.ts`, `profile.ts`, `metrics.ts`, `rows.ts`, `parts.ts`, `cut.ts`, `check-parts.ts`, `layout.ts`, `page.ts`
 - `kit/core/src/raster/render.ts`, `profile.ts`, `driver.ts`, `error.ts`, `escpos-encode.ts`, `escpos-decode.ts`, `round-trip.ts`, `index.ts`
-- `kit/core/test/types.test.ts` (the two assertions of Requirement 8.2), `kit/core/test/raster/escpos-parse.ts` (a helper)
+- `kit/core/test/types.test.ts` (the two assertions and the one rename of Requirement 8.2), `kit/core/test/raster/escpos-parse.ts` (test support)
 - `kit/core/src/components/stub.ts`, `kit/core/src/components/sizes.ts` (after `component-library`)
-- `kit/web/src/surface.ts`, `screen-printer.ts`, `run-job.ts`, `paper.ts`, `index.ts`, `text.ts`, `kit/web/src/vue/ScreenPrinter.ts`, `kit/web/test/memory-surface.ts`, `kit/web/demo/main.ts` (after `browser-printing`)
+- `kit/web/src/surface.ts`, `screen-printer.ts`, `run-job.ts`, `paper.ts`, `index.ts`, `text.ts`, `kit/web/src/vue/ScreenPrinter.ts`, `kit/web/test/memory-surface.ts` (test support), `kit/web/demo/main.ts` (after `browser-printing`)
 - `package.json` at the root (one script)
 
 New files: `kit/core/src/raster/cut-marks.ts`, `kit/web/src/stubs.ts`, `kit/core/scripts/todo-document.ts`, `kit/core/scripts/render-todo-gallery.ts`, the new tests, two goldens, and the record.
@@ -248,7 +252,7 @@ For random texts, `size` of 1 or 2, indents and Test_Widths (384, 512, 576), eve
 
 ### Property 2: Absent options change nothing
 
-For random documents from the existing arbitraries, with `size: 1` and `style: "full"` written out on every `textLine` and `cut`, `layout` gives a Page equal to the Page of the same document without them. A Page of a document without them has no item with a `scale` or a `cutStyle` key, and `encode` gives the same bytes with and without `cuts: [[]]`.
+For random documents from the existing arbitraries, with `size: 1` and `style: "full"` written out on every `textLine` and `cut`, `layout` gives a Page equal to the Page of the same document without them. A Page of a document without them has no item with a `scale` or a `cutStyle` key, and `encode` gives byte for byte the same bytes with `cuts: [[]]` as with `cuts` absent.
 
 **Validates: Requirements 1.9, 2.2, 4.1, 8.1**
 
@@ -272,13 +276,13 @@ For random documents with one or more `partial` cuts at random depths, including
 
 ### Property 6: A full cut is never used where tear or partial was asked
 
-For random documents with a mix of the three styles, rendered and encoded on a profile with `partialCut` true, parse the bytes with the test parser: the commands `GS V 0` or `GS V 1` appear exactly once at the end of the receipt, and not at all when `cutter` is `none`. The number of Mid_Cuts equals the number of `partial` cuts that have rows below them.
+For random documents with a mix of the three styles (`full`, `partial`, `tear`), laid out, rendered and encoded on profiles with `cutter` of `full` and `partial` and `partialCut` true, parse the bytes with the test parser: the commands `GS V 0` or `GS V 1` appear exactly once, at the end of the receipt. The number of Mid_Cuts equals the number of `partial` cuts that have rows below them. For random documents of `full` and `tear` cuts on a profile with `cutter` of `none` (which cannot have `partialCut`, Requirement 3.3), the bytes hold no `GS V` command at all.
 
 **Validates: Requirements 2.7, 4.4**
 
 ### Property 7: Partial cuts survive the round trip
 
-For random Jobs of 1 to 3 receipts, with random ascending cut rows, `roundTrip` is ok for the ESC/POS driver on profiles with `cutter` of `full` and `partial`. The decoded receipts have the same Bitmaps, the same `ended`, and `partialCutRows` equal to the rows that went in. A Job with no rows decodes with no `partialCutRows` key.
+For random Jobs of 1 to 3 receipts, with random ascending cut rows, `roundTrip` is ok for the ESC/POS driver on profiles with `cutter` of `full` and `partial`. The decoded receipts have the same Bitmaps, the same `ended`, and `partialCutRows` equal to the rows that went in, less any row equal to the receipt's height (Requirement 4.4 ignores it). A Job with no rows, or only such rows, decodes with no `partialCutRows` key.
 
 **Validates: Requirements 4.1, 4.4, 4.7, 4.8**
 
@@ -320,7 +324,8 @@ For the to-do document on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cut
 
 ## Unit and golden tests
 
-- **Types**: the two widened assertions compile, and `CutPart` still has no `priority`, `variants` or `indent`. **Validates: Requirement 8.2.**
+- **Types**: the two widened assertions compile, the test is named `cut has only a name and a style`, and `CutPart` still has no `priority`, `variants` or `indent`. **Validates: Requirement 8.2.**
+- **Test support**: the parse helper reads a Mid_Cut as four bytes and gives the same output as before for every job without one, and `memory-surface` records and applies `trim`. **Validates: Requirement 8.2.**
 - **Sizes**: a size-2 line of `Hello` is 48 dots tall and 120 dots wide at 384 dots, and holds 16 characters a line at 384 and 24 at 576. **Validates: Requirements 1.2, 1.3.**
 - **Constants**: `TEAR_ROW_DOTS` equals `TEAR_LINE_ROWS`. **Validates: Requirement 2.3.**
 - **Profile**: `partialCut: "yes"` fails with field `partialCut`; `cutter: "none"` with `partialCut: true` fails with `printer.partialCut`; `cutter: "partial"` normalises to true; the two presets and `MUNBYN_ITPP047` have it false. **Validates: Requirement 3.**
@@ -328,6 +333,7 @@ For the to-do document on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cut
 - **Mid_Cut bytes**: a one-receipt job with one cut row gives Bands, `1D 56 42 00`, Bands, then `1D 56 00`. **Validates: Requirement 4.4.**
 - **Stub examples**: `Phone the dentist` big at 384 dots is two lines (`Phone the` and `dentist`) at 48 dots tall; a 60-character word is four lines; a stub with no `code` and no `note` big has no perforation Row. **Validates: Requirement 6.**
 - **Screen**: three stubs fed, then the third torn, then the first; the Tile Bitmaps are as expected after each. **Validates: Requirement 5.**
+- **Hidden text copy**: the hidden text copy of a Screen_Printer holds the same text after a stub is torn as before. **Validates: Requirement 5.9.**
 - **Golden**: `todo-58mm.png` and `todo-80mm.png`. **Validates: Requirement 7.3.**
 - **Source scan**: the new files have no `Math.random`, `Date.now`, `new Date` or import from `node:` outside `scripts/`. **Validates: Requirement 8.4.**
 

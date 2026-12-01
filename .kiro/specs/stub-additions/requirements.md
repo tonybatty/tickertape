@@ -19,7 +19,7 @@ Conventions used in this document:
 
 - A dot is one pixel of the print head. Sizes are in dots. Columns are always worked out from dots with `metrics` in `kit/core/src/layout/metrics.ts`.
 - "Existing tests" means every test file in the repository when this spec starts, except the two type assertions named in Requirement 8.2.
-- This spec builds after `component-library` (stage 2) and `browser-printing` (stage 3). Its core tasks do not need them. Its stub tasks need `kit/core/src/components/stub.ts`. Its screen printer tasks need `kit/web/src/screen-printer.ts`.
+- This spec is built only after `component-library` and `browser-printing` are merged. If `kit/core/src/components/stub.ts`, `kit/core/src/components/sizes.ts`, `kit/web/src/screen-printer.ts` or `kit/web/src/run-job.ts` is missing, the builder stops and reports which. No task is skipped.
 
 ## Glossary
 
@@ -119,7 +119,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL let the `stub` piece take an optional `big` boolean, with a default of false. The option name SHALL NOT name a size (`component-library`, Requirement 3.1).
 2. THE SYSTEM SHALL make the stub's `code` option optional. WHEN `code` is absent, THE SYSTEM SHALL leave out the code line and print no empty row in its place. WHEN `code` is given and `big` is absent, the stub SHALL give the same Rows as before this spec.
-3. THE SYSTEM SHALL make the stub's `title` 1 to 60 characters, and SHALL break the title into lines itself at the stub's width. Without `big` the width is `stubColumns` size-1 cells. With `big` it is `bigStubColumns` size-2 cells, which is `floor(STUB_DOTS / (2 * cellWidth))`, worked out by `metrics` with a scale argument.
+3. THE SYSTEM SHALL make the stub's `title` 1 to 60 characters, and SHALL break the title into lines itself at the stub's width. Without `big` the width is `stubColumns` size-1 cells. With `big` it is `bigStubColumns` size-2 cells, which is the column count that `metrics(STUB_DOTS, font, 2)` gives. `bigStubColumns` SHALL call `metrics` with a scale and SHALL NOT work out the count in any other place.
 4. WHEN a title word is longer than a line, THE SYSTEM SHALL break the word at the line width. It SHALL NOT shorten it. Every character of the title SHALL reach the Page.
 5. WHEN `big` is true, THE SYSTEM SHALL set the lines of the title as `textLine` Parts with `size` 2, centre a title of one line in the stub, and align a title of several lines to the left edge of the stub.
 6. WHEN `big` is true, THE SYSTEM SHALL leave out the stub's own perforation rows, because the `cut` between stubs makes the line. The `code` and `note`, if given, are set at size 1.
@@ -143,7 +143,7 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL pass every existing test unchanged at runtime. A document with no `size` and no `style` SHALL give the same Page, the same Bitmap and the same bytes as before, and the committed golden images SHALL still match.
-2. THE SYSTEM SHALL make exactly two changes to existing test files, both in `kit/core/test/types.test.ts`, because a part with a new option cannot satisfy them: `keyof TextLinePart` gains `"size"`, and `CutPart` is `{ name: "cut"; style?: "full" | "partial" | "tear" }`. Each assertion SHALL keep every other check it has, including that `CutPart` has no `priority`, `variants` or `indent`.
+2. THE SYSTEM SHALL change two type assertions in `kit/core/test/types.test.ts`, because a part with a new option cannot satisfy them: `keyof TextLinePart` gains `"size"`, and `CutPart` is `{ name: "cut"; style?: "full" | "partial" | "tear" }`. The test `cut has only a name` SHALL be renamed `cut has only a name and a style`, because its check is widened. Each assertion SHALL keep every other check it has, including that `CutPart` has no `priority`, `variants` or `indent`. THE SYSTEM SHALL also change two test support files, which are not tests: `kit/core/test/raster/escpos-parse.ts` (its `cut` branch reads the four-byte Mid_Cut) and `kit/web/test/memory-surface.ts` (it records and applies `trim`). Each SHALL give the same output as before for every input that existed before this spec.
 3. THE SYSTEM SHALL add no part. `standardPartDefinitions` SHALL still hold the same ten parts, and `COMPONENTS` the same ten pieces.
 4. THE SYSTEM SHALL add no dependency, no network call and no use of the clock or random numbers.
 5. WHEN a task cannot be done without changing any other existing test, THE SYSTEM SHALL stop and say which test and why.
@@ -156,8 +156,8 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL NOT be a prerequisite of any task of the Morning Paper before its slice 1. The Morning Paper's own spec SHALL say how it uses the additions when they are built.
 2. WHEN this spec is not built, THE Morning Paper SHALL print each to-do as one `stub` with normal bold text, with a dashed line made of characters between stubs, and with no `cut` between them. THE Morning Paper's morning record SHALL say that this fallback was used.
-3. THE SYSTEM SHALL build in this order: `component-library`, `browser-printing`, this spec, then the Morning Paper. The core tasks, the stub tasks and the screen printer tasks are separate, so that a finished part can be used while another part waits.
-4. THE SYSTEM SHALL end with a record in `records/` that says which of the four changes were built and which were not.
+3. THE SYSTEM SHALL build in this order: `component-library`, `browser-printing`, this spec, then the Morning Paper. WHEN a file that a task changes is missing because `component-library` or `browser-printing` is not merged, THE builder SHALL stop and report which file. No task SHALL be skipped.
+4. THE SYSTEM SHALL end with a record in `records/` that says what was built, with the test counts.
 
 ### Roadmap traceability
 
