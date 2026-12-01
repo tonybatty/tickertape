@@ -73,8 +73,8 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/src/names.ts`: `APP_NAMES`, `validateAppNames`, `cacheName`, `settingsKey`, `ownsCache`, `ownsKey`, `clearOwnData`. Types `CacheStorageLike` and `StorageLike` come from `types.ts`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-- [ ] 6. Build the service worker
-  - [ ] 6.1 Write the tests
+- [x] 6. Build the service worker
+  - [x] 6.1 Write the tests
     - File: `kit/deploy/test/worker.scope.property.test.ts`: **Property 10: The worker handles only its own path. Validates: Requirements 8.1, 8.6**
     - File: `kit/deploy/test/worker.cache.property.test.ts`: **Property 11: A worker upgrade keeps other apps' caches. Validates: Requirements 8.4, 8.5, 8.9**, and **Property 12: Offline answers come from the app's own cache. Validates: Requirements 8.4, 8.7, 8.8, 8.9**
     - File: `kit/deploy/test/worker.emit.property.test.ts`: **Property 13: The worker file is self-contained. Validates: Requirements 8.2, 8.3**. Load the emitted text with `node:vm` in a context that has only `self`, `globalThis` and the fakes
@@ -82,50 +82,50 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/test/worker.unit.test.ts`: install stores exactly `config.files` in `stories-shell-3f9a2c1` and calls `skipWaiting`; a failed `add` fails the install; activate with caches `stories-shell-old`, `paper-shell-1111111`, `random` leaves `paper-shell-1111111`, `random` and the current cache; a `POST` is not handled; a `chrome-extension:` URL is not handled; a navigation with a working network gets the network's page even when the cache holds an older one, and the cache then holds the new one; a navigation with a failing network gets the cached copy of that page, or else `/tickertape/stories/index.html`; a non-navigation file in the cache is answered from the cache and the network is not called; a failing request for `/tickertape/stories/x.js` not in the cache gets a 504; a 404 answer from the network is not stored; a `/tickertape/stories/../paper/index.html` request is not handled
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
 
-  - [ ] 6.2 Write the code
+  - [x] 6.2 Write the code
     - File: `kit/deploy/src/worker-core.js`: one classic script with no imports. It defines `createTickertapeWorker(config, scope)` and sets `globalThis.createTickertapeWorker`. It has the three listeners and the rules in the design: navigations network first, every other file cache first. Add `// @ts-check` and JSDoc types
     - File: `kit/deploy/src/worker-core.d.ts`: the types of `createTickertapeWorker` and `WorkerConfig`
     - File: `kit/deploy/src/worker.ts`: `emitWorker(config)` (reads `worker-core.js` as text with `readFileSync`, adds the one call line) and `workerCacheName(config)`
     - The worker core repeats the rule `name.startsWith(app + "-")`. It cannot import `names.ts`. Add one test in `worker.unit.test.ts` that the worker core and `ownsCache` agree on 200 random names
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
 
-- [ ] 7. Build the manifest
-  - [ ] 7.1 Write the tests
+- [x] 7. Build the manifest
+  - [x] 7.1 Write the tests
     - File: `kit/deploy/test/manifest.property.test.ts`: **Property 14 (part 1): A manifest is scoped to its app. Validates: Requirements 7.1, 7.2, 7.3**
     - File: `kit/deploy/test/manifest.unit.test.ts`: `manifestFor("stories", ...)` has `display` `standalone`; icons without a 512 fail and name `512`; an icon at `/other/icon.png` fails
     - _Requirements: 7.1, 7.2, 7.3_
 
-  - [ ] 7.2 Write the code
+  - [x] 7.2 Write the code
     - File: `kit/deploy/src/manifest.ts` (`manifestFor`)
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 8. Build the worker registration
-  - [ ] 8.1 Write the tests
+- [x] 8. Build the worker registration
+  - [x] 8.1 Write the tests
     - File: `kit/deploy/test/register.property.test.ts`: **Property 15: The registration uses the app's scope. Validates: Requirements 8.1**
     - File: `kit/deploy/test/register.unit.test.ts`: `registerWorker("paper", {})` returns a failure and does not throw; `registerWorker("stories", fakeContainer)` records one `register` call with `/tickertape/stories/sw.js` and the scope `/tickertape/stories/`
     - _Requirements: 8.1_
 
-  - [ ] 8.2 Write the code
+  - [x] 8.2 Write the code
     - File: `kit/deploy/src/register.ts` (`registerWorker`)
     - _Requirements: 8.1_
 
-- [ ] 9. Build the 404 page
-  - [ ] 9.1 Write the tests
+- [x] 9. Build the 404 page
+  - [x] 9.1 Write the tests
     - File: `kit/deploy/test/page-404.property.test.ts`: **Property 18 (part 1): The 404 page stands alone. Validates: Requirements 5.4, 5.5, 5.6**
     - File: `kit/deploy/test/page-404.unit.test.ts`: the page has the words "Go to Tickertape", numbered steps, no exclamation mark, no em dash, and the Version_Text of a fixed version
     - _Requirements: 5.4, 5.5, 5.6_
 
-  - [ ] 9.2 Write the code
+  - [x] 9.2 Write the code
     - File: `kit/deploy/src/page-404.ts` (`render404`). Write the words in British English, short sentences, as `.kiro/steering/writing-style.md` asks
     - _Requirements: 5.4, 5.5, 5.6_
 
-- [ ] 10. Build the placeholder page
-  - [ ] 10.1 Write the tests
+- [x] 10. Build the placeholder page
+  - [x] 10.1 Write the tests
     - File: `kit/deploy/test/placeholder.property.test.ts`: **Property 18 (part 2): The placeholder stands alone. Validates: Requirements 3.3, 5.6**
     - File: `kit/deploy/test/placeholder.unit.test.ts`: the placeholder for `stories` holds the words "not built yet", a link to `/tickertape/`, `data-placeholder` and the Version_Text. The placeholder for `site` links to `/tickertape/stories/` and `/tickertape/paper/`
     - _Requirements: 3.3, 5.6_
 
-  - [ ] 10.2 Write the code
+  - [x] 10.2 Write the code
     - File: `kit/deploy/src/placeholder.ts` (`renderPlaceholder(name, version)`, where `name` is `site`, `stories` or `paper`). Write the words in British English, short sentences, as `.kiro/steering/writing-style.md` asks
     - _Requirements: 3.3, 5.6_
 

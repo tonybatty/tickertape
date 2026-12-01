@@ -39,7 +39,7 @@ export function fakeWorkerScope(
   options: { caches?: string[]; routes?: Record<string, FakeRoute> } = {},
 ): FakeWorkerScope {
   const log: string[] = [];
-  const fetchFn = fakeFetch(options.routes ?? {}, log);
+  const fetchFn = fakeFetch({ ...options.routes }, log);
   const caches = new FakeCacheStorage(options.caches ?? [], fetchFn, log);
   const handlers: Record<string, Handler[]> = {};
   const record = { skipWaiting: 0, claim: 0, waitUntil: 0, respondWith: 0 };
