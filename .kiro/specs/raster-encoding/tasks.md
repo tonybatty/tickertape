@@ -191,7 +191,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `pngDriver` through `fast-png`, 1-bit greyscale if the library can write it and otherwise 8-bit with 0 and 255; the Decoder accepts both; `getDriver` is the one place that imports both Drivers
     - _Requirements: 7.3, 12.1, 12.2, 12.3, 12.4, 13.1_
 
-- [ ] 15. Checkpoint - Ensure all tests pass
+- [x] 15. Checkpoint - Ensure all tests pass
   - Check that `kit/core/src/raster/escpos.ts`, `png.ts`, `drivers.ts`, `profile.ts` and `round-trip.ts` exist and export `escposDriver`, `pngDriver`, `getDriver`, `validateDeviceProfile` and `roundTrip`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
