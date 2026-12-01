@@ -39,6 +39,10 @@ const surface: Surface = {
     tiles.clear();
     current?.clear();
   },
+  trim: (count) => {
+    for (const index of [...tiles.keys()]) if (index >= count) tiles.delete(index);
+    current?.trim(count);
+  },
 };
 
 const stories = loadPaperStories(selectStories);

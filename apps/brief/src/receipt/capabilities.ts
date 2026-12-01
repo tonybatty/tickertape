@@ -6,7 +6,8 @@ import type { Capabilities } from "./types.js";
 
 const plain = (text: string) => ({ name: "textLine", text: [{ text, bold: false }] });
 
-function accepts(kit: Kit, profile: DeviceProfile, parts: unknown[]): { ok: boolean; items: readonly { kind: string; style?: unknown }[] } {
+/** A placed cut says its style in `cutStyle` (kit/core/src/layout/types.ts); absent means a full cut. */
+function accepts(kit: Kit, profile: DeviceProfile, parts: unknown[]): { ok: boolean; items: readonly { kind: string; cutStyle?: unknown }[] } {
   try {
     const parsed = kit.contextFor(profile.printer);
     if (!parsed.ok) return { ok: false, items: [] };
@@ -31,8 +32,8 @@ export function detectCapabilities(kit: Kit, profile: DeviceProfile): Capabiliti
   const bigStub = accepts(kit, profile, [{ name: "stub", title, big: true }]).ok;
   const tear = accepts(kit, profile, [plain("one"), { name: "cut", style: "tear" }, plain("two")]);
   // A kit that accepts the style and still lays out a full cut gives false.
-  const tearCut = tear.ok && tear.items.some((i) => i.kind === "cut" && i.style === "tear");
-  const partialCut =
-    tearCut && (profile.printer as { partialCut?: boolean }).partialCut === true && accepts(kit, profile, [plain("one"), { name: "cut", style: "partial" }, plain("two")]).ok;
+  const tearCut = tear.ok && tear.items.some((i) => i.kind === "cut" && i.cutStyle === "tear");
+  const partial = profile.printer.partialCut === true ? accepts(kit, profile, [plain("one"), { name: "cut", style: "partial" }, plain("two")]) : null;
+  const partialCut = tearCut && partial !== null && partial.ok && partial.items.some((i) => i.kind === "cut" && i.cutStyle === "partial");
   return { bigStub, tearCut, partialCut };
 }

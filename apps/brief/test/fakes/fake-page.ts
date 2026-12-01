@@ -12,6 +12,7 @@ export const memorySurface = (): Surface & { painted: number } => {
     },
     detach() {},
     clear() {},
+    trim() {},
   };
   return s;
 };

@@ -37,6 +37,13 @@ export const Machine = defineComponent({
                 text: KIT_TEXT,
                 surfaceReady: printing.receiptShown.value,
                 plainText: printing.plainText.value,
+                // A tap on a to-do stub tears it off alone, where the kit has tear cuts (Requirement 19.4).
+                printer: p.caps.value.tearCut ? printing.stubs : null,
+                paper: {
+                  widthDots: printing.profile.value.printer.printHeadWidth,
+                  paperMm: printing.profile.value.web.paperMm,
+                  dotsPerMm: printing.profile.value.printer.dotsPerMm,
+                },
                 onSurface: props.onSurface,
                 onTear: () => printing.tearOff(),
                 onSkip: () => printing.finishFeed(),
