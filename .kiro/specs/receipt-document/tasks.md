@@ -320,8 +320,8 @@ Each property test is named after its design property, for example `test("Proper
     - Normalize plain strings to Styled_Text before `safeParse`, and strip `undefined` optional keys
     - _Requirements: 4.3, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
 
-- [ ] 21. Schema_Generator
-  - [ ] 21.1 Write unit tests in `kit/core/test/json-schema.test.ts`
+- [x] 21. Schema_Generator
+  - [x] 21.1 Write unit tests in `kit/core/test/json-schema.test.ts`
     - The output survives `JSON.parse(JSON.stringify(...))`
     - Every registered Part and option appears with its description and default
     - Nested Parts, Variants and Priority are described, using `$ref` for recursion
@@ -329,11 +329,11 @@ Each property test is named after its design property, for example `test("Proper
     - A non-default Limits object changes the matching `maxLength`/`maximum`/`maxItems`
     - A test-local definition added to the standard definitions appears in the output with no other edits
     - _Requirements: 2.4, 2.6, 2.7, 12.1, 12.2, 12.3, 12.4, 12.5_
-  - [ ] 21.2 Write the Property 9 test in `kit/core/test/properties/json-schema-accepts.test.ts`
+  - [x] 21.2 Write the Property 9 test in `kit/core/test/properties/json-schema-accepts.test.ts`
     - **Property 9: The generated JSON Schema accepts every valid document**
     - Use `ajv/dist/2020` as the oracle
     - **Validates: Requirements 12.1, 13.9**
-  - [ ] 21.3 Implement `kit/core/src/json-schema.ts`
+  - [x] 21.3 Implement `kit/core/src/json-schema.ts`
     - `generateJsonSchema(registry, limits?)` calls `z.toJSONSchema(rootSchema, { cycles: "ref" })` on the schema from `buildSchemas`
     - _Requirements: 2.4, 2.7, 12.1, 12.2, 12.3, 12.4, 12.5_
 
