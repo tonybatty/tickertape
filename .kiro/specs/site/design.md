@@ -207,7 +207,7 @@ Two kinds of test run in `pnpm test`. Plain tests run in Node with no browser: c
 3. returns `{ outDir, files }`, where `files` maps each path in the output to its bytes;
 4. offers `servePreview(outDir)`, which calls `preview({ configFile, build: { outDir }, preview: { host: "127.0.0.1", port: 0, strictPort: false } })` and returns `{ url, close }`, with `url` from `server.resolvedUrls.local[0]`. The URL ends in `/tickertape/`.
 
-Plain tests share one build through a `beforeAll`, with a timeout of 120 seconds. The build runs once per test file, not once per test. Vitest runs files in separate workers, so two files build twice. That is acceptable (the site is small). If the cost is more than 20 seconds in all, the builder uses `globalSetup` to build once and passes the folder in an environment variable.
+Plain tests share one build through a `beforeAll`, with a timeout of 120 seconds. A test that runs its own extra build (the changed-character, empty-file and `briefSectionsPath` builds) passes a timeout of 120,000 ms as the third argument of `test(...)`. The build runs once per test file, not once per test. Vitest runs files in separate workers, so two files build twice. That is acceptable (the site is small). If the cost is more than 20 seconds in all, the builder uses `globalSetup` to build once and passes the folder in an environment variable.
 
 ### The browser test
 
@@ -319,7 +319,7 @@ For the widths 384, 512 and 576 dots, `makeHello` with the profile at that width
 
 For every string in `SITE_TEXT`, `REPO_STEPS` and `BROWSER_LINE`: no em dash, no en dash, no `!`, no `null`, `undefined` or `NaN`, no empty string, and no word of the banned list (`production`, `stable`, `published`, `supports every printer`, `works with any printer`, `click here`). The text of each App_Card link (`storiesLink`, `paperLink`) starts with `Open`. The footer links (`footerRepo`, `footerLicence`) name where they go and are not held to this. The rule also runs on `paperLineFor` output for every subset of the Section ids.
 
-**Validates: Requirements 7.6, 13.2, 13.6**
+**Validates: Requirements 2.2, 7.6, 13.2, 13.6**
 
 ### Property 8: The page claims only what is true
 
@@ -359,7 +359,7 @@ In Chromium with `reducedMotion: "reduce"` and the clock held, the canvas equals
 
 ### Property 14: Both cards are in view on a laptop
 
-In Chromium at 1366 by 768 and 1280 by 720, the `boundingBox` of each `.app-card` lies fully inside the window with no scroll, before the click and after it. The cards appear in the order Story dispenser, Morning Paper. At 1280 by 720 the `<h1>` and the lede are inside the window and end above the first card, and the receipt's first Tile is to the right of both cards. At 1280 by 720 the Code_Block is in the receipt's column, below the receipt and right of both cards. At 600 by 900 the order from the top is `<h1>`, receipt, both cards, Browser_Line, Code_Block. The Page has no horizontal scrollbar at 320 pixels wide (`scrollWidth <= clientWidth` of `document.documentElement`).
+In Chromium at 1366 by 768 and 1280 by 720, the `boundingBox` of each `.app-card` lies fully inside the window with no scroll, before the click and after it. The cards appear in the order Story dispenser, Morning Paper. At both Laptop_Viewports the `<h1>` and the lede are inside the window and end above the first card, and the receipt's first Tile is to the right of both cards. At 1280 by 720 the Code_Block is in the receipt's column, below the receipt and right of both cards. At 600 by 900 the order from the top is `<h1>`, receipt, both cards, Browser_Line, Code_Block. The Page has no horizontal scrollbar at 320 pixels wide (`scrollWidth <= clientWidth` of `document.documentElement`).
 
 **Validates: Requirements 1.4, 2.1, 2.4, 6.1, 13.4, 10.8**
 

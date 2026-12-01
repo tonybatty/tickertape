@@ -54,7 +54,7 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL show two App_Cards, in this order: the Story dispenser and the Morning Paper.
-2. THE SYSTEM SHALL give each App_Card its name, one line that says what the app does, and one link.
+2. THE SYSTEM SHALL give each App_Card its name, one line that says what the app does, and one link whose text starts with `Open`.
 3. THE SYSTEM SHALL make the link of the Story dispenser `appLink("stories")` and the link of the Morning Paper `appLink("paper")`.
 4. THE SYSTEM SHALL make both App_Cards fully visible without scrolling in each Laptop_Viewport, while the Hello_Receipt is still feeding and after it has finished.
 5. THE SYSTEM SHALL name the Morning Paper's Halloween edition, the Daily Haunt, only if the line is true of the built app, and SHALL NOT mention it otherwise.
@@ -193,7 +193,7 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. WHEN task 1 starts, THE builder SHALL check that these exist in the working tree, and SHALL stop and report which is missing, naming it, without writing a stand-in: `kit/core/src/components/index.ts` with `COMPONENTS` that lists `masthead`, `ornament` and `tickList`; `kit/web/src/vue/index.ts` with `ScreenPrinter` and `usePrinting`; `kit/web/src/dom/index.ts` with `browserReducedMotion`; `kit/deploy/src/index.ts` with `viteSettings`, `siteLink`, `appLink`, `readBuildVersion` and `stampPage`; and `apps/stories/index.html` and `apps/brief/index.html`.
+1. WHEN task 1 starts, THE builder SHALL check that these exist in the working tree, and SHALL stop and report which is missing, naming it, without writing a stand-in: `kit/core/src/components/index.ts` with `COMPONENTS` that lists `masthead`, `ornament` and `tickList`; `kit/web/src/vue/index.ts` with `ScreenPrinter` and `usePrinting`; `kit/web/src/dom/index.ts` with `browserReducedMotion`; `kit/deploy/src/index.ts` with `viteSettings`, `siteLink`, `appLink`, `readBuildVersion`, `formatVersion` and `stampPage`; `apps/stories/index.html` and `apps/brief/index.html`; a `build` script in `apps/stories/package.json` and `apps/brief/package.json`; and `apps/brief/src/receipt/sections.ts`.
 2. THE SYSTEM SHALL NOT edit the specs, the kit, the apps or `@tickertape/deploy` to make the site work. IF a name differs from this spec, THEN THE builder SHALL use the real name, say so in the stage record, and stop if the difference changes what the site can do.
 3. THE SYSTEM SHALL change no file outside `site/`, the root `package.json` (one script, if any), `pnpm-lock.yaml`, `.github/workflows/ci.yml`, `.github/workflows/publish.yml` (the one install step of Requirement 10.10) and `records/`.
 
