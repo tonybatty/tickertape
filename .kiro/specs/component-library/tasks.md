@@ -130,7 +130,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/core/src/components/ornament.ts`: option `length`, Skin_Field `motif` (3), `fills`, `sample` with no options; add its marks to both skins
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
-- [ ] 11. Checkpoint - the safe minimum is complete
+- [x] 11. Checkpoint - the safe minimum is complete
   - Check that `kit/core/src/components/` holds `masthead.ts`, `sectionBar.ts`, `field.ts`, `stub.ts`, `tickList.ts`, `dropCap.ts` and `ornament.ts`, each exporting a `ComponentDefinition` of the same name, and that each has a `<piece>.test.ts` that calls `describeComponent`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
   - The first seven pieces are the safe minimum, because the apps use them. Badge, callout and bar chart come after this task and may be cut, the bar chart first
