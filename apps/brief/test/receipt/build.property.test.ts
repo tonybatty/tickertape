@@ -1,0 +1,103 @@
+// Feature: morning-paper, Property 1: The same input gives the same paper
+// Feature: morning-paper, Property 2: The Sections come in Tony's order
+// Feature: morning-paper, Property 3: Every paper names its place and date
+// Feature: morning-paper, Property 10: The QR code appears only when the address is set
+// Feature: morning-paper, Property 24: The paper works at every width
+import { PROFILE_58MM, PROFILE_80MM } from "@tickertape/core";
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { realKit } from "../../src/kit.js";
+import { buildPaper } from "../../src/receipt/build.js";
+import { CAPS_NONE } from "../fakes/fake-kit.js";
+import { dateInWords } from "../../src/receipt/date.js";
+import { PROFILES, allParts, inputArb, squash } from "../support.js";
+
+const RUNS = { numRuns: 100 };
+
+describe("Property 1: The same input gives the same paper", () => {
+  it("is equal for equal input, and a changed nowMs changes nothing", () => {
+    fc.assert(
+      fc.property(inputArb, fc.constantFrom(...PROFILES), (input, profile) => {
+        const a = buildPaper(input, profile, realKit, CAPS_NONE);
+        const b = buildPaper({ ...input, nowMs: input.nowMs + 12345 }, profile, realKit, CAPS_NONE);
+        expect(a).toEqual(b);
+      }),
+      RUNS,
+    );
+  });
+});
+
+describe("Property 2: The Sections come in Tony's order", () => {
+  it("has the masthead first and the to-dos last", () => {
+    fc.assert(
+      fc.property(inputArb, (input) => {
+        const r = buildPaper({ ...input, budgetCm: 90 }, PROFILE_58MM, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const text = squash(r.page.plainText);
+        const title = text.indexOf(squash("The Morning Paper"));
+        expect(title).toBeGreaterThanOrEqual(0);
+        const sky = text.indexOf(squash("Worked out on this device"));
+        const stub = text.indexOf(squash("Another story?"));
+        if (sky >= 0) expect(sky).toBeGreaterThan(title);
+        if (stub >= 0 && sky >= 0) expect(stub).toBeGreaterThan(sky);
+        if (input.todos.length > 0 && stub >= 0) expect(text.lastIndexOf(squash(input.todos[0]!))).toBeGreaterThan(stub);
+      }),
+      RUNS,
+    );
+  });
+});
+
+describe("Property 3: Every paper names its place and date", () => {
+  it("holds the place and the date in words", () => {
+    fc.assert(
+      fc.property(inputArb, fc.constantFrom(...PROFILES), (input, profile) => {
+        const r = buildPaper(input, profile, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        expect(squash(r.page.plainText)).toContain(squash(input.place.name));
+        expect(squash(r.page.plainText)).toContain(squash(dateInWords(input.date)));
+      }),
+      RUNS,
+    );
+  });
+});
+
+describe("Property 10: The QR code appears only when the address is set", () => {
+  it("has a qrCode if and only if the address is set", () => {
+    fc.assert(
+      fc.property(inputArb, (input) => {
+        const r = buildPaper({ ...input, budgetCm: 90 }, PROFILE_58MM, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const qrs = r.page.placedItems.filter((i) => i.kind === "qr");
+        expect(qrs.length > 0).toBe(input.storiesAddress !== null);
+        if (input.storiesAddress !== null) expect(qrs[0]!.data).toBe(input.storiesAddress);
+        expect(r.page.plainText).toContain("Another story?");
+      }),
+      RUNS,
+    );
+  });
+});
+
+describe("Property 24: The paper works at every width", () => {
+  it("builds at every width, keeps items inside, and the masthead is not taller on wide paper", () => {
+    fc.assert(
+      fc.property(inputArb, (input) => {
+        const heights: number[] = [];
+        for (const profile of PROFILES) {
+          const r = buildPaper(input, profile, realKit, CAPS_NONE);
+          expect(r.ok).toBe(true);
+          if (!r.ok) return;
+          for (const item of r.page.placedItems) expect(item.x + item.width).toBeLessThanOrEqual(profile.printer.paperWidth);
+          const span = r.page.partSpans.find((s) => s.path.length === 2 && s.path[1] === 0);
+          heights.push(span?.rowCount ?? 0);
+          expect(allParts(r.document).length).toBeGreaterThan(0);
+        }
+        expect(heights[2]).toBeLessThanOrEqual(heights[0]!);
+        void PROFILE_80MM;
+      }),
+      RUNS,
+    );
+  });
+});

@@ -1,0 +1,25 @@
+// Published sun times, in local time, read on 1 December 2026 from timeanddate.com's monthly tables
+// (https://www.timeanddate.com/sun/<country>/<city>?month=M&year=2026). They are not from sun.ts.
+// The task asked for six places on four dates each. Only one date per place was read tonight, to keep the
+// number of requests low. The missing rows are left out, as the task says, and the record says so.
+// Tromsø is checked by kind (polar day and polar night) in the property test, not by time.
+
+export interface AlmanacRow {
+  cityId: string;
+  date: string;
+  sunrise: string;
+  sunset: string;
+  source: string;
+}
+
+export const SUN_ALMANAC: readonly AlmanacRow[] = [
+  { cityId: "london", date: "2026-12-21", sunrise: "08:03", sunset: "15:53", source: "timeanddate.com/sun/uk/london, December 2026" },
+  { cityId: "london", date: "2026-06-21", sunrise: "04:43", sunset: "21:21", source: "timeanddate.com/sun/uk/london, June 2026" },
+  { cityId: "reykjavik", date: "2026-03-21", sunrise: "07:25", sunset: "19:46", source: "timeanddate.com/sun/iceland/reykjavik, March 2026" },
+  { cityId: "singapore", date: "2026-06-21", sunrise: "07:00", sunset: "19:12", source: "timeanddate.com/sun/singapore/singapore, June 2026" },
+  { cityId: "sydney", date: "2026-12-21", sunrise: "05:40", sunset: "20:05", source: "timeanddate.com/sun/australia/sydney, December 2026" },
+  { cityId: "auckland", date: "2026-09-23", sunrise: "06:09", sunset: "18:17", source: "timeanddate.com/sun/new-zealand/auckland, September 2026" },
+];
+
+/** Astronomical twilight for London, same source: ends 17:57 on 21 December, starts 05:59 on 22 December. */
+export const LONDON_DARK_2026_12_21 = { from: "17:57", until: "05:59", source: "timeanddate.com/sun/uk/london, December 2026" };

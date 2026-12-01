@@ -1,0 +1,84 @@
+import type { PrintWidth } from "@tickertape/web";
+import { ErrorNotice, PaperPicker, PrintButton, PrinterConnect, PrinterStatus, ScreenPrinter } from "@tickertape/web/vue";
+import { controlsVisible } from "@tickertape/web";
+import { defineComponent, h, type PropType } from "vue";
+import type { PaperState } from "./usePaper.js";
+import { KIT_TEXT, TEXT } from "./text.js";
+
+// The Machine: a slot, the paper coming out of it, and the kit's Controls (Decision 8).
+// The Story dispenser has no page yet (apps/stories/src holds only .gitkeep), so there was nothing to copy.
+// The class names start with `machine` so the dispenser can take the same CSS when it is built.
+
+export const Machine = defineComponent({
+  name: "Machine",
+  props: {
+    paper: { type: Object as PropType<PaperState>, required: true },
+    onSurface: { type: Function as PropType<(element: unknown) => void>, required: true },
+  },
+  setup(props) {
+    return () => {
+      const p = props.paper;
+      const printing = p.printing;
+      const visible = controlsVisible({
+        receiptShown: printing.receiptShown.value,
+        canPrint: printing.canPrint.value,
+        job: printing.job.value,
+        slipExists: printing.receiptShown.value,
+        developer: false,
+      });
+      return h("section", { class: "machine", "aria-label": TEXT.machineLabel }, [
+        h("div", { class: "machine-body" }, [
+          h("div", { class: "machine-slot", "aria-hidden": "true" }),
+          h(
+            "div",
+            { class: "machine-paper", "data-testid": "screen-paper", "data-slip": p.slip.value },
+            [
+              h(ScreenPrinter, {
+                text: KIT_TEXT,
+                surfaceReady: printing.receiptShown.value,
+                plainText: printing.plainText.value,
+                onSurface: props.onSurface,
+                onTear: () => printing.tearOff(),
+                onSkip: () => printing.finishFeed(),
+              }),
+            ],
+          ),
+        ]),
+        h("div", { class: "machine-controls" }, [
+          h(PrinterStatus, { job: printing.job.value, text: KIT_TEXT }),
+          h(ErrorNotice, { job: printing.job.value, text: KIT_TEXT }),
+          h(PrinterConnect, {
+            text: KIT_TEXT,
+            visible: visible.PrinterConnect,
+            afterCancel: printing.afterCancel.value,
+            onConnect: () => void printing.connect(),
+            onConnectAny: () => void printing.connectAny(),
+          }),
+          h(PaperPicker, {
+            text: KIT_TEXT,
+            paperMm: printing.profile.value.web.paperMm,
+            printWidth: printing.profile.value.printer.printHeadWidth as PrintWidth,
+            onChange: (c: { paperMm: 58 | 80; printWidth: number }) => {
+              printing.setPaper(c.paperMm, c.printWidth);
+              void p.preview();
+            },
+          }),
+        ]),
+      ]);
+    };
+  },
+});
+
+/** The Print button in its bar. Fixed to the foot of the screen on a phone (machine.css). */
+export const PrintBar = defineComponent({
+  name: "PrintBar",
+  props: { paper: { type: Object as PropType<PaperState>, required: true } },
+  setup(props) {
+    return () =>
+      h("div", { class: "print-bar", "data-testid": "print-bar" }, [
+        h("span", { "data-testid": "print-button", class: "print-button" }, [
+          h(PrintButton, { job: props.paper.printing.job.value, text: KIT_TEXT, onPrint: () => void props.paper.print() }),
+        ]),
+      ]);
+  },
+});

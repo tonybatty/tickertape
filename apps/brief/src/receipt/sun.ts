@@ -1,4 +1,4 @@
-import { addDays, dayNumber, dayOfYear } from "./date.js";
+import { addDays, dayNumber } from "./date.js";
 import type { DateKey, Place } from "./types.js";
 import { WORDS } from "./words.js";
 
@@ -11,26 +11,59 @@ export type DarkHours = { kind: "night"; fromMs: number; untilMs: number } | { k
 
 const RAD = Math.PI / 180;
 
-function events(date: DateKey, lat: number, lon: number, zenithDeg: number): { rise: number; set: number } | "always-up" | "never-up" {
-  const noonHour = (720 - 4 * lon) / 60;
-  const gamma = ((2 * Math.PI) / 365) * (dayOfYear(date) - 1 + (noonHour - 12) / 24);
+/**
+ * Equation of time (minutes) and declination (radians) at an instant given in days since 1970-01-01 UTC.
+ * These are the Julian-century formulas of NOAA's solar calculator spreadsheet (after Meeus). The shorter
+ * Fourier series in design.md was 4 minutes out at Reykjavik in March, past the 3 minutes the test allows.
+ */
+function solarPosition(days: number): { eqt: number; decl: number } {
+  const t = (days + 2440587.5 - 2451545) / 36525;
+  const l0 = (((280.46646 + t * (36000.76983 + t * 0.0003032)) % 360) + 360) % 360;
+  const m = 357.52911 + t * (35999.05029 - 0.0001537 * t);
+  const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+  const c =
+    Math.sin(m * RAD) * (1.914602 - t * (0.004817 + 0.000014 * t)) + Math.sin(2 * m * RAD) * (0.019993 - 0.000101 * t) + Math.sin(3 * m * RAD) * 0.000289;
+  const omega = 125.04 - 1934.136 * t;
+  const appLong = l0 + c - 0.00569 - 0.00478 * Math.sin(omega * RAD);
+  const eps0 = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60;
+  const eps = (eps0 + 0.00256 * Math.cos(omega * RAD)) * RAD;
+  const decl = Math.asin(Math.sin(eps) * Math.sin(appLong * RAD));
+  const y = Math.tan(eps / 2) ** 2;
+  const L = l0 * RAD;
+  const M = m * RAD;
   const eqt =
-    229.18 *
-    (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
-  const decl =
-    0.006918 -
-    0.399912 * Math.cos(gamma) +
-    0.070257 * Math.sin(gamma) -
-    0.006758 * Math.cos(2 * gamma) +
-    0.000907 * Math.sin(2 * gamma) -
-    0.002697 * Math.cos(3 * gamma) +
-    0.00148 * Math.sin(3 * gamma);
+    (4 / RAD) *
+    (y * Math.sin(2 * L) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L) - 0.5 * y * y * Math.sin(4 * L) - 1.25 * e * e * Math.sin(2 * M));
+  return { eqt, decl };
+}
+
+// The sun is taken at each event's own time (two passes from local noon), not at noon for the whole day.
+// At Reykjavik in March the noon-only version was 4 minutes out.
+function events(date: DateKey, lat: number, lon: number, zenithDeg: number): { rise: number; set: number } | "always-up" | "never-up" {
+  const base = dayNumber(date) * 86_400_000;
+  const noonMin = 720 - 4 * lon;
+  const first = eventMinutes(date, lat, lon, zenithDeg, noonMin);
+  if (typeof first === "string") return first;
+  const rise = eventMinutes(date, lat, lon, zenithDeg, first.rise);
+  const set = eventMinutes(date, lat, lon, zenithDeg, first.set);
+  if (typeof rise === "string") return rise;
+  if (typeof set === "string") return set;
+  return { rise: base + rise.rise * 60_000, set: base + set.set * 60_000 };
+}
+
+function eventMinutes(
+  date: DateKey,
+  lat: number,
+  lon: number,
+  zenithDeg: number,
+  atMinutes: number,
+): { rise: number; set: number } | "always-up" | "never-up" {
+  const { eqt, decl } = solarPosition(dayNumber(date) + atMinutes / 1440);
   const cosH = Math.cos(zenithDeg * RAD) / (Math.cos(lat * RAD) * Math.cos(decl)) - Math.tan(lat * RAD) * Math.tan(decl);
   if (cosH < -1) return "always-up";
   if (cosH > 1) return "never-up";
   const h = Math.acos(cosH) / RAD;
-  const base = dayNumber(date) * 86_400_000;
-  return { rise: base + (720 - 4 * (lon + h) - eqt) * 60_000, set: base + (720 - 4 * (lon - h) - eqt) * 60_000 };
+  return { rise: 720 - 4 * (lon + h) - eqt, set: 720 - 4 * (lon - h) - eqt };
 }
 
 export function sunTimes(date: DateKey, lat: number, lon: number): SunTimes {
