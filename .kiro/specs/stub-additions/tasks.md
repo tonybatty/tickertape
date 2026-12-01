@@ -102,26 +102,26 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 4.1 to 4.9, 5.1, 8.1_
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Check that `kit/core/src/raster/cut-marks.ts` exists and that `kit/core/src/index.ts` exports `cutMarks` and `partialCutRows` (through `raster/index.js`)
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
   - The `kit/core` part of this spec is complete here. Tasks 7 onward need `component-library` and `browser-printing`
 
-- [ ] 7. Check that `component-library` and `browser-printing` are merged
-  - [ ] 7.1 Look for the files that tasks 8 to 11 change
+- [x] 7. Check that `component-library` and `browser-printing` are merged
+  - [x] 7.1 Look for the files that tasks 8 to 11 change
     - Check that `kit/core/src/components/stub.ts` and `kit/core/src/components/sizes.ts` exist (tasks 8 and 9), and that `kit/web/src/screen-printer.ts` and `kit/web/src/run-job.ts` exist (tasks 10 and 11)
     - If any is missing, stop and report which file and that `component-library` or `browser-printing` is not merged. Do not skip a later task, and do not create their files in this spec
     - _Requirement: 9.3_
 
-- [ ] 8. The stub with big wrapping text (needs `component-library`)
-  - [ ] 8.1 Write the tests
+- [x] 8. The stub with big wrapping text (needs `component-library`)
+  - [x] 8.1 Write the tests
     - File: `kit/core/test/components/stub.big.test.ts`: `Phone the dentist` with `big` at 384 dots is two lines (`Phone the`, `dentist`) of 48 dots with `size` 2; a 60-character word with no spaces is four lines; with `big`, no `code` and no `note` there is no perforation Row and no empty Row; with `code` absent and `big` absent there is no code line; a title of 24 characters or fewer with a `code` gives the same Parts as the stub of `component-library`; a one-line big title is centred to within one cell; a big title of several lines starts at the stub's left edge; the stub is at most `STUB_DOTS` wide at 576 dots; the title error message for 61 characters names `stub` and `title`
     - File: `kit/core/test/components/stub.big.property.test.ts`: random titles of 1 to 60 characters (long words, digits, spaces, line breaks), random `code` and `note` or none, `big` on and off, three Test_Widths: width at most `STUB_DOTS`, centred to within one cell on wider paper, equal height at the three widths, every Part gives one Row, `size` 2 on every title line with `big` and at most `bigStubColumns` characters, reading text of the title unchanged, no empty Row for a missing `code`. **Property 12: A big stub keeps its size and its words. Validates: Requirements 6.2, 6.3, 6.4, 6.5, 6.7**
     - File: `kit/core/test/components/sizes.big.unit.test.ts`: `bigStubColumns(context)` equals `metrics(STUB_DOTS, font, 2).columns` for cell widths 8, 12 and 16, and is 16 at cell width 12; the source of `kit/core/src/components/stub.ts` and `sizes.ts` holds no `STUB_DOTS /` and no `Math.floor(STUB_DOTS`. **Validates: Requirements 6.3**
     - The existing `kit/core/test/components/stub.test.ts` runs `describeComponent(stub)` and must pass unchanged. It now also checks the new options, because the generated suite reads the definition
     - _Requirements: 6.1 to 6.7_
 
-  - [ ] 8.2 Change the stub
+  - [x] 8.2 Change the stub
     - `kit/core/src/components/sizes.ts`: `bigStubColumns`, worked out by `metrics` with a scale of 2, as in the design, and not by its own division
     - `kit/core/src/components/stub.ts`: the options as in the design, `wrapTitle`, the `big` build, the optional `code`, `textOf`
     - Run the whole of `kit/core/test/components/` and check that every existing test passes unchanged. If a test asserts the old title limit of 24, stop and say which test
