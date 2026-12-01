@@ -22,8 +22,8 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 ## Tasks
 
-- [ ] 1. Scaffold the package
-  - [ ] 1.1 Create the package
+- [x] 1. Scaffold the package
+  - [x] 1.1 Create the package
     - Create `kit/deploy/package.json`: name `@tickertape/deploy`, `version` `0.0.0`, `private` true, `type` `module`, `license` `MIT`, and `devDependencies` of `fast-check` at the same version as `kit/core/package.json` and `@types/node` at the same version
     - Create `kit/deploy/src/index.ts` with no exports yet, and `kit/deploy/site.config.json` with `{ "base": "/tickertape/", "origin": "" }`
     - Run `pnpm install --offline` to update `pnpm-lock.yaml`. If that fails because a package is not in the store, run `pnpm install`. Then run `pnpm install --frozen-lockfile` and check that it passes. Commit the lock file with the package
@@ -31,12 +31,12 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Run `pnpm test` and check that every existing test passes unchanged
     - _Requirements: 13.4_
 
-- [ ] 2. Write the fakes
-  - [ ] 2.1 Write the tests of the fakes
+- [x] 2. Write the fakes
+  - [x] 2.1 Write the tests of the fakes
     - File: `kit/deploy/test/fakes/fakes.unit.test.ts`: `FakeCacheStorage` opens, puts, matches, lists and deletes, and its log records each call; `FakeStorage` keeps `length`, `key(i)` in insertion order, and removes keys; `fakeWorkerScope` fires `install`, `activate` and `fetch` handlers and records `waitUntil`, `respondWith`, `skipWaiting` and `clients.claim`; `fakeFetch` answers from a table and rejects for an unknown address; `fakeGit` answers from a table and returns code 1 for an unknown call; `memFiles` reads and lists paths
     - _Requirements: 13.1, 13.2_
 
-  - [ ] 2.2 Write the fakes
+  - [x] 2.2 Write the fakes
     - Files in `kit/deploy/test/fakes/`: `cache.ts` (`FakeCacheStorage`, `FakeCache`), `storage.ts` (`FakeStorage`), `container.ts` (`FakeServiceWorkerContainer`), `scope.ts` (`fakeWorkerScope`), `fetch.ts` (`fakeFetch`), `git.ts` (`fakeGit`), `files.ts` (`memFiles`), and `index.ts` exporting all
     - The shapes follow `CacheStorageLike`, `CacheLike` and `StorageLike` from the design. Put these three interfaces in `kit/deploy/src/types.ts`
     - _Requirements: 13.1, 13.2_
