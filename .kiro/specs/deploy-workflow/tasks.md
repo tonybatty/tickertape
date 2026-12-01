@@ -139,14 +139,14 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/deploy/src/release.ts`: `isReleaseBuild`, `storiesForBuild`. `loadStories` is a type parameter, `(options: { release: boolean }) => T`, so this package does not import `@tickertape/story-library`
     - _Requirements: 11.2, 11.3, 11.6_
 
-- [ ] 12. Build the artifact assembly and check
-  - [ ] 12.1 Write the tests
+- [x] 12. Build the artifact assembly and check
+  - [x] 12.1 Write the tests
     - File: `kit/deploy/test/artifact.assemble.property.test.ts`: **Property 17: Assembly puts each build in its own folder. Validates: Requirements 3.2, 3.3, 3.5, 3.6**. Include the cases with one, two and three sources `null`
     - File: `kit/deploy/test/artifact.check.property.test.ts`: **Property 16: The checker finds each fault, and only that fault. Validates: Requirements 3.3, 3.6, 5.1, 5.2, 5.4, 5.7, 5.8, 6.4, 7.5, 10.8**, **Property 7 (part 2): Every page is stamped. Validates: Requirements 5.6, 10.5**, and **Property 14 (part 2): A manifest is scoped to its app. Validates: Requirements 7.5**. Build the clean artifact from a small fake site, a fake stories app and a fake paper app, written in the test folder as `fixtures.ts`
     - File: `kit/deploy/test/artifact.unit.test.ts`: the clean fixture has no defect; the fixture with `stories` as the only real build (site and paper `null`) has a placeholder at `index.html` and `paper/index.html` and no defect, and `checkArtifact` asks for no `sw.js` or manifest for `paper`; a source that is not `null` and has no `index.html` fails and names the source; `build.json` holds `commit`, `date` and `text`; an address that ends in `/` resolves to its `index.html`; an address with `?x=1#y` is checked without them; an address with `https:` is not checked; a link written in single quotes is reported as `broken-link`, not skipped
     - _Requirements: 3.2, 3.3, 3.5, 3.6, 5.1, 5.2, 5.4, 5.6, 5.7, 5.8, 6.1, 6.2, 6.4, 7.4, 7.5, 10.5, 10.6, 10.8_
 
-  - [ ] 12.2 Write the code
+  - [x] 12.2 Write the code
     - File: `kit/deploy/src/artifact.ts`: `assembleArtifact(sources, version)`, `checkArtifact`, `ArtifactDefect`, `findAddresses`. A `null` source gets `renderPlaceholder` at its `index.html`. `checkArtifact` treats a page with `data-placeholder` as in the design table
     - _Requirements: 3.2, 3.3, 3.5, 3.6, 5.1, 5.2, 5.4, 5.7, 5.8, 6.4, 7.4, 7.5, 10.5, 10.6, 10.8_
 
