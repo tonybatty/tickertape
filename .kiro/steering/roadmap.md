@@ -25,7 +25,7 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 1 | Raster encoding (built) | Dots, ESC/POS bytes, PNG | `pnpm sample:raster` writes a PNG at 58 and 80 mm |
 | 2 | Component library | Ten receipt pieces in `kit/core`, two skins, generated tests | A gallery picture of every piece at 58 and 80 mm, both skins |
 | 3 | Browser printing | Screen printer, USB transport, fake USB device, save bytes, ten screen controls, Vue wrapper, in `kit/web` | A demo page where one click feeds a receipt out on screen |
-| 4 | Story library | 12 stories, rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
+| 4 | Story library | A research list, about 18 stories (first choice and reserve), rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
 | 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
 | 6 | Deploy workflow | Pages workflow, relative paths, one address setting | The stories app on a live link, Thursday morning |
 | 7 | First real print | MUNBYN ITPP047 (80 mm, auto cutter) over USB, or a fix list | A real story on paper, Wednesday evening |
@@ -42,6 +42,10 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
 - **Stage 2.** Ten pieces, in priority order: masthead, section bar, field with leader dots, tear-off stub, tick list, drop cap, ornament, badge, callout, bar chart. The apps use the first seven. Badge, callout and bar chart are cut first. Each is built only from layout parts. A masthead widens on 80 mm paper without growing taller. A stub keeps its 58 mm size. A skin that would change a column count is refused. A drop cap sets a letter, never a quotation mark.
 - **Stage 3.** The screen printer draws the real dots from `render()`, in whole screen pixels. It is a Transport, so it never runs ahead of the bytes. Long receipts are split into tiles for phones. A hidden text copy is kept for screen readers. A cm and ink ruler is for developers only. The core has no Vue. USB is found by class and known makers' IDs, then any device. A cancelled chooser means no printer chosen. A cable pulled halfway marks the job failed.
 - **Stage 4.** Shelves: up to 250 words for 1 minute, up to 750 for 3, up to 1,250 for 5. A story goes on the shortest shelf it fits. Public domain means the author and translator both died before 1956 and the edition came out before 1931. Each fact has a source. Stories are never trimmed or edited. A text is screened against a slur list kept as data, and any hit fails the build. Tony reads every story, and the library records who and when. A story missing any of these does not ship, and the build says which. Editions: Lucy Crane for Grimm, Dulcken for Andersen, Constance Garnett for Chekhov, Townsend for Aesop, the Raven Edition for Poe. "Fat and Thin" is left out. Ghost stories come first, with a switch.
+- **Stage 4, Tony's answers (1 December).**
+  - The agent picks the stories, after research. First it lists the candidates with word counts taken from the named editions. It says honestly how many fit each shelf and how many are ghost stories. If fewer than 12 fit, it ships what fits and says so. The list is saved in `docs/research/`.
+  - It picks about 18 stories: 12 marked first choice and about 6 marked reserve. Tony can swap a reserve in on Wednesday without a new build.
+  - A story is unreviewed until Tony has read it. Local builds show unreviewed stories, marked "awaiting review". The release build leaves them out. So the dispenser has stories in it on Wednesday morning.
 - **Stage 5 and 6.** Every address works under `/tickertape/`. Settings are saved under each app's own name. The build version shows in each app. The web address lives in one setting. Tony makes the repository public and turns Pages on, after the release check. The workflow never publishes by itself.
 - **Stage 8.** The same date, settings and data always give the same paper. The paper has a budget in centimetres. The screen shows each part as full, shortened or left out. The card for a second story has a QR code only once the site address is set. The city list has about 100 cities, London first, with a "Use my location" button. There is no puzzle.
 - **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
@@ -65,7 +69,7 @@ Never cut: the screen printer, the stories app, the Daily Haunt, the site, the R
 
 ## What Tony does
 
-- Wednesday: check the slur list. Read the 12 stories and record each review.
+- Wednesday: check the slur list. Read the first-choice stories, record each review, and swap in a reserve for any story Tony rejects.
 - Wednesday evening: run the first real print.
 - Thursday morning: after the release check, make the repository public and turn Pages on.
 - Friday: record the video, write the write-up, submit.
