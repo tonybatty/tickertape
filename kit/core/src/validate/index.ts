@@ -116,6 +116,17 @@ function mapIssue(issue: RawIssue, input: unknown, registry: PartRegistry): Vali
     }
   }
 
+  // Problems inside Image_Data belong to the image Part (Requirements 6.2 to 6.5).
+  for (let k = path.length - 1; k >= 0; k--) {
+    const owner = resolve(input, path.slice(0, k));
+    const name = isObject(owner) ? owner["name"] : undefined;
+    const definition = typeof name === "string" ? registry.get(name) : undefined;
+    const option = definition?.options.find((o) => o.name === path[k]);
+    if (option?.kind.kind === "imageData") {
+      return [{ path: path.slice(0, k), message: issue.message }];
+    }
+  }
+
   return [{ path, message: issue.message }];
 }
 

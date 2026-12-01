@@ -131,8 +131,8 @@ Each property test is named after its design property, for example `test("Proper
     - Take the bar range from design.md. If design.md still names no concrete range, stop and say so (see Notes).
     - _Requirements: 2.1, 5.1, 5.3, 17.1_
 
-- [ ] 9. image Part
-  - [ ] 9.1 Write unit tests in `kit/core/test/parts/image.test.ts`
+- [x] 9. image Part
+  - [x] 9.1 Write unit tests in `kit/core/test/parts/image.test.ts`
     - Valid base64 `data` whose decoded length equals `byteSize` is accepted
     - Each of these gives an error at the image Part's path: invalid base64, a decoded length that differs from `byteSize`, `width`/`height` over `maxImageDimension`, `byteSize` over `maxImageBytes`
     - The image definition has no URL or file-reference option
@@ -142,7 +142,7 @@ Each property test is named after its design property, for example `test("Proper
     - `fill: true` together with `widthMm` is accepted
     - The definition description says `fill` takes precedence over `widthMm`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 17.1_
-  - [ ] 9.2 Implement `kit/core/src/parts/image.ts`
+  - [x] 9.2 Implement `kit/core/src/parts/image.ts`
     - Declare `imageDefinition` with required `image` (imageData), optional `alignment`, `fill`, `widthMm`, and `indentOption`
     - The imageData schema from 3.2 must decode strictly, rejecting non-base64 input instead of relying on lenient `Buffer` decoding. Adjust `kit/core/src/schema/options.ts` if the 9.1 tests show it does not.
     - _Requirements: 2.1, 6.1, 6.2, 6.3, 6.6, 6.7, 6.8, 6.9, 6.12, 17.1_

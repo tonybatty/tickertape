@@ -38,23 +38,67 @@ function styledText(limits: Limits): z.ZodType {
     });
 }
 
-function numberSchema(kind: Extract<OptionKind, { kind: "number" }>): z.ZodNumber {
+function numberSchema(
+  kind: Extract<OptionKind, { kind: "number" }>,
+  limits: Limits,
+): z.ZodNumber {
   let schema = kind.integer ? z.number().int() : z.number();
   // Negative values need an explicit opt-in. Without one the floor is 0.
   const floor = kind.allowNegative ? kind.min : Math.max(kind.min ?? 0, 0);
-  if (floor !== undefined) schema = schema.min(floor);
-  if (kind.max !== undefined) schema = schema.max(kind.max);
+  if (floor !== undefined) schema = kind.exclusiveMin ? schema.gt(floor) : schema.min(floor);
+  const ceiling = kind.maxFromLimit ? limits[kind.maxFromLimit] : kind.max;
+  if (ceiling !== undefined) schema = schema.max(ceiling);
   return schema;
 }
 
-function imageData(): z.ZodType {
-  // Shape only. Decoding, size and dimension checks belong to the image Part.
-  return z.strictObject({
-    data: z.string(),
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-    byteSize: z.number().int().nonnegative(),
-  });
+const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/**
+ * Strict, canonical base64 (RFC 4648, with padding). Returns the decoded byte
+ * length, or `undefined` when the text is not valid. `Buffer.from` is not used
+ * because it silently skips characters it does not understand.
+ */
+export function strictBase64Length(text: string): number | undefined {
+  if (text.length === 0 || !BASE64.test(text)) return undefined;
+  const padding = text.endsWith("==") ? 2 : text.endsWith("=") ? 1 : 0;
+  if (padding > 0) {
+    // Unused trailing bits must be zero, or two strings would decode the same.
+    const last = BASE64_ALPHABET.indexOf(text[text.length - padding - 1] as string);
+    if (last % (padding === 2 ? 16 : 4) !== 0) return undefined;
+  }
+  return (text.length / 4) * 3 - padding;
+}
+
+function imageData(limits: Limits): z.ZodType {
+  // Problems found by the checks below are reported on the image Part, not on
+  // this option (Requirements 6.2 to 6.5). `mapIssue` in validate/index.ts does that.
+  return z
+    .strictObject({
+      data: z.string(),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      byteSize: z.number().int().nonnegative(),
+    })
+    .check((ctx) => {
+      const image = ctx.value;
+      const problem = (message: string) =>
+        ctx.issues.push({ code: "custom", input: image, message });
+      const decoded = strictBase64Length(image.data);
+      if (decoded === undefined) {
+        problem("The image data is not valid base64.");
+      } else if (decoded !== image.byteSize) {
+        problem(
+          `The image data decodes to ${decoded} bytes, but byteSize says ${image.byteSize}.`,
+        );
+      }
+      if (image.width > limits.maxImageDimension || image.height > limits.maxImageDimension) {
+        problem(`Image width and height can be at most ${limits.maxImageDimension} dots.`);
+      }
+      if (image.byteSize > limits.maxImageBytes) {
+        problem(`The image can be at most ${limits.maxImageBytes} bytes.`);
+      }
+    });
 }
 
 function tableColumns(limits: Limits): z.ZodType {
@@ -98,7 +142,7 @@ export function valueSchema(kind: OptionKind, ctx: OptionContext): z.ZodType {
       return schema;
     }
     case "number":
-      return numberSchema(kind);
+      return numberSchema(kind, ctx.limits);
     case "boolean":
       return z.boolean();
     case "enum":
@@ -106,7 +150,7 @@ export function valueSchema(kind: OptionKind, ctx: OptionContext): z.ZodType {
     case "styledText":
       return styledText(ctx.limits);
     case "imageData":
-      return imageData();
+      return imageData(ctx.limits);
     case "children": {
       const children = z.array(ctx.part);
       return kind.nonEmpty ? children.min(1) : children;

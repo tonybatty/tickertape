@@ -1,6 +1,16 @@
 export type OptionKind =
   | { kind: "string"; maxLength?: number; nonEmpty?: boolean }
-  | { kind: "number"; min?: number; max?: number; allowNegative?: boolean; integer?: boolean }
+  | {
+      kind: "number";
+      min?: number;
+      max?: number;
+      allowNegative?: boolean;
+      integer?: boolean;
+      /** The value must be greater than `min`, not equal to it. */
+      exclusiveMin?: boolean;
+      /** The upper bound is read from this field of the Limits in force, so it follows custom Limits. */
+      maxFromLimit?: "maxImageWidthMm";
+    }
   | { kind: "boolean" }
   | { kind: "enum"; values: readonly string[] }
   | { kind: "styledText" }
