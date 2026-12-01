@@ -9,7 +9,9 @@ import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { dateInWords } from "../../src/receipt/date.js";
+import { addDays, dateInWords } from "../../src/receipt/date.js";
+import { drawSolution, toImageData } from "../../src/receipt/sudoku-image.js";
+import { puzzleFor } from "../../src/receipt/sudoku.js";
 import { PROFILES, allParts, inputArb, squash } from "../support.js";
 
 const RUNS = { numRuns: 100 };
@@ -154,6 +156,48 @@ describe("Property 2: The Sections come in Tony's order (news)", () => {
         }
       }),
       RUNS,
+    );
+  });
+});
+
+describe("Property 2: The Sections come in Tony's order (sudoku)", () => {
+  it("puts the sudoku after the sky, with today's grid and yesterday's answer as two pictures", () => {
+    fc.assert(
+      fc.property(inputArb, fc.constantFrom(...PROFILES), (input, profile) => {
+        const r = buildPaper({ ...input, budgetCm: 300 }, profile, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const text = squash(r.page.plainText);
+        const at = text.indexOf(squash("Sudoku"));
+        expect(at).toBeGreaterThan(text.indexOf(squash("Worked out on this device")));
+        expect(at).toBeLessThan(text.indexOf(squash("Another story?")));
+        expect(text).toContain(squash("Yesterday's answer"));
+        const images = r.page.placedItems.filter((i) => i.kind === "image");
+        const pictures = new Set(images.map((i) => i.image!.data));
+        expect(pictures.size).toBe(2);
+        const answer = toImageData(drawSolution(puzzleFor(addDays(input.date, -1)).solution, profile.printer.paperWidth).bitmap);
+        expect(pictures.has(answer.data)).toBe(true);
+        expect(r.fits.find((f) => f.part === "sudoku")?.state).toBe("full");
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it("shortens the sudoku before it removes it, and removes it last of the four", () => {
+    fc.assert(
+      fc.property(inputArb, fc.integer({ min: 1, max: 120 }), (input, budgetCm) => {
+        const r = buildPaper({ ...input, budgetCm }, PROFILE_58MM, realKit, CAPS_NONE);
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const fit = r.fits.find((f) => f.part === "sudoku")!;
+        const otd = r.fits.find((f) => f.part === "onThisDay")!;
+        if (fit.state === "shortened") {
+          expect(fit.reason).toBe("Yesterday's answer left out to save paper.");
+          expect(squash(r.page.plainText)).not.toContain(squash("Yesterday's answer"));
+        }
+        if (fit.state === "left-out" && input.news?.data.onThisDay) expect(otd.state).toBe("left-out");
+      }),
+      { numRuns: 100 },
     );
   });
 });

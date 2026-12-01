@@ -12,6 +12,7 @@ describe("Property 14: News is read strictly and credited", () => {
     if (!parsed.ok) return;
     expect(parsed.day.headlines).toHaveLength(3);
     expect(parsed.day.headlines[0]).toBe("British actor Sir Michael Caine dies at the age of 93.");
+    expect(parsed.day.headlines[1]).toContain("People's Party, led by");
     expect(parsed.day.onThisDay?.year).toBe(2019);
   });
 

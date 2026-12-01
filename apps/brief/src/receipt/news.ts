@@ -13,7 +13,8 @@ export function newsUrl(date: DateKey): string {
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
 
 export function plainText(html: string): string {
-  const noTags = html.replace(/<[^>]*>/g, " ").replace(/[<>]/g, " ");
+  // Tags go with no space, so "Party</a>, led" stays "Party, led". The feed puts spaces outside its tags.
+  const noTags = html.replace(/<[^>]*>/g, "").replace(/[<>]/g, " ");
   const decoded = noTags.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+|#39);/g, (whole, name: string) => {
     if (name in ENTITIES) return ENTITIES[name]!;
     if (name.startsWith("#")) {

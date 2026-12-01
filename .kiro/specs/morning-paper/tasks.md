@@ -254,37 +254,37 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 ### Slice 4: the sudoku
 
-- [ ] 19. The puzzle
-  - [ ] 19.1 Write the tests
+- [x] 19. The puzzle
+  - [x] 19.1 Write the tests
     - File: `apps/brief/test/receipt/sudoku.property.test.ts`: for every date from 2026-01-01 to 2027-12-31 (a loop), `puzzleFor` gives a valid solution, `givens` is the solution with squares emptied and no other change, 32 to 40 givens, and `countSolutions(givens, 2)` is 1; for random dates from 2000 to 2100 the same, and the same date gives equal puzzles. **Property 15: Every date has a puzzle with exactly one solution. Validates: Requirements 13.1 to 13.4** The test has an explicit timeout of 120,000 ms (the third argument of `it`). The date loop measures its own elapsed time and fails with the date it had reached if it passes 100,000 ms, so a slow `puzzleFor` fails fast. The random part runs `fc.assert(..., { numRuns: 100, interruptAfterTimeLimit: 15000, markInterruptAsFailure: true })`
     - File: `apps/brief/test/receipt/sudoku.unit.test.ts`: `countSolutions` of an empty grid with limit 2 is 2; of a known 17-given puzzle is 1; of a grid with two equal digits in a row is 0; `seededRandom(1)` gives the same first five numbers every run; two neighbouring dates give different puzzles
     - _Requirements: 13.1 to 13.4_
 
-  - [ ] 19.2 Write the code
+  - [x] 19.2 Write the code
     - File: `apps/brief/src/receipt/sudoku.ts` as `design.md` gives. Time one `puzzleFor` call in the test and say the figure in the report. If one call takes over 200 ms, stop and say so
     - _Requirements: 13.1 to 13.4_
 
-- [ ] 20. The picture
-  - [ ] 20.1 Write the tests
+- [x] 20. The picture
+  - [x] 20.1 Write the tests
     - File: `apps/brief/test/receipt/sudoku-image.property.test.ts`: for the three widths and random dates, the Bitmap is no wider than the content width, a square is 40 dots at 384 and at most 48 elsewhere, the thick lines are 3 dots and the thin lines 1 dot, every given lies inside its square with a margin of at least 2 dots, and `toImageData` gives a PNG whose decoded dots equal the Bitmap; the picture put through the kit's `layout` and `render` as an `image` Part (alignment `center`, no `fill`, no `widthMm`) has the same dots as the Bitmap at the centred offset; `drawSolution` has 18-dot squares and digits at scale 2, and is 176 dots wide, at most 192 at 384. **Property 16: The sudoku picture is exact and big enough. Validates: Requirements 13.5 to 13.9**
     - File: `apps/brief/test/receipt/digits.unit.test.ts`: each of the digits 1 to 9 has a pattern of 5 by 7 with at least 5 ink dots, and no two digits have the same pattern
     - _Requirements: 13.5 to 13.9_
 
-  - [ ] 20.2 Write the code
+  - [x] 20.2 Write the code
     - Files: `apps/brief/src/receipt/digits.ts` and `sudoku-image.ts` as `design.md` gives. Use `createBitmap`, `setDot`, `fillRect` and `pngDriver` from `@tickertape/core`. Write a picture to `apps/brief/out/` with a small script `apps/brief/scripts/sudoku-sample.ts` and look at it at 58 mm and 80 mm. Say what you saw. `apps/brief/out/` must be git-ignored
     - _Requirements: 13.5 to 13.9_
 
-- [ ] 21. The sudoku on the paper
-  - [ ] 21.1 Write the tests
+- [x] 21. The sudoku on the paper
+  - [x] 21.1 Write the tests
     - Extend the builder, Fits and budget tests: the `sudoku` Section follows `sky` and comes before the story; its variant leaves out yesterday's answer and gives a `shortened` Fit with the reason; it is the last of the four the budget removes; the page holds one `image` item for the sudoku and one for yesterday's answer; yesterday's answer equals `puzzleFor(addDays(date, -1)).solution` (read back from the picture's digits by comparing with `drawSolution`)
     - Extend `print.e2e.test.ts`: the text copy holds `Sudoku` and `Yesterday's answer`
     - _Requirements: 13.5 to 13.11, 15.2, 16.2_
 
-  - [ ] 21.2 Write the code
+  - [x] 21.2 Write the code
     - Add the `sudoku` section function with its variant, and its id to `SECTIONS_BUILT`
     - _Requirements: 13.5 to 13.11, 15.2, 16.2_
 
-- [ ] 22. Checkpoint - Slice 4
+- [x] 22. Checkpoint - Slice 4
   - Run `pnpm test` and `pnpm --filter @tickertape/app-brief build`. Everything passes. Check the generated sudoku picture in the preview of the Browser_Test by saving a screenshot of `[data-testid="screen-paper"]` to `apps/brief/out/` and looking at it
   - If any test fails, stop and say why, naming it. Do not ask the user for input
 

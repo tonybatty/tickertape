@@ -156,8 +156,18 @@ textarea {
   min-height: 4rem;
 }
 
+/* The kit sets each canvas to whole dots per pixel, at least 1, so 576 dots overflow a narrow column.
+   Scale it down to the column; the dots stay sharp with pixelated rendering. */
 .machine-paper .tt-paper canvas {
   display: block;
+  max-width: 100% !important;
+  height: auto !important;
+  /* The kit's left margin is drawn as padding on the paper below, so the canvas fits the column. */
+  margin-left: 0 !important;
+}
+
+.machine-paper .tt-paper {
+  padding: 0 4%;
 }
 
 .machine-controls {

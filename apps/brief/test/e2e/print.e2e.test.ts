@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { launchChromium, startApp } from "./harness.js";
@@ -113,6 +114,12 @@ for (const [name, viewport] of [
           });
         });
         expect(inked).toBe(true);
+        // The whole paper is on the screen, not only the rows of the first chunk: a full paper with a
+        // sudoku is far longer than 1000 dots.
+        const rows = await page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLCanvasElement>('[data-testid="screen-paper"] canvas')).reduce((sum, c) => sum + c.height, 0),
+        );
+        expect(rows).toBeGreaterThan(1000);
         const text = await page.locator('[data-testid="screen-paper"] .tt-reader-text').innerText();
         expect(/The Morning Paper|The Daily Haunt/.test(text)).toBe(true);
 
@@ -128,6 +135,12 @@ for (const [name, viewport] of [
         expect(flat).toContain("BritishactorSirMichaelCaine");
         expect(text).toContain("Wikipedia");
         expect(flat).toContain("Headlinesareshortened");
+        expect(flat.toLowerCase()).toContain("sudoku");
+        expect(flat).toContain("Yesterday'sanswer");
+        if (name === "laptop") {
+          // Task 22: a picture of the paper with the sudoku, to look at. apps/brief/out/ is git-ignored.
+          await page.locator('[data-testid="screen-paper"]').screenshot({ path: fileURLToPath(new URL("../../out/screen-paper.png", import.meta.url)) });
+        }
 
         if (name === "phone") {
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

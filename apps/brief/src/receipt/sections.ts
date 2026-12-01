@@ -1,5 +1,8 @@
 import type { ComponentContext } from "@tickertape/core";
-import { dateInWords } from "./date.js";
+import type { ImageData } from "@tickertape/core";
+import { addDays, dateInWords } from "./date.js";
+import { puzzleFor } from "./sudoku.js";
+import { drawSolution, drawSudoku, toImageData } from "./sudoku-image.js";
 import { skyLines } from "./sun.js";
 import { todosChildren } from "./todos.js";
 import { ageOf } from "./data.js";
@@ -42,7 +45,7 @@ export const PRIORITY: Record<SectionId, number> = {
 export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
-export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "storyStub", "note", "todos"];
+export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "sudoku", "storyStub", "note", "todos"];
 
 export interface SectionEnv {
   context: ComponentContext;
@@ -99,6 +102,13 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
     input.news === null || input.news.data.onThisDay === null
       ? { absent: WORDS.noData }
       : { children: [text(onThisDayLine(input.news.data.onThisDay))] },
+  sudoku: (input, env) => {
+    const today = toImageData(drawSudoku(puzzleFor(input.date), env.context.contentWidth).bitmap);
+    const yesterday = toImageData(drawSolution(puzzleFor(addDays(input.date, -1)).solution, env.context.contentWidth).bitmap);
+    const image = (data: ImageData): AnyPart => ({ name: "image", image: data, alignment: "center" });
+    const head = [bar(WORDS.sudokuHeading), text(dateInWords(input.date)), image(today)];
+    return { children: [...head, text(WORDS.yesterdayAnswer), image(yesterday)], variants: [head] };
+  },
   note: (input) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: [bar(WORDS.noteHeading), text(input.note.trim())] }),
   todos: (input, env) => {
     const children = todosChildren(input.todos, env.caps, env.context, input.partialCut);
