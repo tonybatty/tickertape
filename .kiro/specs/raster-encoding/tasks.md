@@ -42,13 +42,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Change no other layout type or file, and run the whole layout test folder
     - _Requirements: 17.1, 17.2_
 
-- [ ] 3. Implement the Bitmap
-  - [ ] 3.1 Write tests for the Bitmap
+- [x] 3. Implement the Bitmap
+  - [x] 3.1 Write tests for the Bitmap
     - File: `kit/core/test/raster/bitmap.unit.test.ts`: padding bits stay 0 after every write; writes and reads outside the Bitmap are ignored and give paper; `checkBitmap` names a bad width, a bad height, a wrong data length and a set padding bit; `blit` ORs and clips; `invertRect` twice restores; `diffBitmaps` on equal, unequal and different-size Bitmaps
     - File: `kit/core/test/raster/bitmap.property.test.ts`: for random sizes and random `setDot` and `fillRect` sequences, `getDot` returns what a plain 2D array model says and `checkBitmap` still passes
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-  - [ ] 3.2 Implement `kit/core/src/raster/bitmap.ts` and `kit/core/src/raster/error.ts`
+  - [x] 3.2 Implement `kit/core/src/raster/bitmap.ts` and `kit/core/src/raster/error.ts`
     - `RasterError`, `RasterErrorCode` (every code in the design), `Result<T>`, `createBitmap`, `checkBitmap`, `getDot`, `setDot`, `fillRect`, `invertRect`, `blit`, `diffBitmaps`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
