@@ -24,6 +24,7 @@ __pycache__/
 
 # Generated output
 out/
+story-library/.cache/
 
 # Local git worktrees for parallel builds
 .worktrees/

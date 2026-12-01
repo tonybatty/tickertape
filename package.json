@@ -16,6 +16,12 @@
     "release:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/release-check.ts",
     "deploy:assemble": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/assemble.ts",
     "deploy:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/check-artifact.ts out/pages",
+    "stories:fetch": "node --import ./kit/core/scripts/register.mjs story-library/scripts/fetch.ts",
+    "stories:review": "node --import ./kit/core/scripts/register.mjs story-library/scripts/review.ts",
+    "stories:reject": "node --import ./kit/core/scripts/register.mjs story-library/scripts/reject.ts",
+    "stories:status": "node --import ./kit/core/scripts/register.mjs story-library/scripts/status.ts",
+    "stories:shelves": "node --import ./kit/core/scripts/register.mjs story-library/scripts/shelves.ts",
+    "stories:check": "node --import ./kit/core/scripts/register.mjs story-library/scripts/check.ts",
     "gallery": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-gallery.ts"
   },
   "devDependencies": {
