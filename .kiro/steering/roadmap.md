@@ -26,8 +26,8 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 2 | Component library | Ten receipt pieces in `kit/core`, two skins, generated tests | A gallery picture of every piece at 58 and 80 mm, both skins |
 | 3 | Browser printing | Screen printer, USB transport, fake USB device, save bytes, ten screen controls, Vue wrapper, in `kit/web` | A demo page where one click feeds a receipt out on screen |
 | 3b | Stub additions | Large text (the body font at double size), `cut` styles "tear" and "partial", tear at any tear line on screen, stubs with big wrapping text | The to-do stubs in the gallery and on the screen printer |
-| 4 | Story library | A research list, about 18 stories (first choice and reserve), rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
-| 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
+| 4 | Story library | A research list, ten stories per shelf (first choice and reserve), ghost, dark or neither for each, rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
+| 5 | Story dispenser app | Three buttons, Dark tales switch, offline, build version | One click prints a dark tale on screen |
 | 6 | Deploy workflow | Pages workflow, every path built from one base setting (absolute, so the 404 page works), one address setting | The stories app on a live link, Thursday morning |
 | 7 | First real print | MUNBYN ITPP047 (80 mm, auto cutter) over USB, or a fix list | A real story on paper, Wednesday evening |
 | 8 | Morning Paper app | Weather, news, sun, to-dos, sudoku, story and stub from date and place, one builder, length budget, the Daily Haunt edition | Today's paper, then the same paper with the Daily Haunt switch on |
@@ -44,7 +44,7 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
 - **Stage 4.** Shelves: up to 250 words for 1 minute, up to 750 for 3, up to 1,250 for 5. A story goes on the shortest shelf it fits. Public domain means the author and translator both died before 1956 and the edition came out before 1931. Each fact has a source. Stories are never trimmed or edited. A text is screened against a slur list kept as data, and any hit fails the build. Tony reads every story, and the library records who and when. A story missing any of these does not ship, and the build says which. Editions: Lucy Crane for Grimm, Dulcken for Andersen, Constance Garnett for Chekhov, Townsend for Aesop, the Raven Edition for Poe. "Fat and Thin" is left out. Ghost stories come first, with a switch.
 - **Stage 4, Tony's answers (1 December).**
   - The agent picks the stories, after research. First it lists the candidates with word counts taken from the named editions. It says honestly how many fit each shelf and how many are ghost stories. If fewer than 12 fit, it ships what fits and says so. The list is saved in `docs/research/`.
-  - It picks about 18 stories: 12 marked first choice and about 6 marked reserve. Tony can swap a reserve in on Wednesday without a new build.
+  - It picks about 18 stories: 12 marked first choice and about 6 marked reserve. Tony can swap a reserve in on Wednesday without a new build. (Changed below: ten per shelf.)
   - A story is unreviewed until Tony has read it. Local builds show unreviewed stories, marked "awaiting review". The release build leaves them out. So the dispenser has stories in it on Wednesday morning.
   - Tony marks a story with one of two commands. `pnpm stories:review <id>` records Tony's name, the date and a hash of the exact text. If the text changes later, the review lapses and the story goes back to "awaiting review". `pnpm stories:reject <id>` asks for a one-line reason and keeps it. The story is marked rejected, never deleted, so the record shows what was left out and why. The next reserve moves up.
   - `pnpm stories:status` lists every story as reviewed, awaiting review, rejected or reserve, with the shelf counts.
@@ -54,16 +54,23 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - Lafcadio Hearn, "Kwaidan".
   - Saki, "The Open Window".
   - All were written in English, so there is no translator. Each author and edition is checked against the public domain rule above, from a source. Anything that fails is left out. They are screened the same way as the others.
-  - They are counted the same way and added to the candidates. Goal: at least three ghost stories on every shelf, with reserves. If the one-minute shelf still has none, Tony is told, with the shortest ones found.
+  - They are counted the same way and added to the candidates. Goal: at least three ghost stories on every shelf, with reserves (now part of the goal of four dark tales per shelf, below). If the one-minute shelf still has none, Tony is told, with the shortest ones found.
   - No poems for now.
   - Order: the story library build finishes as specced. These stories are then added as a small follow-up, before the dispenser is built.
+- **Stage 4 and 5, Dark tales (Tony, 1 December, night).** This replaces the ghost switch and the pick of about 18.
+  - The switch is called "Dark tales". It is on by default. With it on, a shelf shows ghost stories first, then dark tales: death, graves, shadows, the uncanny. With it off, every story shows.
+  - Each story is marked ghost, dark or neither, with one line saying why. Tony confirms the mark when he reviews the story.
+  - Ten stories per shelf, 30 in all, with a mix: fables, fairy tales, comic stories and dark tales. At least four dark tales on every shelf, with ghost stories among them where they exist. The first choice and reserve marks stay, so Tony can still swap without a new build.
+  - Bierce, Hearn and Saki are added as above, each checked against the public domain rule from a source.
+  - Every story stays unreviewed until Tony reads it. `pnpm stories:status` lists the review order: dark tales first, shortest first, so Tony's reading time goes on the stories the judges see first.
+  - Order: the story library build finishes as specced. These changes are a follow-up, with the Bierce, Hearn and Saki stories, before the dispenser is built. The follow-up also updates the dispenser spec from the ghost switch to the Dark tales switch.
 - **Stage 5 and 6.** Every address works under `/tickertape/`. Settings are saved under each app's own name. The build version shows in each app. The web address lives in one setting. Tony makes the repository public and turns Pages on, after the release check. The workflow never publishes by itself.
 - **Stage 5, Tony's answers (1 December).**
-  - The ghost switch is on by default. On means ghost stories only. The app saves the choice.
-  - No dead buttons. If a shelf has no ghost story while the switch is on, its button still works. It says there is no ghost story that short. It offers two choices, one tap each: the nearest shelf that has a ghost story, or any story from this shelf.
+  - The ghost switch is on by default. On means ghost stories only. The app saves the choice. (Replaced by the Dark tales switch, above.)
+  - No dead buttons. If a shelf has no ghost story or dark tale while the switch is on, its button still works. It says there is no dark tale that short. It offers two choices, one tap each: the nearest shelf that has one, or any story from this shelf.
   - No repeats. A shelf prints no story twice until it has printed every story on it. The app remembers this between visits.
   - The agent decides which stories are ghost stories and records why, one line each. Tony confirms that line as part of the story's review.
-  - The shelf report says so if any shelf has no ghost story.
+  - The shelf report says so if any shelf has no ghost story, or fewer than four dark tales.
   - Layout: the machine. One column. The receipt comes out of a printer slot, and the story's own receipt is the page.
   - Reading comes first. When the feed ends, the receipt tears off and settles with the top of the story in view. Tony reads down by scrolling as normal and never hunts for the start.
   - The slot and the three buttons stay fixed at the bottom of the screen while Tony reads, so the next story is one tap away.
@@ -133,7 +140,7 @@ Never cut: the screen printer, the stories app, the Morning Paper with its weath
 
 ## What Tony does
 
-- Wednesday: check the slur list. Read the first-choice stories, record each review, and swap in a reserve for any story Tony rejects.
+- Wednesday: check the slur list. Read the first-choice stories in the order `pnpm stories:status` gives (dark tales first, shortest first), record each review, and swap in a reserve for any story Tony rejects.
 - Wednesday evening: run the first real print.
 - Thursday morning: after the release check, make the repository public and turn Pages on.
 - Friday: record the video, write the write-up, submit.
@@ -141,7 +148,7 @@ Never cut: the screen printer, the stories app, the Morning Paper with its weath
 ## Risks
 
 - Real USB may fail on Wednesday. The fake device proves the code, not the MUNBYN printer. Its USB maker ID may be its own or an Epson one, so USB is found by class first. Its print width is a stored setting, 576 or 512 dots, set after Tony reads the self-test page. The screen printer still carries the demo.
-- Few ghost stories may fit under 1,250 words. The count script says so before 12 are promised.
+- Few ghost stories fit under 1,250 words: the first research found one. Bierce, Hearn and Saki are added, and dark tales count too. The count says so before 30 are promised.
 - The Morning Paper is the biggest app. It has the most to cut if Thursday slips.
 - On 1 December, both feeds answered a fetch from another web address with `access-control-allow-origin: *` and no key: `https://api.wikimedia.org/feed/v1/wikipedia/en/featured/<yyyy>/<mm>/<dd>` and `https://api.open-meteo.com/v1/forecast`. The full check is still done tonight and recorded.
 - The news may still fail its check. Wikipedia text is under CC BY-SA 4.0, so the credit line must name the licence and say the headlines are shortened. If the feed cannot be used, news is left out, and Tony decides what comes next.
