@@ -15,8 +15,7 @@
 
 - No DOM. The core runs in Node.
 - Output is one page of dots, sent to the printer as raster.
-- Text uses the kit's own bitmap font.
-- Spline is used for type.
+- Text uses the kit's own bitmap font, Spleen.
 - One bundled QR library.
 
 ## Runtime

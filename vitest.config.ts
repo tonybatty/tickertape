@@ -1,13 +1,9 @@
 import { defineConfig } from "vitest/config";
 
+// Pick up test files wherever they live. node_modules is excluded by default.
 export default defineConfig({
   test: {
-    include: [
-      "kit/*/test/**/*.test.ts",
-      "apps/*/test/**/*.test.ts",
-      "story-library/test/**/*.test.ts",
-      "site/test/**/*.test.ts",
-    ],
+    include: ["**/*.{test,spec}.?(c|m)[jt]s?(x)"],
     environment: "node",
   },
 });
