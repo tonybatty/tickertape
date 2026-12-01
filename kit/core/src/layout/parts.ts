@@ -1,6 +1,8 @@
 import type { BarPart, GroupPart, ListItemPart, Part, TextLinePart } from "../types.js";
 import { layoutBarRun } from "./bar.js";
 import { layoutCut } from "./cut.js";
+import { layoutImage } from "./image.js";
+import { layoutQr } from "./qr.js";
 import { layoutList } from "./list.js";
 import { layoutTable } from "./table.js";
 import { metrics as makeMetrics } from "./metrics.js";
@@ -54,9 +56,8 @@ const layoutCutPart: PartLayouter = (_part, _metrics, ctx) => ({
   spans: [],
 });
 
-// The listItem (drawn by layoutList), image and qrCode layouters arrive in task 8
-// of the receipt-layout spec. Until then each draws one empty line, so the
-// dispatch map is complete and every Part still has a Row.
+// A listItem is drawn by layoutList. A listItem met on its own (hand-built input)
+// draws one empty line, so every Part still has a Row.
 const pendingLayouter: PartLayouter = layoutBlankLine;
 
 /** The only place that knows Part names. A Part added to the registry without an entry here fails to compile. */
@@ -64,12 +65,12 @@ export const PART_LAYOUTERS: Record<Part["name"] | "listItem", PartLayouter> = {
   textLine: layoutTextLine,
   blankLine: layoutBlankLine,
   bar: layoutBar,
-  image: pendingLayouter,
+  image: layoutImage,
   group: layoutGroup,
   list: layoutList,
   listItem: pendingLayouter,
   table: layoutTable,
-  qrCode: pendingLayouter,
+  qrCode: layoutQr,
   cut: layoutCutPart,
 };
 

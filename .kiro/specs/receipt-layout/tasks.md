@@ -205,42 +205,42 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Produce every Row at exactly the Table's Available_Width
     - _Requirements: 4.1, 4.6, 4.7, 5.4, 5.7, 9.1, 9.2, 9.3_
 
-- [ ] 8. Implement images and QR codes
-  - [ ] 8.1 Write property test for image sizing
+- [x] 8. Implement images and QR codes
+  - [x] 8.1 Write property test for image sizing
     - File: `kit/core/test/layout/image.size.property.test.ts`
     - Use the real options `image`, `fill`, `widthMm`, `alignment`; check that `fill` wins over `widthMm`
     - **Property 23: Image sizing respects fill, physical size and the available width**
     - **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 15.13**
 
-  - [ ] 8.2 Write property test for image alignment
+  - [x] 8.2 Write property test for image alignment
     - File: `kit/core/test/layout/image.align.property.test.ts`
     - **Property 24: Narrower images are placed according to alignment**
     - **Validates: Requirements 10.6**
 
-  - [ ] 8.3 Write property test for image banding
+  - [x] 8.3 Write property test for image banding
     - File: `kit/core/test/layout/image.bands.property.test.ts`
     - **Property 25: Tall images are tiled without gap or overlap**
     - **Validates: Requirements 10.7**
 
-  - [ ] 8.4 Write property test for image height across paper widths
+  - [x] 8.4 Write property test for image height across paper widths
     - File: `kit/core/test/layout/image.height.property.test.ts`
     - For each image and each pair of Paper_Widths `a <= b`, check that the height is `max(1, round(placedWidth * image.height / image.width))`, unchanged when not scaled or filled at `a`, not smaller at `b` when scaled or filled at `a`, and never above the unscaled height without `fill`
     - **Property 32: An image's height follows its placed width**
     - **Validates: Requirements 10.2, 10.3, 10.4, 10.5, 10.8, 15.6, 15.19**
 
-  - [ ] 8.5 Write tests for QR codes
+  - [x] 8.5 Write tests for QR codes
     - Files: `kit/core/test/layout/qr.property.test.ts`, `kit/core/test/layout/qr.unit.test.ts`
     - Pin version 1 (17 bytes, 21 modules) and version 40 (2953 bytes, 177 modules), the boundary at 2953 and 2954 bytes, a multi-byte string sized by bytes not code points, a QR code that does not fit a narrow paper (`qr-unfit` and the `[QR code does not fit]` Row), a `qr-scaled` note, and a code taller than the Band_Limit
     - **Property 36: QR codes are sized in whole modules and stay on the paper**
     - **Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 15.23**
 
-  - [ ] 8.6 Implement the Image_Layouter in `kit/core/src/layout/image.ts`
+  - [x] 8.6 Implement the Image_Layouter in `kit/core/src/layout/image.ts`
     - Resolve width from `fill`, then `round(widthMm * dotsPerMm)`, then `image.width`; then scale down to Available_Width keeping aspect ratio with an `image-scaled` Layout_Note; compute height as `max(1, round(width * image.height / image.width))`
     - Place a narrower image by `alignment` (`left` default, `center` rounded down, `right`)
     - Split an image taller than Band_Limit into consecutive Placed_Items no taller than Band_Limit with no gap or overlap
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-  - [ ] 8.7 Implement the QR_Layouter in `kit/core/src/layout/qr.ts`
+  - [x] 8.7 Implement the QR_Layouter in `kit/core/src/layout/qr.ts`
     - Add the `QR_CAPACITY_L` table for versions 1 to 40, choose the smallest version for the UTF-8 byte length, compute `modules = 17 + 4 * version` and `moduleDots = min(qrModuleDots, floor(availableWidth / (modules + 8)))`
     - Place one square `qr` Placed_Item of `(modules + 8) * moduleDots` dots at the indent start; add `qr-scaled` when the module size was reduced; when nothing fits emit the `[QR code does not fit]` Row and a `qr-unfit` Layout_Note; split a tall code into bands that carry `offsetY`
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
