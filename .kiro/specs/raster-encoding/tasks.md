@@ -108,13 +108,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `decodeImage`, `resampleLuma`, `classifyImage`, `lumaToDots`, `drawImageItem` and the per-call `ImageCache` as in the design, in integer arithmetic, catching library errors into Raster_Errors
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8_
 
-- [ ] 8. Draw QR codes
-  - [ ] 8.1 Write the QR tests
+- [x] 8. Draw QR codes
+  - [x] 8.1 Write the QR tests
     - File: `kit/core/test/raster/qr.unit.test.ts`: for items built with `qrVersionFor` from `kit/core/src/layout/qr.ts`, the drawn symbol decodes with `jsqr` to the same text, for ASCII, `£€é` and a CJK string; the Quiet_Zone rows and columns are paper; the symbol is `(modules + 8) * moduleDots` square; banded items (`offsetY` above 0) join into the same Bitmap as one whole item
     - File: `kit/core/test/raster/qr.errors.property.test.ts`: items with 2954 or more bytes, with too-small `modules`, and with `modules` not of the form `17 + 4v` return `qr-too-much-data` or `qr-size-mismatch` and draw nothing. **Property 10: Too much QR data is a clear error. Validates: Requirements 6.5, 6.6**
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
 
-  - [ ] 8.2 Implement `kit/core/src/raster/qr.ts`
+  - [x] 8.2 Implement `kit/core/src/raster/qr.ts`
     - `drawQrItem` as in the design, with a module-level wrapper that sets the library's byte converter to UTF-8 once, and turns a library exception into `qr-too-much-data`
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6_
 
