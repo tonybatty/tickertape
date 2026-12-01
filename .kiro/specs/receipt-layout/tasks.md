@@ -281,8 +281,8 @@ Every test task is required. Within each task the test sub-tasks come first and 
 - [x] 10. Checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, stop and say why, naming the failing tests. Do not ask the user for input
 
-- [ ] 11. Implement length budget reduction
-  - [ ] 11.1 Write tests for budget reduction
+- [x] 11. Implement length budget reduction
+  - [x] 11.1 Write tests for budget reduction
     - Files under `kit/core/test/layout/`, one per property:
       - `budget.variants.property.test.ts`: **Property 13: Variant substitution never adds a truncation marker** (Validates: 5.8)
       - `budget.outcome.property.test.ts`: **Property 28: A length budget is met or clearly reported, and never empties the document**, including documents where only cuts and cut-holding Parts remain (Validates: 12.7, 12.8, 12.12, 15.15)
@@ -291,7 +291,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
       - `budget.fits.property.test.ts`: **Property 31: A document that already fits its budget is laid out unchanged** (Validates: 12.10)
       - `budget.cut.property.test.ts`: **Property 37: Every cut gets one feed Row and is never removed**, under any Length_Budget (Validates: 11.3, 12.13, 18.4, 18.5, 15.24)
 
-  - [ ] 11.2 Implement `reduce` in `kit/core/src/layout/budget.ts`
+  - [x] 11.2 Implement `reduce` in `kit/core/src/layout/budget.ts`
     - Select Reducible_Parts at the lowest remaining Priority (Default_Priority 50 when `priority` is absent), later document position first; never select a cut or a Part with a cut at any depth
     - Exhaust every Variant at that Priority (one `variant-used` Layout_Note each) before removing any Part at that Priority (one `part-removed` Layout_Note each)
     - Re-run the layout callback after every step and stop as soon as the length fits the budget
@@ -299,7 +299,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Add no Truncation_Marker or `truncated` Layout_Note because of a Variant substitution
     - _Requirements: 5.8, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.11, 12.13_
 
-  - [ ] 11.3 Wire `reduce` into `layout` in `kit/core/src/layout/layout.ts`
+  - [x] 11.3 Wire `reduce` into `layout` in `kit/core/src/layout/layout.ts`
     - Skip reduction when no Length_Budget is supplied or the first layout already fits, returning that Page unchanged
     - Rebuild Part_Spans and Plain_Text from the remaining Parts through `assemblePage`
     - _Requirements: 12.9, 12.10, 12.11, 12.12_
