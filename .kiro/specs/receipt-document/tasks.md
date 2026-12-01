@@ -294,8 +294,8 @@ Each property test is named after its design property, for example `test("Proper
     - **Property 10: Near-miss Part names get a close suggestion**
     - **Validates: Requirements 3.6, 13.10**
 
-- [ ] 20. Builder
-  - [ ] 20.1 Write unit tests in `kit/core/test/builder.test.ts`
+- [x] 20. Builder
+  - [x] 20.1 Write unit tests in `kit/core/test/builder.test.ts`
     - The Builder has one function per name in `standardRegistry.names`
     - `document(...)` sets the current version
     - Invalid arguments give `{ ok: false }`
@@ -305,17 +305,17 @@ Each property test is named after its design property, for example `test("Proper
     - Limits given to the Builder apply
     - `expectTypeOf` checks that the option names and types of `textLine` and `table` match the derived types
     - _Requirements: 4.3, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
-  - [ ] 20.2 Write the Property 5 test in `kit/core/test/properties/builder-valid.test.ts`
+  - [x] 20.2 Write the Property 5 test in `kit/core/test/properties/builder-valid.test.ts`
     - **Property 5: Builder output from generated inputs is always valid**
     - **Validates: Requirements 11.5, 13.5**
-  - [ ] 20.3 Write the Property 13 test in `kit/core/test/properties/styled-shorthand.test.ts`
+  - [x] 20.3 Write the Property 13 test in `kit/core/test/properties/styled-shorthand.test.ts`
     - **Property 13: Plain-string Styled_Text shorthand equals a single unbolded run**
     - **Validates: Requirements 11.7, 13.13**
-  - [ ] 20.4 Write the Property 12 test in `kit/core/test/properties/all-parts.test.ts`
+  - [x] 20.4 Write the Property 12 test in `kit/core/test/properties/all-parts.test.ts`
     - **Property 12: Core properties hold for documents containing every Part**
     - For each name in `standardRegistry.names` (including `table`, `qrCode` and `cut`), run the round-trip, idempotence, no-throw and Builder-validity checks on generated documents filtered to contain that Part
     - **Validates: Requirements 13.12**
-  - [ ] 20.5 Implement `kit/core/src/builder.ts`
+  - [x] 20.5 Implement `kit/core/src/builder.ts`
     - Generate one function per registry Part (not one hand-written function per Part), plus `document(parts, options?)`. It accepts only successful `PartBuildResult`s and routes the tree through `validate`.
     - Normalize plain strings to Styled_Text before `safeParse`, and strip `undefined` optional keys
     - _Requirements: 4.3, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
