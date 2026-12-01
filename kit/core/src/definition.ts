@@ -1,5 +1,11 @@
 export type OptionKind =
-  | { kind: "string"; maxLength?: number; nonEmpty?: boolean }
+  | {
+      kind: "string";
+      maxLength?: number;
+      nonEmpty?: boolean;
+      /** The UTF-8 byte length is limited by this field of the Limits in force, so it follows custom Limits. */
+      maxBytesFromLimit?: "maxQrDataLength";
+    }
   | {
       kind: "number";
       min?: number;

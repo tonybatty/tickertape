@@ -17,6 +17,13 @@ export function codePointLength(text: string): number {
   return count;
 }
 
+const encoder = new TextEncoder();
+
+/** The UTF-8 byte length of a string. */
+export function utf8ByteLength(text: string): number {
+  return encoder.encode(text).length;
+}
+
 function styledText(limits: Limits): z.ZodType {
   const run = z.strictObject({
     text: z.string().min(1, "A Styled_Run needs non-empty text."),
@@ -150,7 +157,13 @@ export function valueSchema(kind: OptionKind, ctx: OptionContext): z.ZodType {
       let schema = z.string();
       if (kind.nonEmpty) schema = schema.min(1);
       if (kind.maxLength !== undefined) schema = schema.max(kind.maxLength);
-      return schema;
+      const byteLimitName = kind.maxBytesFromLimit;
+      if (byteLimitName === undefined) return schema;
+      const maxBytes = ctx.limits[byteLimitName];
+      // Limited by UTF-8 bytes, not code points: a QR code stores bytes.
+      return schema.refine((text) => utf8ByteLength(text) <= maxBytes, {
+        message: `The text can be at most ${maxBytes} UTF-8 bytes.`,
+      });
     }
     case "number":
       return numberSchema(kind, ctx.limits);

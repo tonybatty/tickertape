@@ -202,14 +202,14 @@ Each property test is named after its design property, for example `test("Proper
     - Report a column-count error at the first extra column's index, not at the array path. Adjust `kit/core/src/schema/options.ts` if needed.
     - _Requirements: 2.1, 16.1, 16.2, 16.5, 16.6, 16.7, 16.9, 17.1_
 
-- [ ] 14. qrCode Part
-  - [ ] 14.1 Write unit tests in `kit/core/test/parts/qrCode.test.ts`
+- [x] 14. qrCode Part
+  - [x] 14.1 Write unit tests in `kit/core/test/parts/qrCode.test.ts`
     - `data` is required
     - An empty string gives an error at the `data` path
     - A string whose UTF-8 byte length exceeds `maxQrDataLength` gives an error at the `data` path. Include a multi-byte case where the code-point count is under the limit but the byte count is over it.
     - Only `data`, `indent`, `priority` and `variants` are accepted
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 17.1_
-  - [ ] 14.2 Implement `kit/core/src/parts/qrCode.ts`
+  - [x] 14.2 Implement `kit/core/src/parts/qrCode.ts`
     - Declare `qrCodeDefinition` with required non-empty `data`, limited by UTF-8 byte length, and `indentOption`
     - _Requirements: 2.1, 18.1, 18.2, 18.3, 18.4, 17.1_
 
