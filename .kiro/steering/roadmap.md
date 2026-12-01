@@ -50,6 +50,12 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - `pnpm stories:status` lists every story as reviewed, awaiting review, rejected or reserve, with the shelf counts.
   - The review records are committed with the project.
 - **Stage 5 and 6.** Every address works under `/tickertape/`. Settings are saved under each app's own name. The build version shows in each app. The web address lives in one setting. Tony makes the repository public and turns Pages on, after the release check. The workflow never publishes by itself.
+- **Stage 5, Tony's answers (1 December).**
+  - The ghost switch is on by default. On means ghost stories only. The app saves the choice.
+  - No dead buttons. If a shelf has no ghost story while the switch is on, its button still works. It says there is no ghost story that short. It offers two choices, one tap each: the nearest shelf that has a ghost story, or any story from this shelf.
+  - No repeats. A shelf prints no story twice until it has printed every story on it. The app remembers this between visits.
+  - The agent decides which stories are ghost stories and records why, one line each. Tony confirms that line as part of the story's review.
+  - The shelf report says so if any shelf has no ghost story.
 - **Stage 8.** The same date, settings and data always give the same paper. The paper has a budget in centimetres. The screen shows each part as full, shortened or left out. The card for a second story has a QR code only once the site address is set. The city list has about 100 cities, London first, with a "Use my location" button. There is no puzzle.
 - **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
 - **Stage 11.** Runs only if Thursday ends early. In this order: a skill that composes a receipt from the kit's parts, a skill that starts a third app by writing its spec, the `mcp-server` (two tools: check a document, return a preview picture), then the Power.
