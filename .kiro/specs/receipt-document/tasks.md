@@ -96,17 +96,17 @@ Each property test is named after its design property, for example `test("Proper
     - Wrap the whole body in `try/catch` so any exception becomes a failure at path `[]`
     - _Requirements: 1.4, 2.2, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 8.8, 9.1, 9.2, 10.5_
 
-- [ ] 5. Checkpoint: groundwork
+- [x] 5. Checkpoint: groundwork
   - Run `pnpm test` at the repo root. All tests must pass. If something is unclear, or a test cannot be made to pass without weakening it or changing the approved requirements or design, stop and state why.
 
-- [ ] 6. textLine Part
-  - [ ] 6.1 Write unit tests in `kit/core/test/parts/textLine.test.ts`
+- [x] 6. textLine Part
+  - [x] 6.1 Write unit tests in `kit/core/test/parts/textLine.test.ts`
     - Validate with a registry holding only `textLineDefinition`
     - `text` is required Styled_Text, and a plain string is rejected at the `text` path
     - `indent` is accepted from 0 up to `maxIndent` and rejected outside that range or when fractional
     - `priority` and `variants` are accepted, and a Variant must be a textLine
     - _Requirements: 7.1, 7.2, 14.2, 15.2, 17.1, 17.2_
-  - [ ] 6.2 Implement `kit/core/src/parts/textLine.ts`
+  - [x] 6.2 Implement `kit/core/src/parts/textLine.ts`
     - Declare `textLineDefinition` with a description, required `text` (styledText) and `indentOption`
     - _Requirements: 2.1, 14.2, 17.1_
 
