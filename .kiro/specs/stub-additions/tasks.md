@@ -128,13 +128,13 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 6.1 to 6.7, 8.1_
 
-- [ ] 9. The to-do gallery (needs task 8)
-  - [ ] 9.1 Write the tests
+- [x] 9. The to-do gallery (needs task 8)
+  - [x] 9.1 Write the tests
     - File: `kit/core/test/components/todo.golden.test.ts`: for `todo-58mm` and `todo-80mm`, render `todoDocument()` and call `checkGolden(name, bitmap, GALLERY_GOLDEN_DIR)`; the document holds three stubs, each followed by a `cut` of style `tear`; `layout`, `render`, `encode` and `roundTrip` succeed on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cutter` of `none`, with no cut command between stubs. **Property 13: To-do stubs and a tear between them work on any printer. Validates: Requirements 2.3, 7.1**
     - File: `kit/core/test/components/todo.script.test.ts`, in the manner of `gallery.script.test.ts`: run `pnpm gallery:todo` into a temporary folder, expect exit 0 and two PNGs of widths 384 and 576; with an unwritable folder, expect exit 1 and a message that starts `gallery:todo failed:`
     - _Requirements: 7.1, 7.2, 7.3_
 
-  - [ ] 9.2 Write the script
+  - [x] 9.2 Write the script
     - `kit/core/scripts/todo-document.ts`, `kit/core/scripts/render-todo-gallery.ts`, and the `gallery:todo` line in the root `package.json`
     - Run `UPDATE_GOLDEN=1 pnpm vitest run kit/core/test/components/todo.golden.test.ts` once, to write `todo-58mm.png` and `todo-80mm.png`. This is the only time `UPDATE_GOLDEN=1` is used in this spec. Open each PNG and check by eye: the text is large, every word is whole, a long title wraps inside the stub, the dashes are between stubs and not inside them. If a picture is wrong, fix the stub, never the check. Then run the golden test without `UPDATE_GOLDEN`
     - Check that `git status --short` shows none of the four existing gallery goldens changed
