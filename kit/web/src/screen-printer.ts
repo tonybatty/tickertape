@@ -1,0 +1,174 @@
+import type { Bitmap, NormalizedDeviceProfile } from "@tickertape/core";
+import { TILE_ROWS, paperGeometry, tileBitmap } from "./geometry.js";
+import { paperFromBytes } from "./paper.js";
+import type { WebDeviceProfile } from "./profile.js";
+import type { Clock, Surface } from "./surface.js";
+import { toEscposProfile, type OpenResult, type SendResult, type Transport } from "./transport.js";
+
+// The Screen_Printer (browser-printing, Requirements 6 and 20): a Transport that draws the
+// receipt on the page. It owns no copy of the whole Bitmap. It owns the bytes it has been sent,
+// and every row it shows is read back from those bytes by the real ESC/POS decoder, so a stalled
+// or failed job stops the paper by construction.
+
+/** Rows shown in one step of the feed. */
+const STEP_ROWS = 16;
+
+export interface ScreenPrinter extends Transport {
+  readonly id: "screen";
+  consumedBytes(): number;
+  shownRows(): number;
+  /** True when the Slip detached. Works only when the paper has stopped (done or failed). */
+  tearOff(): boolean;
+  onTear(listener: () => void): () => void;
+  /** Ends the waits of the feed for the current Job. Changes no byte and no result. True when it ended a feed. */
+  finishFeed(): boolean;
+}
+
+export function createScreenPrinter(o: {
+  surface: Surface;
+  profile: WebDeviceProfile;
+  clock: Clock;
+  /** Read at each `open()`. Absent means false. */
+  reducedMotion?: () => boolean;
+}): ScreenPrinter {
+  const { surface, profile, clock } = o;
+  let device: NormalizedDeviceProfile | undefined;
+  let received: Uint8Array = new Uint8Array(0);
+  let shown = 0;
+  let opened = false;
+  let stopped = false;
+  let torn = false;
+  let sending = false;
+  let skipping = false;
+  let skipped: Promise<void> = Promise.resolve();
+  let skip: () => void = () => {};
+  const listeners = new Set<() => void>();
+
+  /** Paints the Tiles that the rows `from` to `to` touch, each once. */
+  function paint(bitmap: Bitmap, from: number, to: number): void {
+    if (to <= from) return;
+    for (let i = Math.floor(from / TILE_ROWS); i <= Math.floor((to - 1) / TILE_ROWS); i++) {
+      const tile = tileBitmap(bitmap, i);
+      surface.paintTile(i, tile, Math.max(0, Math.min(tile.height, to - i * TILE_ROWS)));
+    }
+  }
+
+  const reduced = (): boolean => {
+    try {
+      return o.reducedMotion?.() === true;
+    } catch {
+      return false;
+    }
+  };
+
+  return {
+    id: "screen",
+
+    async open(): Promise<OpenResult> {
+      try {
+        const normal = toEscposProfile(profile);
+        if (!normal.ok) return { ok: false, reason: "draw-failed" };
+        device = normal.profile;
+        surface.clear();
+        const head = device.printer.printHeadWidth;
+        const { marginLeftDots, marginRightDots } = paperGeometry(head, profile.web.paperMm, device.printer.dotsPerMm, head);
+        surface.begin({ widthDots: head, marginLeftDots, marginRightDots });
+        received = new Uint8Array(0);
+        shown = 0;
+        opened = true;
+        stopped = false;
+        torn = false;
+        sending = false;
+        skipping = false;
+        skipped = new Promise<void>((resolve) => {
+          skip = resolve;
+        });
+        if (reduced()) {
+          skipping = true;
+          skip();
+        }
+        return { ok: true };
+      } catch {
+        return { ok: false, reason: "draw-failed" };
+      }
+    },
+
+    async send(chunk: Uint8Array): Promise<SendResult> {
+      if (!opened || stopped || device === undefined) return { ok: false, reason: "write-failed", acceptedBytes: received.length };
+      sending = true;
+      try {
+        const next = new Uint8Array(received.length + chunk.length);
+        next.set(received);
+        next.set(chunk, received.length);
+        const paper = paperFromBytes(next, next.length, device);
+        if (!paper.ok) {
+          stopped = true;
+          return { ok: false, reason: "draw-failed", acceptedBytes: received.length };
+        }
+        received = next;
+        const bitmap = paper.bitmap;
+        const target = bitmap === null ? 0 : bitmap.height;
+        if (bitmap !== null) {
+          const dotsPerSecond = profile.web.feedDotsPerSecond;
+          while (shown < target) {
+            if (skipping) {
+              paint(bitmap, shown, target);
+              shown = target;
+              break;
+            }
+            const rows = Math.min(STEP_ROWS, target - shown);
+            const ms = dotsPerSecond > 0 ? (rows / dotsPerSecond) * 1000 : 0;
+            await Promise.race([clock.sleep(ms), skipped]);
+            if (skipping) {
+              paint(bitmap, shown, target);
+              shown = target;
+              break;
+            }
+            paint(bitmap, shown, shown + rows);
+            shown += rows;
+          }
+        }
+        return { ok: true };
+      } catch {
+        // A clock or a surface that throws stops the paper. The raw error is not kept.
+        stopped = true;
+        return { ok: false, reason: "draw-failed", acceptedBytes: received.length };
+      } finally {
+        sending = false;
+      }
+    },
+
+    async close(): Promise<void> {
+      if (opened) stopped = true;
+    },
+
+    consumedBytes: () => received.length,
+    shownRows: () => shown,
+
+    tearOff(): boolean {
+      if (!opened || !stopped || torn || sending) return false;
+      torn = true;
+      surface.detach();
+      for (const listener of [...listeners]) {
+        try {
+          listener();
+        } catch {
+          // A listener that throws does not stop the others.
+        }
+      }
+      return true;
+    },
+
+    onTear(listener: () => void): () => void {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+
+    finishFeed(): boolean {
+      if (!opened || stopped || skipping) return false;
+      skipping = true;
+      skip();
+      return true;
+    },
+  };
+}

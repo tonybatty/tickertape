@@ -19,3 +19,8 @@ export { rulerReading } from "./ruler.js";
 export { readerLines } from "./reader-text.js";
 export { saveBytes, saveFileName, savePng } from "./save.js";
 export type { Downloader, SaveResult } from "./save.js";
+export type { Clock, Surface } from "./surface.js";
+export { createScreenPrinter } from "./screen-printer.js";
+export type { ScreenPrinter } from "./screen-printer.js";
+export { runJob } from "./run-job.js";
+export type { RunJobInput } from "./run-job.js";

@@ -118,7 +118,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
 - [ ] 8. Build the on-screen printer
-  - [ ] 8.1 Write the Screen_Printer tests
+  - [x] 8.1 Write the Screen_Printer tests
     - File: `kit/web/test/fake-clock.ts`: a `Clock` that resolves at once and adds each sleep to a total
     - File: `kit/web/test/memory-surface.ts`: a `Surface` that records every call, holds each Tile and its visible rows, and gives the joined Bitmap and the total visible rows
     - File: `kit/web/test/screen.ahead.property.test.ts`: random Bitmaps and random chunk sizes; after every `paintTile`, the total visible rows are at most the Paper_Rows of `consumedBytes()`; `shownRows()` never decreases; stopping after K chunks leaves the paper at the rows of those K chunks, below the full height unless the job is complete; corrupt bytes stop the paper and return `draw-failed`. **Property 8: The screen paper never runs ahead of the bytes. Validates: Requirements 6.3, 6.4, 6.5, 6.7**
@@ -128,7 +128,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/screen.unit.test.ts`: `open` clears the Surface and the count; the sample receipt from `kit/core/scripts/sample-document.ts` is laid out, rendered and sent at 58 mm and 80 mm, the joined Tiles equal `render()` and `roundTrip` is `ok`; a 5,000 row Bitmap gives three Tiles; `runJob` with the Screen_Printer and no printer connected ends in `done`, and pressing it twice makes two Slips; the same document and profile give the same bytes and the same Tiles on two runs
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 7.4, 7.6, 18.1, 18.5_
 
-  - [ ] 8.2 Implement the Screen_Printer, `runJob` and the Surface type
+  - [x] 8.2 Implement the Screen_Printer, `runJob` and the Surface type
     - `kit/web/src/surface.ts`: `Surface`, `Clock`
     - `kit/web/src/screen-printer.ts`: `createScreenPrinter` as in the design
     - `kit/web/src/run-job.ts`: `runJob` as in the design. The sample document is imported in tests only, never in `kit/web/src/`. The quick feed, `finishFeed` and reduced motion are added in task 8.4
