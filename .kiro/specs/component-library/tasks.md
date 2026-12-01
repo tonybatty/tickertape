@@ -92,22 +92,22 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/core/src/components/field.ts`: options `label` and `value`, Skin_Field `leader` (1), `fills`, `sample` of `Tea` and `2.40`; add its marks to both skins
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
-- [ ] 7. Tear-off stub
-  - [ ] 7.1 Write the tests
+- [x] 7. Tear-off stub
+  - [x] 7.1 Write the tests
     - File: `kit/core/test/components/stub.test.ts`: call `describeComponent(stub)`; examples: the stub box is 384 dots wide and the same height at 384, 512 and 576 dots; at 576 dots it is centred to within one cell; the first and last Rows are perforation Rows of `stubColumns` cells; with `note` it has 5 Rows and without it 4; no text line wraps at any width. (The generic keeps-size check, Property 6, runs through `describeComponent`.)
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
 
-  - [ ] 7.2 Write the stub
+  - [x] 7.2 Write the stub
     - File: `kit/core/src/components/stub.ts`: options `title`, `code` and `note`, Skin_Field `perforation` (2), `keeps-size`, `sample` of `Admit one`, `A 0042` and `Keep this part`; add its marks to both skins
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
 
-- [ ] 8. Tick list
-  - [ ] 8.1 Write the tests
+- [x] 8. Tick list
+  - [x] 8.1 Write the tests
     - File: `kit/core/test/components/tickList.test.ts`: call `describeComponent(tickList)`; add an example where an 80-character item wraps and its second line starts under the first line's text, not under the Mark
     - File: `kit/core/test/components/tickList.property.test.ts`: for all lists, the first cell of item `i` is the `done` Mark when `done` is true and the `todo` Mark otherwise. **Property 19: Each tick matches its flag. Validates: Requirements 12.2, 12.3**
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-  - [ ] 8.2 Write the tick list
+  - [x] 8.2 Write the tick list
     - File: `kit/core/src/components/tickList.ts`: option `items` (rows of `text` and `done`), Skin_Fields `todo` (1) and `done` (1), `fills`, `sample` of three items with one done; add its marks to both skins
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
