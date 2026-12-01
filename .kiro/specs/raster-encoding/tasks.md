@@ -52,20 +52,20 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `RasterError`, `RasterErrorCode` (every code in the design), `Result<T>`, `createBitmap`, `checkBitmap`, `getDot`, `setDot`, `fillRect`, `invertRect`, `blit`, `diffBitmaps`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-- [ ] 4. Add the fonts
-  - [ ] 4.1 Write the font tests
+- [x] 4. Add the fonts
+  - [x] 4.1 Write the font tests
     - File: `kit/core/test/raster/fonts.unit.test.ts`
     - The SHA-256 of each BDF file equals its recorded checksum; regenerating each Glyph_Table gives output equal to the committed file; `LICENSE-spleen` exists and starts with the Spleen copyright line; `NOTICE` mentions Spleen; both Faces have every Required_Character, including `?` and `…`; each Face's `font` has `cellWidth` and `lineHeight` 12 and 24 (body) or 9 and 17 (small) and `characters` equal to its glyph keys; the small Face's `A` equals the 8x16 BDF `A` at the top left with a blank ninth column and blank seventeenth row; `faceFor` finds each Face from its Font and returns `undefined` for a 10 by 20 Font
     - Test names for the Drawn_Glyphs: each one is non-empty, uses the full cell height, and is not equal to the glyph of `?`
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-  - [ ] 4.2 Vendor the Spleen data
+  - [x] 4.2 Vendor the Spleen data
     - Download `spleen-12x24.bdf`, `spleen-8x16.bdf` and `LICENSE` from `https://raw.githubusercontent.com/fcambus/spleen/master/` into `kit/core/src/raster/fonts/data/` (the licence as `LICENSE-spleen`), and write a `.sha256` file next to each BDF with `shasum -a 256`
     - Do not edit the BDF files. If a download fails, stop and say why
     - Add the Spleen entry to `NOTICE`: name, copyright line, BSD 2-Clause, and the full licence text
     - _Requirements: 2.1, 2.2_
 
-  - [ ] 4.3 Implement the Faces and the generator
+  - [x] 4.3 Implement the Faces and the generator
     - `kit/core/src/raster/fonts/parse-bdf.ts` reads `FONTBOUNDINGBOX`, `ENCODING`, `BBX` and `BITMAP` and places each glyph in its cell
     - `kit/core/src/raster/fonts/drawn.ts` holds ASCII-art Drawn_Glyphs, at both cell sizes, for every Required_Character that the BDF files lack (find them by running the generator; expect at least the tick boxes)
     - `kit/core/scripts/generate-glyphs.ts` writes `glyphs-body.ts` and `glyphs-small.ts`, as plain data with a header saying they are generated and by which script, and prints the characters it drew. Run it and commit the output
