@@ -268,29 +268,29 @@ Each property test is named after its design property, for example `test("Proper
 - [x] 18. Checkpoint: Parts and generator
   - Run `pnpm test` at the repo root. All tests must pass. If something is unclear, or a test cannot be made to pass without weakening it or changing the approved requirements or design, stop and state why.
 
-- [ ] 19. Validator correctness properties
-  - [ ] 19.1 Write the Property 1 test in `kit/core/test/properties/round-trip.test.ts`
+- [x] 19. Validator correctness properties
+  - [x] 19.1 Write the Property 1 test in `kit/core/test/properties/round-trip.test.ts`
     - **Property 1: Serialization round-trip**
     - **Validates: Requirements 1.2, 13.1**
-  - [ ] 19.2 Write the Property 2 test in `kit/core/test/properties/idempotence.test.ts`
+  - [x] 19.2 Write the Property 2 test in `kit/core/test/properties/idempotence.test.ts`
     - **Property 2: Validation is idempotent**
     - **Validates: Requirements 13.2**
-  - [ ] 19.3 Write the Property 3 test in `kit/core/test/properties/no-throw.test.ts`
+  - [x] 19.3 Write the Property 3 test in `kit/core/test/properties/no-throw.test.ts`
     - **Property 3: Validator never throws**
     - Inputs: generator documents, `fc.anything()`, objects with circular references, objects with throwing getters, and nesting deeper than `maxNestingDepth`
     - **Validates: Requirements 3.7, 3.8, 13.3**
-  - [ ] 19.4 Write the Property 4 test in `kit/core/test/properties/error-paths.test.ts`
+  - [x] 19.4 Write the Property 4 test in `kit/core/test/properties/error-paths.test.ts`
     - **Property 4: Every error has a resolvable path and a message**
     - Inputs: `fc.anything()` and mutated generator documents
     - **Validates: Requirements 3.9, 13.4**
-  - [ ] 19.5 Write the Property 6 test in `kit/core/test/properties/no-null.test.ts`
+  - [x] 19.5 Write the Property 6 test in `kit/core/test/properties/no-null.test.ts`
     - **Property 6: Valid documents contain no null or undefined**
     - **Validates: Requirements 4.4, 13.6**
-  - [ ] 19.6 Write the Property 7 test in `kit/core/test/properties/mutation.test.ts`
+  - [x] 19.6 Write the Property 7 test in `kit/core/test/properties/mutation.test.ts`
     - **Property 7: Mutating a valid document to break one rule always fails validation**
     - Mutation kinds: unknown Part name, undeclared option, and wrong-type or out-of-range value, each applied at a random depth
     - **Validates: Requirements 3.1, 3.2, 3.3, 10.5, 13.7**
-  - [ ] 19.7 Write the Property 10 test in `kit/core/test/properties/suggestion.test.ts`
+  - [x] 19.7 Write the Property 10 test in `kit/core/test/properties/suggestion.test.ts`
     - **Property 10: Near-miss Part names get a close suggestion**
     - **Validates: Requirements 3.6, 13.10**
 
