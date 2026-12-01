@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "pnpm typecheck && vitest run",
     "sample:layout": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/sample-receipt.ts",
-    "sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts"
+    "sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts",
+    "gallery": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-gallery.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.0",
