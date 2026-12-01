@@ -207,21 +207,21 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/web/README.md`: what the package is, the three entries, and the ten Controls in priority order, saying that the first six are the safe minimum, and one short paragraph on the quick feed, the tap that finishes it (`finishFeed`) and reduced motion
     - _Requirements: 16.2, 20.9_
 
-- [ ] 14. Add the DOM glue
-  - [ ] 14.1 Write the DOM glue tests
+- [x] 14. Add the DOM glue
+  - [x] 14.1 Write the DOM glue tests
     - File: `kit/web/test/dom.unit.test.ts`, using hand-made recording objects and no DOM library: `canvasSurface` makes one canvas per Tile, with the Tile width and rows, a whole-pixel CSS size, `image-rendering: pixelated`, and paints pixels equal to `bitmapToRgba`; `browserDownloader` makes a `Blob`, clicks a link with the right name and revokes the URL; `browserStorage` turns a throwing `setItem` into a no-op; `browserEnv` and `browserUsb` read `navigator.usb` and `isSecureContext` from an object they are given and return `undefined` when absent; `browserReducedMotion` with a hand-made `matchMedia` gives `true` for `matches: true`, `false` for `matches: false`, `false` when `matchMedia` is missing and `false` when it throws, and asks for `(prefers-reduced-motion: reduce)`; `canvasSurface` paints only the rows that are new in each `paintTile` call (the recording context sees a dirty rectangle, not the whole Tile)
     - _Requirements: 7.1, 7.6, 9.6, 14.1, 20.8_
 
-  - [ ] 14.2 Implement `kit/web/src/dom/`
+  - [x] 14.2 Implement `kit/web/src/dom/`
     - `canvasSurface`, `browserDownloader`, `browserStorage`, `browserUsb`, `browserEnv`, `browserReducedMotion`, each taking the browser object as an argument with the real one as the default, so tests can pass a stand-in. No decision is made here
     - _Requirements: 7.1, 7.6, 9.6, 14.1, 20.8_
 
-- [ ] 15. Write the first-real-print checklist
-  - [ ] 15.1 Write the checklist test
+- [x] 15. Write the first-real-print checklist
+  - [x] 15.1 Write the checklist test
     - File: `kit/web/test/checklist.unit.test.ts`: `kit/web/docs/first-real-print.md` exists, is under 60 lines, and contains `576`, `512`, `Save print file`, `drawer` and the Storage_Key form `tickertape:`; it has no em dash and no `!`; it says the fake-device tests do not prove the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
-  - [ ] 15.2 Write `kit/web/docs/first-real-print.md`
+  - [x] 15.2 Write `kit/web/docs/first-real-print.md`
     - Short, British English, numbered steps: print the printer's self-test page; read the print width from it as 576 or 512 dots; set it with the Paper picker (or the saved setting `tickertape:<appName>:device`); print the demo receipt. If the print is garbage: first the width, then the driver (is it ESC/POS raster, not PNG), then the drawer bytes. The cheapest fallback is Save print file, which gives the exact bytes to try another way. A last line says the fake-device tests prove the code and not the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
