@@ -60,7 +60,7 @@ Facts from the repository and the feeds, taken on 1 December 2026. Each shapes t
 
 1. **One builder.** `buildPaper` makes the document for the preview and for the print. The page never builds parts. This is the only way to keep "preview equals print" true.
 2. **The to-do stub has two builders behind one function.** `todoStub(text, index, caps, context)` returns a Big_Stub when `caps.bigStub` is true and a Fallback_Stub otherwise. The Fallback_Stub is not the kit's `stub` piece (Research 8). It is a `group` of bold `textLine` Parts, centred at 32 columns or the paper's columns if fewer. The two give the same words (Requirement 7.7).
-3. **Capabilities are found by trying.** `detectCapabilities(kit)` expands and lays out three small probe documents. The app never names an export that only `stub-additions` adds. If that spec is built, the probes pass and the paper gets better with no code change.
+3. **Capabilities are found by trying.** `detectCapabilities(kit, profile)` expands and lays out three small probe documents. The app never names an export that only `stub-additions` adds. If that spec is built, the probes pass and the paper gets better with no code change.
 4. **Fetch on open and on Place change.** Tony's answer says weather and news are fetched when he presses print. A first-time visitor must also see a finished paper at once (Requirement 18.4), and a changed Place must show its own weather. So the page fetches once when it opens, once on each change of Place, and once when Print is pressed. Nothing else triggers a fetch. This departs from Tony's answer, which said only on Print. The Stage_Record lists it, and Tony may change it.
 5. **A done to-do is removed, not ticked.** Tony's answer says no tick boxes and that he can remove the done ones before the next print. Each row has a "Remove" button. A row has no "done" state.
 6. **Daily Haunt default.** On when `__TICKERTAPE_RELEASE__` is true, off otherwise, and a saved choice always wins. Tony's rule is "on in the judge build", and the judge build is the release build.
@@ -620,13 +620,13 @@ For the three content widths, `drawSudoku` gives a Bitmap no wider than the cont
 
 For random lists of stories and dates, `pickStory` is the same for the same inputs, only returns a story of shelf 1 (and ghost when asked), and `null` for an empty list. Over 14 consecutive dates with 7 stories, each story is chosen twice. For random inputs where the `story` Section is present, the reading text holds the story's text with white space collapsed, in full. With `ghostOnly` and no ghost story, the Section is absent and the Fit says `No one-minute ghost story.`
 
-**Validates: Requirements 14.1, 14.2, 14.4, 14.6, 14.7, 17.6**
+**Validates: Requirements 14.1, 14.2, 14.4, 14.6, 14.7**
 
 ### Property 18: The budget cuts in Tony's order and keeps what must stay
 
 For random inputs, all Sections present, and random budgets from 1 to 120 cm: the Sections removed are always a prefix of `onThisDay`, `moon`, `story`, `sudoku` (the ones that exist), and a removed Section's text is entirely absent from the page. The `masthead`, `weather`, `news`, `sky`, `storyStub`, `note` and `todos` Sections are always present when they have data. When the paper is within the budget, nothing is removed. When it is not within the budget after the four cuts, `overBudget` is a positive number and equals `lengthCm - budgetCm` to one decimal place. `sudoku` is shortened (its variant used) before it is removed. The Decisions are the same for the same input.
 
-**Validates: Requirements 15.1 to 15.8, 4.5, 5.8, 8.5, 9.4, 10.9, 12.11**
+**Validates: Requirements 15.1 to 15.8, 4.5, 5.8, 8.5, 9.4**
 
 ### Property 19: The Fits tell the truth
 
@@ -644,7 +644,7 @@ For random inputs, the document with the switch on and the same input with it of
 
 For the phase dates in the almanac table (new and full moons of 2026 from a published list, named in the test), `moonPhase` is within one day. For every date, `litPercent` is 0 to 100, the phase is one of eight names, and the age is from 0 up to the synodic month. `countdown` always has `nights >= 0`, picks Halloween for dates up to 31 October, Christmas Eve from 1 November to 24 December, and next Halloween after 24 December, and `countdownLine` says tonight for 0 nights and `1 night` for 1.
 
-**Validates: Requirements 17.4, 17.5, 17.7**
+**Validates: Requirements 17.5, 17.7** (dark hours, Requirement 17.4, are checked by the unit test of task 26.1)
 
 ### Property 22: Saved settings come back, and bad ones never break the app
 
@@ -666,7 +666,7 @@ For random inputs at 384, 512 and 576 dots, `buildPaper` returns `ok: true`, eve
 
 ### Property 25: Nothing reaches the network from a test
 
-A scan of `apps/brief/test/` and `apps/brief/src/receipt/` finds `fetch(`, `XMLHttpRequest` and `WebSocket` only in `src/ui/usePaper.ts`, and every test that loads data passes a fake Fetcher. Requirement 22.1.
+A scan of `apps/brief/test/` (except the two scan files, which name the strings they search for) and `apps/brief/src/receipt/` finds `fetch(`, `XMLHttpRequest` and `WebSocket` only in `src/ui/usePaper.ts`, and every test that loads data passes a fake Fetcher. Requirement 22.1.
 
 **Validates: Requirements 1.3, 1.7, 22.1**
 

@@ -31,7 +31,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 1. Check the ground and set up the package
   - [ ] 1.1 Write the package tests
     - File: `apps/brief/test/package.unit.test.ts`: `apps/brief/package.json` has the name `@tickertape/app-brief`, `@tickertape/core` and `@tickertape/web` as `workspace:*` dependencies, `vue` as a dependency, and `playwright`, `vite`, `fast-check`, `@vue/server-renderer` under `devDependencies`; `NOTICE` mentions `playwright`
-    - File: `apps/brief/test/source-scan.unit.test.ts`: no file in `apps/brief/src/receipt/` contains `from "vue"`, `window.`, `navigator`, `localStorage`, `fetch(`, `document.createElement`, `document.querySelector`, `document.getElementById`, `document.body`, `Date.now`, `new Date(` (except in `date.ts`, which may use `Date.UTC` only), `Math.random` or `performance.now`; `@tickertape/story-library` is imported only in `apps/brief/src/stories.ts`; `@tickertape/deploy` is imported only in `apps/brief/src/site.ts` (`stories.ts` imports nothing from it); no file under `apps/brief/` imports a kit file by path (`kit/` or `../kit`); the test lists the files it scanned and fails if the list is empty. `fetch(`, `XMLHttpRequest` and `WebSocket` appear nowhere in `apps/brief/test/` and only in `apps/brief/src/ui/usePaper.ts` under `src/`
+    - File: `apps/brief/test/source-scan.unit.test.ts`: no file in `apps/brief/src/receipt/` contains `from "vue"`, `window.`, `navigator`, `localStorage`, `fetch(`, `document.createElement`, `document.querySelector`, `document.getElementById`, `document.body`, `Date.now`, `new Date(` (except in `date.ts`, which may use `Date.UTC` only), `Math.random` or `performance.now`; `@tickertape/story-library` is imported only in `apps/brief/src/stories.ts`; `@tickertape/deploy` is imported only in `apps/brief/src/site.ts` (`stories.ts` imports nothing from it); no file under `apps/brief/` imports a kit file by path (`kit/` or `../kit`); the test lists the files it scanned and fails if the list is empty. `fetch(`, `XMLHttpRequest` and `WebSocket` appear nowhere in `apps/brief/test/` except in the two scan files `source-scan.unit.test.ts` and `network-scan.unit.test.ts`, which name them to search for them, and only in `apps/brief/src/ui/usePaper.ts` under `src/`
     - _Requirements: 1.1 to 1.9, 22.1_
 
   - [ ] 1.2 Set up the package
@@ -362,7 +362,7 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 - [ ] 29. Sweep the screen text and the scans
   - [ ] 29.1 Write the tests
     - File: `apps/brief/test/receipt/text.property.test.ts`: for random inputs at the three widths and both editions, every line the builders make has no em dash, no `!`, no `null`, `undefined` or `NaN`, and every character is in `bodyFont.characters` (except text the visitor typed, which the kit's character rules handle); every string in `ui/text.ts` and `receipt/words.ts` passes. **Property 23, lines: Every fixed string follows the style rules. Validates: Requirements 20.1 to 20.5, 2.9**
-    - File: `apps/brief/test/network-scan.unit.test.ts`: **Property 25: Nothing reaches the network from a test. Validates: Requirements 1.3, 1.7, 22.1**
+    - File: `apps/brief/test/network-scan.unit.test.ts` (it skips itself and `source-scan.unit.test.ts`, which name the strings they search for): **Property 25: Nothing reaches the network from a test. Validates: Requirements 1.3, 1.7, 22.1**
     - _Requirements: 1.3, 1.7, 2.9, 20.1 to 20.5, 22.1_
 
   - [ ] 29.2 Fix what the tests found
