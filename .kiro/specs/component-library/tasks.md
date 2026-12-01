@@ -82,13 +82,13 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/core/src/components/sectionBar.ts`: option `title`, Skin_Field `rule` (1), `fills`, `sample` of `Tonight on the shelf`; add its marks to both skins
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-- [ ] 6. Field with leader dots
-  - [ ] 6.1 Write the tests
+- [x] 6. Field with leader dots
+  - [x] 6.1 Write the tests
     - File: `kit/core/test/components/field.test.ts`: call `describeComponent(field)`; examples: `Tea` and `2.40` is one Row of `columns` cells ending in `2.40` at 384 and at 576 dots; a 60-character label with a 12-character value is two Rows at 384 dots and one Row at 576 dots
     - File: `kit/core/test/components/field.property.test.ts`: for labels and values that fit with at least two leader cells, the field is one Row of exactly `columns` cells ending in the value; for all others, the label and the value are both on the Page, each on its own Row. **Property 17: A field fills its row. Validates: Requirements 14.2, 14.3**
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
-  - [ ] 6.2 Write the field
+  - [x] 6.2 Write the field
     - File: `kit/core/src/components/field.ts`: options `label` and `value`, Skin_Field `leader` (1), `fills`, `sample` of `Tea` and `2.40`; add its marks to both skins
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
