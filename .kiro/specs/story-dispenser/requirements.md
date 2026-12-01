@@ -18,14 +18,14 @@ Conventions used in this document:
 - A shelf is 1, 3 or 5, as in `@tickertape/story-library`. Its minutes are `SHELF_MINUTES[shelf]`.
 - A Story is the type `Story` of `@tickertape/story-library`. Its `ghost` field is the library's decision, and the app never decides it.
 - All screen text follows `.kiro/steering/writing-style.md`: British English, short sentences, no em dashes, no exclamation marks, buttons named for what they do, errors that say what happened and then give numbered steps, no raw error text, and never `null`, `undefined` or a blank for a missing fact.
-- Names fixed by other specs, used here and not redefined: `loadStories({ release })` and `pnpm stories:check --release` (story-library); `createScreenPrinter`, `usePrinting`, the ten Controls, `finishFeed`, `tearOff`, `reducedMotion` and `browserReducedMotion` (browser-printing); `COMPONENTS`, `componentParts`, `contextFor`, `everydaySkin` and the pieces `masthead`, `dropCap`, `ornament` and `stub` (component-library); `viteSettings`, `readBuildVersion`, `stampPage`, `storiesForBuild`, `settingsKey`, `cacheName`, `emitWorker`, `registerWorker`, `manifestFor`, `siteLink` and `appBase` (deploy-workflow).
+- Names fixed by other specs, used here and not redefined: `loadStories({ release })` and `pnpm stories:check --release` (story-library); `createScreenPrinter`, `usePrinting`, the ten Controls, `finishFeed`, `tearOff`, `reducedMotion` and `browserReducedMotion` (browser-printing); `COMPONENTS`, `componentParts`, `contextFor`, `everydaySkin` and the pieces `masthead`, `dropCap`, `ornament` and `stub` (component-library); `viteSettings`, `readBuildVersion`, `stampPage`, `storiesForBuild`, `settingsKey`, `cacheName`, `emitWorker`, `registerWorker`, `manifestFor`, `siteLink`, `appBase`, `withBase` and `isReleaseBuild` (deploy-workflow); `storyLibraryRelease` from `@tickertape/story-library/release-plugin` (story-library).
 - Fake-device and fake-storage tests prove the code. They do not prove a real printer. That is stage 7 of the roadmap.
 
 ## Glossary
 
 - **Dispenser**: The app in `apps/stories`.
-- **Machine**: The one-column page. A header, a scrolling Paper_Area and a fixed Dock.
-- **Paper_Area**: The scrolling part of the Machine. It holds the notice, if any, and the screen printer.
+- **Machine**: The one-column page. A header, the Paper_Area and a fixed Dock. The page scrolls as a normal page.
+- **Paper_Area**: The part of the Machine between the header and the Dock. It sits in the normal flow of the page and scrolls with it. It holds the notice, if any, and the screen printer.
 - **Dock**: The part fixed to the bottom of the screen. It holds the Slot, the Ghost_Switch and the three Shelf_Buttons.
 - **Slot**: The printer slot drawn at the top edge of the Dock. It is decoration and is hidden from screen readers.
 - **Shelf_Button**: One of the three buttons. It is labelled with its minutes and asks for a story from that shelf.
@@ -56,6 +56,8 @@ Conventions used in this document:
 5. THE SYSTEM SHALL choose the stories at build time with `storiesForBuild(env, loadStories)`, and SHALL put exactly those stories into the bundle. A Release_Build SHALL NOT contain the text of any story that is not reviewed, in any file of `dist/`.
 6. THE SYSTEM SHALL fetch nothing when it runs: no story, font, script, style or image from the network or from a CDN. Every asset is bundled. A test SHALL scan the built `index.html` and the built scripts for a `src`, `href` or `url(` that points to another site.
 7. THE SYSTEM SHALL use render functions and no `.vue` single-file components, as the Controls of `@tickertape/web/vue` do, so that `pnpm typecheck` covers every file and no Vue compiler plugin is needed.
+8. THE SYSTEM SHALL work out each story's word count at build time, in the Vite plugin, with `countWords`, and put it in the virtual module as the field `words` of each story. The browser bundle SHALL NOT import `countWords` or any other runtime code of `@tickertape/story-library`. The app SHALL import types from it with `import type` only. The stub code `{words} words` and every other place that shows a count read `words`.
+9. THE SYSTEM SHALL list the `storyLibraryRelease` plugin of `@tickertape/story-library/release-plugin` in the plugins of the Vite configuration, set to release exactly when `isReleaseBuild(env)` is true, and a test SHALL check that the configuration lists it (story-library Requirement 18.6). The virtual module is the first guard: the stories are chosen in Node, so the library's story files are not in the browser bundle. The plugin is the second guard: it empties the text of any story file that a later change brings into the bundle without being chosen, so that this app can never ship unreviewed text by an import.
 
 ### Requirement 2: Three shelf buttons
 
@@ -141,11 +143,12 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL lay the Machine out in one column: the header, then the Paper_Area, then the Dock.
 2. THE SYSTEM SHALL fix the Dock to the bottom of the screen, so that the Slot, the Ghost_Switch and the three Shelf_Buttons stay in view while the visitor scrolls the paper, on a phone and on a laptop.
-3. THE SYSTEM SHALL keep the whole of the receipt reachable: the Paper_Area SHALL have enough space at its end that the last row of the paper can be scrolled above the Dock and is not hidden by it.
-4. WHILE a Feed runs, THE SYSTEM SHALL keep the newest rows of the paper just above the Slot, so the paper looks as if it comes out of it.
-5. THE SYSTEM SHALL put the screen printer (the `ScreenPrinter` Control), the hidden text copy and the status line in the Paper_Area, and the notice or Offer above the paper.
+3. THE SYSTEM SHALL keep the whole of the receipt reachable: the page SHALL have enough space at its end (at least the height of the Dock and a gap) that the last row of the paper can be scrolled above the Dock and is not hidden by it.
+4. WHILE a Feed runs, THE SYSTEM SHALL keep the newest rows of the paper just above the Slot, by scrolling the page to its end as rows are drawn, so the paper looks as if it comes out of it.
+5. THE SYSTEM SHALL put the screen printer (the `ScreenPrinter` Control), the hidden text copy and the status line in the Paper_Area, and the notice or Offer above the paper. THE SYSTEM SHALL wrap the `ScreenPrinter` Control in an element of its own with `data-testid="receipt"` (Requirement 15.4).
 6. THE SYSTEM SHALL show the receipt's own look on the screen printer: the page SHALL add no frame, shadow or background inside the paper that is not in the rendered dots.
 7. THE SYSTEM SHALL show the empty Machine usefully before the first tap: a short line `Pick how long you have. A story comes out of the slot.` and the Dock.
+8. THE SYSTEM SHALL NOT make the Paper_Area, the receipt or any other part of the Machine a scroll box of its own: no fixed height or `max-height` together with an `overflow` of `auto`, `scroll` or `hidden`. The visitor reads down by scrolling the page as normal. A browser test SHALL check the computed style of the Machine and the Paper_Area and that the receipt's height is not cut.
 
 ### Requirement 8: Reading comes first
 
@@ -154,11 +157,11 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. WHEN a Feed ends and the job is done, THE SYSTEM SHALL tear the receipt off with `tearOff`.
-2. WHEN the receipt is torn off, THE SYSTEM SHALL scroll the Paper_Area so that the top of the receipt is in view, at the top of the Paper_Area. The visitor reads down by scrolling as normal.
-3. WHEN the device asks for reduced motion, THE SYSTEM SHALL move the Paper_Area to the top of the receipt at once, with no smooth scrolling. Otherwise it SHALL scroll smoothly.
-4. THE SYSTEM SHALL NOT scroll the Paper_Area again after that, unless the visitor prints another story.
+2. WHEN the receipt is torn off, THE SYSTEM SHALL scroll the page so that the top of the receipt is in view, a small gap below the top of the screen. The visitor reads down by scrolling the page as normal.
+3. WHEN the device asks for reduced motion, THE SYSTEM SHALL move the page to the top of the receipt at once, with no smooth scrolling. Otherwise it SHALL scroll smoothly.
+4. THE SYSTEM SHALL NOT scroll the page again after that, unless the visitor prints another story.
 5. WHEN a job fails, THE SYSTEM SHALL NOT tear off or scroll, and SHALL show the failure (Requirement 12.4). The paper that did print stays where it is.
-6. THE SYSTEM SHALL work out where to scroll with one pure function, `settleTop`, that takes the top of the receipt, the top of the Paper_Area, the current scroll and a gap, and returns the scroll value. A test SHALL check it.
+6. THE SYSTEM SHALL work out where to scroll with one pure function, `settleTop`, that takes the top of the receipt on the screen (from `getBoundingClientRect`), the page's current scroll and a gap, and returns the scroll value. A test SHALL check it.
 
 ### Requirement 9: A quick feed that can be skipped
 
@@ -194,7 +197,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL save the Ghost_Switch under the key `settingsKey("stories", "settings")` as the JSON `{"ghostOnly":true}` or `{"ghostOnly":false}`.
 2. THE SYSTEM SHALL save the Memory under the key `settingsKey("stories", "seen")`, as JSON of the form `{"version":1,"shelves":{"1":{"seen":["id"],"last":"id"},"3":{...},"5":{...}}}` with `last` null when nothing printed.
-3. THE SYSTEM SHALL write no other key. The device choice that the `PaperPicker` Control saves is kept by `@tickertape/web` under the app name `stories`.
+3. THE SYSTEM SHALL write no other key itself, and every key in `localStorage` after a visit SHALL start with `stories`. The device choice that the `PaperPicker` Control saves is kept by `@tickertape/web` under `<appName>:device`, which is `stories:device` for this app. A browser test SHALL print a story, change the paper, list every `localStorage` key and check that each starts with `stories` (Requirement 17.5). This relies on a kit change that the orchestrator makes after the browser-printing build merges, so that the device key is `<appName>:device` and no longer starts with `tickertape:`. This spec does not make that change.
 4. THE SYSTEM SHALL treat everything it reads from storage as untrusted. WHEN a value is missing, is not valid JSON, has the wrong shape or the wrong version, holds a non-boolean `ghostOnly`, or holds ids that are not strings, THE SYSTEM SHALL use the default (Ghost_Switch on, empty Memory) for that value, and SHALL NOT throw.
 5. WHEN storage is not available or a save throws, THE SYSTEM SHALL carry on with the values in memory and SHALL NOT show an error. The app works for the visit, and forgets at the end of it.
 6. THE SYSTEM SHALL use the browser's `localStorage` only through `browserStorage()` of `@tickertape/web/dom`, and only in `apps/stories/src/settings.ts` and `main.ts`.
@@ -244,6 +247,7 @@ Conventions used in this document:
 1. THE SYSTEM SHALL keep the hidden text copy of the `ScreenPrinter` Control, with every line of the receipt's `plainText`, in the page from before the first row feeds out, and after the feed, a skipped feed and a feed with reduced motion (browser-printing, Requirements 8 and 20.10).
 2. THE SYSTEM SHALL mark the canvas `aria-hidden`, as the Control does, and SHALL NOT add a second copy of the text.
 3. WHEN a new receipt prints, THE SYSTEM SHALL announce the status line to screen readers with `role="status"`, and SHALL NOT move keyboard focus.
+4. THE SYSTEM SHALL let a test find the hidden text copy and the canvases through the app's own wrapper, `[data-testid="receipt"]` (Requirement 7.5). Inside it, the Control renders the text copy as the one element with `role="region"` (class `tt-reader-text`, one `p` per line, as built in `kit/web/src/vue/ScreenPrinter.ts`), and the canvases inside the one element with `aria-hidden="true"` (class `tt-paper`). The tests use the `role` and `aria-hidden` attributes and the wrapper's test id, and no class name.
 
 ### Requirement 16: Screen text as data
 
@@ -261,12 +265,12 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL include a test that builds the app, serves the build with `vite preview` bound to `127.0.0.1`, opens it in headless Chromium driven by `playwright`, clicks the `Print a 5 minute story` button once, and finds a receipt on the screen printer: a canvas inside the Paper_Area with at least one black dot, and a text copy that holds the story's title. The test SHALL run inside `pnpm test`.
+1. THE SYSTEM SHALL include a test that builds the app, serves the build with `vite preview` bound to `127.0.0.1`, opens it in headless Chromium driven by `playwright`, clicks the `Print a 5 minute story` button once, and finds a receipt on the screen printer: a canvas inside `[data-testid="receipt"]` with at least one black dot, and a text copy that holds the story's title. The test SHALL run inside `pnpm test`.
 2. THE SYSTEM SHALL name `playwright` as a `devDependency` of `apps/stories`.
 3. WHEN the browser file is missing, THE SYSTEM SHALL fail that test with a message that says to run `pnpm exec playwright install chromium-headless-shell`, and SHALL NOT skip the test or pass it.
 4. THE SYSTEM SHALL block every request to a host other than `127.0.0.1` in the test, and the test SHALL fail if any such request was tried. No test SHALL use the network.
-5. THE SYSTEM SHALL include browser tests, in the same file, for: the Offer (tap the 1 minute button with the switch on, find the notice and its two Choices, tap the second, find a receipt); skipping the feed (with a controlled clock, tap the paper and find the receipt whole with no time passed); reduced motion (the receipt is whole at once); reading first (after the feed the top of the receipt is in view, and the Dock is still in view); the laptop layout (centred, Dock the same width); a repeat (tap the 5 minute button twice with the switch off and find different stories, when the shelf has two or more); a reload (the switch value and the Memory survive); and offline (after one load, with the network off, a reload still prints a story).
-6. THE SYSTEM SHALL include a build test that makes a Release_Build and finds no unreviewed story text in `dist/`.
+5. THE SYSTEM SHALL include browser tests, in the same file, for: the Offer (tap the 1 minute button with the switch on, find the notice and its two Choices, tap the second, find a receipt); skipping the feed (with a controlled clock, tap the paper and find the receipt whole with no time passed); reduced motion (the receipt is whole at once); reading first (after the feed the top of the receipt is in view on a page that scrolls as normal, with no scroll box inside it, and the Dock is still in view); the laptop layout (centred, Dock the same width); a repeat (tap the 5 minute button twice with the switch off and find different stories, when the shelf has two or more); a reload (the switch value and the Memory survive); offline (after one load, with the network off, a reload still prints a story); and the keys (after a print and a change of paper, every `localStorage` key starts with `stories`, Requirement 11.3).
+6. THE SYSTEM SHALL include a build test that makes a Release_Build and finds no unreviewed story text in `dist/`. The test SHALL look for a needle that survives JSON and bundler escaping: the first run of at least 30 characters in the story's `text` made only of ASCII letters and single spaces. It SHALL fail, and say why, when no story has the status `awaiting-review` (it would prove nothing) and when a story has no such run. THE SYSTEM SHALL check a Local_Build with the same helper and the same needles: every story of `loadStories({ release: false })` has its needle in the built files.
 
 ### Requirement 18: Reuse, tests and dependencies
 

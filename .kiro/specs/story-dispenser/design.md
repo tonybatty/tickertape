@@ -26,16 +26,16 @@ What was read, and what each finding decided.
 
 1. **Only one ghost story fits any shelf.** The story library's research found Poe's "Shadow, a Parable" is the one ghost story under 1,250 words. It sits on the 5 minute shelf. Shelves 1 and 3 have none. *Decision:* with the switch on (the default), two of the three buttons start in the no-ghost case. This is the normal path, not an edge case, so the Offer is a first-class screen with its own tests and its own browser test. It is also the reason a judge's first tap on the 1 minute button must not look broken.
 2. **Reserves and release.** `loadStories({ release: true })` returns reviewed stories only. Until Tony has read stories, a release holds none. *Decision:* the app never assumes a shelf has a story. `chooseStory` returns an Offer for a shelf with no story, and a build with no story at all says so. The publish workflow's release check is what stops an empty shelf going live. The app still must not crash.
-3. **Bundling the stories.** `loadStories` is built to run in a browser, but a bundle that imports the library holds the text of every story in it, reviewed or not. A Release_Build would then ship the unreviewed text inside its JavaScript, even if the page never showed it. The deploy spec fixes the other half: apps choose the build mode with `storiesForBuild(env, loadStories)`. *Decision:* a Vite plugin calls `storiesForBuild(process.env, loadStories)` in Node, at build time, and turns the result into a virtual module, `virtual:stories`, that holds exactly those stories as JSON. The app imports that module and never imports `@tickertape/story-library` in the browser. The Release_Build then holds no unreviewed text, and a build test scans `dist/` to prove it (Requirement 1.5).
+3. **Bundling the stories.** `loadStories` is built to run in a browser, but a bundle that imports the library holds the text of every story in it, reviewed or not. A Release_Build would then ship the unreviewed text inside its JavaScript, even if the page never showed it. The deploy spec fixes the other half: apps choose the build mode with `storiesForBuild(env, loadStories)`. *Decision:* a Vite plugin calls `storiesForBuild(process.env, loadStories)` in Node, at build time, and turns the result into a virtual module, `virtual:stories`, that holds exactly those stories as JSON. The app imports that module and never imports `@tickertape/story-library` in the browser. The Release_Build then holds no unreviewed text, and a build test scans `dist/` to prove it (Requirement 1.5). The same plugin works out each story's word count with `countWords` in Node and puts it in the module as `words`, so the browser never imports `countWords` or any other runtime code of the library (Requirement 1.8). As a second guard, `storiesConfig` lists the library's `storyLibraryRelease` plugin (Requirement 1.9).
 4. **Render functions, not single-file components.** The Controls of `@tickertape/web/vue` are `defineComponent` with a render function. The root `pnpm typecheck` is `tsc -p tsconfig.json` and cannot read `.vue` files. *Decision:* every component in the app is a render function in a `.ts` file. No Vue compiler plugin, no `vue-tsc`, and `pnpm typecheck` covers the whole app.
-5. **The paper comes out of a slot at the bottom.** The screen printer draws rows top to bottom, so the newest rows are at the bottom of the paper. A slot fixed at the bottom of the screen fits that: while the feed runs, the Paper_Area stays scrolled to its end, so the newest rows sit just above the Slot and the paper looks as if it pushes up out of it. When the job is done, the top of the story is what the visitor wants. *Decision:* follow the feed to the bottom, then `tearOff` and scroll to the top of the receipt with `settleTop`. This gives "reading comes first" with no change to the kit.
+5. **The paper comes out of a slot at the bottom.** The screen printer draws rows top to bottom, so the newest rows are at the bottom of the paper. A slot fixed at the bottom of the screen fits that: while the feed runs, the page stays scrolled to its end, so the newest rows sit just above the Slot and the paper looks as if it pushes up out of it. When the job is done, the top of the story is what the visitor wants. Tony asked for a normal page, not a box with its own scroll bar: he reads down by scrolling the page. *Decision:* the page scrolls, the Dock is fixed, and nothing inside the page is a scroll box. Follow the feed to the bottom of the page, then `tearOff` and scroll the page to put the top of the receipt in view with `settleTop`. This gives "reading comes first" with no change to the kit.
 6. **Skipping and reduced motion are the kit's job.** Browser-printing Requirement 20 and Properties 28 to 30 prove that `finishFeed` and `reducedMotion` change the drawing and nothing else. *Decision:* the dispenser only wires them (`skip` to `finishFeed`, `reducedMotion: browserReducedMotion`) and proves the wiring in a real browser. It does not test the kit's property again.
 7. **A tap during a feed.** `usePrinting` holds one job at a time. A Shelf_Button must never be dead, and the feed lasts up to 4 seconds. *Decision:* a tap during a feed finishes the feed and queues that shelf. When the job ends, the queued shelf prints. A later tap replaces the queue. `nextAfterTap` is a pure function, so the rule is tested without a browser.
 8. **Dropping a cap on a long first paragraph.** The `dropCap` piece takes at most 600 characters. A story's first paragraph can be longer, and the story must never be trimmed. *Decision:* `splitFirstParagraph` cuts the paragraph at the last sentence end within 600 characters, or the last word end. The first part goes to the piece. The rest is a `textLine` straight after it, with no blank line. No word changes. The only visible effect is that the paragraph's wrap point sits after the cap block. This is a known shortcut, noted in the file: a cleaner fix is a larger `text` limit in `dropCap`, which is a change to the component-library spec and is not made here.
 9. **The skin.** The Halloween skin makes the body role bold, and a whole story in bold is harder to read. *Decision:* the Receipt uses `everydaySkin` and the page carries the Halloween look. `skinFor` is not a function. The constant is `everydaySkin`, and a later change is one line.
-10. **The key names collide.** `@tickertape/web` saves the device choice under `tickertape:<appName>:device` (browser-printing design, Profiles and settings). The deploy spec says every settings key starts with the app's name, in the form `settingsKey(app, name)`, which is `stories.<name>`. The two do not match, so `clearOwnData("stories", ...)` would not remove the device key. *Decision:* the dispenser saves its own two keys with `settingsKey` and calls `clearOwnData` nowhere, so nothing is lost today. The mismatch is recorded under open points, and neither spec is edited here.
+10. **The key names.** The browser-printing build first saved the device choice under `tickertape:<appName>:device`. Tony's rule is that every settings key starts with the app's name, and the deploy spec's `clearOwnData("stories", ...)` only removes keys that do. *Decision:* the orchestrator changes the kit, after the browser-printing build merges, so that the device key is `<appName>:device`, which is `stories:device`. This spec is written to that. The dispenser saves its own two keys with `settingsKey`, calls `clearOwnData` nowhere, and a browser test lists every `localStorage` key after a print and a change of paper and checks that each starts with `stories` (Requirement 11.3). The dispenser build starts after the kit change.
 11. **Tests need a real browser here, once.** The tech steering says tests pass with no browser. Tony's rule for this stage is a test that opens the built page in a real browser and finds a receipt after one tap. *Decision:* one test file, `test/browser/dispenser.browser.test.ts`, uses `playwright` with Chromium headless shell. It runs inside `pnpm test`. All its traffic is to `127.0.0.1`, and any other host is blocked and fails the test. Everything else in the app is tested with no browser. If the browser file is missing, the test fails with the install command instead of skipping.
-12. **Clock control in the browser.** Playwright's `page.clock.install()` makes timers wait for the test. The screen printer's default clock waits with timers, so with the clock installed the feed stands still until the test advances it. That lets one test prove "a tap on the paper finishes the feed with no time passed". If the kit's default clock does not use timers, that test stops and says so, and the builder reports it rather than weakening it (see Assumptions).
+12. **Clock control in the browser.** Playwright's `page.clock.install()` makes timers wait for the test. The kit has no clock of its own: `usePrinting` takes a `Clock` (`{ sleep(ms) }`) from the page, and `@tickertape/web/dom` exports none. The app therefore passes its own timer clock, `{ sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) }`, from `apps/stories/src/clock.ts`. It waits with `setTimeout`, so with Playwright's clock installed the feed stands still until the test advances it. That lets one test prove "a tap on the paper finishes the feed with no time passed". Unit tests pass a fake clock through `createStoriesApp`. If the DOM entry of `@tickertape/web` exports a clock by the time this stage is built, the app may use it, as long as it waits with timers.
 13. **Offline.** `registerWorker` and `emitWorker` come from `@tickertape/deploy`. The worker is written into `dist/` by the same Vite build that makes the page, so the deploy workflow and the tests get an identical result. `127.0.0.1` counts as a secure context, so the offline test can register the worker over plain HTTP.
 
 ## Architecture
@@ -48,12 +48,13 @@ apps/stories/
   vite.config.ts            storiesConfig({ env, outDir? }) and the default config
   vite/
     plugin.ts               storiesPlugin: virtual stories module, stampPage, sw.js and manifest at build
-    stories-module.ts       renderStoriesModule(stories): string
+    stories-module.ts       renderStoriesModule(stories): string; adds words with countWords, in Node
   scripts/
     make-icons.ts           draws the two icons with the core's PNG driver
   public/icons/             icon-192.png, icon-512.png (committed)
   src/
-    main.ts                 the browser glue: storage, random, clock, worker; mounts the app
+    main.ts                 the browser glue: storage, random, worker; mounts the app
+    clock.ts                timerClock: the Clock the app gives usePrinting (setTimeout)
     app.ts                  the root component: state, wiring of usePrinting, the queue, the scroll
     virtual-stories.d.ts    declares "virtual:stories"
     text.ts                 SCREEN_TEXT of the app, OVERRIDES for the kit's text, labelFor
@@ -94,6 +95,15 @@ function nearestShelf(from: Shelf, candidates: readonly Shelf[]): Shelf | null;
 ```
 
 `nearestShelf` ignores `from` itself, picks the candidate whose minutes differ least from `from`'s, and takes the shorter one on a tie. It returns null for no candidate. `SHELVES` and `SHELF_MINUTES` are values, so the app reads them as numbers it keeps in `shelves.ts` (`[1, 3, 5]`, minutes equal to the shelf) with a unit test that they equal the library's. This keeps the library's runtime code out of the browser bundle (Research 3). The types come from the library with `import type`.
+
+### The story the app holds (Requirements 1.8, 6.2)
+
+```ts
+import type { Story } from "@tickertape/story-library";   // type only
+type ShownStory = Story & { words: number };               // words = countWords(text), worked out in the Vite plugin
+```
+
+The virtual module holds `ShownStory[]`. Every function in `apps/stories/src/` that takes a story takes a `ShownStory`, shows `words` and never counts. `chooseStory` and `receiptParts` below take `ShownStory`.
 
 ### Choosing (Requirements 4, 5)
 
@@ -162,10 +172,10 @@ The saved Memory JSON is `{"version":1,"shelves":{"1":{"seen":[],"last":null},"3
 ### Scroll (Requirement 8)
 
 ```ts
-function settleTop(input: { receiptTop: number; areaTop: number; scrollTop: number; gap: number }): number;
+function settleTop(input: { receiptTop: number; scrollTop: number; gap: number }): number;
 ```
 
-It returns `max(0, scrollTop + (receiptTop - areaTop) - gap)`: the new `scrollTop` that puts the top of the receipt `gap` pixels below the top of the Paper_Area. The component measures with `getBoundingClientRect`, calls `settleTop`, then `area.scrollTo({ top, behavior })` with `behavior` `"auto"` when `browserReducedMotion()` is true and `"smooth"` otherwise. While the feed runs, the component sets `area.scrollTop = area.scrollHeight` each time the job reports more progress.
+It returns `max(0, scrollTop + receiptTop - gap)`: the new page scroll that puts the top of the receipt `gap` pixels below the top of the screen. `receiptTop` is the `top` of `getBoundingClientRect()` of the `[data-testid="receipt"]` wrapper. The component calls `settleTop`, then `window.scrollTo({ top, behavior })` with `behavior` `"auto"` when `browserReducedMotion()` is true and `"smooth"` otherwise. While the feed runs, the component scrolls the page to its end each time the job reports more progress: `window.scrollTo({ top: document.documentElement.scrollHeight })`. The scrolling functions are options of `createStoriesApp`, so tests pass fakes.
 
 ### The receipt (Requirement 6)
 
@@ -218,9 +228,9 @@ The root component (`app.ts`) composes the page:
 <header class="page-head"> in index.html: h1, the one line, the build version, the way home
 <div id="app">
   <div class="machine">
-    <main class="paper-area" data-testid="paper-area">
+    <main class="paper-area" data-testid="paper-area">   (normal flow, not a scroll box)
       OfferNotice | FailureNotice (at most one)
-      ScreenPrinter  (Control: canvas tiles, hidden text copy)
+      <div data-testid="receipt"> ScreenPrinter  (Control: canvas tiles, hidden text copy) </div>
       PrinterStatus  (Control)
       ErrorNotice, BrowserNote, PrinterConnect  (Controls)
       <details class="printer-settings"> PaperPicker </details>
@@ -247,14 +257,14 @@ How the hook takes the document (a ref, a getter, or an argument of `print`) is 
 
 ```css
 body { margin: 0; min-height: 100dvh; background: <PALETTE.page> }
-.machine { width: min(100%, 30rem); margin-inline: auto; position: relative }
-.paper-area { height: calc(100dvh - <head height>); overflow-y: auto; padding-bottom: <dock height + gap> }
+.machine { width: min(100%, 30rem); margin-inline: auto; padding-bottom: <dock height + gap> }
+.paper-area { /* no height and no overflow: it is in the normal flow of the page */ }
 .dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 30rem) }
 .dock button { min-height: 44px; min-width: 44px }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
 ```
 
-The Paper_Area is the scroll box, so the Dock never covers the last row (Requirement 7.3). On a phone the Machine is the whole width. On a laptop it is 30 rem wide and centred, on a page that is dark from edge to edge. `theme.ts` holds the palette as hex strings, and `style.css` takes the same values (a test reads both and checks they agree, so the contrast test is about the colours that are used).
+The page scrolls and the Dock is fixed. The padding at the end of the Machine lets the last row scroll above the Dock, so the Dock never covers it (Requirement 7.3). Nothing inside the page is a scroll box (Requirement 7.8). On a phone the Machine is the whole width. On a laptop it is 30 rem wide and centred, on a page that is dark from edge to edge. `theme.ts` holds the palette as hex strings, and `style.css` takes the same values (a test reads both and checks they agree, so the contrast test is about the colours that are used).
 
 ```ts
 const PALETTE: { page: string; machine: string; ink: string; accent: string; button: string; buttonInk: string };
@@ -266,17 +276,17 @@ const TEXT_PAIRS: readonly (readonly [keyof typeof PALETTE, keyof typeof PALETTE
 
 ```ts
 function storiesPlugin(o: { env: Record<string, string | undefined>; now?: () => Date }): Plugin;
-function renderStoriesModule(stories: readonly Story[]): string;   // "export default " + JSON.stringify(stories) + ";"
+function renderStoriesModule(stories: readonly Story[]): string;   // "export default " + JSON.stringify(stories.map(s => ({ ...s, words: countWords(s.text) }))) + ";"
 function storiesConfig(o: { env: Record<string, string | undefined>; outDir?: string }): InlineConfig;
 ```
 
-`storiesPlugin` does three jobs.
+`storiesPlugin` does three jobs. It is the only file under `apps/stories/` that imports `countWords` or `loadStories` as values, and it runs in Node.
 
 1. `resolveId` and `load` for `virtual:stories`: `renderStoriesModule(storiesForBuild(env, loadStories))`. It is the only file that imports `@tickertape/story-library` as a value.
-2. `transformIndexHtml`: `stampPage(html, version)` with `readBuildVersion(env, now)`. A failure from either throws with its message, so a bad commit variable stops the build.
-3. `writeBundle`: lists the files in `outDir`, then writes `sw.js` with `emitWorker({ app: "stories", base: appBase("stories"), commit7, files })` and `manifest.webmanifest` with `manifestFor("stories", { name: "Story dispenser", shortName: "Stories", themeColor, backgroundColor, icons })`. The exact `emitWorker` config fields are those of `kit/deploy/src/worker.ts`, which the task reads first.
+2. `transformIndexHtml`: `stampPage(html, version)` with `readBuildVersion(env, now)`. `readBuildVersion` and `stampPage` return a `Result`. The plugin throws the failure's message, so a bad commit variable stops the build. `index.html` holds `%BUILD_VERSION%`, the manifest link and the home link as tokens, and `transformIndexHtml` fills the last two with `withBase(appBase("stories"), "manifest.webmanifest")` and `siteLink()`. `withBase` always takes the base and the path, two arguments, and returns a `Result`, which the plugin unwraps the same way.
+3. `writeBundle`: lists the files in `outDir`, then writes `sw.js` with `emitWorker({ app: "stories", base, version, files })`, where `base` is `appBase("stories")`, `version` is the Build_Version `{ commit, date }` that `readBuildVersion` returned, and `files` is the list of base-prefixed paths of the bundle, each made with `withBase(base, path)` (the deploy spec's Worker_Config, `{ app, base, version, files }`), and `manifest.webmanifest` with `manifestFor("stories", { name: "Story dispenser", shortName: "Stories", themeColor, backgroundColor, icons })`. The task reads `kit/deploy/src/worker.ts` first and follows its types if the spelling differs from the deploy spec's Worker_Config. The orchestrator adds the same `playwright install` step to the publish workflow, which belongs to the deploy build and is not touched here (Requirement 17.3).
 
-`storiesConfig` returns `{ base, define, plugins: [storiesPlugin(...)], build: { outDir } }` with `base` and `define` from `viteSettings("stories", version)`. The default export of `vite.config.ts` is `defineConfig(() => storiesConfig({ env: process.env }))`. The browser test and the build test call `build(storiesConfig({ env, outDir }))` themselves, so they exercise the same code the workflow does.
+`storiesConfig` returns `{ base, define, plugins: [storyLibraryRelease({ release: isReleaseBuild(env) }), storiesPlugin(...)], build: { outDir } }` with `base` and `define` from `viteSettings("stories", version)`. `storyLibraryRelease` comes from `@tickertape/story-library/release-plugin`. It is Node-side code and is not in the browser bundle. Here it is a second guard (Requirement 1.9): the stories reach the app through the virtual module, so no story file is in the bundle graph and the plugin changes nothing today. A unit test checks that `storiesConfig(...).plugins` holds a plugin with the name that `storyLibraryRelease()` gives, so that a later import cannot bypass it (story-library Requirement 18.6). The default export of `vite.config.ts` is `defineConfig(() => storiesConfig({ env: process.env }))`. The browser test and the build test call `build(storiesConfig({ env, outDir }))` themselves, so they exercise the same code the workflow does.
 
 A known risk: Vite loads `vite.config.ts` by bundling it, and a workspace package that exports TypeScript source may be read as a node module and fail to load. If the config does not load, the build script becomes `vite build --configLoader runner`, which runs the config through Vite's own module runner and accepts TypeScript workspace packages. The task says so, and nothing else changes.
 
@@ -291,7 +301,7 @@ Plain data throughout. The only state that outlives a visit is two small JSON va
 ```
 stories.settings  {"ghostOnly":true}
 stories.seen      {"version":1,"shelves":{"1":{"seen":[],"last":null},"3":{"seen":[],"last":null},"5":{"seen":["poe-shadow-a-parable"],"last":"poe-shadow-a-parable"}}}
-tickertape:stories:device   (kept by @tickertape/web: profile, paperMm, printWidth)
+stories:device   (kept by @tickertape/web, after the orchestrator's kit change: profile, paperMm, printWidth)
 ```
 
 ## Correctness Properties
@@ -410,7 +420,7 @@ For any story and each paper, laying out and rendering `buildReceipt` twice give
 
 ### Property 19: The paper scrolls to the top of the receipt
 
-For any numbers, `settleTop` returns a value that is at least 0, and applying it moves the receipt's top to `gap` below the area's top, unless it would pass 0. It is the same value when applied twice to the result.
+For any numbers, `settleTop` returns a value that is at least 0, and applying it moves the receipt's top to `gap` below the top of the screen, unless it would pass 0. It is the same value when applied twice to the result.
 
 **Validates: Requirements 8.2, 8.6**
 
@@ -434,7 +444,7 @@ For `Dock` (switch on and off), `OfferNotice` (each reason, with and without Cho
 
 ### Property 23: A release holds no unreviewed text
 
-For a Release_Build made by `build(storiesConfig(...))` into a temporary folder, no file of `dist/` contains the first 60 characters of the text of any story whose `status` is `awaiting-review` in `loadStories({ release: false })`. For a Local_Build, the stories of `loadStories({ release: false })` are all present.
+For a Release_Build made by `build(storiesConfig(...))` into a temporary folder, no file of `dist/` contains the needle of any story whose `status` is `awaiting-review` in `loadStories({ release: false })`. The needle (`needleOf` in `test/helpers/needle.ts`) is the first run of at least 30 characters of the story's `text` that holds only ASCII letters and single spaces, so JSON and bundler escaping cannot change it. The property fails when no story is awaiting review, and when a story has no such run. For a Local_Build, the same helper finds the needle of every story of `loadStories({ release: false })`.
 
 **Validates: Requirements 1.5, 17.6**
 
@@ -462,16 +472,17 @@ If `chromium.launch()` throws because the browser file is missing, the setup thr
 
 | Test | What it does and finds |
 | --- | --- |
-| Print one story | Open the page. Click `Print a 5 minute story` once. Wait for the status `Your story is ready to read.` Find, inside `[data-testid=paper-area]`, a `canvas` with at least one black pixel (read with `getImageData`), and a text copy that holds the story's title. **Requirements 17.1, 2.2** |
+| Print one story | Open the page. Click `Print a 5 minute story` once. Wait for the status `Your story is ready to read.` Find, inside `[data-testid=receipt]`, a `canvas` with at least one black pixel (read with `getImageData`), and a text copy (the `[role=region]` element inside it) that holds the story's title. **Requirements 17.1, 2.2** |
 | The Offer | Click `Print a 1 minute story` with the switch on. Find the title `There is no ghost story that short.` and two buttons. Click the second. Find a canvas with a black pixel. **4.1 to 4.5** |
 | Skip the feed | `page.clock.install()`. Click `Print a 5 minute story`. Find the status not done. Click the paper. Find the status done and the canvas whole, with no `clock.runFor`. **9.2** |
 | Reduced motion | `emulateMedia({ reducedMotion: "reduce" })`. Click a button. Find the status done within 1 second, with a canvas, and the scroll position at the top of the receipt without smooth scrolling. **9.3, 8.3** |
-| Reading first | At 390 by 844. Print a 5 minute story. After the feed, find the receipt's top inside the Paper_Area and in view, and the Dock's bounding box inside the screen. Scroll the Paper_Area to its end and find the last row above the Dock. **7.2, 7.3, 8.2** |
+| Reading first | At 390 by 844. Print a 5 minute story. After the feed, find the receipt's top in view on the page (`getBoundingClientRect().top` from 0 to the gap), `window.scrollY` above 0 when the receipt is taller than the screen, and the Dock's bounding box inside the screen. Find that the computed `overflow-y` of the Machine and the Paper_Area is `visible` and that their `scrollHeight` equals their `clientHeight`. Scroll the page to its end and find the last row of the receipt above the Dock. **7.2, 7.3, 7.8, 8.2** |
 | Laptop | At 1440 by 900. Find the Machine's left and right margins equal within 2 pixels, its width 480 pixels or less, the Dock the same width and left edge as the Machine, and the page's background dark at its far left and far right. **10.1 to 10.3** |
 | No repeats | Switch the Ghost_Switch off. Click `Print a 3 minute story` twice, reading the story title from the text copy each time. When the shelf holds two or more stories, the titles differ. When it holds fewer, the test states that and asserts only that both prints give a receipt. **5.3, 5.4** |
 | Reload | Switch the Ghost_Switch off, print, reload. The switch is still off. Print on the same shelf again and find a story that is not the one printed before reload, when the shelf holds two or more. **3.5, 5.8** |
 | Offline | After one load, wait for `navigator.serviceWorker.ready`. Set the context offline. Reload. Click a button. Find a receipt. **14.5** |
-| Version and way home | Find `[data-build-version]` with the text of the form `Build <word>, <day> <month> <year>`, and a link `Back to Tickertape` whose `href` is `siteBase()`. **13.1, 13.3** |
+| Version and way home | Find `[data-build-version]` with the text of the form `Build <word>, <day> <month> <year>`, and a link `Back to Tickertape` whose `href` is `siteLink()`. **13.1, 13.3** |
+| Keys | Print a story, open `Printer settings` and change the paper with `PaperPicker`. List every `localStorage` key with `Object.keys(localStorage)`. Find `stories.settings`, `stories.seen` and `stories:device`, and that every key starts with `stories`. **11.3** |
 
 The tests share one browser and use a fresh context for each, so storage never leaks between them. Each test has a 60 second timeout and the setup has 180 seconds, because it runs a Vite build.
 
@@ -486,11 +497,11 @@ The tests share one browser and use a fresh context for each, so storage never l
 
 ## Assumptions and open points
 
-- **The Clock.** The browser test `Skip the feed` assumes the screen printer's default clock waits with `setTimeout`, so Playwright's controlled clock holds the feed. If the kit's clock does not, that test cannot show a feed in progress. The builder stops at that test and reports why. It does not weaken the test or drop it.
-- **The hook's shape.** The exact way `usePrinting` takes a document, and the names of the values and functions it returns, are in `kit/web/src/vue/` once browser-printing is built. This design uses the names of the browser-printing design (`print`, `tearOff`, `finishFeed`, `connect`, `connectAny`, `setPaper`, the `JobState`). The task that writes `app.ts` reads the real file and follows it.
+- **The Clock.** The kit gives no clock (`@tickertape/web/dom` exports none on `feature/browser-printing`). The app passes its own `timerClock` from `src/clock.ts`, which waits with `setTimeout`, so the `Skip the feed` test can hold the feed with Playwright's clock and a unit test can pass a fake clock. A unit test with fake timers checks that `timerClock.sleep(ms)` resolves after `ms` and not before.
+- **The hook's shape.** The exact way `usePrinting` takes a document, and the names of the values and functions it returns, are in `kit/web/src/vue/` once browser-printing is built. This design uses the names of the browser-printing design (`print`, `tearOff`, `finishFeed`, `connect`, `connectAny`, `setPaper`, the `JobState`). The task that writes `app.ts` reads the real file and follows it. On `feature/browser-printing`, `UsePrintingOptions` takes `document`, `surface()` and `clock` as required fields and the document is fixed when the hook is made, so the root component must make each tap print the new Receipt (a new hook state or a getter, whichever the file allows).
 - **Reading order of the cap.** The drop cap is a table row with the letter in one column and the rest in the next. Reading_Text sorts by `y`, then `x`. If the letter and the first line of the rest do not share a `y`, the sort could put the letter after the first line. The test helper in `test/helpers/reading-text.ts` is the same rule as the component-library's. If Property 13 fails only for that reason, the builder reports it with the numbers. It does not weaken the property.
 - **The stories.** `@tickertape/story-library` must be built, with the 18 records, before this stage. If `loadStories({ release: false })` returns no stories, the browser tests that need a receipt cannot pass, and the builder stops and says so.
-- **Key names.** `@tickertape/web` keeps the device choice under `tickertape:stories:device`, which does not start with `stories`. The deploy spec's `clearOwnData("stories", ...)` would leave it behind. The dispenser never calls `clearOwnData`, so nothing breaks. Making the two agree is a change to browser-printing or deploy-workflow, and is not made here.
+- **Key names.** This spec expects the device key to be `stories:device`, which the orchestrator sets in the kit after the browser-printing build merges. Until then the `Keys` browser test fails and shows the key it found. The builder does not change the kit. The dispenser never calls `clearOwnData`.
 - **Ghost stories on Wednesday.** The Offer is correct for any number of ghost stories. If Tony adds ghost stories to shelves 1 and 3, no code changes, and the Offer stops appearing for those shelves.
 - **The skin.** The Receipt uses the everyday skin. Using the Halloween skin for ghost stories is a one-line change in `receipt/index.ts` and a golden update. It is not made here, because a bold body hurts reading.
 - **The first paragraph.** A first paragraph over 600 characters is split after the cap block (Research 8). A larger limit in the `dropCap` piece would remove the split.
