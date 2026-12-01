@@ -2,8 +2,18 @@ Tickertape
 Copyright (c) Tony Batty. Released under the MIT License (see LICENSE).
 
 This file lists third-party software and assets that Tickertape includes or
-redistributes, with their licences. No third-party code is bundled yet.
+redistributes, with their licences.
 
 Third-party credits
 -------------------
-(none yet)
+qrcode-generator 2.0.4
+  QR code generation. MIT licence. Copyright (c) Kazuhiko Arase.
+  https://github.com/kazuhikoarase/qrcode-generator
+
+fast-png 8.0.0
+  PNG encoding and decoding. MIT licence.
+  https://github.com/image-js/fast-png
+
+jsqr 1.4.0
+  QR code reading, used by tests only. Apache-2.0 licence.
+  https://github.com/cozmo/jsQR

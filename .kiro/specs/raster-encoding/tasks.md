@@ -12,18 +12,18 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 ## Tasks
 
-- [ ] 1. Add dependencies and the licence list
-  - [ ] 1.1 Write a smoke test for the three libraries
+- [x] 1. Add dependencies and the licence list
+  - [x] 1.1 Write a smoke test for the three libraries
     - File: `kit/core/test/raster/deps.unit.test.ts`
     - Make a version 1 QR code at level L with `qrcode-generator` in byte mode; encode and decode a 2 by 2 greyscale PNG with `fast-png`; call `jsqr` on a blank 21 by 21 RGBA buffer and expect `null`
     - _Requirements: 18.1, 18.2_
 
-  - [ ] 1.2 Install the dependencies
+  - [x] 1.2 Install the dependencies
     - Add `qrcode-generator` and `fast-png` to `dependencies` and `jsqr` to `devDependencies` in `kit/core/package.json`, with `pnpm --filter @tickertape/core add ...`, and commit the updated `pnpm-lock.yaml`
     - If the install fails or a package has no TypeScript types, stop and say why
     - _Requirements: 18.1, 18.2_
 
-  - [ ] 1.3 Record the licences and ignore the output folder
+  - [x] 1.3 Record the licences and ignore the output folder
     - In `NOTICE`, replace "(none yet)" with one entry each for `qrcode-generator`, `fast-png` and `jsqr`: name, version from the lock file, licence name as given in the package's own `package.json`, and its project URL. The Spleen entry is added in task 4
     - Add `out/` under a new heading in `.gitignore`
     - _Requirements: 18.1, 15.3_
