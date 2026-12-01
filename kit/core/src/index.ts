@@ -13,6 +13,18 @@ export { DEFAULT_LIMITS } from "./limits.js";
 export type { Limits } from "./limits.js";
 export { CURRENT_VERSION, SUPPORTED_VERSIONS } from "./version.js";
 export type { ValidationError, ValidationResult } from "./result.js";
+export { layout } from "./layout/layout.js";
+export { validateProfile } from "./layout/profile.js";
+export type {
+  PrinterProfile,
+  Font,
+  LayoutOptions,
+  LayoutResult,
+  Page,
+  PlacedItem,
+  PartSpan,
+  LayoutNote,
+} from "./layout/types.js";
 export type {
   ReceiptDocument,
   Part,

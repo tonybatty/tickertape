@@ -304,7 +304,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Rebuild Part_Spans and Plain_Text from the remaining Parts through `assemblePage`
     - _Requirements: 12.9, 12.10, 12.11, 12.12_
 
-- [ ] 12. Export the layout API
+- [x] 12. Export the layout API
   - Export `layout`, `validateProfile` and the public layout types (`PrinterProfile`, `Font`, `LayoutOptions`, `LayoutResult`, `Page`, `PlacedItem`, `PartSpan`, `LayoutNote`) from `kit/core/src/index.ts`, alongside the existing receipt-document exports
   - _Requirements: 1.1, 14.1_
 
