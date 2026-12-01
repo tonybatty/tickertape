@@ -78,8 +78,8 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Check that `kit/web/src/job.ts`, `transport.ts`, `profile.ts`, `settings.ts`, `support.ts` and `text.ts` exist and export `step`, `splitChunks`, `MUNBYN_ITPP047`, `loadSettings`, `detectSupport` and `SCREEN_TEXT`, and that `kit/core/package.json` has an `exports` field
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 6. Read the paper from the bytes consumed
-  - [ ] 6.1 Write the paper tests
+- [x] 6. Read the paper from the bytes consumed
+  - [x] 6.1 Write the paper tests
     - File: `kit/web/test/arbitraries.ts`: random Bitmaps of widths 384, 512 and 576 (multiples of 8) and 1 to 300 rows, random `bandRows` from 1 to 255, random `drawerOff` bytes of 0 to 3 values
     - File: `kit/web/test/paper.bytes.property.test.ts`: encode with `escposDriver`; for every `consumed` from 0 to the length (all values for jobs under 3,000 bytes, a sample of 200 otherwise): `paperFromBytes` succeeds, rows never decrease, never exceed the height, are 0 below `2 + drawerOff.length`, and equal the height at the full length. **Property 5: The paper never exceeds the bytes consumed. Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5**
     - File: `kit/web/test/paper.prefix.property.test.ts`: the rows returned equal the top rows of the whole Bitmap dot for dot, with `diffBitmaps` from `@tickertape/core`. **Property 6: A part of the paper is a part of the receipt. Validates: Requirement 5.6**
@@ -87,7 +87,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - File: `kit/web/test/paper.unit.test.ts`: a job cut in the middle of a Band gives the whole rows sent; a job with `cutter` `full` that has not reached its cut still decodes; a job with `cutter` `none` ends with the tear line rows
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
-  - [ ] 6.2 Implement `kit/web/src/paper.ts`
+  - [x] 6.2 Implement `kit/web/src/paper.ts`
     - `paperFromBytes` and `bitmapToRgba` as in the design. The command walker is written from the byte table in the comment of `kit/core/src/raster/escpos-decode.ts`, and decoding is done by `escposDriver.decode` with a copy of the profile whose `cutter` is `none`. It never throws
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 7.7_
 

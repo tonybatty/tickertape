@@ -21,21 +21,31 @@ export type WebErrorCode =
   | "empty-bytes"
   | "invalid-profile"
   | "invalid-print-width"
-  | "invalid-app-name";
+  | "invalid-app-name"
+  | "malformed-escpos";
 
 /** Same shape as the core's RasterError. It does not import the core's internal `fail`. */
 export interface WebError {
   code: WebErrorCode;
   message: string;
   field?: string;
+  /** Byte offset, for a failure to read ESC/POS bytes. */
+  offset?: number;
 }
 
 export type Result<T extends object = object> = ({ ok: true } & T) | { ok: false; error: WebError };
 
-export const webFail = (code: WebErrorCode, message: string, field?: string): { ok: false; error: WebError } => ({
-  ok: false,
-  error: field === undefined ? { code, message } : { code, message, field },
-});
+export const webFail = (
+  code: WebErrorCode,
+  message: string,
+  field?: string,
+  offset?: number,
+): { ok: false; error: WebError } => {
+  const error: WebError = { code, message };
+  if (field !== undefined) error.field = field;
+  if (offset !== undefined) error.offset = offset;
+  return { ok: false, error };
+};
 
 /** Cuts the bytes into Chunks of `chunkBytes`, the last one possibly shorter. */
 export function splitChunks(bytes: Uint8Array, chunkBytes: number): Result<{ chunks: Uint8Array[] }> {

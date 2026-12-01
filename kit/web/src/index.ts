@@ -12,3 +12,4 @@ export type { SavedSettings, StorageLike } from "./settings.js";
 export { detectSupport } from "./support.js";
 export { ERROR_TEXT, SCREEN_TEXT, fillText, mergeText } from "./text.js";
 export type { ErrorText, ErrorTextMap, ScreenText } from "./text.js";
+export { bitmapToRgba, paperFromBytes } from "./paper.js";
