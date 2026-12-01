@@ -45,6 +45,7 @@ export type ScreenText = { [K in keyof typeof SCREEN_TEXT]: string };
  */
 export const STUB_TEXT = {
   tearStubButton: "Tear off stub {n} of {count}",
+  printTodoButton: "Print to-do stubs",
 };
 
 export type StubText = { [K in keyof typeof STUB_TEXT]: string };

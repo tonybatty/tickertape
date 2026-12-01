@@ -13,8 +13,8 @@ import {
   SavePng,
   ScreenPrinter,
 } from "@tickertape/web/vue";
-import { createApp, h } from "vue";
-import { startDemo } from "./demo.js";
+import { createApp, h, ref } from "vue";
+import { addTodoButton, startDemo, type ButtonDocument } from "./demo.js";
 
 // The browser glue. It makes the canvas Surface when the paper element appears, and hands the
 // demo a Surface that follows it. The decisions are in demo.ts and in the kit.
@@ -37,21 +37,29 @@ const demo = startDemo({
   developer: import.meta.env.DEV,
 });
 const { printing } = demo;
+// A torn stub changes nothing reactive, so this count makes the page draw the stub buttons again.
+const torn = ref(0);
 
 createApp({
   render() {
+    void torn.value;
     const visible = demo.controlsVisible();
+    const shown = demo.active();
+    const profile = shown.profile.value;
     return h("main", [
       h(ScreenPrinter, {
-        surfaceReady: printing.receiptShown.value,
-        plainText: printing.plainText.value,
+        surfaceReady: shown.receiptShown.value,
+        plainText: shown.plainText.value,
+        printer: shown.job.value.kind === "drawing" || shown.job.value.kind === "sending" ? null : shown.stubs,
+        paper: { widthDots: profile.printer.printHeadWidth, paperMm: profile.web.paperMm, dotsPerMm: profile.printer.dotsPerMm },
         onSurface: (element: unknown) => {
           current = canvasSurface(element as SurfaceContainer);
         },
-        onTear: () => printing.tearOff(),
-        onSkip: () => printing.finishFeed(),
+        onTear: () => shown.tearOff(),
+        onSkip: () => shown.finishFeed(),
+        onTearStub: () => void torn.value++,
       }),
-      h(PrintButton, { job: printing.job.value, onPrint: () => void printing.print() }),
+      h(PrintButton, { job: printing.job.value, onPrint: () => void demo.print() }),
       h(PrinterConnect, {
         visible: visible.PrinterConnect,
         afterCancel: printing.afterCancel.value,
@@ -66,9 +74,15 @@ createApp({
       h(PaperPicker, {
         paperMm: printing.profile.value.web.paperMm,
         printWidth: printing.profile.value.printer.printHeadWidth as PrintWidth,
-        onChange: (c: { paperMm: 58 | 80; printWidth: number }) => printing.setPaper(c.paperMm, c.printWidth),
+        onChange: (c: { paperMm: 58 | 80; printWidth: number }) => {
+          printing.setPaper(c.paperMm, c.printWidth);
+          demo.todo.setPaper(c.paperMm, c.printWidth);
+        },
       }),
       h(DevRuler, { developer: visible.DevRuler, reading: printing.reading.value }),
     ]);
   },
 }).mount("#app");
+
+// The second button: the to-do stubs, where a tap on a stub tears it off.
+addTodoButton(document as unknown as ButtonDocument, () => void demo.printTodo());

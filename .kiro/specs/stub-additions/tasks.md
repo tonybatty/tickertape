@@ -158,14 +158,14 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 5.1 to 5.9, 8.1_
 
-- [ ] 11. The Control and the demo (needs task 10 and task 9)
-  - [ ] 11.1 Write the tests
+- [x] 11. The Control and the demo (needs task 10 and task 9)
+  - [x] 11.1 Write the tests
     - File: `kit/web/test/vue.screen-printer.stubs.unit.test.ts`: render the `ScreenPrinter` Control to a string with two torn-off-able stubs and check that there are two buttons, `Tear off stub 1 of 2` and `Tear off stub 2 of 2`, and that the text never holds `null` or `undefined`; with no tear points there is no button
     - File: `kit/web/test/vue.screen-printer.tap.unit.test.ts`: with a recording fake printer, a tap on the paper at a dot row calls `stubAtRow(printer.tearPoints(), row)` and then `printer.tearOffAt(index)` with the index it returned, once, in that order; a tap above the first mark calls neither `tearOffAt` nor `onTearStub`. **Validates: Requirement 5.8**
     - File: `kit/web/test/demo.todo.unit.test.ts`: with a hand-made recording `document`, the demo script adds a button labelled `Print to-do stubs`
     - _Requirements: 5.8, 7.4_
 
-  - [ ] 11.2 Write the Control change and the demo button
+  - [x] 11.2 Write the Control change and the demo button
     - `kit/web/src/text.ts`: the button label as data. `kit/web/src/vue/ScreenPrinter.ts`: the tap handler and the buttons. `kit/web/demo/main.ts`: the second button
     - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 5.8, 7.4_
