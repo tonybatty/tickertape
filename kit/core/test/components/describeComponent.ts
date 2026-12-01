@@ -163,6 +163,7 @@ export function componentFailures(
   skinData: Skin,
   width: TestWidth,
   skins: readonly Skin[] = DEFAULT_SKINS,
+  only?: number,
 ): string[] {
   const failures: string[] = [];
   const tag = `[${definition.name}, ${skinData.id} skin, ${width} dots]`;
@@ -226,7 +227,8 @@ export function componentFailures(
     return drawn.bitmap;
   };
 
-  const check = (name: string, arbitrary: fc.Arbitrary<Record<string, unknown>>, test: (options: Record<string, unknown>) => void): void => {
+  const check = (property: number, name: string, arbitrary: fc.Arbitrary<Record<string, unknown>>, test: (options: Record<string, unknown>) => void): void => {
+    if (only !== undefined && only !== property) return;
     const details = fc.check(
       fc.property(arbitrary, (options) => {
         test(options);
@@ -244,7 +246,7 @@ export function componentFailures(
   const supportedOnly = (options: Record<string, unknown>) => allStrings(definition, options).every(isSupported);
 
   // Feature: component-library, Property 1: A piece never fails on valid options
-  check("valid options never fail", valid, (options) => {
+  check(1, "valid options never fail", valid, (options) => {
     const world = home;
     const { page } = lay(world, documentOf(options));
     draw(world, page);
@@ -254,7 +256,7 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 2: A piece stays inside the paper
-  check("inside the paper", valid, (options) => {
+  check(2, "inside the paper", valid, (options) => {
     const { page } = lay(home, documentOf(options));
     const offset = Math.floor((home.profile.printHeadWidth - home.profile.paperWidth) / 2);
     for (const item of page.placedItems) {
@@ -267,7 +269,7 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 3: A piece loses no words
-  check("no words lost", valid, (options) => {
+  check(3, "no words lost", valid, (options) => {
     const { page } = lay(home, documentOf(options));
     if (hasNote(page.layoutReport, ["truncated", "column-dropped", "part-removed"])) return;
     const words = expectedWords(definition, options);
@@ -278,7 +280,7 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 4: A piece leaves its input unchanged
-  check("input unchanged", valid, (options) => {
+  check(4, "input unchanged", valid, (options) => {
     const source = documentOf(options);
     const before = structuredClone({ source, options, context: home.context });
     const frozen = deepFreeze(structuredClone({ source, options, context: home.context }));
@@ -294,7 +296,7 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 5: Wider paper never makes a piece taller
-  check("never taller on wider paper", valid, (options) => {
+  check(5, "never taller on wider paper", valid, (options) => {
     const wide = lay(home, documentOf(options)).page;
     for (const narrowWidth of TEST_WIDTHS.filter((candidate) => candidate < width)) {
       const narrow = lay(worldFor(skinData, narrowWidth), documentOf(options)).page;
@@ -307,7 +309,7 @@ export function componentFailures(
 
   // Feature: component-library, Property 6: A piece that keeps its size keeps it
   if (definition.widerPaper.behaviour === "keeps-size" && width > 384) {
-    check("keeps its size", valid, (options) => {
+    check(6, "keeps its size", valid, (options) => {
       const wide = boxOf(lay(home, documentOf(options)).page);
       const narrow = boxOf(lay(worldFor(skinData, 384), documentOf(options)).page);
       if (wide.width !== narrow.width || wide.height !== narrow.height) {
@@ -319,7 +321,7 @@ export function componentFailures(
   // Feature: component-library, Property 9: A skin never changes the shape
   const reference = skins[0];
   if (reference !== undefined && reference.id !== skinData.id) {
-    check("same shape in each skin", valid, (options) => {
+    check(9, "same shape in each skin", valid, (options) => {
       const mine = shapeOf(lay(home, documentOf(options)).page);
       const theirs = shapeOf(lay(worldFor(reference, width), documentOf(options)).page);
       if (!isDeepStrictEqual(mine, theirs)) {
@@ -329,7 +331,7 @@ export function componentFailures(
   }
 
   // Feature: component-library, Property 11: Marks print
-  check("marks print", validSupported, (options) => {
+  check(11, "marks print", validSupported, (options) => {
     const { page } = lay(home, documentOf(options));
     if (hasNote(page.layoutReport, ["unsupported-character"])) throw new Error("layout reported an unsupported character");
     const wanted = allStrings(definition, options).join("").split("?").length - 1;
@@ -338,14 +340,14 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 12: No near-solid band longer than 20 mm
-  check("no black slab", valid, (options) => {
+  check(12, "no black slab", valid, (options) => {
     const { page } = lay(home, documentOf(options));
     const band = findInkBand(draw(home, page), BAND_MM * home.context.dotsPerMm, 8, 0.85);
     if (band) throw new Error(`a near-solid band of ${BAND_MM} mm or more starts at ${band.x},${band.y}`);
   });
 
   // Feature: component-library, Property 13: The same document gives the same dots
-  check("same dots", valid, (options) => {
+  check(13, "same dots", valid, (options) => {
     const first = lay(home, documentOf(options)).page;
     const second = lay(home, documentOf(options)).page;
     if (!isDeepStrictEqual(first, second)) throw new Error("two layouts of the same document differ");
@@ -354,7 +356,7 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 14: A priority keeps or removes a piece whole
-  check("priority keeps a piece whole", valid, (options) => {
+  check(14, "priority keeps a piece whole", valid, (options) => {
     const filler = { name: "textLine", priority: 50, text: [{ text: "filler text", bold: false }] };
     const withPriority = { ...options, priority: 10 };
     const { page } = lay(home, documentOf(withPriority, [filler]), 1);
@@ -372,7 +374,7 @@ export function componentFailures(
   });
 
   // Feature: component-library, Property 15: A bad option gives a clear error
-  check("bad options", valid, (options) => {
+  check(15, "bad options", valid, (options) => {
     for (const variant of badVariants(definition, options)) {
       let result;
       try {
@@ -392,19 +394,41 @@ export function componentFailures(
   return failures;
 }
 
-/** Registers one test for each skin and paper width. Each runs every generated check. */
+/** The properties the generated checks cover, with their titles from design.md. */
+export const COMPONENT_PROPERTIES: readonly { n: number; title: string }[] = [
+  { n: 1, title: "A piece never fails on valid options" },
+  { n: 2, title: "A piece stays inside the paper" },
+  { n: 3, title: "A piece loses no words" },
+  { n: 4, title: "A piece leaves its input unchanged" },
+  { n: 5, title: "Wider paper never makes a piece taller" },
+  { n: 6, title: "A piece that keeps its size keeps it" },
+  { n: 9, title: "A skin never changes the shape" },
+  { n: 11, title: "Marks print" },
+  { n: 12, title: "No near-solid band longer than 20 mm" },
+  { n: 13, title: "The same document gives the same dots" },
+  { n: 14, title: "A priority keeps or removes a piece whole" },
+  { n: 15, title: "A bad option gives a clear error" },
+];
+
+/** Registers one test per property for each skin and paper width. Each runs 100 cases. */
 export function describeComponent(definition: ComponentDefinition, skins: readonly Skin[] = DEFAULT_SKINS): void {
   describe(`${definition.name}: generated checks`, () => {
     for (const skin of skins) {
       for (const width of TEST_WIDTHS) {
-        it(
-          `passes every check in the ${skin.id} skin at ${width} dots`,
-          () => {
-            const failures = componentFailures(definition, skin, width, skins);
-            expect(failures, failures.join("\n")).toEqual([]);
-          },
-          180_000,
-        );
+        for (const { n, title } of COMPONENT_PROPERTIES) {
+          // Property 6 only applies to a piece that keeps its size, on paper wider than 384 dots.
+          if (n === 6 && !(definition.widerPaper?.behaviour === "keeps-size" && width > 384)) continue;
+          // Property 9 compares against the first skin, so the first skin has nothing to compare.
+          if (n === 9 && (skins[0] === undefined || skins[0].id === skin.id)) continue;
+          it(
+            `Property ${n}: ${title} (${skin.id} skin at ${width} dots)`,
+            () => {
+              const failures = componentFailures(definition, skin, width, skins, n);
+              expect(failures, failures.join("\n")).toEqual([]);
+            },
+            180_000,
+          );
+        }
       }
     }
   });
