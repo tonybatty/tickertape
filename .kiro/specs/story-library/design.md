@@ -28,7 +28,7 @@ Findings from the research file `docs/research/story-candidates.md` and from the
 1. **Ghost stories are scarce.** One story from the five editions is both a ghost story and under 1,250 words: Poe's "Shadow, a Parable". Shelves 1 and 3 have none. *Decision:* the library does not hide it. It stores `ghost` and `ghostReason` for every story, offers `shelvesWithoutGhost`, and the status, shelf and check commands say so in plain words. The ghost switch itself is the apps' work.
 2. **Counting words.** Spaces alone undercount Poe, who joins clauses with em dashes. Splitting on dashes too gives a higher, safer count. *Decision:* one function, `countWords`, splits on white space, `—` and `–`, and counts pieces with a letter or digit. The research table was made with this exact rule.
 3. **Hard-wrapped text.** Gutenberg files wrap at about 70 characters, and Poe's file indents every line by six spaces. `layout` breaks a line at every `\n`, so unjoined text would print ragged. *Decision:* the stored Text has each paragraph on one line, with a blank line between paragraphs. The join changes no letter and no word, and the review hash covers the joined Text, so what Tony reads on screen is what he approves.
-4. **No year in some files.** The Chekhov and Poe files carry no edition year. *Decision:* the year is a Fact with its own source, and the research file says which years are upper bounds. Aesop has no death year, so the Fact carries a negative year and a `note` that says the date is traditional.
+4. **No year in some files.** The Chekhov and Poe files carry no edition year. *Decision:* the year is a Fact with its own source, and the research file says which years are upper bounds. Aesop is a traditional figure of the 6th century BC and has no death year, so his author Fact has `died` `null`, `ancient` true and a `note`, and no invented year is stored. Only the translator's death year (Townsend, 1900) and the edition year decide his stories. The Grimm tales have two authors, so a story has a list of author Facts, one for Jacob Grimm (1863) and one for Wilhelm Grimm (1859).
 5. **Gutenberg was down on 1 December.** The site answered 503 all evening. The files were read from a mirror with the same ebook numbers. *Decision:* each pick lists URLs, and the pin that matters is the Text_Hash of the extracted story, not the hash of the whole file. A different mirror that gives the same marker lines gives the same hash.
 6. **The Grimm file is a Dover reprint.** Its front matter says it is an unabridged republication of the 1886 Macmillan book. *Decision:* `editionYear` is 1886, and the Fact's `note` says the file is the 1963 reprint. Tony sees this when he reads the facts.
 7. **The font is the printability rule.** `bodyFont.characters` in `kit/core/src/raster/fonts/faces.ts` holds 1,024 characters, including curly quotes, dashes and accented Latin letters. All 18 picks use only these. The check imports `bodyFont` from `@tickertape/core`. *Decision:* `kit/core/package.json` has no `main` or `exports`, so the package name does not resolve today. The browser-printing spec adds `"exports": { ".": "./src/index.ts" }`. Task 1 here adds the same line if it is still missing, and changes nothing else in `kit/core`.
@@ -36,7 +36,8 @@ Findings from the research file `docs/research/story-candidates.md` and from the
 9. **A review that the agent could record is worth nothing.** *Decision:* `stories:review` and `stories:reject` need a terminal on standard input, and ask Tony to type a word. A build, a hook or an agent has no terminal, so it cannot record a review by accident or on purpose.
 10. **Reserves.** Tony wants to swap a reserve in on Wednesday without a new build. A reserve moves up only when a first-choice story is rejected or held back, never because it is waiting for review. *Decision:* `activeStories` decides this in one function. Reserves that Tony reviews early stay in reserve until they are needed, and keep their Review.
 11. **TypeScript as data.** Apps import at build time under Vite, and the tests run in Node. A TypeScript module that exports an object literal works in both with no loader and no JSON import flag (`tsconfig.base.json` does not set `resolveJsonModule`). *Decision:* every data file is a TypeScript module written by a script in one fixed format.
-12. **Publish and the slur list.** Tony's Wednesday list says "check the slur list". *Decision:* the library cannot know that he did, so the list has `reviewedBy` and `reviewedOn`, and only `stories:check --release` insists that they are filled in.
+12. **The release bundle must not hold unreviewed text.** `loadStories({ release: true })` leaves out an unreviewed story, but its text is still in the story file, and an app that imports `data/index.ts` bundles every story file. Anyone could read it in the page source. *Decision:* a Vite plugin, `storyLibraryRelease`, runs while the app is built. When `TICKERTAPE_RELEASE=1`, it replaces each story module that the release result does not contain with the same record and an empty `text`. `loadStories` needs no change, because it never returns those stories in a release build. A test builds a real bundle and looks for the text.
+13. **Publish and the slur list.** Tony's Wednesday list says "check the slur list". *Decision:* the library cannot know that he did, so the list has `reviewedBy` and `reviewedOn`, and only `stories:check --release` insists that they are filled in.
 
 ## Architecture
 
@@ -72,11 +73,17 @@ story-library/
       slurs.ts              SLUR_LIST
   scripts/
     fetch.ts review.ts reject.ts status.ts shelves.ts check.ts   one file each, a thin main over the pure parts
-    io.ts                   the Node version of Io (terminal, git name, local date, files)
-  test/                     tests, fakes.ts, arbitraries.ts
+    io.ts                   the Node version of Io (terminal, git name, local date, files, hash, font, cache)
+    release-plugin.ts       storyLibraryRelease, the Vite plugin of Requirement 18
+  test/                     tests, arbitraries.ts, and fakes/ with one file per fake:
+    fakes/records.ts        fakeRecord(overrides)
+    fakes/io.ts             fakeIo(options)
+    fakes/fetch.ts          fakeFetch(files)
 ```
 
 `src/index.ts` imports only `types.ts`, `words.ts`, `held.ts`, `select.ts`, `load.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts` and the story files that `data/index.ts` names. Nothing in `src/` imports a `node:` module. The Node parts are in `scripts/`. A test reads these import lists and fails if a file outside that set, `node:` or `@tickertape/core` appears in them (Requirement 1.5).
+
+`package.json` has `exports` for `"."` (`./src/index.ts`) and `"./release-plugin"` (`./scripts/release-plugin.ts`). The second is Node-side code, outside the import graph above.
 
 Root `package.json` gets six scripts, in the way `sample:raster` is wired:
 
@@ -100,8 +107,15 @@ export type Shelf = 1 | 3 | 5;
 export interface Marker { line: string; occurrence: number }           // occurrence counts from 1
 
 export interface Fact { value: number; sourceUrl: string; verified: boolean; note?: string }
+export interface AuthorFact {
+  name: string;                      // "Jacob Grimm"
+  died: number | null;               // null only when ancient is true
+  ancient: boolean;                  // true for an author with traditional dates, such as Aesop
+  sourceUrl: string; verified: boolean;
+  note?: string;                     // required when ancient: says the dates are traditional
+}
 export interface Facts {
-  authorDied: Fact;                  // negative for before the common era; note says "traditional"
+  authors: readonly AuthorFact[];    // one per author, at least one; Grimm has two
   translatorDied: Fact | null;       // null when the story has no translator
   editionYear: Fact;
   editionLabel: string;              // "Household Stories, Macmillan, 1886"
@@ -171,11 +185,11 @@ export function makeText(lines: readonly string[]): string;
 ```ts
 export type HeldBackReason =
   | { kind: "unprintable-character"; characters: readonly string[] }
-  | { kind: "fact"; fact: "authorDied" | "translatorDied" | "editionYear"; problem: "missing" | "no-source" | "unverified" | "died-too-late" | "edition-too-late" };
+  | { kind: "fact"; fact: "authorDied" | "translatorDied" | "editionYear"; name?: string; problem: "missing" | "no-source" | "unverified" | "died-too-late" | "edition-too-late" | "ancient-inconsistent" };
 export function heldBackReasons(record: StoryRecord): HeldBackReason[];
 ```
 
-`heldBackReasons` returns no reason when every present Fact has an `https://` `sourceUrl` and `verified` true, `authorDied.value` and `translatorDied.value` (when there is a translator) are below 1956, `editionYear.value` is below 1931, a story with a translator has a `translatorDied` Fact and a story with `translator` null has none, and `unprintable` is empty. It lists every problem, not only the first.
+`heldBackReasons` returns no reason when every present Fact (each author Fact, the translator Fact and the edition Fact) has an `https://` `sourceUrl` and `verified` true, `authors` is not empty, every author with a `died` year and the translator died before 1956, every `ancient` author has `died` `null` and a non-empty `note` (and an author without `ancient` has a year; the `name` is on the reason when an author Fact is the problem), `editionYear.value` is below 1931, a story with a translator has a `translatorDied` Fact and a story with `translator` null has none, and `unprintable` is empty. It lists every problem, not only the first.
 
 ```ts
 export function unprintableCharacters(text: string, characters: ReadonlySet<string>): string[]; // code points as "U+XXXX", sorted, unique, "\n" allowed
@@ -245,13 +259,20 @@ export interface Io {
   gitUserName(): string;                         // "" when not set
   today(): string;                               // YYYY-MM-DD, local time
   readFile(path: string): string;
-  writeFile(path: string, text: string): void;
+  writeFile(path: string, text: string): void;   // temporary file, then rename
+  sha256(text: string): string;                  // lower-case hex; node:crypto in scripts/io.ts
+  fontCharacters(): ReadonlySet<string>;         // bodyFont.characters; from @tickertape/core in scripts/io.ts
+  readCache(name: string): string | null;        // a saved Gutenberg file under .cache/gutenberg/, or null
+  writeCache(name: string, text: string): void;
 }
 export async function runReview(argv: readonly string[], io: Io): Promise<0 | 1>;
 export async function runReject(argv: readonly string[], io: Io): Promise<0 | 1>;
+export async function runFetch(argv: readonly string[], io: Io, fetchText: (url: string) => Promise<string>): Promise<0 | 1>;
 ```
 
-`runReview` and `runReject` hold all the logic. `scripts/review.ts` builds the Node `Io` and calls them. Tests call them with a fake `Io`. Both write only `src/data/reviews.ts` or `src/data/rejections.ts`, and only after Tony's answer.
+`runFetch` gets the hash, the font set and the cache from `io`, and the network from `fetchText`, so it has no `node:` import. Only `scripts/fetch.ts` passes Node's `fetch`.
+
+`runReview`, `runReject` and `runFetch` hold all the logic. `scripts/review.ts` builds the Node `Io` and calls them. Tests call them with a fake `Io`. Both write only `src/data/reviews.ts` or `src/data/rejections.ts`, and only after Tony's answer.
 
 `serialiseReviews` and `serialiseRejections` write the whole file: a header comment, the import of the type, `export const REVIEWS: readonly Review[] = [` then one object per record sorted by `id`, each key on its own line, two-space indent, strings written with `JSON.stringify`, a trailing comma, and a final newline.
 
@@ -261,7 +282,22 @@ export async function runReject(argv: readonly string[], io: Io): Promise<0 | 1>
 
 The URL for an ebook is `https://mirror.csclub.uwaterloo.ca/gutenberg/<d1>/<d2>/<d3>/<n>/<file>`, where `<d1>/<d2>/...` are the digits of the ebook number except the last, and `<file>` is `<n>-0.txt` or `<n>.txt`. The research file gives the exact URL that was read for each. The second URL is `https://www.gutenberg.org/cache/epub/<n>/pg<n>.txt`.
 
-`data/index.ts` imports each record by name and exports `STORIES` in the order of Requirement 17. A test checks that every file in `data/stories/` is in `STORIES`, and that every pick has a file.
+Each story file exports one constant, `RECORD: StoryRecord`, written by `serialiseStory` with the keys in the order of the type. `data/index.ts` imports each record by name and exports `STORIES` in the order of Requirement 17. A test checks that every file in `data/stories/` is in `STORIES`, and that every pick has a file.
+
+### The release bundle (Requirement 18)
+
+```ts
+// story-library/scripts/release-plugin.ts
+export function releaseStoryIds(data: SelectData): string[];                              // ids of selectStories(data, { release: true })
+export function releaseModuleSource(record: StoryRecord, keep: ReadonlySet<string>): string; // serialiseStory(record), or with text "" when not kept
+export function storyLibraryRelease(options?: { release?: boolean; data?: SelectData }): {
+  name: string; enforce: "pre"; transform(code: string, id: string): string | null;
+};
+```
+
+`SelectData` is the `{ records, reviews, rejections }` type of `selectStories`. `storyLibraryRelease` is a Vite plugin written as a plain object, so the file imports nothing from `vite`. `release` defaults to `process.env.TICKERTAPE_RELEASE === "1"`, and `data` to the stored data. When `release` is false, `transform` returns `null` for every module. When it is true, `transform` returns `null` unless `id` ends in `story-library/src/data/stories/<id>.ts` for a stored record. For such a module it returns `releaseModuleSource(record, keep)`, where `keep` is the set of `releaseStoryIds`. A record that is not kept goes out as the same record with `text: ""`. The `textHash` stays, so `reviewIsValid` (which compares strings) is unchanged, and nothing else in the record is text.
+
+The check that matters is the bundle test. It uses `build` from `vite` with `write: false`, a temporary entry file that imports `loadStories` and logs the result, `mode: "production"`, `logLevel: "silent"` and the plugin. For each stored story it picks a probe: the longest run of at least 40 printable ASCII characters in the Text that has no quote, backslash or line break (the test fails if a Text has none), so that the bundler's string escaping cannot hide it. It then looks for each probe in the bundle's output. A probe that is in the release result must be in the output, and any other probe must not. The test reads the release result from `selectStories` on the same data it gives the plugin, so it holds for any reviews and rejections.
 
 ## Data Models
 
@@ -369,9 +405,9 @@ For any Text and any set of characters, `unprintableCharacters` returns exactly 
 
 ### Property 17: A story ships only with every fact sourced and old enough
 
-For any facts, `heldBackReasons` is empty exactly when every present Fact has an `https://` source and `verified` true, the author and translator died before 1956, the edition is before 1931, a translated story has a translator Fact and an untranslated one has none, and the unprintable list is empty. Each broken condition gives at least one reason that names the Fact.
+For any facts, `heldBackReasons` is empty exactly when every present Fact (each author, the translator, the edition) has an `https://` source and `verified` true, there is at least one author, every author with a death year and the translator died before 1956, every ancient author has no year and a note, the edition is before 1931, a translated story has a translator Fact and an untranslated one has none, and the unprintable list is empty. Each broken condition gives at least one reason that names the Fact (and the author's name for an author Fact).
 
-**Validates: Requirements 4.3, 4.4**
+**Validates: Requirements 4.1, 4.3, 4.4**
 
 ### Property 18: Output is in the same order every time
 
@@ -397,6 +433,12 @@ For any arguments and any answers, `runReview` and `runReject` with `isTTY` fals
 
 **Validates: Requirements 8.2, 8.3, 9.2, 9.3**
 
+### Property 22: The release bundle holds no unreviewed text
+
+For any records, reviews and rejections, `releaseModuleSource(record, keep)` has the record's full `text` when its id is in `keep`, and has `text` `""` and every other field of the record unchanged when it is not. For any record that is not kept, no sentence of its text is in the source. The plugin's `transform` returns `null` for every module when `release` is false, and for every module that is not a story file.
+
+**Validates: Requirements 18.2, 18.3**
+
 ## Unit and golden tests
 
 These are example tests, not properties:
@@ -404,11 +446,14 @@ These are example tests, not properties:
 - **The 18 picks**: ids, selections and `order` are as Requirement 17 lists. `chekhov-fat-and-thin` is nowhere. Each record's word count equals the `words` column of the research table (parsed from `docs/research/story-candidates.md`), and `shelfFor` gives the research shelf. **Validates: Requirements 17.1 to 17.4, 3.5.**
 - **Hashes match**: for every record, the SHA-256 of `text` equals `textHash`. A copy of a record with one letter changed does not. **Validates: Requirements 2.8, 13.2.**
 - **Unprintable lists match**: for every record, `unprintableCharacters(text, bodyFont.characters)` equals `unprintable`, and is empty for all 18. **Validates: Requirements 5.2, 5.5.**
-- **Facts**: all 18 pass `heldBackReasons` with no reason. A fact with `verified` false, no source, an author who died in 1956 and an edition in 1931 each hold a story back. **Validates: Requirements 4.3, 4.4.**
+- **Facts**: all 18 pass `heldBackReasons` with no reason. A fact with `verified` false, no source, an author who died in 1956 and an edition in 1931 each hold a story back. The Grimm stories have two author Facts (Jacob Grimm 1863, Wilhelm Grimm 1859) and one of them dying in 1956 holds the story back; the Aesop stories have one `ancient` author Fact with no year, and an `ancient` Fact with a year, or without a note, holds the story back. A Poe or Chekhov edition Fact with a source that is not `https://` holds the story back, and `statusReport` says which Fact. **Validates: Requirements 4.1, 4.3, 4.4.**
+- **Edition sources**: the Poe edition Fact (1903) and the Chekhov edition Fact (1922) have an `https://` source that is a URL named in `docs/research/story-candidates.md`. **Validates: Requirement 4.3.**
 - **Ghost lines**: every record has a one-line `ghostReason` of at most 200 characters. Exactly one story, `poe-shadow-a-parable`, is a ghost story, and `shelvesWithoutGhost` of the 18 is `[1, 3]`. **Validates: Requirements 7.1, 7.2, 7.4.**
 - **No screening hit**: `screenText` over each of the 18 with the real list gives no hit outside the exceptions. **Validates: Requirements 6.5, 13.2.**
-- **Real data, no reviews**: with the committed reviews (none at the start), `loadStories({ release: true })` is empty and `loadStories({ release: false })` has 12 stories, four on each shelf, all `awaiting-review`. Once Tony reviews stories, this test is replaced by the tests with fakes, and the task says so. **Validates: Requirements 14.1, 14.2, 17.5.**
-- **Release check on real data**: `checkLibrary(..., { release: true })` names shelves 1, 3 and 5 and exits 1 while no story is reviewed. **Validates: Requirement 13.4.**
+- **Real records, empty reviews**: `selectStories` over the 18 stored records with `reviews: []` and `rejections: []` passed in as arguments (not the committed ones) gives nothing for `release: true` and 12 stories, four on each shelf, all `awaiting-review`, for `release: false`. This does not change when Tony records reviews or rejections, because the test does not read them. **Validates: Requirements 14.1, 14.2, 17.5.**
+- **Release check, real records, empty reviews**: `checkLibrary` over the 18 stored records with empty reviews and rejections and `{ release: true }` names shelves 1, 3 and 5 and exits 1. **Validates: Requirement 13.4.**
+- **Local check on the committed data**: `checkLibrary` over the committed records, reviews and rejections with `{ release: false }` exits 0. A review or rejection that Tony records keeps it at 0, and a stale one is a real problem. **Validates: Requirement 13.8.**
+- **Release bundle**: the Vite build described under "The release bundle". **Validates: Requirements 18.2, 18.5.**
 - **Empty-shelf message**: the text of Requirement 13.4's example, with a fake record, matches exactly. **Validates: Requirements 13.4, 13.7.**
 - **Import graph**: the files that `src/index.ts` reaches, followed through their imports, import no `node:` module, no `@tickertape/core`, no `screen.ts`, `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts` or `data/slurs.ts`. **Validates: Requirements 1.5, 6.6.**
 - **Source scan**: no file under `story-library/src/` mentions `fetch(`, `Math.random`, `Date.now`, `new Date`, `node:http`, `node:https` or `node:net`. **Validates: Requirements 15.2, 15.3.**

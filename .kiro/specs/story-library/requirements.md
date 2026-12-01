@@ -45,10 +45,10 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL provide the workspace package `@tickertape/story-library` in `story-library/`, with an `exports` field that maps `"."` to `./src/index.ts`, and `@tickertape/core` and `fast-check` as `devDependencies` only.
+1. THE SYSTEM SHALL provide the workspace package `@tickertape/story-library` in `story-library/`, with an `exports` field that maps `"."` to `./src/index.ts` and `"./release-plugin"` to `./scripts/release-plugin.ts` (Requirement 18), and `@tickertape/core`, `fast-check`, `@types/node` and `vite` as `devDependencies` only, with no `dependencies`.
 2. THE SYSTEM SHALL export `loadStories(options: { release: boolean }): Story[]` from `story-library/src/index.ts`.
-3. THE SYSTEM SHALL define `Story` with exactly these fields, and with the types given: `id: string`, `title: string`, `author: string`, `translator: string | null`, `shelf: 1 | 3 | 5`, `ghost: boolean`, `ghostReason: string`, `text: string` and `status: "reviewed" | "awaiting-review"`. THE SYSTEM SHALL add one more field, `editionYear: number`, because receipts credit the edition year (`.kiro/steering/roadmap.md`, Stage 4). The nine names above are fixed.
-4. THE SYSTEM SHALL also export the types `Story`, `Shelf` and `LoadOptions`, the constants `SHELVES` (`[1, 3, 5]`), `SHELF_LIMITS` (`{ 1: 250, 3: 750, 5: 1250 }`), `SHELF_MINUTES` and `SHELF_TARGET` (4), and the functions `countWords` and `shelfFor` (Requirement 3).
+3. THE SYSTEM SHALL define `Story` with exactly ten fields. Nine are fixed, with the types given: `id: string`, `title: string`, `author: string`, `translator: string | null`, `shelf: 1 | 3 | 5`, `ghost: boolean`, `ghostReason: string`, `text: string` and `status: "reviewed" | "awaiting-review"`. The tenth is `editionYear: number`, because receipts credit the edition year (`.kiro/steering/roadmap.md`, Stage 4). THE SYSTEM SHALL NOT add another field to `Story`.
+4. THE SYSTEM SHALL also export the types `Story`, `Shelf` and `LoadOptions`, the constants `SHELVES` (`[1, 3, 5]`), `SHELF_LIMITS` (`{ 1: 250, 3: 750, 5: 1250 }`), `SHELF_MINUTES` (`{ 1: 1, 3: 3, 5: 5 }`) and `SHELF_TARGET` (4), and the functions `countWords` and `shelfFor` (Requirement 3), `selectStories` (Requirement 14.8) and `shelvesWithoutGhost` (Requirement 7.3). THE SYSTEM SHALL export nothing else from `src/index.ts`.
 5. THE SYSTEM SHALL keep the modules that `src/index.ts` imports free of `node:` imports, of `@tickertape/core`, of the Slur_List and of any network call, so that an app can bundle it for a browser.
 6. THE SYSTEM SHALL NOT change the Text, or any other field, of a story in `loadStories`. WHEN `loadStories` is called twice with the same options, THE SYSTEM SHALL return equal results, and the caller changing a returned object SHALL NOT change the next result.
 
@@ -87,9 +87,10 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL store for each story these Facts, each with `value`, `sourceUrl` and `verified`: the author's death year (a negative number for a date before the common era, with a `note` saying when the date is traditional), the translator's death year (none when the story has no translator, as in Poe), and the edition year. THE SYSTEM SHALL also store the edition label, such as `Household Stories, Macmillan, 1886`.
+1. THE SYSTEM SHALL store for each story these Facts, each with `sourceUrl` and `verified`: one author Fact for every author of the story (`authors`, at least one; the Grimm tales have two, Jacob Grimm who died in 1863 and Wilhelm Grimm who died in 1859), the translator's death year (none when the story has no translator, as in Poe), and the edition year. An author Fact has the author's `name` and `died`, the death year. THE SYSTEM SHALL also store the edition label, such as `Household Stories, Macmillan, 1886`.
+   An author whose dates are ancient and traditional, such as Aesop (6th century BC), has no death year. His Fact has `died` `null`, `ancient` true and a `note` that says so, and still has a source. THE SYSTEM SHALL NOT store an invented year for him. For a story by an ancient author, only the translator's death year and the edition year are tested (Requirement 4.3).
 2. THE SYSTEM SHALL store the Gutenberg ebook number, the URL read, and the SHA-256 of the file read, in the Source.
-3. THE SYSTEM SHALL treat a story as in the public domain only when: every Fact has a non-empty `sourceUrl` that starts with `https://`; every Fact has `verified` true; every author and translator died before 1956; and the edition year is before 1931. `verified` true means the agent read the fact at its source. Tony does not set it.
+3. THE SYSTEM SHALL treat a story as in the public domain only when: every Fact (every author Fact, the translator Fact and the edition Fact) has a non-empty `sourceUrl` that starts with `https://`; every Fact has `verified` true; every author who has a death year, and the translator, died before 1956; every author Fact without a death year is `ancient` with a non-empty `note`; and the edition year is before 1931. A story whose edition year has no `https://` source, as for any other Fact, is Held_Back and so is left out of the release build, and the shelf report says which Fact. `verified` true means the agent read the fact at its source. Tony does not set it.
 4. WHEN a Fact is missing, has no source, is not verified, or fails the test in 4.3, THE SYSTEM SHALL mark the story Held_Back, and name each Fact and the reason.
 5. THE SYSTEM SHALL credit, on a Story, the `author`, the `translator` (null when none) and the `editionYear`, and SHALL NOT put the name of the source website in any Story field. The Gutenberg URL stays in the Source for the check script and is not part of a Story.
 
@@ -192,7 +193,7 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL provide `pnpm stories:shelves`, wired to `story-library/scripts/shelves.ts`. It SHALL work with no terminal, make no change, and exit with code 0.
-2. THE SYSTEM SHALL print, for each of the shelves 1, 3 and 5: the shelf name and word range, the Active count against `SHELF_TARGET`, the count that would ship in the Release_Build (reviewed), the count that shows only in the Local_Build (awaiting review), the counts rejected, held back and in reserve, and the Active ghost stories.
+2. THE SYSTEM SHALL print, for each of the shelves 1, 3 and 5: the shelf name and word range, the Active count against `SHELF_TARGET`, the count that would ship in the Release_Build (reviewed), the count that shows only in the Local_Build (awaiting review), the counts rejected, held back and in reserve, and the Active ghost stories. THE SYSTEM SHALL also list each Held_Back story with the Facts or characters that hold it back (Requirement 4.4).
 3. WHEN a shelf has no Active ghost story, THE SYSTEM SHALL say `no ghost story on this shelf`. WHEN a shelf has no Active story in the Release_Build, THE SYSTEM SHALL say `this shelf would be empty in the release build`.
 4. WHEN a shelf is thin (Requirement 10.5), THE SYSTEM SHALL say so with the counts.
 5. THE SYSTEM SHALL print the ids that Tony can review next, in the order the Release_Build needs them: stories that are Active and awaiting review, shelf by shelf.
@@ -225,7 +226,7 @@ Conventions used in this document:
 5. THE SYSTEM SHALL return the Text unchanged from the store (Requirement 1.6) and `shelf` from `shelfFor(countWords(text))`.
 6. THE SYSTEM SHALL return `ghost` and `ghostReason` as stored. A Story whose Review lapsed because of a changed ghost line SHALL be `awaiting-review`.
 7. WHEN a mode has no story for a shelf, THE SYSTEM SHALL still return the stories of the other shelves, and SHALL NOT throw. The apps decide what an empty shelf says. The check command is what fails the publish (Requirement 13.4).
-8. THE SYSTEM SHALL export a second function, `selectStories(data, reviews, rejections, options)`, that does the work of `loadStories` on data passed in, so that tests use fakes. `loadStories` SHALL call it with the stored data.
+8. THE SYSTEM SHALL export a second function, `selectStories(data: { records: readonly StoryRecord[]; reviews: readonly Review[]; rejections: readonly Rejection[] }, options: LoadOptions): Story[]`, that does the work of `loadStories` on data passed in, so that tests use fakes. `loadStories` SHALL call it with the stored data.
 
 ### Requirement 15: Offline, repeatable and honest
 
@@ -262,6 +263,19 @@ Conventions used in this document:
 5. THE SYSTEM SHALL start all 18 with no Review and no Rejection. Tony reads them. The spec, the build and the agents never run `stories:review` or `stories:reject`.
 6. WHEN a story in these lists differs from `docs/research/story-candidates.md`, THE SYSTEM SHALL follow the research file, and the stage record SHALL say what differed.
 
+### Requirement 18: The release bundle holds no unreviewed text
+
+**User Story:** As Tony, I want a story that I have not read to be absent from the published files altogether, so that nobody can find it by opening the page source.
+
+#### Acceptance Criteria
+
+1. THE SYSTEM SHALL provide `storyLibraryRelease(options?: { release?: boolean })` in `story-library/scripts/release-plugin.ts`, exported from the package as `@tickertape/story-library/release-plugin`. It is a Vite plugin that works while an app is built. THE SYSTEM SHALL read `options.release` and, when it is not given, `process.env.TICKERTAPE_RELEASE === "1"`.
+2. WHEN `release` is true, THE SYSTEM SHALL work out the ids of `selectStories(stored data, { release: true })`, and for each module `story-library/src/data/stories/<id>.ts` that is imported while the app is built, SHALL keep the module as it is when its id is in that list, and SHALL replace it with the same record with `text` set to `""` when it is not. A story that is awaiting review, rejected, held back, or a reserve that is not Active is therefore never in the bundle as text.
+3. THE SYSTEM SHALL change nothing else: not the other fields of a record, not `reviews.ts`, `rejections.ts` or any file on disk. WHEN `release` is false, THE SYSTEM SHALL change no module.
+4. THE SYSTEM SHALL NOT need the apps to filter: `loadStories({ release: true })` keeps its behaviour (Requirement 14.1) and the plugin only removes text that it would never return.
+5. THE SYSTEM SHALL prove this with a test that builds a bundle with Vite, in memory, from a small entry that imports `loadStories` from `src/index.ts`. With `release` true, the bundle SHALL hold the text of every story in the release result and of no other story. With `release` false, it SHALL hold the text of every story. The test SHALL be written so that it keeps passing when Tony records reviews and rejections.
+6. THE SYSTEM SHALL leave the wiring of the plugin into each app's Vite configuration, and the setting of `TICKERTAPE_RELEASE=1` in the publish workflow, to the specs of the apps and of the site. WHEN an app is built for release without the plugin, `pnpm stories:check --release` cannot see it, so the app specs SHALL test that their configuration lists the plugin.
+
 ## Roadmap answers and where they are met
 
 Every answer Tony gave for this stage is in `.kiro/steering/roadmap.md`, under "Stage 4" and "Stage 4, Tony's answers". The Stage 5 answers about the ghost shelf are met in Requirements 7 and 13.
@@ -283,14 +297,14 @@ Every answer Tony gave for this stage is in `.kiro/steering/roadmap.md`, under "
 | The list is saved in `docs/research/` | 2.2 (the picks come from it) |
 | About 18 stories: 12 first choice and about 6 reserve | 10.1, 2.2 |
 | Reserves can be swapped in on Wednesday without a new build | 9.5, 10.2 |
-| Unreviewed stories show in local builds, marked "awaiting review", and not in the release build | 14.1, 14.2 |
+| Unreviewed stories show in local builds, marked "awaiting review", and not in the release build | 14.1, 14.2, 18.2 |
 | `pnpm stories:review <id>`: name, date and a hash of the exact text; a changed text lapses the review | 8.1 to 8.8 |
 | `pnpm stories:reject <id>`: one-line reason, kept, rejected never deleted, next reserve moves up | 9.1 to 9.7, 10.2 |
 | `pnpm stories:status`: every story as reviewed, awaiting review, rejected or reserve, with shelf counts | 11.2, 11.4 |
 | The review records are committed with the project | 8.9, 9.4 |
 | The agent decides which stories are ghost stories and records why, one line each; Tony confirms the line as part of the review | 7.1, 7.5, 8.3 |
 | The shelf report says so if any shelf has no ghost story | 7.4, 11.4, 12.3, 13.6 |
-| The release build leaves out every story that is not reviewed; if a shelf would be empty, the publish fails and names the shelf | 14.1, 13.4 |
+| The release build leaves out every story that is not reviewed; if a shelf would be empty, the publish fails and names the shelf | 14.1, 13.4, 18.2, 18.5 |
 | Apps never fetch story text when they run | 1.5, 15.3 |
 | Keep only printable font characters; a story with an unprintable character is held back, not changed | 5.1 to 5.4 |
 | Receipts credit author, translator and edition year, never the source website | 1.3, 4.5 |
