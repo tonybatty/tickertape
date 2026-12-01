@@ -35,7 +35,7 @@ export const RECORD: StoryRecord = {
         ancient: false,
         sourceUrl: "https://en.wikipedia.org/wiki/Ambrose_Bierce",
         verified: true,
-        note: "disappeared in 1913 or 1914; no death date is known, and 1914 is the year usually given",
+        note: "The exact date is unknown and no death date is known. Born 24 June 1842, he went to Mexico in 1913 and was never seen again, so he vanished about 1913 to 1914. The 1914 here is the year usually given, not a known date. Even a late guess puts his death far before 1956.",
       },
     ],
     translatorDied: null,

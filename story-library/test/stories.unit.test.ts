@@ -65,9 +65,9 @@ describe("the 44 stored stories", () => {
       expect(record, pick.id).toBeDefined();
       if (record === undefined) continue;
       expect(
-        { id: record.id, title: record.title, author: record.author, translator: record.translator, selection: record.selection, order: record.order, mark: record.mark, markReason: record.markReason, facts: record.facts, start: record.source.start, end: record.source.end, ebook: record.source.ebook },
+        { id: record.id, title: record.title, author: record.author, translator: record.translator, order: record.order, mark: record.mark, markReason: record.markReason, facts: record.facts, start: record.source.start, end: record.source.end, ebook: record.source.ebook },
         pick.id,
-      ).toEqual({ id: pick.id, title: pick.title, author: pick.author, translator: pick.translator, selection: pick.selection, order: pick.order, mark: pick.mark, markReason: pick.markReason, facts: pick.facts, start: pick.start, end: pick.end, ebook: pick.ebook });
+      ).toEqual({ id: pick.id, title: pick.title, author: pick.author, translator: pick.translator, order: pick.order, mark: pick.mark, markReason: pick.markReason, facts: pick.facts, start: pick.start, end: pick.end, ebook: pick.ebook });
     }
   });
 
@@ -86,6 +86,24 @@ describe("the 44 stored stories", () => {
       const record = STORIES.find((s) => s.id === id);
       expect(record?.textHash.slice(0, 12), id).toBe(FIRST_HASHES[id]);
       expect(record?.unprintable, id).toEqual([]);
+    }
+  });
+
+  it("Property 9: keep the markers and facts of the first 18 exactly as master stored them", () => {
+    // Feature: dark-tales, Property 9: Stored data is unchanged except for the mark
+    // first-build-picks.json is the 18 picks of master (stage 4), without the ghost fields. `selection` and `order` are left out on purpose: the dark-tales list moves stories between first choice and reserve.
+    const first = JSON.parse(readFileSync(new URL("./first-build-picks.json", import.meta.url), "utf8")) as Record<string, unknown>[];
+    expect(first.map((p) => p["id"]).sort()).toEqual([...FIRST_BUILD].sort());
+    for (const old of first) {
+      const id = String(old["id"]);
+      const pick = PICKS.find((p) => p.id === id);
+      const record = STORIES.find((s) => s.id === id);
+      expect(pick, id).toBeDefined();
+      expect(record, id).toBeDefined();
+      if (pick === undefined || record === undefined) continue;
+      const expected = { title: old["title"], author: old["author"], translator: old["translator"], ebook: old["ebook"], urls: old["urls"], start: old["start"], end: old["end"], facts: old["facts"] };
+      expect({ title: pick.title, author: pick.author, translator: pick.translator, ebook: pick.ebook, urls: pick.urls, start: pick.start, end: pick.end, facts: pick.facts }, id).toEqual(expected);
+      expect({ title: record.title, author: record.author, translator: record.translator, ebook: record.source.ebook, urls: pick.urls, start: record.source.start, end: record.source.end, facts: record.facts }, id).toEqual(expected);
     }
   });
 

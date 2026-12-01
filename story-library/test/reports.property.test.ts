@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkLibrary } from "../src/check.js";
 import { SLUR_LIST } from "../src/data/slurs.js";
-import { activeStories, shelfOf, shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
+import { activeStories, selectStories, shelfOf, shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
 import { shelfReport } from "../src/shelves.js";
 import { shelfName, statusReport } from "../src/status.js";
 import { DARK_TARGET, SHELF_TARGET, SHELVES } from "../src/words.js";
@@ -41,6 +41,15 @@ describe("the reports", () => {
         const result = checkLibrary(data, SLUR_LIST, { release: true, font, sha256: fakeHash });
         const released = result.notices.filter((n) => n.includes("in the release build"));
         if (released.some((n) => result.problems.includes(n))) return false;
+        // The notices name exactly the shelves the two helpers name, for the stories of the release build.
+        const inRelease = selectStories(data, { release: true });
+        const namedNoGhost = SHELVES.filter((shelf) => released.includes(`${shelfName(shelf)} has no ghost story in the release build.`));
+        const namedThin = SHELVES.filter((shelf) =>
+          released.some((n) => n.startsWith(`${shelfName(shelf)} has `) && new RegExp(`has \\d+ dark tales?, ${DARK_TARGET} wanted in the release build\\.$|has \\d+ dark tales? in the release build, ${DARK_TARGET} wanted\\.$`).test(n)),
+        );
+        if (JSON.stringify(namedNoGhost) !== JSON.stringify(shelvesWithoutGhost(inRelease))) return false;
+        if (JSON.stringify(namedThin) !== JSON.stringify(shelvesThinOnDark(inRelease))) return false;
+        if (released.length !== namedNoGhost.length + namedThin.length) return false;
         return true;
       }),
       { numRuns: 100 },

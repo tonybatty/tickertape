@@ -130,9 +130,9 @@ Why these:
 | Aesop, Townsend (313 fables) | 303 | 10 | 0 | 0 |
 | Grimm, Lucy Crane (52 tales) | 0 | 5 | 14 | 0 |
 | Andersen, Dulcken | 0 | 3 | 6 | 0 |
-| Chekhov, Garnett | 0 | 4 | 13 | 0 |
+| Chekhov, Garnett ("Fat and Thin" left out) | 0 | 3 | 13 | 0 |
 | Poe, Raven Edition | 0 | 0 | 1 | 1 |
-| **All** | **303** | **22** | **34** | **1** |
+| **All** | **303** | **21** | **34** | **1** |
 
 Ghost stories by shelf in these five editions: 1 minute: 0. 3 minutes: 0. 5 minutes: 1. The new editions are counted in "Marks" above.
 

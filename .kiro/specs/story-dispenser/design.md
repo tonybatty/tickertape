@@ -396,7 +396,7 @@ For every story of `loadStories({ release: false })` at 58 mm and 80 mm, and for
 
 ### Property 15: The receipt uses the pieces, in the agreed order
 
-For any story, `receiptParts` starts with a `masthead`, has `ornament` parts and one `dropCap`, ends with a `stub` and a `cut`, has `Translated by` exactly when the story has a translator, and has the awaiting-review line exactly when `status` is `awaiting-review`. The `stub` code is `formatWords(words)` and its note is `Ghost story, N min` or `Story, N min`.
+For any story, `receiptParts` starts with a `masthead`, has `ornament` parts and one `dropCap`, ends with a `stub` and a `cut`, has `Translated by` exactly when the story has a translator, and has the awaiting-review line exactly when `status` is `awaiting-review`. The `stub` code is `formatWords(words)` and its note is `Ghost story, N min`, `Dark tale, N min` or `Story, N min`.
 
 **Validates: Requirements 2.6, 6.1, 6.2**
 
