@@ -16,3 +16,4 @@ These rules apply when Kiro builds and nobody is watching.
 - A build may merge into master and push master only once every task is ticked and the tests pass.
 - Never force push.
 - Never publish or deploy.
+- Never start the publish workflow, tonight or ever. Only Tony starts it. Running it from the command line (`gh workflow run`, `gh api` or any other way) counts as publishing, and is off limits.
