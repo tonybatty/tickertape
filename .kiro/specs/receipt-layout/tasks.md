@@ -192,11 +192,11 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - _Requirements: 4.6, 5.7_
 
   - [x] 7.6 Implement column width resolution in `kit/core/src/layout/table-columns.ts`
-    - Start from `minWidth` in cells (default 1); drop lowest-`priority` (default 50) columns, higher index first on ties, with a `column-dropped` Layout_Note each, until minimums fit or one column remains, keeping the original order
+    - Start from `minWidth` in cells (default 1), with a one-cell Column_Gap between neighbouring columns counted against Columns; drop lowest-`priority` (default 50) columns, higher index first on ties, with a `column-dropped` Layout_Note each, until minimums fit or one column remains, keeping the original order
     - Distribute leftover width so numeric columns get the width their values need, taking from non-numeric columns first; drop non-numeric columns by ascending Priority if a number still does not fit
     - Flag a lone numeric column that still overflows for the Overflow_Cut, and a lone non-numeric column whose minimum exceeds Columns for truncation
     - Make the final widths sum to the Table's Columns, with any remainder going to the last column
-    - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 5.5, 5.6, 5.7_
+    - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 4.8, 5.5, 5.6, 5.7_
 
   - [x] 7.7 Implement the Table_Layouter in `kit/core/src/layout/table.ts`
     - Lay out `headerRows`, `rows` and `footerRows` against the resolved column set, dropping cells of dropped columns in every Row

@@ -40,7 +40,7 @@ test("Property 10: Column dropping follows Priority order and preserves remainin
       // Reference model of the drop order.
       let kept = defs.map((_d, i) => i);
       const expected: number[] = [];
-      while (kept.length > 1 && kept.reduce((a, i) => a + min(i), 0) > columns) {
+      while (kept.length > 1 && kept.reduce((a, i) => a + min(i), 0) + (kept.length - 1) > columns) {
         const victim = kept.reduce((best, i) => {
           const pi = defs[i]!.priority ?? 50;
           const pb = defs[best]!.priority ?? 50;

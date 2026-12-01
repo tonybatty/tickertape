@@ -1,7 +1,7 @@
 import type { StyledText, TablePart, TableRow } from "../types.js";
 import { isBreakMarker, isNumericValue, resolveChars } from "./chars.js";
 import { applyIndent, emptyRow, lineToRow } from "./rows.js";
-import { resolveColumns } from "./table-columns.js";
+import { COLUMN_GAP, resolveColumns } from "./table-columns.js";
 import { shapeText } from "./text.js";
 import { truncateLine } from "./truncate.js";
 import type { Font, LayoutNote, PartLayouter, PathSegment, PlacedItem, Row, ShapedChar, ShapedLine } from "./types.js";
@@ -20,7 +20,7 @@ function numericNeed(text: StyledText, font: Font): number {
 const space: ShapedChar = { codePoint: " ", bold: false, isPlaceholder: false };
 
 /** Pads a line to `width` cells: numbers on the left, other text on the right. */
-function pad(line: ShapedLine, width: number, numeric: boolean): readonly ShapedChar[] {
+function pad(line: ShapedLine, width: number, numeric: boolean): ShapedChar[] {
   const fill = Array.from({ length: Math.max(0, width - line.chars.length) }, () => space);
   return numeric ? [...fill, ...line.chars] : [...line.chars, ...fill];
 }
@@ -80,8 +80,11 @@ export const layoutTable: PartLayouter = (part, metrics, ctx) => {
       for (let line = 0; line < height; line++) {
         const items: PlacedItem[] = [];
         cells.forEach((cell, position) => {
+          const isLast = position === cells.length - 1;
           const chars = pad(cell.lines[line] ?? { chars: [], truncated: false }, plan.widths[position]!, cell.numeric);
-          items.push(...lineToRow({ chars, truncated: false }, x + starts[position]! * font.cellWidth, ctx).items);
+          // The gap is a blank cell at the end of every column but the last, so Placed_Items stay edge to edge.
+          if (!isLast) chars.push(...Array.from({ length: COLUMN_GAP }, () => space));
+          items.push(...lineToRow({ chars, truncated: false }, x + (starts[position]! + COLUMN_GAP * position) * font.cellWidth, ctx).items);
         });
         outRows.push({ height: font.lineHeight, items, isCut: false });
       }

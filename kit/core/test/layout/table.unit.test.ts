@@ -36,7 +36,8 @@ test("columns without priority or minWidth default to 50 and 1: a tie drops the 
   const cells = Array.from({ length: 40 }, (_c, i) => run(String.fromCharCode(97 + (i % 26))));
   const { notes } = layTable({ name: "table", columns: cells.map(() => ({})), rows: [cells] }, profile);
   const dropped = notes.filter((n) => n.kind === "column-dropped").map((n) => n["index"]);
-  expect(dropped).toEqual([39, 38, 37, 36, 35, 34, 33, 32]);
+  // 16 columns of one cell plus 15 one-cell gaps is 31 cells, the most that fits in 32 (Requirement 4.8).
+  expect(dropped).toEqual(Array.from({ length: 24 }, (_c, i) => 39 - i));
 });
 
 test("header, body and footer rows come in that order and share one column set", () => {
@@ -68,4 +69,33 @@ test("a simple golden table: numbers widen their column and sit on the right", (
     [0, 324],
     [324, 60],
   ]);
+});
+
+test("neighbouring columns never touch: a one-cell gap sits between them (Requirement 4.8)", () => {
+  const out = lines({
+    name: "table",
+    columns: [{ minWidth: 3 }, { minWidth: 5 }],
+    headerRows: [[run("Qty", true), run("Price", true)]],
+    rows: [[run("Ab"), run("Tea")]],
+  });
+  expect(out[0]!.startsWith("Qty Price")).toBe(true);
+  expect(out[1]!.startsWith("Ab  Tea")).toBe(true);
+});
+
+test("a number in the left column keeps its gap from the next column", () => {
+  const out = lines({
+    name: "table",
+    columns: [{ minWidth: 4 }, { minWidth: 4 }],
+    rows: [[run("12.40"), run("Soup")]],
+  });
+  expect(out[0]!.startsWith("12.40 Soup")).toBe(true);
+});
+
+test("columns are dropped when the gaps would not fit (Requirement 4.2)", () => {
+  // Two columns of 16 cells need 33 cells with the gap, and only 32 fit.
+  const { notes } = layTable(
+    { name: "table", columns: [{ minWidth: 16, priority: 10 }, { minWidth: 16, priority: 20 }], rows: [[run("a"), run("b")]] },
+    profile,
+  );
+  expect(notes.filter((n) => n.kind === "column-dropped").map((n) => n["index"])).toEqual([0]);
 });

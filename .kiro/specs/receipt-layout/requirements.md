@@ -70,6 +70,7 @@ Conventions used in this document:
 - **Quiet_Zone**: The blank border of 4 modules on every side of a QR code, which is part of the QR Placed_Item.
 - **Cut_Row**: The single Row that a cut Part produces.
 - **Truncation_Marker**: A visible character sequence, an ellipsis, that the Layout_Engine places at the point where text was cut to fit.
+- **Column_Gap**: The one character cell of empty space between two neighbouring kept Table_Columns. It belongs to the left column's Placed_Item, so Placed_Items still sit edge to edge.
 - **Marker_Gap**: The one character cell of empty space between the right edge of a list's item markers and the item text.
 - **Hanging_Indent**: An indent where wrapped lines of a list item start under the first character of the item text, not under the item marker.
 - **Length_Budget**: An optional maximum total paper length in mm supplied to the Layout_Engine.
@@ -127,12 +128,13 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE Layout_Engine SHALL produce every Table Row with a width equal to the Available_Width of the Table.
-2. WHEN the sum of the minimum widths of the Table_Columns exceeds the Columns of the Table, THE Layout_Engine SHALL drop whole Table_Columns in ascending Priority order until the remaining minimum widths fit.
+2. WHEN the sum of the minimum widths of the Table_Columns, plus one Column_Gap between each pair of neighbouring Table_Columns, exceeds the Columns of the Table, THE Layout_Engine SHALL drop whole Table_Columns in ascending Priority order until the remaining minimum widths and Column_Gaps fit.
 3. WHEN two Table_Columns have the same Priority, THE Layout_Engine SHALL drop the one with the higher column index first.
 4. WHEN the Layout_Engine drops a Table_Column, THE Layout_Engine SHALL add a column-dropped Layout_Note that contains the Path of the Table and the index of the dropped Table_Column.
 5. WHEN Table_Columns are dropped, THE Layout_Engine SHALL keep the remaining Table_Columns in their original order.
 6. IF a single Table_Column remains and its minimum width still exceeds the Columns of the Table, THEN THE Layout_Engine SHALL cut the text of that Table_Column to the Columns of the Table under Requirement 5, using the Overflow_Cut for a Numeric_Value.
 7. WHEN a Table_Column drops out, THE Layout_Engine SHALL drop the cells of that column in every Row of the Table, including header and footer Rows.
+8. THE Layout_Engine SHALL leave a Column_Gap of one character cell between the text areas of every two neighbouring kept Table_Columns, so that the text of one column never touches the text of the next. The Column_Gap holds no extra Placed_Item: it is a blank cell at the end of the left column's Placed_Item.
 
 ### Requirement 5: Truncation markers and numbers
 
