@@ -176,20 +176,20 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Add no dependency
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 20.4_
 
-- [ ] 16. Gallery and golden images
-  - [ ] 16.1 Write the tests
+- [x] 16. Gallery and golden images
+  - [x] 16.1 Write the tests
     - File: `kit/core/test/components/gallery.golden.test.ts`: for each of the four names `gallery-everyday-58mm`, `gallery-everyday-80mm`, `gallery-halloween-58mm` and `gallery-halloween-80mm`, render the gallery in memory and call `checkGolden(name, bitmap, GALLERY_GOLDEN_DIR)` from `kit/core/test/raster/golden.helpers.ts`. Also assert that the gallery document holds one part for each entry of `COMPONENTS`, in order
     - File: `kit/core/test/components/gallery.script.test.ts`, in the manner of `kit/core/test/raster/sample-script.test.ts`: run `pnpm gallery` into a temporary folder with `GALLERY_OUT_DIR`, expect exit 0 and four PNGs that decode to widths 384 and 576; with an unwritable folder, expect exit 1 and a message that names the step
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 20.1, 20.2_
 
-  - [ ] 16.2 Write the script
+  - [x] 16.2 Write the script
     - File: `kit/core/scripts/gallery-document.ts`: `galleryDocument()` and the function that renders one gallery Bitmap for a skin and a device, shared with the golden test
     - File: `kit/core/scripts/render-gallery.ts`, in the shape of `render-sample.ts`: for each skin and for `PROFILE_58MM` and `PROFILE_80MM`, call `contextFor`, `expand`, `layout`, `render`, and write the PNG through `getDriver` and `pngDriver`; on a failure print `gallery failed: <step>: <message>` and exit 1
     - In the root `package.json` add `"gallery": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-gallery.ts"` next to `sample:raster`
     - Check that `kit/core/out/` is already ignored by git
     - _Requirements: 19.1, 19.2, 19.3, 19.5, 19.6_
 
-  - [ ] 16.3 Make the golden images
+  - [x] 16.3 Make the golden images
     - Run `UPDATE_GOLDEN=1 pnpm vitest run kit/core/test/components/gallery.golden.test.ts` once, to write the four PNGs in `kit/core/test/components/golden/`. This is the only time `UPDATE_GOLDEN=1` is used in this spec
     - Open each PNG and check by eye: every piece is there, nothing is cut off, the Halloween pictures are clearly different from the everyday ones (bold, upper case, heavier rules and other ornaments), and a bar is never longer than about 20 mm. If a picture is wrong, fix the piece or the skin, never the check, and write the PNG again. Then run the golden test without `UPDATE_GOLDEN`
     - _Requirements: 4.8, 19.4_
