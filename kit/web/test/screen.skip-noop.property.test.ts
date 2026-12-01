@@ -78,4 +78,53 @@ describe("Property 29: A tap with nothing feeding does nothing", () => {
       { numRuns: 100 },
     );
   });
+
+  test("false between sends, while a sleep is pending, and after the last row", async () => {
+    await fc.assert(
+      fc.asyncProperty(arbDocument, arbProfile, async (document, profile) => {
+        let printerRef: ScreenPrinter | undefined;
+        const pending: boolean[] = [];
+        const clock = createGatedClock({
+          onStuck: () =>
+            void Promise.resolve().then(() => {
+              pending.push(printerRef!.finishFeed());
+            }),
+        });
+        const between: boolean[] = [];
+        const afterSend: boolean[] = [];
+        const printed = await withTimeout(
+          printDocument({
+            document,
+            profile,
+            clock,
+            prepare: (printer) => void (printerRef = printer),
+            wrap: (printer): Transport => ({
+              id: printer.id,
+              open: async () => {
+                const opened = await printer.open();
+                between.push(printer.finishFeed());
+                return opened;
+              },
+              send: async (chunk) => {
+                between.push(printer.finishFeed());
+                const result = await printer.send(chunk);
+                afterSend.push(printer.finishFeed());
+                return result;
+              },
+              close: () => printer.close(),
+            }),
+          }),
+        );
+        expect(printed.state.kind).toBe("done");
+        // Nothing was waiting before the first send, between sends, or after a send returned.
+        expect(between.every((answer) => !answer)).toBe(true);
+        expect(afterSend.length).toBeGreaterThan(0);
+        expect(afterSend.every((answer) => !answer)).toBe(true);
+        // The gated sleep was pending, so that tap ended the feed.
+        expect(pending).toEqual([true]);
+        expect(printed.printer.finishFeed()).toBe(false);
+      }),
+      { numRuns: 100 },
+    );
+  });
 });

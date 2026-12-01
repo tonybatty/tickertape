@@ -20,7 +20,7 @@ export interface ScreenPrinter extends Transport {
   /** True when the Slip detached. Works only when the paper has stopped (done or failed). */
   tearOff(): boolean;
   onTear(listener: () => void): () => void;
-  /** Ends the waits of the feed for the current Job. Changes no byte and no result. True when it ended a feed. */
+  /** Ends the waits of the feed for the current Job. Changes no byte and no result. True only while the paper is feeding. */
   finishFeed(): boolean;
 }
 
@@ -40,6 +40,7 @@ export function createScreenPrinter(o: {
   let torn = false;
   let sending = false;
   let skipping = false;
+  let feeding = false;
   let skipped: Promise<void> = Promise.resolve();
   let skip: () => void = () => {};
   const listeners = new Set<() => void>();
@@ -79,6 +80,7 @@ export function createScreenPrinter(o: {
         stopped = false;
         torn = false;
         sending = false;
+        feeding = false;
         skipping = false;
         skipped = new Promise<void>((resolve) => {
           skip = resolve;
@@ -110,6 +112,7 @@ export function createScreenPrinter(o: {
         const target = bitmap === null ? 0 : bitmap.height;
         if (bitmap !== null) {
           const dotsPerSecond = profile.web.feedDotsPerSecond;
+          feeding = shown < target;
           while (shown < target) {
             if (skipping) {
               paint(bitmap, shown, target);
@@ -127,6 +130,7 @@ export function createScreenPrinter(o: {
             paint(bitmap, shown, shown + rows);
             shown += rows;
           }
+          feeding = false;
         }
         return { ok: true };
       } catch {
@@ -135,6 +139,7 @@ export function createScreenPrinter(o: {
         return { ok: false, reason: "draw-failed", acceptedBytes: received.length };
       } finally {
         sending = false;
+        feeding = false;
       }
     },
 
@@ -165,7 +170,8 @@ export function createScreenPrinter(o: {
     },
 
     finishFeed(): boolean {
-      if (!opened || stopped || skipping) return false;
+      // Only a feed in progress can end: a sleep is pending or rows are still to be drawn.
+      if (!opened || stopped || skipping || !feeding) return false;
       skipping = true;
       skip();
       return true;

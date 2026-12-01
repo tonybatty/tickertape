@@ -54,14 +54,17 @@ const storyDocument = (paragraphs: string[]): ReceiptDocument =>
     parts: paragraphs.flatMap((text) => [{ name: "textLine", text: [{ text, bold: false }] }, { name: "blankLine" }]),
   }) as unknown as ReceiptDocument;
 
-const measured: Record<string, { rows: number; seconds: number }[]> = {};
+const measured: Record<string, { rows: number; seconds: number; seed: number }[]> = {};
+
+/** The most rows any story rendered to, and the seed that made it. */
+const MAX_ROWS = 9600;
 
 afterAll(() => {
   for (const [name, list] of Object.entries(measured)) {
     const rows = list.map((m) => m.rows);
     const seconds = list.map((m) => m.seconds);
     console.info(
-      `Property 31 measured, ${name}: ${list.length} stories, rows ${Math.min(...rows)} to ${Math.max(...rows)}, seconds ${Math.min(...seconds).toFixed(2)} to ${Math.max(...seconds).toFixed(2)}`,
+      `Property 31 measured, ${name}: ${list.length} stories, rows ${Math.min(...rows)} to ${Math.max(...rows)}, seconds ${Math.min(...seconds).toFixed(2)} to ${Math.max(...seconds).toFixed(2)}, tallest story seed ${list.reduce((a, b) => (b.rows > a.rows ? b : a)).seed}`,
     );
   }
 });
@@ -92,7 +95,8 @@ describe("Property 31: A 1,250 word story feeds in a few seconds", () => {
           const height = printed.bitmap.height;
           const seconds = clock.totalMs() / 1000;
           const dotsPerSecond = profile.web.feedDotsPerSecond;
-          (measured[profile.name] ??= []).push({ rows: height, seconds });
+          (measured[profile.name] ??= []).push({ rows: height, seconds, seed });
+          expect(height, `story seed ${seed} rendered ${height} rows, over ${MAX_ROWS}`).toBeLessThanOrEqual(MAX_ROWS);
           expect(Math.abs(seconds - height / dotsPerSecond)).toBeLessThanOrEqual(16 / dotsPerSecond);
           expect(seconds).toBeLessThanOrEqual(4);
         }),

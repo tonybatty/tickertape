@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { describe, expect, test } from "vitest";
 
 // Requirements 1.2, 1.5
@@ -61,11 +61,22 @@ describe("source scan", () => {
     }
   });
 
-  test("vue/ files import vue and the core only, never dom/", () => {
+  test("vue/ files import only vue, the core and relative files in src/ outside dom/", () => {
+    expect(vueSources.length).toBeGreaterThan(0);
+    const srcRoot = join(webRoot, "src");
+    const specifier = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
     for (const file of vueSources) {
       const text = code(file);
-      expect(/from "[^"]*\/dom(\/[^"]*)?"/.test(text), `${rel(file)} imports dom/`).toBe(false);
-      expect(text.includes("@tickertape/web/dom"), `${rel(file)} imports the dom entry`).toBe(false);
+      for (const match of text.matchAll(specifier)) {
+        const name = match[1]!;
+        if (name === "vue" || name === "@tickertape/core") continue;
+        const allowed = name.startsWith(".") && (() => {
+          const target = resolve(dirname(file), name);
+          const inside = relative(srcRoot, target).split(sep).join("/");
+          return !inside.startsWith("..") && inside !== "dom" && !inside.startsWith("dom/");
+        })();
+        expect(allowed, `${rel(file)} imports "${name}"`).toBe(true);
+      }
     }
   });
 
