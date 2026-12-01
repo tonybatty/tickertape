@@ -43,7 +43,7 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
 
   - [ ] 2.2 Write `shelves.ts` and `text.ts`
     - `apps/stories/src/shelves.ts`: `SHELF_BUTTONS`, `nearestShelf`, with `// shortcut: the shelves are copied here as numbers so that the library's runtime code stays out of the browser bundle; the unit test keeps them equal to the library's`
-    - `apps/stories/src/text.ts`: `SCREEN_TEXT` with every string of Requirements 2 to 4, 7, 12 and 13 (the shelf labels, `ghostLabel`, `ghostOn`, `ghostOff`, the Offer titles, `choiceGhost`, `choiceAny`, `emptyHint`, `settingsTitle`, `backHome`, `failureTitle`, `failureSteps`, `awaitingReview`), and `OVERRIDES` for `mergeText` (`statusIdle`, `statusDone`). Use `fillText` for slots
+    - `apps/stories/src/text.ts`: `SCREEN_TEXT` with every string of Requirements 2 to 4, 7, 12 and 13 (the shelf labels, `darkLabel` (`Dark tales`), `darkOn`, `darkOff`, the Offer titles, `choiceDark`, `choiceAny`, `emptyHint`, `settingsTitle`, `backHome`, `failureTitle`, `failureSteps`, `awaitingReview`), and `OVERRIDES` for `mergeText` (`statusIdle`, `statusDone`). Use `fillText` for slots
     - _Requirements: 2.1, 3.1, 3.7, 4.2, 4.3, 4.6, 6.2, 7.7, 12.5, 13.3, 16.1_
 
 - [ ] 3. Choosing a story
@@ -52,8 +52,8 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - File: `apps/stories/test/choose.pool.property.test.ts`: **Property 1: A story comes from the Pool** and **Property 6: An empty Pool gives an Offer and no story**. **Validates: Requirements 3.3, 3.4, 4.1, 5.1, 5.2**
     - File: `apps/stories/test/choose.rounds.property.test.ts`: **Property 2: A round prints every story once**, **Property 3: A new round never repeats the last story**, with a Pool of one story giving that story every time. **Validates: Requirements 5.3, 5.4**
     - File: `apps/stories/test/choose.memory.property.test.ts`: **Property 4: A print changes one shelf's Memory and nothing else** (deep-freeze the inputs before the call) and **Property 5: The same inputs give the same result**. **Validates: Requirements 5.5, 5.6, 5.7**
-    - File: `apps/stories/test/choose.offer.property.test.ts`: **Property 7: No dead buttons** and **Property 8: The Offer follows the rules of the roadmap**, with the real shape of the data as a fixed example (ghost story only on shelf 5; taps on 1 and 3 give first Choice shelf 5; tap on 5 gives a story). **Validates: Requirements 4.2, 4.3, 4.4, 4.6, 4.7, 4.9**
-    - File: `apps/stories/test/choose.library.unit.test.ts`: with `loadStories({ release: false })`, shelf 5 with the switch on gives a story, and shelf 1 gives an Offer with first Choice shelf 5. The test names its premise (one ghost story fits any shelf, on shelf 5) and its failure message says which fact changed. **Validates: Requirement 4.9**
+    - File: `apps/stories/test/choose.offer.property.test.ts`: **Property 7: No dead buttons** and **Property 8: The Offer follows the rules of the roadmap**, with a fixed example library that has no dark tale on shelf 1 (a tap on 1 gives the Offer `There is no dark tale that short.` with first Choice the nearest shelf that has a dark tale), and a property that a Round prints ghost stories before dark tales. **Validates: Requirements 4.2, 4.3, 4.4, 4.6, 4.7, 4.9**
+    - File: `apps/stories/test/choose.library.unit.test.ts`: with `loadStories({ release: false })`, every shelf with the switch on gives a story and no Offer. The test names its premise (every shelf has at least four dark tales in the dark-tales library) and its failure message says which fact changed. **Validates: Requirement 4.9**
     - _Requirements: 3.3, 3.4, 4.1 to 4.9, 5.1 to 5.7_
 
   - [ ] 3.2 Write `choose.ts`
@@ -73,7 +73,7 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
   - [ ] 5.1 Write the tests
     - File: `apps/stories/test/helpers/fake-storage.ts`: a `FakeStorage` with `getItem`, `setItem`, `keys()` and an option to throw on either call
     - File: `apps/stories/test/settings.roundtrip.property.test.ts`: **Property 10: Settings round-trip under their own keys**. The fake's keys after any run are a subset of `stories.settings` and `stories.seen`, and a foreign key put in the fake first is untouched. **Validates: Requirements 3.5, 11.1, 11.2, 11.3**
-    - File: `apps/stories/test/settings.untrusted.property.test.ts`: **Property 11: Bad stored values give defaults and never throw** (random strings, JSON of the wrong shape, wrong version, non-boolean `ghostOnly`, numeric ids, a storage whose calls throw, and `undefined` storage) and **Property 12: A loaded Memory holds only live ids**. **Validates: Requirements 3.2, 5.8, 11.4, 11.5**
+    - File: `apps/stories/test/settings.untrusted.property.test.ts`: **Property 11: Bad stored values give defaults and never throw** (random strings, JSON of the wrong shape, wrong version, non-boolean `darkTales`, numeric ids, a storage whose calls throw, and `undefined` storage) and **Property 12: A loaded Memory holds only live ids**. **Validates: Requirements 3.2, 5.8, 11.4, 11.5**
     - File: `apps/stories/test/settings.keys.unit.test.ts`: `SETTINGS_KEY` is `stories.settings` and `SEEN_KEY` is `stories.seen`, both made with `settingsKey` from `@tickertape/deploy`; the saved text of a fixed Memory equals the example in the design, character for character. **Validates: Requirements 11.1, 11.2**
     - _Requirements: 3.2, 3.5, 5.8, 11.1 to 11.5_
 
@@ -84,7 +84,7 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
 - [ ] 6. Receipt helpers
   - [ ] 6.1 Write the tests
     - File: `apps/stories/test/receipt.paragraphs.property.test.ts`: **Property 16: Splitting the first paragraph loses nothing** (random paragraphs with and without sentence ends, quotation marks, long words; limits from 20 to 700) and the unit cases: a paragraph within the limit is whole; a cut after `.`, `!` and `?`, and after one followed by a closing quote; a cut at the last space when there is no sentence end; `paragraphsOf("a\n\nb")` is `["a", "b"]`. **Validates: Requirements 6.3, 6.6**
-    - File: `apps/stories/test/receipt.format.unit.test.ts`: `formatWords(0)` is `0`, `999` is `999`, `1000` is `1,000`, `1250` is `1,250`; `bylineOf` with and without a translator; the stub note is `Ghost story, 5 min` and `Story, 1 min`; the longest masthead title, tagline, stub title, code and note are within 40, 60, 24, 24 and 30 characters. **Validates: Requirements 6.2, 6.8**
+    - File: `apps/stories/test/receipt.format.unit.test.ts`: `formatWords(0)` is `0`, `999` is `999`, `1000` is `1,000`, `1250` is `1,250`; `bylineOf` with and without a translator; the stub note is `Ghost story, 5 min`, `Dark tale, 5 min` or `Story, 1 min`; the longest masthead title, tagline, stub title, code and note are within 40, 60, 24, 24 and 30 characters. **Validates: Requirements 6.2, 6.8**
     - _Requirements: 6.2, 6.3, 6.6, 6.8_
 
   - [ ] 6.2 Write `paragraphs.ts` and `format.ts`
@@ -127,7 +127,7 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
 - [ ] 9. The components
   - [ ] 9.1 Write the tests
     - File: `apps/stories/test/ui.render.property.test.ts`: render `Dock` (switch on and off), `OfferNotice` (each reason, with and without Choices, with random labels) and `FailureNotice` with `@vue/server-renderer`. **Property 22: Rendered states hold no null and no dead button. Validates: Requirements 2.1, 2.3, 3.1, 16.3**
-    - File: `apps/stories/test/ui.dock.unit.test.ts`: the Dock HTML has the Slot with `aria-hidden="true"` before the switch and the buttons; the switch has `role="switch"` and `aria-checked` equal to the prop; the three buttons are in the order 1, 3, 5, have `type="button"` and no `disabled`; the hint line follows the switch value; `OfferNotice` has `role="status"` and one button for each Choice; a click handler on each button emits `shelf`, `ghost` or `choose` with the right value (call the handlers with a hand-made event). **Validates: Requirements 2.1, 2.3, 3.1, 3.7, 4.3, 4.5, 15.3**
+    - File: `apps/stories/test/ui.dock.unit.test.ts`: the Dock HTML has the Slot with `aria-hidden="true"` before the switch and the buttons; the switch has `role="switch"` and `aria-checked` equal to the prop; the three buttons are in the order 1, 3, 5, have `type="button"` and no `disabled`; the hint line follows the switch value; `OfferNotice` has `role="status"` and one button for each Choice; a click handler on each button emits `shelf`, `dark` or `choose` with the right value (call the handlers with a hand-made event). **Validates: Requirements 2.1, 2.3, 3.1, 3.7, 4.3, 4.5, 15.3**
     - _Requirements: 2.1, 2.3, 3.1, 3.7, 4.3, 4.5, 15.3, 16.3_
 
   - [ ] 9.2 Write the components
@@ -188,7 +188,7 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
 
 - [ ] 15. Write the stage record
   - [ ] 15.1 Add the record
-    - File: `records/<date>-story-dispenser.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what the property tests caught, what surprised us, anything cut and why, how many stories each shelf held in the Local_Build and in the Release_Build on the day, which shelves had a ghost story, and the real length of the longest story's feed if the browser test measured it. State only what was measured, and label anything else as an estimate. Name the open points of the design that are still open (the key names, the first paragraph split)
+    - File: `records/<date>-story-dispenser.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what the property tests caught, what surprised us, anything cut and why, how many stories each shelf held in the Local_Build and in the Release_Build on the day, which shelves had a ghost story and how many dark tales, and the real length of the longest story's feed if the browser test measured it. State only what was measured, and label anything else as an estimate. Name the open points of the design that are still open (the key names, the first paragraph split)
     - _Requirement: 18.6. `.kiro/steering/roadmap.md` asks for one short record at the end of every stage_
 
 - [ ] 16. Final checkpoint - Ensure all tests pass
@@ -227,3 +227,7 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
   ]
 }
 ```
+
+## Amendment: dark tales
+
+The Ghost_Switch of the first version of this spec is the Dark_Switch, as `.kiro/specs/dark-tales/` Requirement 10 says. Any name above that still says `ghost` for the switch, the saved value, the Offer or a handler means the Dark tales version: `darkTales`, `no-dark`, `dark`. The dispenser reads `mark` from the library and never decides it.

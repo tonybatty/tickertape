@@ -492,3 +492,7 @@ A write to `reviews.ts`, `rejections.ts` or a story file goes to a temporary fil
 - **A reserve that moves up still needs a review.** On Wednesday, a reserve that replaces a rejected story is `awaiting review` until Tony reads it. If it is the only story on its shelf, the release check names that shelf until he does.
 - **Sorting is by shelf, then ghost.** Apps that want another order sort for themselves.
 - **The apps may need more fields.** `editionYear` is the one addition. If an app needs another field, it asks in its own spec, and this one changes.
+
+## Amendment: dark tales
+
+Made by `.kiro/specs/dark-tales/`. The types `Pick`, `StoryRecord`, `Review` and `Story` carry `mark: Mark` and `markReason: string` where this design says `ghost: boolean` and `ghostReason: string`. `activeStories` sorts by shelf, then `ghost`, `dark`, `neither`, then selection, then `order`. `reviewIsValid` compares `textHash`, `mark` and `markReason`. `SHELF_TARGET` is 10 and `DARK_TARGET` is 4. `statusReport` lists stories in Review_Order (dark tales first, shortest first) and `shelfReport` and `checkLibrary` report shelves with no ghost story or fewer than four dark tales. Properties 7 and 19 of this design are replaced by Properties 1 to 8 of `.kiro/specs/dark-tales/design.md`. The 46 picks and their marks are in that design and in `docs/research/story-candidates.md`.

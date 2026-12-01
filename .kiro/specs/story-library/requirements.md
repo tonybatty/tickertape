@@ -309,3 +309,20 @@ Every answer Tony gave for this stage is in `.kiro/steering/roadmap.md`, under "
 | Keep only printable font characters; a story with an unprintable character is held back, not changed | 5.1 to 5.4 |
 | Receipts credit author, translator and edition year, never the source website | 1.3, 4.5 |
 | Public domain test of the research ("Fat and Thin" excluded) | 17.3 |
+
+## Amendment: dark tales
+
+Made by `.kiro/specs/dark-tales/` on the night of 1 December, from Tony's answers in `.kiro/steering/roadmap.md` ("Stage 4, more ghost stories" and "Stage 4 and 5, Dark tales"). Where this section and an earlier requirement disagree, this section wins. Every other requirement stands.
+
+- **Glossary.** `Shelf_Target` is 10. `Review` is `{ id, reviewer, date, textHash, mark, markReason }`. `Story_Record` and `Story` hold `mark` (`ghost`, `dark` or `neither`) and `markReason` in the place of the ghost flag and reason. A Dark_Tale is a story marked `ghost` or `dark`. `DARK_TARGET` is 4.
+- **Requirement 1.3 and 1.4.** `Story` has the fields `mark: "ghost" | "dark" | "neither"` and `markReason: string` in the place of `ghost` and `ghostReason`. The public exports add `Mark`, `DARK_TARGET`, `isDark` and `shelvesThinOnDark`. `SHELF_TARGET` is 10. (Dark-tales Requirements 1.2, 3.1 to 3.4.)
+- **Requirement 7 (Ghost stories and their reasons) becomes "Marks and their reasons".** Every story stores `mark` and `markReason`, one non-empty line of at most 200 characters with no line break, also for a story marked `neither`. `pnpm stories:check` and `pnpm test` fail for a bad mark or reason. `shelvesWithoutGhost` takes items `{ shelf, mark }` and returns the shelves with no `ghost` item. Criterion 7.4 (only Poe is a ghost story) is replaced: the marks are in `docs/research/story-candidates.md`. Criterion 7.5 reads: a change to `mark` or `markReason` makes the Review lapse. (Dark-tales Requirements 1 and 2.)
+- **Requirement 8.3, 8.4, 8.8.** The review command prints `Mark: ghost`, `Mark: dark` or `Mark: neither` with the reason, and asks Tony to confirm that he agrees with the mark. The Review stores `mark` and `markReason`. A Review is valid only when `textHash`, `mark` and `markReason` match the story. A lapse for the mark is written `awaiting review (review lapsed: mark changed)`. (Dark-tales Requirement 2.)
+- **Requirement 10.1 and 10.2.** With `SHELF_TARGET` 10, a shelf with ten eligible first-choice stories shows only those ten.
+- **Requirement 10.4.** Active stories are ordered by shelf, then `ghost` before `dark` before `neither`, then first choice before reserve, then `order`. (Dark-tales Requirement 4.1.)
+- **Requirement 10.5.** A shelf is thin when it has fewer than ten Active stories.
+- **Requirement 11.2 to 11.4 (status).** Each line says `mark ghost`, `mark dark` or `mark neither`. Stories are listed in Review_Order: dark tales first, shortest first, then by id. The notices say which shelves have no ghost story and which have fewer than four dark tales. (Dark-tales Requirements 4.2, 4.3, 5.2.)
+- **Requirement 12.2 and 12.3 (shelf report).** Per shelf: the ghost stories, the Dark_Tale count against four, and `Thin on dark tales`. "Review next" is in Review_Order. (Dark-tales Requirements 4.4, 5.1.)
+- **Requirement 13.6 (check).** With `--release`, notices for a shelf with no ghost story and for a shelf with fewer than four dark tales. They never fail the check.
+- **Requirement 14.6.** `Story` returns `mark` and `markReason` as stored.
+- **Requirement 17 (the 18 picks) becomes the first 18 of 46 picks.** The 18 stay in the library and are marked. Ten stories per shelf are first choice, 30 in all, and the rest are reserve. The list is in the design of `dark-tales`. (Dark-tales Requirement 9.)

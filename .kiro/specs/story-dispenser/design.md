@@ -7,7 +7,7 @@ The Story dispenser is a thin app. Every hard part already has an owner, and thi
 ```
 @tickertape/story-library  --loadStories({release})-->  [build time, Vite plugin]  -->  bundled Story[]
                                                                                            |
-tap on a Shelf_Button --> chooseStory(stories, shelf, ghostOnly, memory, random)           v
+tap on a Shelf_Button --> chooseStory(stories, shelf, darkTales, memory, random)           v
         |                        |  story + new Memory (saved)         Offer (notice + Choices)
         |                        v
         |             buildReceipt(story, printer)   masthead, textLine, dropCap, ornament, stub, cut
@@ -24,7 +24,7 @@ The choosing, the Offer, the queue, the settings, the receipt and the scroll sum
 
 What was read, and what each finding decided.
 
-1. **Only one ghost story fits any shelf.** The story library's research found Poe's "Shadow, a Parable" is the one ghost story under 1,250 words. It sits on the 5 minute shelf. Shelves 1 and 3 have none. *Decision:* with the switch on (the default), two of the three buttons start in the no-ghost case. This is the normal path, not an edge case, so the Offer is a first-class screen with its own tests and its own browser test. It is also the reason a judge's first tap on the 1 minute button must not look broken.
+1. **The Offer is still a first-class screen.** The dark-tales library has ten stories per shelf and at least four dark tales on each. In the Local_Build no shelf starts in the no-dark-tale case. In a release build it can, because only stories Tony has reviewed ship. So the Offer keeps its own tests and its own browser test, and a judge's first tap on any button must not look broken.
 2. **Reserves and release.** `loadStories({ release: true })` returns reviewed stories only. Until Tony has read stories, a release holds none. *Decision:* the app never assumes a shelf has a story. `chooseStory` returns an Offer for a shelf with no story, and a build with no story at all says so. The publish workflow's release check is what stops an empty shelf going live. The app still must not crash.
 3. **Bundling the stories.** `loadStories` is built to run in a browser, but a bundle that imports the library holds the text of every story in it, reviewed or not. A Release_Build would then ship the unreviewed text inside its JavaScript, even if the page never showed it. The deploy spec fixes the other half: apps choose the build mode with `storiesForBuild(env, loadStories)`. *Decision:* a Vite plugin calls `storiesForBuild(process.env, loadStories)` in Node, at build time, and turns the result into a virtual module, `virtual:stories`, that holds exactly those stories as JSON. The app imports that module and never imports `@tickertape/story-library` in the browser. The Release_Build then holds no unreviewed text, and a build test scans `dist/` to prove it (Requirement 1.5). The same plugin works out each story's word count with `countWords` in Node and puts it in the module as `words`, so the browser never imports `countWords` or any other runtime code of the library (Requirement 1.8). As a second guard, `storiesConfig` lists the library's `storyLibraryRelease` plugin (Requirement 1.9).
 4. **Render functions, not single-file components.** The Controls of `@tickertape/web/vue` are `defineComponent` with a render function. The root `pnpm typecheck` is `tsc -p tsconfig.json` and cannot read `.vue` files. *Decision:* every component in the app is a render function in a `.ts` file. No Vue compiler plugin, no `vue-tsc`, and `pnpm typecheck` covers the whole app.
@@ -66,7 +66,7 @@ apps/stories/
     theme.ts                PALETTE, contrast, TEXT_PAIRS
     style.css               the Halloween look and the Machine layout, no network assets
     ui/
-      dock.ts               Dock: the Slot, the Ghost_Switch, three Shelf_Buttons
+      dock.ts               Dock: the Slot, the Dark_Switch, three Shelf_Buttons
       offer.ts              OfferNotice
       notice.ts             FailureNotice for a receipt that could not be built
     receipt/
@@ -112,33 +112,33 @@ interface ShelfMemory { seen: readonly string[]; last: string | null }
 type Memory = Readonly<Record<Shelf, ShelfMemory>>;
 const emptyMemory: Memory;
 
-interface Choice { shelf: Shelf; ghostOnly: boolean; label: string }
-interface Offer { reason: "no-ghost" | "empty-shelf" | "empty-build"; title: string; choices: readonly Choice[] }
+interface Choice { shelf: Shelf; darkTales: boolean; label: string }
+interface Offer { reason: "no-dark" | "empty-shelf" | "empty-build"; title: string; choices: readonly Choice[] }
 
 type Outcome =
   | { kind: "story"; story: Story; memory: Memory }
   | { kind: "offer"; offer: Offer };
 
 function chooseStory(input: {
-  stories: readonly Story[]; shelf: Shelf; ghostOnly: boolean; memory: Memory; random: () => number;
+  stories: readonly Story[]; shelf: Shelf; darkTales: boolean; memory: Memory; random: () => number;
 }): Outcome;
 ```
 
 `chooseStory` works like this.
 
-1. `onShelf` is the stories whose `shelf` equals the tapped shelf. `pool` is `onShelf`, or its ghost stories when `ghostOnly`.
+1. `onShelf` is the stories whose `shelf` equals the tapped shelf. `pool` is `onShelf`, or its stories with `isDark(story.mark)` when `darkTales`.
 2. When `pool` is empty, it returns `offerFor(...)` (below).
-3. `fresh` is `pool` without the ids in `memory[shelf].seen`. When `fresh` is empty, a new Round starts: `seen` loses every id of `pool` (ids of stories outside `pool` stay), and `fresh` is `pool`. When `pool` holds more than one story and `last` is set, `last` is taken out of `fresh`. Taking one out leaves at least one, because `last` is one id.
+3. `fresh` is `pool` without the ids in `memory[shelf].seen`. When `darkTales` is true and `fresh` holds ghost stories (`mark` `ghost`), `fresh` is narrowed to them, so a Round prints its ghost stories before its dark tales. When `fresh` is empty, a new Round starts: `seen` loses every id of `pool` (ids of stories outside `pool` stay), and `fresh` is `pool`. When `pool` holds more than one story and `last` is set, `last` is taken out of `fresh`. Taking one out leaves at least one, because `last` is one id.
 4. The story is `fresh[min(floor(random() * fresh.length), fresh.length - 1)]`. The clamp keeps an out-of-range `random` safe.
 5. The new Memory for that shelf is `{ seen: [...seen, story.id], last: story.id }`. Other shelves are the same objects as before. Nothing is changed in place.
 
-`offerFor(stories, shelf, ghostOnly)` builds the Offer.
+`offerFor(stories, shelf, darkTales)` builds the Offer.
 
-- `onShelf` not empty and `ghostOnly` true: reason `no-ghost`, title `There is no ghost story that short.` Choices: (a) the nearest other shelf that has a ghost story, `{ shelf, ghostOnly: true }`, label `Print a ghost story from the {minutes} minute shelf`; then (b) `{ shelf: tapped, ghostOnly: false }`, label `Print any {minutes} minute story`. Choice (a) is left out when no shelf has a ghost story.
-- `onShelf` empty and the build has stories: reason `empty-shelf`, title `This shelf has no stories in this build.` One Choice, whatever the switch: the nearest shelf with any story, `{ shelf, ghostOnly: false }` (Requirement 4.6).
+- `onShelf` not empty and `darkTales` true: reason `no-dark`, title `There is no dark tale that short.` Choices: (a) the nearest other shelf that has a ghost story or a dark tale, `{ shelf, darkTales: true }`, label `Print a dark tale from the {minutes} minute shelf`; then (b) `{ shelf: tapped, darkTales: false }`, label `Print any {minutes} minute story`. Choice (a) is left out when no shelf has a dark tale.
+- `onShelf` empty and the build has stories: reason `empty-shelf`, title `This shelf has no stories in this build.` One Choice, whatever the switch: the nearest shelf with any story, `{ shelf, darkTales: false }` (Requirement 4.6).
 - The build has no story: reason `empty-build`, title `This build has no stories yet.` No Choices.
 
-A Choice is run by calling `chooseStory` again with the Choice's `shelf` and `ghostOnly`, and the same Memory. It cannot return an Offer, because the Choice was only offered for a non-empty Pool (Property 7). The Ghost_Switch is not changed.
+A Choice is run by calling `chooseStory` again with the Choice's `shelf` and `darkTales`, and the same Memory. It cannot return an Offer, because the Choice was only offered for a non-empty Pool (Property 7). The Dark_Switch is not changed.
 
 ### The queue (Requirement 2.4)
 
@@ -155,7 +155,7 @@ function afterJob(pending: Pending): { start: Shelf } | null;
 
 ```ts
 interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }
-interface Settings { ghostOnly: boolean }
+interface Settings { darkTales: boolean }
 
 const SETTINGS_KEY: string;      // settingsKey("stories", "settings")  = "stories.settings"
 const SEEN_KEY: string;          // settingsKey("stories", "seen")      = "stories.seen"
@@ -165,7 +165,7 @@ function loadMemory(storage: StorageLike | undefined, stories: readonly Story[])
 function saveMemory(storage: StorageLike | undefined, memory: Memory): void;
 ```
 
-`settingsKey` returns a `Result`, so the two constants are made once, at load, and the module throws at import if `"stories"` were ever an invalid app name. That is a programmer error that a unit test catches first. `loadSettings` returns `{ ghostOnly: true }` unless the stored value parses to an object whose `ghostOnly` is exactly `true` or `false`. `loadMemory` parses the JSON, checks `version` is 1, and for each shelf keeps `seen` ids that are strings and are the id of a story on that shelf in the current build, without repeats, and `last` only when it is such an id. Everything else is the empty Memory. A `getItem` or `setItem` that throws, or a missing storage, is caught: load gives the default and save does nothing.
+`settingsKey` returns a `Result`, so the two constants are made once, at load, and the module throws at import if `"stories"` were ever an invalid app name. That is a programmer error that a unit test catches first. `loadSettings` returns `{ darkTales: true }` unless the stored value parses to an object whose `darkTales` is exactly `true` or `false`. `loadMemory` parses the JSON, checks `version` is 1, and for each shelf keeps `seen` ids that are strings and are the id of a story on that shelf in the current build, without repeats, and `last` only when it is such an id. Everything else is the empty Memory. A `getItem` or `setItem` that throws, or a missing storage, is caught: load gives the default and save does nothing.
 
 The saved Memory JSON is `{"version":1,"shelves":{"1":{"seen":[],"last":null},"3":{...},"5":{...}}}` with the keys in that order.
 
@@ -215,12 +215,12 @@ The `dropCap` piece's own rules (a letter, never a quotation mark; plain text wh
 ### The page and its components (Requirements 3, 4, 7, 10, 12)
 
 ```ts
-const Dock = defineComponent({ props: { ghostOnly: Boolean, text: Object }, emits: ["shelf", "ghost"] });
+const Dock = defineComponent({ props: { darkTales: Boolean, text: Object }, emits: ["shelf", "dark"] });
 const OfferNotice = defineComponent({ props: { offer: Object, text: Object }, emits: ["choose"] });
 const FailureNotice = defineComponent({ props: { message: String, text: Object } });
 ```
 
-`Dock` renders, in order: the Slot (`div.slot`, `aria-hidden="true"`), the Ghost_Switch (`button type="button" role="switch" aria-checked`), its one-line hint, and a `div.shelves` with the three `button type="button"` Shelf_Buttons. It never disables a button. `OfferNotice` renders a `section role="status"` with the title and one button for each Choice. `FailureNotice` renders the failure, the steps and nothing from the original error.
+`Dock` renders, in order: the Slot (`div.slot`, `aria-hidden="true"`), the Dark_Switch (`button type="button" role="switch" aria-checked`), its one-line hint, and a `div.shelves` with the three `button type="button"` Shelf_Buttons. It never disables a button. `OfferNotice` renders a `section role="status"` with the title and one button for each Choice. `FailureNotice` renders the failure, the steps and nothing from the original error.
 
 The root component (`app.ts`) composes the page:
 
@@ -245,7 +245,7 @@ The test ids are for the browser test and carry no style. The root component:
 - builds the printing state with `usePrinting({ document, profile: GENERIC_58MM, appName: "stories", env: browserEnv(), reducedMotion: browserReducedMotion })` and passes `text: mergeText(OVERRIDES)`;
 - on `shelf(s)`: calls `nextAfterTap(busy, s)`. For `start`, it removes any Offer, runs `chooseStory`, saves the Memory, builds the Receipt for the profile in use, sets it as the document and calls `print()`. For an Offer it shows `OfferNotice` and prints nothing. For `queue`, it sets `pending` and calls `finishFeed()`;
 - on `choose(choice)`: runs `chooseStory` for the Choice and prints the story;
-- on `ghost(value)`: saves the setting and removes any Offer;
+- on `dark(value)`: saves the setting and removes any Offer;
 - on `skip` from the ScreenPrinter: calls `finishFeed()`;
 - on the job leaving `sending` for `done`: calls `tearOff()`, then scrolls with `settleTop`; then runs `afterJob(pending)`.
 
@@ -299,7 +299,7 @@ A known risk: Vite loads `vite.config.ts` by bundling it, and a workspace packag
 Plain data throughout. The only state that outlives a visit is two small JSON values in `localStorage`. The stories are build-time data. Nothing the app holds comes from the network.
 
 ```
-stories.settings  {"ghostOnly":true}
+stories.settings  {"darkTales":true}
 stories.seen      {"version":1,"shelves":{"1":{"seen":[],"last":null},"3":{"seen":[],"last":null},"5":{"seen":["poe-shadow-a-parable"],"last":"poe-shadow-a-parable"}}}
 stories:device   (kept by @tickertape/web, after the orchestrator's kit change: profile, paperMm, printWidth)
 ```
@@ -308,11 +308,11 @@ stories:device   (kept by @tickertape/web, after the orchestrator's kit change: 
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system. Each one below names the requirement it checks. Tests use fast-check with at least 100 runs, and each test is named after its property.*
 
-Generators: `arbStory` makes a Story with a random id, shelf from `[1, 3, 5]`, ghost flag, and short ASCII text. `arbLibrary` makes 0 to 12 stories with unique ids. `arbMemory(library)` makes a Memory whose ids are drawn from the library, per shelf.
+Generators: `arbStory` makes a Story with a random id, shelf from `[1, 3, 5]`, mark (`ghost`, `dark` or `neither`), and short ASCII text. `arbLibrary` makes 0 to 12 stories with unique ids. `arbMemory(library)` makes a Memory whose ids are drawn from the library, per shelf.
 
 ### Property 1: A story comes from the Pool
 
-For any library, shelf, switch, Memory and `random`, when `chooseStory` returns a story, it is on the tapped shelf, it is a ghost story when `ghostOnly` is true, and the new Memory lists it as last and as seen on that shelf.
+For any library, shelf, switch, Memory and `random`, when `chooseStory` returns a story, it is on the tapped shelf, it has `isDark(mark)` when `darkTales` is true, and it is a ghost story whenever an unprinted ghost story was in the Pool, and the new Memory lists it as last and as seen on that shelf.
 
 **Validates: Requirements 3.3, 3.4, 5.1, 5.2**
 
@@ -348,13 +348,13 @@ For any library, shelf and switch, `chooseStory` returns an Offer if and only if
 
 ### Property 7: No dead buttons
 
-For any library with at least one story, any shelf and any switch value, every Offer has at least one Choice, and every Choice, run with `chooseStory`, returns a story and not an Offer. For a library with no story, the Offer has the reason `empty-build` and no Choice. For an Offer with the reason `empty-shelf`, there is exactly one Choice, `{ shelf, ghostOnly: false }`, and `shelf` is the nearest shelf that has any story (Requirement 4.6).
+For any library with at least one story, any shelf and any switch value, every Offer has at least one Choice, and every Choice, run with `chooseStory`, returns a story and not an Offer. For a library with no story, the Offer has the reason `empty-build` and no Choice. For an Offer with the reason `empty-shelf`, there is exactly one Choice, `{ shelf, darkTales: false }`, and `shelf` is the nearest shelf that has any story (Requirement 4.6).
 
 **Validates: Requirements 4.3, 4.6, 4.7**
 
 ### Property 8: The Offer follows the rules of the roadmap
 
-For any library with the Ghost_Switch on and a shelf that has stories and no ghost story, the Offer's reason is `no-ghost`, its title is `There is no ghost story that short.`, its second Choice is `{ shelf: tapped, ghostOnly: false }`, and its first (when any shelf has a ghost story) is `{ shelf: n, ghostOnly: true }` where `n` is the nearest other shelf with a ghost story, the shorter on a tie. With the real facts (the only ghost story is on shelf 5), taps on shelves 1 and 3 give first Choice shelf 5.
+For any library with the Dark_Switch on and a shelf that has stories and no ghost story or dark tale, the Offer's reason is `no-dark`, its title is `There is no dark tale that short.`, its second Choice is `{ shelf: tapped, darkTales: false }`, and its first (when any shelf has a ghost story) is `{ shelf: n, darkTales: true }` where `n` is the nearest other shelf with a ghost story or dark tale, the shorter on a tie.
 
 **Validates: Requirements 4.2, 4.3, 4.4, 4.9**
 
@@ -366,13 +366,13 @@ For any sequence of taps and job endings, the shelf that prints after a job ends
 
 ### Property 10: Settings round-trip under their own keys
 
-For any `ghostOnly` value and any Memory built from a library, `loadSettings` after `saveSettings` returns the value, and `loadMemory` after `saveMemory` returns an equal Memory. The fake storage holds exactly two keys, `stories.settings` and `stories.seen`, and both start with `stories.`. Saving changes no other key.
+For any `darkTales` value and any Memory built from a library, `loadSettings` after `saveSettings` returns the value, and `loadMemory` after `saveMemory` returns an equal Memory. The fake storage holds exactly two keys, `stories.settings` and `stories.seen`, and both start with `stories.`. Saving changes no other key.
 
 **Validates: Requirements 3.5, 5.8, 11.1, 11.2, 11.3**
 
 ### Property 11: Bad stored values give defaults and never throw
 
-For any stored string (random text, valid JSON of the wrong shape, a wrong version, a `ghostOnly` that is not a boolean, ids that are numbers), and for storage that is missing or whose `getItem` or `setItem` throws, `loadSettings` returns `{ ghostOnly: true }`, `loadMemory` returns the empty Memory (or the parts of it that are valid), and `saveSettings` and `saveMemory` do not throw.
+For any stored string (random text, valid JSON of the wrong shape, a wrong version, a `darkTales` that is not a boolean, ids that are numbers), and for storage that is missing or whose `getItem` or `setItem` throws, `loadSettings` returns `{ darkTales: true }`, `loadMemory` returns the empty Memory (or the parts of it that are valid), and `saveSettings` and `saveMemory` do not throw.
 
 **Validates: Requirements 3.2, 11.4, 11.5**
 
@@ -457,7 +457,7 @@ A scan of `apps/stories/src/` finds no `fetch(`, `XMLHttpRequest`, `WebSocket`, 
 ## Unit and golden tests
 
 - **Shelves**: `nearestShelf(1, [3, 5])` is 3; `nearestShelf(3, [1, 5])` is 1 (a tie goes to the shorter); `nearestShelf(5, [])` is null. `SHELF_BUTTONS` equals the library's `SHELVES` and `SHELF_MINUTES`. **Validates: 2.1, 4.4**
-- **The real library**: with `loadStories({ release: false })`, shelf 1 with the switch on gives an Offer with first Choice shelf 5 (when shelf 5 still has the one ghost story); shelf 5 gives a story. This test reads the data, so it states its premise in its name and fails with a message that names the fact that changed. **Validates: 4.9**
+- **The real library**: with `loadStories({ release: false })`, every shelf with the switch on gives a story and no Offer, because every shelf has at least four dark tales. This test reads the data, so it states its premise in its name and fails with a message that names the fact that changed. **Validates: 4.9**
 - **Receipt text**: for a fixed story, the plain text of the laid-out Page holds `Tickertape`, `A 5 minute story`, the title, `by `, `Story ticket`, `1,042 words` and `1887 edition. Public domain.` in that order. **Validates: 6.2**
 - **Receipt look**: a golden image for a fixed fake story at 58 mm and at 80 mm, compared dot for dot with `checkGolden` from `kit/core/test/raster/golden.helpers.ts`. `UPDATE_GOLDEN=1` is used once, in the golden task, and the PNGs are looked at by eye. **Validates: 6.1, 6.9, 6.10**
 - **Icons**: `icon-192.png` and `icon-512.png` decode to 192 by 192 and 512 by 512. **Validates: 14.4**
@@ -473,13 +473,13 @@ If `chromium.launch()` throws because the browser file is missing, the setup thr
 | Test | What it does and finds |
 | --- | --- |
 | Print one story | Open the page. Click `Print a 5 minute story` once. Wait for the status `Your story is ready to read.` Find, inside `[data-testid=receipt]`, a `canvas` with at least one black pixel (read with `getImageData`), and a text copy (the `[role=region]` element inside it) that holds the story's title. **Requirements 17.1, 2.2** |
-| The Offer | Click `Print a 1 minute story` with the switch on. Find the title `There is no ghost story that short.` and two buttons. Click the second. Find a canvas with a black pixel. **4.1 to 4.5** |
+| The Offer | Click `Print a 1 minute story` with the switch on. Find the title `There is no dark tale that short.` (the test builds a library with no dark tale on shelf 1) and two buttons. Click the second. Find a canvas with a black pixel. **4.1 to 4.5** |
 | Skip the feed | `page.clock.install()`. Click `Print a 5 minute story`. Find the status not done. Click the paper. Find the status done and the canvas whole, with no `clock.runFor`. **9.2** |
 | Reduced motion | `emulateMedia({ reducedMotion: "reduce" })`. Click a button. Find the status done within 1 second, with a canvas, and the scroll position at the top of the receipt without smooth scrolling. **9.3, 8.3** |
 | Reading first | At 390 by 844. Print a 5 minute story. After the feed, find the receipt's top in view on the page (`getBoundingClientRect().top` from 0 to the gap), `window.scrollY` above 0 when the receipt is taller than the screen, and the Dock's bounding box inside the screen. Find that the computed `overflow-y` of the Machine and the Paper_Area is `visible` and that their `scrollHeight` equals their `clientHeight`. Scroll the page to its end and find the last row of the receipt above the Dock. **7.2, 7.3, 7.8, 8.2** |
 | Laptop | At 1440 by 900. Find the Machine's left and right margins equal within 2 pixels, its width 480 pixels or less, the Dock the same width and left edge as the Machine, and the page's background dark at its far left and far right. **10.1 to 10.3** |
-| No repeats | Switch the Ghost_Switch off. Click `Print a 3 minute story` twice, reading the story title from the text copy each time. When the shelf holds two or more stories, the titles differ. When it holds fewer, the test states that and asserts only that both prints give a receipt. **5.3, 5.4** |
-| Reload | Switch the Ghost_Switch off, print, reload. The switch is still off. Print on the same shelf again and find a story that is not the one printed before reload, when the shelf holds two or more. **3.5, 5.8** |
+| No repeats | Switch the Dark_Switch off. Click `Print a 3 minute story` twice, reading the story title from the text copy each time. When the shelf holds two or more stories, the titles differ. When it holds fewer, the test states that and asserts only that both prints give a receipt. **5.3, 5.4** |
+| Reload | Switch the Dark_Switch off, print, reload. The switch is still off. Print on the same shelf again and find a story that is not the one printed before reload, when the shelf holds two or more. **3.5, 5.8** |
 | Offline | After one load, wait for `navigator.serviceWorker.ready`. Set the context offline. Reload. Click a button. Find a receipt. **14.5** |
 | Version and way home | Find `[data-build-version]` with the text of the form `Build <word>, <day> <month> <year>`, and a link `Back to Tickertape` whose `href` is `siteLink()`. **13.1, 13.3** |
 | Keys | Print a story, open `Printer settings` and change the paper with `PaperPicker`. List every `localStorage` key with `Object.keys(localStorage)`. Find `stories.settings`, `stories.seen` and `stories:device`, and that every key starts with `stories`. **11.3** |
@@ -502,7 +502,7 @@ The tests share one browser and use a fresh context for each, so storage never l
 - **Reading order of the cap.** The drop cap is a table row with the letter in one column and the rest in the next. Reading_Text sorts by `y`, then `x`. If the letter and the first line of the rest do not share a `y`, the sort could put the letter after the first line. The test helper in `test/helpers/reading-text.ts` is the same rule as the component-library's. If Property 13 fails only for that reason, the builder reports it with the numbers. It does not weaken the property.
 - **The stories.** `@tickertape/story-library` must be built, with the 18 records, before this stage. If `loadStories({ release: false })` returns no stories, the browser tests that need a receipt cannot pass, and the builder stops and says so.
 - **Key names.** This spec expects the device key to be `stories:device`, which the orchestrator sets in the kit after the browser-printing build merges. The orchestrator builds this app only after that change is on master, so the `Keys` test can pass. If the key is not `stories:device` when task 1.2 runs, the builder stops and reports. The builder does not change the kit. The dispenser never calls `clearOwnData`.
-- **Ghost stories on Wednesday.** The Offer is correct for any number of ghost stories. If Tony adds ghost stories to shelves 1 and 3, no code changes, and the Offer stops appearing for those shelves.
+- **Dark tales on Wednesday.** The Offer is correct for any number of dark tales. If Tony rejects every dark tale of a shelf, no code changes, and the Offer appears for that shelf.
 - **The skin.** The Receipt uses the everyday skin. Using the Halloween skin for ghost stories is a one-line change in `receipt/index.ts` and a golden update. It is not made here, because a bold body hurts reading.
 - **The first paragraph.** A first paragraph over 600 characters is split after the cap block (Research 8). A larger limit in the `dropCap` piece would remove the split.
 - **Not tested.** The real printer, real USB and the look on a real phone. The first real print (stage 7) and Tony's eyes cover them. Colours and layout are tested by numbers (contrast, centring, fixed Dock), not by judgement of beauty.
