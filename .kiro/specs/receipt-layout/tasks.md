@@ -141,23 +141,23 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Produce one Row with `isCut: true`, height `round(cutterMm * dotsPerMm)` and one `cut` Placed_Item across the Content_Width, ignoring every enclosing indent
     - _Requirements: 18.1, 18.2, 18.3_
 
-- [ ] 6. Implement lists
-  - [ ] 6.1 Write property test for list alignment
+- [x] 6. Implement lists
+  - [x] 6.1 Write property test for list alignment
     - File: `kit/core/test/layout/list.align.property.test.ts`
     - **Property 14: List alignment is uniform across all items**
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 15.12**
 
-  - [ ] 6.2 Write property test for nested list indent
+  - [x] 6.2 Write property test for nested list indent
     - File: `kit/core/test/layout/list.nested.property.test.ts`
     - **Property 15: Nested list indent**
     - **Validates: Requirements 6.5**
 
-  - [ ] 6.3 Write unit tests for list boundaries
+  - [x] 6.3 Write unit tests for list boundaries
     - File: `kit/core/test/layout/list.unit.test.ts`
     - Cover the 9-to-10 marker transition, a marker width that leaves less than one cell for item text, bullet and numbered `markerStyle`, a listItem with `children`, and a list with an `indent`
     - _Requirements: 6.3, 6.7, 6.8, 6.9, 6.10_
 
-  - [ ] 6.4 Implement the List_Layouter in `kit/core/src/layout/list.ts`
+  - [x] 6.4 Implement the List_Layouter in `kit/core/src/layout/list.ts`
     - Compute every marker (`<n>.` for `numbered`, `-` for `bullet`), take the widest as the shared marker width, right-align numeric markers within it
     - Start item text at `baseX + markerWidth` for every item and for continuation lines (Hanging_Indent), with Columns from `narrow(listMetrics, font, markerWidth)`; lay out `children` below the item text at the same x
     - Offset a nested list's base x by the parent's marker width plus one cell, and shift the list by its `indent`

@@ -83,6 +83,12 @@ export interface LayoutContext {
   /** Left edge, in dots, of the Available_Width that `metrics` describes. */
   readonly x: number;
   /**
+   * Dots added to the base x of a list laid out inside a list item, so a nested
+   * list sits one marker width plus one cell in from the item text. Set by the
+   * List_Layouter for the children of an item.
+   */
+  readonly nestedListOffset?: number;
+  /**
    * Lays out child Parts under the Part at `ctx.path`, under the key `key`
    * ("children", "items", "parts"). Container layouters call it to recurse.
    * `metrics` and `ctx.x` describe the area the children fill.
