@@ -135,7 +135,7 @@ function chooseStory(input: {
 `offerFor(stories, shelf, ghostOnly)` builds the Offer.
 
 - `onShelf` not empty and `ghostOnly` true: reason `no-ghost`, title `There is no ghost story that short.` Choices: (a) the nearest other shelf that has a ghost story, `{ shelf, ghostOnly: true }`, label `Print a ghost story from the {minutes} minute shelf`; then (b) `{ shelf: tapped, ghostOnly: false }`, label `Print any {minutes} minute story`. Choice (a) is left out when no shelf has a ghost story.
-- `onShelf` empty and the build has stories: reason `empty-shelf`, title `This shelf has no stories in this build.` Choices: when `ghostOnly`, first the nearest shelf with a ghost story (a); then, or when not `ghostOnly`, the nearest shelf with any story, `{ shelf, ghostOnly: false }`. When (a) exists, the second is added only when it names a different shelf. At least one Choice exists.
+- `onShelf` empty and the build has stories: reason `empty-shelf`, title `This shelf has no stories in this build.` One Choice, whatever the switch: the nearest shelf with any story, `{ shelf, ghostOnly: false }` (Requirement 4.6).
 - The build has no story: reason `empty-build`, title `This build has no stories yet.` No Choices.
 
 A Choice is run by calling `chooseStory` again with the Choice's `shelf` and `ghostOnly`, and the same Memory. It cannot return an Offer, because the Choice was only offered for a non-empty Pool (Property 7). The Ghost_Switch is not changed.
@@ -348,7 +348,7 @@ For any library, shelf and switch, `chooseStory` returns an Offer if and only if
 
 ### Property 7: No dead buttons
 
-For any library with at least one story, any shelf and any switch value, every Offer has at least one Choice, and every Choice, run with `chooseStory`, returns a story and not an Offer. For a library with no story, the Offer has the reason `empty-build` and no Choice.
+For any library with at least one story, any shelf and any switch value, every Offer has at least one Choice, and every Choice, run with `chooseStory`, returns a story and not an Offer. For a library with no story, the Offer has the reason `empty-build` and no Choice. For an Offer with the reason `empty-shelf`, there is exactly one Choice, `{ shelf, ghostOnly: false }`, and `shelf` is the nearest shelf that has any story (Requirement 4.6).
 
 **Validates: Requirements 4.3, 4.6, 4.7**
 
@@ -501,7 +501,7 @@ The tests share one browser and use a fresh context for each, so storage never l
 - **The hook's shape.** The exact way `usePrinting` takes a document, and the names of the values and functions it returns, are in `kit/web/src/vue/` once browser-printing is built. This design uses the names of the browser-printing design (`print`, `tearOff`, `finishFeed`, `connect`, `connectAny`, `setPaper`, the `JobState`). The task that writes `app.ts` reads the real file and follows it. On `feature/browser-printing`, `UsePrintingOptions` takes `document`, `surface()` and `clock` as required fields and the document is fixed when the hook is made, so the root component must make each tap print the new Receipt (a new hook state or a getter, whichever the file allows).
 - **Reading order of the cap.** The drop cap is a table row with the letter in one column and the rest in the next. Reading_Text sorts by `y`, then `x`. If the letter and the first line of the rest do not share a `y`, the sort could put the letter after the first line. The test helper in `test/helpers/reading-text.ts` is the same rule as the component-library's. If Property 13 fails only for that reason, the builder reports it with the numbers. It does not weaken the property.
 - **The stories.** `@tickertape/story-library` must be built, with the 18 records, before this stage. If `loadStories({ release: false })` returns no stories, the browser tests that need a receipt cannot pass, and the builder stops and says so.
-- **Key names.** This spec expects the device key to be `stories:device`, which the orchestrator sets in the kit after the browser-printing build merges. Until then the `Keys` browser test fails and shows the key it found. The builder does not change the kit. The dispenser never calls `clearOwnData`.
+- **Key names.** This spec expects the device key to be `stories:device`, which the orchestrator sets in the kit after the browser-printing build merges. The orchestrator builds this app only after that change is on master, so the `Keys` test can pass. If the key is not `stories:device` when task 1.2 runs, the builder stops and reports. The builder does not change the kit. The dispenser never calls `clearOwnData`.
 - **Ghost stories on Wednesday.** The Offer is correct for any number of ghost stories. If Tony adds ghost stories to shelves 1 and 3, no code changes, and the Offer stops appearing for those shelves.
 - **The skin.** The Receipt uses the everyday skin. Using the Halloween skin for ghost stories is a one-line change in `receipt/index.ts` and a golden update. It is not made here, because a bold body hurts reading.
 - **The first paragraph.** A first paragraph over 600 characters is split after the cap block (Research 8). A larger limit in the `dropCap` piece would remove the split.
