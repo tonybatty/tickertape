@@ -308,7 +308,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
   - Export `layout`, `validateProfile` and the public layout types (`PrinterProfile`, `Font`, `LayoutOptions`, `LayoutResult`, `Page`, `PlacedItem`, `PartSpan`, `LayoutNote`) from `kit/core/src/index.ts`, alongside the existing receipt-document exports
   - _Requirements: 1.1, 14.1_
 
-- [ ] 13. Final checkpoint - Ensure all tests pass
+- [x] 13. Final checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, stop and say why, naming the failing tests. Do not ask the user for input
 
 ## Notes
