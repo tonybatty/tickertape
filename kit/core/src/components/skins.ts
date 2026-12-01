@@ -11,7 +11,14 @@ export const everydaySkinData: Skin = {
     heading: { bold: true, upper: false },
     body: { bold: false, upper: false },
   },
-  marks: {},
+  marks: {
+    masthead: { motif: "-*-", rule: "=" },
+    sectionBar: { rule: "-" },
+    field: { leader: "." },
+    stub: { perforation: "- " },
+    tickList: { todo: "\u2610", done: "\u2611" },
+    ornament: { motif: "~*~" },
+  },
 };
 
 export const halloweenSkinData: Skin = {
@@ -22,5 +29,12 @@ export const halloweenSkinData: Skin = {
     heading: { bold: true, upper: true },
     body: { bold: true, upper: false },
   },
-  marks: {},
+  marks: {
+    masthead: { motif: "/^\\", rule: "#" },
+    sectionBar: { rule: "=" },
+    field: { leader: "*" },
+    stub: { perforation: "x " },
+    tickList: { todo: "\u2610", done: "\u2717" },
+    ornament: { motif: "}x{" },
+  },
 };

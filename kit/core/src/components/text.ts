@@ -1,4 +1,4 @@
-import type { StyledRun, TextLinePart } from "../types.js";
+import type { GroupPart, StyledRun, TextLinePart } from "../types.js";
 import type { AcceptedSkin, Role } from "./types.js";
 
 /** Counts code points, which is how layout counts cells. */
@@ -35,4 +35,8 @@ export function centreIndent(width: number, columns: number): number {
 
 export function line(runs: readonly StyledRun[], indent = 0): TextLinePart {
   return indent > 0 ? { name: "textLine", text: [...runs], indent } : { name: "textLine", text: [...runs] };
+}
+
+export function group(...children: GroupPart["children"][number][]): GroupPart {
+  return { name: "group", children };
 }

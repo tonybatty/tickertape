@@ -62,13 +62,13 @@ Run `pnpm test` from the repo root for every checkpoint.
   - Check that `kit/core/src/components/` holds `types.ts`, `sizes.ts`, `context.ts`, `options.ts`, `text.ts`, `define.ts`, `skin.ts` and `skins.ts`, and that `kit/core/test/components/describeComponent.ts` exports `describeComponent` and `componentFailures`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 4. Masthead
-  - [ ] 4.1 Write the tests
+- [x] 4. Masthead
+  - [x] 4.1 Write the tests
     - File: `kit/core/test/components/masthead.test.ts`: call `describeComponent(masthead)`; add an example for `The Evening Post` with the tagline `Printed fresh for you` that has 5 Rows at 384 and at 576 dots, with the title centred; and a long title that wraps at 384 and fits at 576
     - File: `kit/core/test/components/masthead.property.test.ts`: for titles and taglines that each fit on one line at 384 dots, the height is the same at 384, 512 and 576 dots, and the ornament row and rule row are `columns * cellWidth` dots wide at each. **Property 7: A masthead widens and does not grow. Validates: Requirements 8.3, 8.5**
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 7.7_
 
-  - [ ] 4.2 Write the masthead
+  - [x] 4.2 Write the masthead
     - File: `kit/core/src/components/masthead.ts`, as in the design: options `title` and `tagline`, Skin_Fields `motif` (3) and `rule` (1), `widerPaper` of `fills` with a plain-words `says`, `textOf`, and a `sample` of `The Evening Post` and `Printed fresh for you`
     - Add the `masthead` marks to both skins in `skins.ts`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
