@@ -10,7 +10,7 @@ Each property test is named after its design property, for example `test("Proper
 
 ## Tasks
 
-- [ ] 1. Add kit/core dependencies
+- [x] 1. Add kit/core dependencies
   - Add `zod` (^4) as a dependency of `@tickertape/core` in `kit/core/package.json`
   - Add `fast-check` and `ajv` as devDependencies. `ajv` is only the test-time JSON Schema oracle for Property 9. Use `ajv/dist/2020` because `z.toJSONSchema` emits draft 2020-12 by default.
   - Run `pnpm install` so `pnpm-lock.yaml` is updated, then confirm `pnpm test` still passes with the existing placeholder test
