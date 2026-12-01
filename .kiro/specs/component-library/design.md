@@ -20,7 +20,7 @@ Every piece is tested by one generated suite, `describeComponent(definition)`, a
 
 Only two existing files change: `kit/core/src/expand.ts` (one optional argument, Requirement 1) and `kit/core/src/index.ts` (exports). Layout, raster and the standard Parts stay as they are.
 
-The Story dispenser and the Daily Haunt will use these pieces. This spec decides nothing about either app.
+The Story dispenser and the Morning Paper will use these pieces. This spec decides nothing about either app.
 
 ## Research
 

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The component library is ten pieces that print on the receipt itself: a masthead, a section bar, a field with leader dots, a tear-off stub, a tick list, a drop cap, an ornament, a badge, a callout and a bar chart. The Story dispenser and the Daily Haunt will use them. This spec does not decide those apps or the story library.
+The component library is ten pieces that print on the receipt itself: a masthead, a section bar, a field with leader dots, a tear-off stub, a tick list, a drop cap, an ornament, a badge, a callout and a bar chart. The Story dispenser and the Morning Paper will use them. This spec does not decide those apps or the story library.
 
 The pieces live in `kit/core/src/components/`. Each piece is a custom part. It is written with the `expand` mechanism in `kit/core/src/expand.ts`, so it turns into standard Parts (`textLine`, `blankLine`, `bar`, `group`, `table`) and gets layout, the length budget and the paper-width rules for free. A piece draws nothing of its own. It cannot draw outside its box, because only `layout` and `render` place dots.
 
@@ -31,7 +31,7 @@ Conventions used in this document:
 - **Reading_Text**: The text items of a Page in reading order (by `y`, then by `x`), joined, with spaces, line breaks and the invisible characters of `kit/core/src/layout/chars.ts` removed, and ASCII letters set to lower case.
 - **Test_Widths**: 384, 512 and 576 dots. For 512 the printer profile has a `printHeadWidth` of 576, so the Placement_Offset is 32.
 - **Gallery**: The four pictures made by `pnpm gallery`: every piece, at 58 mm and 80 mm, in each skin.
-- **Safe_Minimum**: The first seven pieces in the priority order: masthead, section bar, field, stub, tick list, drop cap, ornament. The Story dispenser and the Daily Haunt use these seven.
+- **Safe_Minimum**: The first seven pieces in the priority order: masthead, section bar, field, stub, tick list, drop cap, ornament. The Story dispenser and the Morning Paper use these seven.
 
 ## Requirements
 

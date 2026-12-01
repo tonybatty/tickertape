@@ -7,7 +7,7 @@ Tickertape is a kit for printing from a web page to thermal receipt printers.
 Two apps are built on top of the kit:
 
 - **Story dispenser:** prints a short story at the press of a button, sized to 1, 3, or 5 minutes of reading.
-- **Daily Haunt:** prints a small daily paper.
+- **Morning Paper:** prints a small paper to use every morning: weather, news, your to-dos, a sudoku and a short story. Its Halloween edition, the Daily Haunt, is a switch in the app.
 
 ## How printing works
 
@@ -19,4 +19,4 @@ Everything works on a screen printer, so no hardware is needed.
 
 ## Builds
 
-The Halloween look is on the judge build.
+The judge build has the Halloween look, and the Daily Haunt switch on.

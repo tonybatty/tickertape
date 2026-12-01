@@ -212,7 +212,7 @@ Run `pnpm test` from the repo root for every checkpoint.
 - This spec changes `kit/core/src/expand.ts` (task 1) and `kit/core/src/index.ts` (task 15) and nothing else in existing source. Layout, raster and the standard Parts stay as they are
 - `UPDATE_GOLDEN=1` is for task 16.3 only. Never set it to make a failing golden pass
 - Never edit an approved requirement or the design to make a task easier. If a task cannot be done as written, stop and say why
-- Apps (the Story dispenser and the Daily Haunt) are not built here, and the story library is not touched
+- Apps (the Story dispenser and the Morning Paper) are not built here, and the story library is not touched
 
 ## Task Dependency Graph
 

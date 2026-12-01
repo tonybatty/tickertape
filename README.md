@@ -7,7 +7,7 @@ Tickertape is an open-source kit that lets a web page print to a thermal receipt
 Two apps are built on top of the kit:
 
 - **Short stories:** prints a short story at the press of a button, sized to 1, 3, or 5 minutes of reading.
-- **Daily Haunt:** prints a small daily paper. You don't need a printer to try everything.
+- **Morning Paper:** prints a small paper to use every morning: weather, news, your to-dos, a sudoku and a short story. Its Halloween edition is the Daily Haunt. You don't need a printer to try everything.
 
 ## Install
 

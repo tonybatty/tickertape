@@ -10,7 +10,7 @@
   - station
 - `apps/`: the two apps built on the kit.
   - `stories/`: the Story Dispenser.
-  - `brief/`: the Daily Haunt.
+  - `brief/`: the Morning Paper, at `/tickertape/paper/`. Its Halloween edition is the Daily Haunt.
 - `story-library/`: the story library. It is not an app.
 - `site/`: the site. It is not an app.
 - `records/`: work records.

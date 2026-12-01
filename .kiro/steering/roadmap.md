@@ -8,7 +8,7 @@ Agreed on 1 December 2026. Read this before planning or ordering work. If a stag
 
 ## Category
 
-We enter the Skeleton Crew category. The kit is the skeleton. The two apps built on it are `apps/stories` (the Story dispenser) and `apps/brief` (the Daily Haunt). Each is its own folder, as the rules ask.
+We enter the Skeleton Crew category. The kit is the skeleton. The two apps built on it are `apps/stories` (the Story dispenser) and `apps/brief` (the Morning Paper). Each is its own folder, as the rules ask.
 
 ## Deadline
 
@@ -29,11 +29,10 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
 | 6 | Deploy workflow | Pages workflow, relative paths, one address setting | The stories app on a live link, Thursday morning |
 | 7 | First real print | MUNBYN ITPP047 (80 mm, auto cutter) over USB, or a fix list | A real story on paper, Wednesday evening |
-| 8 | Daily Haunt app | Sun, dark hour and moon from date and place, one builder, length budget, story card | Today's paper and the Christmas Eve paper |
+| 8 | Morning Paper app | Weather, news, sun, to-dos, sudoku, story and stub from date and place, one builder, length budget, the Daily Haunt edition | Today's paper, then the same paper with the Daily Haunt switch on |
 | 9 | Site | One page: a receipt in two seconds, links | The top page of the site |
 | 10 | Judge pack | README, tidy `.kiro`, facts for the write-up, video | Release check, then the video |
 | 11 | Kit skills, `mcp-server`, Power | See below | A preview picture from an agent |
-| 12 | Weather | Open-Meteo part, with the last good data | Weather on the paper |
 
 Stage 7 sits at Wednesday evening only because the printer arrives then. It does not block the stages around it.
 
@@ -64,7 +63,7 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - The hidden text copy for screen readers stays.
   - Stage 3 must support this. The screen printer gets a call that finishes the feed at once, and it skips the animation for reduced motion. Both are added to the browser-printing spec before it is built.
 - **Stage 6, Tony's answers (1 December).**
-  - Addresses: the site at `/tickertape/`, the Story dispenser at `/tickertape/stories/`, the Daily Haunt at `/tickertape/haunt/`. The Daily Haunt's folder stays `apps/brief`.
+  - Addresses: the site at `/tickertape/`, the Story dispenser at `/tickertape/stories/`, the Morning Paper at `/tickertape/paper/`. The Morning Paper's folder stays `apps/brief`.
   - Every address survives a refresh and a pasted link. GitHub Pages has no fallback for single-page apps, so no route exists only in the browser. Every address is a real file. A `404.html` page links back to the site.
   - Both apps can be installed and work offline. They share one web address, so each app's offline cache and saved settings belong to its own path. Each service worker is scoped to its app's path. Browser storage is shared by the whole address, so every cache name and settings key starts with the app's name, and each app clears only its own. One app can never serve or wipe the other's files.
   - The site links to both apps, and each app links back to the site.
@@ -72,25 +71,38 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - It publishes only from master. It runs `pnpm test` and the release check first. If either fails, nothing goes live.
   - The release build leaves out every story that is not reviewed. If that would leave any shelf with no story, the publish fails with a clear message that names the shelf.
   - Every published page shows the build version, the site and the 404 page included. Tony can tell at a glance whether what is live is the build just published.
-- **Stage 8.** The same date, settings and data always give the same paper. The paper has a budget in centimetres. The screen shows each part as full, shortened or left out. The card for a second story has a QR code only once the site address is set. The city list has about 100 cities, London first, with a "Use my location" button. There is no puzzle.
+- **Stage 8, Tony's answers (1 December).** The second app is the Morning Paper, a paper Tony would really print every day. It is not a Halloween novelty: the rules ask for Halloween only in the Costume Contest category. "The Daily Haunt" is the name of its Halloween edition, a switch in the app. The switch is on in the judge build.
+  - Every paper, top to bottom:
+    1. Masthead, date and place.
+    2. Weather today for that place, from Open-Meteo, with a small credit line.
+    3. News: the top three headlines from Wikipedia's "In the news" feed, each cut to two lines, with a credit line. Then one "On this day" line from the same feed. First check that the feed can be fetched from a browser page with no key, and that its licence allows this use. If it cannot, say so in the morning record and leave news out. Never swap in another source without asking Tony.
+    4. Sunrise, sunset and hours of daylight, worked out on the device. Times are in the city's own local time. If something does not happen that day, the paper says so in words.
+    5. Tony's to-dos with tick boxes, and one note. Tony types them in the app, and they are saved on the device. The list holds at most eight.
+    6. A sudoku chosen by the date, with exactly one solution, proved by the tests. The squares are big enough to write in on 58 mm paper, with a smaller grid there if needed. It is drawn as a line-art picture, so the kit needs no new part. Yesterday's solution prints small.
+    7. A one-minute story chosen by the date. It is never trimmed. It is left out if it does not fit.
+    8. The stub, with a QR code to the Story dispenser. The QR code prints only once the site address is set.
+  - Weather and news are fetched when Tony presses print. With no network, the paper uses the last good data and says how old it is, or leaves that part out. It never invents either. Tests use fakes, never the network. Everything else works offline.
+  - With the Daily Haunt switch on: the Halloween look; the sky section becomes The Dark Hours, with full dark and the moon; the story is a ghost story; and a countdown line shows the nights until Halloween or Christmas Eve, whichever comes next.
+  - The paper has a budget in centimetres. Over budget, cut in this order: the On this day line, the moon, the story, then the sudoku. The masthead, date, weather, headlines, to-dos and stub always stay. The screen shows each part as full, shortened or left out.
+  - The same date, place, settings and data always give the same paper.
+  - The city list has about 100 cities, London first, each with its time zone, and a "Use my location" button.
 - **Stage 10.** Gather the facts for Tony's write-up from `records/`: what each stage's property tests caught, what surprised us, what was built unattended and what in chat. Tony writes the words. No empty folders at the freeze. Anything unbuilt is removed or listed in the README under "not built yet", one honest line each.
 - **Stage 11.** Runs only if Thursday ends early. In this order: a skill that composes a receipt from the kit's parts, a skill that starts a third app by writing its spec, the `mcp-server` (two tools: check a document, return a preview picture), then the Power.
-- **Stage 12.** The last item. Cut it first.
 
 ## Cut list
 
 Cut in this order if time runs short:
 
-1. Weather.
-2. The Power.
-3. The `mcp-server`.
-4. The two kit skills.
-5. The Daily Haunt's budget screen, down to one line.
-6. The ruler and the save-bytes control.
+1. The Power.
+2. The `mcp-server`.
+3. The two kit skills.
+4. The Morning Paper's budget screen, down to one line.
+5. The ruler and the save-bytes control.
+6. Morning Paper parts, in the paper's own cut order: the On this day line, the moon, the story, then the sudoku. This order is the agent's default until Tony says otherwise.
 7. Stories, from 12 down to 8.
 8. Components, from 10 down to 7: cut the bar chart, then the callout, then the badge. Keep masthead, section bar, field with leader dots, tear-off stub, tick list, drop cap, ornament.
 
-Never cut: the screen printer, the stories app, the Daily Haunt, the site, the README, the video.
+Never cut: the screen printer, the stories app, the Morning Paper with its weather, headlines and to-dos, the site, the README, the video.
 
 ## What Tony does
 
@@ -103,11 +115,13 @@ Never cut: the screen printer, the stories app, the Daily Haunt, the site, the R
 
 - Real USB may fail on Wednesday. The fake device proves the code, not the MUNBYN printer. Its USB maker ID may be its own or an Epson one, so USB is found by class first. Its print width is a stored setting, 576 or 512 dots, set after Tony reads the self-test page. The screen printer still carries the demo.
 - Few ghost stories may fit under 1,250 words. The count script says so before 12 are promised.
-- The Daily Haunt is the biggest app. It has the most to cut if Thursday slips.
+- The Morning Paper is the biggest app. It has the most to cut if Thursday slips.
+- On 1 December, both feeds answered a fetch from another web address with `access-control-allow-origin: *` and no key: `https://api.wikimedia.org/feed/v1/wikipedia/en/featured/<yyyy>/<mm>/<dd>` and `https://api.open-meteo.com/v1/forecast`. The full check is still done tonight and recorded.
+- The news may still fail its check. Wikipedia text is under CC BY-SA 4.0, so the credit line must name the licence and say the headlines are shortened. If the feed cannot be used, news is left out, and Tony decides what comes next.
+- Open-Meteo is free for non-commercial use, with credit under CC BY 4.0. The credit line says so.
 
 ## Later
 
 Not this week:
 
-- The station. It is one browser window beside the printer. It takes receipt documents, lays each out for its own paper, prints them in order, and prints the nightly paper once, on time. It is the "device beside the printer" in `product.md`.
-- The full Daily Haunt.
+- The station. It is one browser window beside the printer. It takes receipt documents, lays each out for its own paper, prints them in order, and prints the Morning Paper once a day, on time. It is the "device beside the printer" in `product.md`.
