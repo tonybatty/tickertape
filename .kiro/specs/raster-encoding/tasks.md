@@ -89,7 +89,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `TextStyle`, `PLAIN`, `drawText` as in the design, using `faceFor`'s Faces; return `unsupported-glyph` naming the character for a code point the Face lacks and draw nothing in that case
     - _Requirements: 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 3.4_
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Check that `kit/core/src/raster/bitmap.ts`, `error.ts`, `text.ts` and `fonts/faces.ts` exist and export `createBitmap`, `diffBitmaps`, `drawText`, `bodyFont` and `smallFont`, and that `kit/core/src/raster/fonts/data/LICENSE-spleen` exists
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
