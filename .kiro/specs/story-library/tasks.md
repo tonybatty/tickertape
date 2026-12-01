@@ -213,14 +213,14 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
   - Run `pnpm test`. Then run `pnpm stories:status`, `pnpm stories:shelves` and `pnpm stories:check`, and check that the first two exit with code 0, the third exits with code 0 and prints notices for 12 stories awaiting review, and `pnpm stories:check --release` exits with code 1 and names shelves 1, 3 and 5. Do not run `stories:review` or `stories:reject`
   - If any test fails, a command gives another exit code, or a file is missing, stop and say why, naming it. Do not ask the user for input
 
-- [ ] 18. The public exports
-  - [ ] 18.1 Write the tests
+- [x] 18. The public exports
+  - [x] 18.1 Write the tests
     - File: `story-library/test/index.unit.test.ts`: `src/index.ts` exports `loadStories`, `selectStories`, `countWords`, `shelfFor`, `shelvesWithoutGhost`, `SHELVES`, `SHELF_LIMITS`, `SHELF_MINUTES`, `SHELF_TARGET` and the types `Story`, `Shelf` and `LoadOptions` (check types with a small file that uses them), and nothing else; `loadStories` is a function of one argument
     - File: `story-library/test/imports.unit.test.ts`: follow the import list of `story-library/src/index.ts` through every file it reaches (read each file and take its `import` and `export ... from` specifiers); the set of files is exactly `index.ts`, `types.ts`, `words.ts`, `held.ts`, `select.ts`, `load.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts` and the 18 story files; none imports a `node:` module, `vite`, `@tickertape/core`, `screen.ts`, `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts`, `commands/`, `scripts/` or `data/slurs.ts`
     - File: `story-library/test/source-scan.unit.test.ts`: no file under `story-library/src/` mentions `fetch(`, `Math.random`, `Date.now`, `new Date`, `node:http`, `node:https` or `node:net`; and no file under `story-library/src/` imports a `node:` module
     - _Requirements: 1.2, 1.4, 1.5, 6.6, 15.2, 15.3_
 
-  - [ ] 18.2 Write `index.ts`
+  - [x] 18.2 Write `index.ts`
     - Create `story-library/src/index.ts` exporting the names of the test above. Export nothing else. If a test finds a file in the import graph that is not allowed, fix the import, not the test
     - _Requirements: 1.2, 1.3, 1.4, 1.5_
 
