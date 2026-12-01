@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { loadPaperStories } from "../../src/stories.js";
+import { dateInZone } from "../../src/receipt/date.js";
+import { pickStory } from "../../src/receipt/story.js";
 import { launchChromium, startApp } from "./harness.js";
 
 // The Browser_Test: build the app, serve it on 127.0.0.1, open it in headless Chromium, press Print once
@@ -137,6 +140,11 @@ for (const [name, viewport] of [
         expect(flat).toContain("Headlinesareshortened");
         expect(flat.toLowerCase()).toContain("sudoku");
         expect(flat).toContain("Yesterday'sanswer");
+        // The real library: the page's own choice for today in London (this is not a release build).
+        const library = loadPaperStories((load) => load({ release: false }));
+        const story = pickStory(dateInZone(Date.now(), "Europe/London"), library, { ghostOnly: false });
+        expect(story).not.toBeNull();
+        expect(flat).toContain(story!.title.replace(/\s+/g, ""));
         if (name === "laptop") {
           // Task 22: a picture of the paper with the sudoku, to look at. apps/brief/out/ is git-ignored.
           await page.locator('[data-testid="screen-paper"]').screenshot({ path: fileURLToPath(new URL("../../out/screen-paper.png", import.meta.url)) });

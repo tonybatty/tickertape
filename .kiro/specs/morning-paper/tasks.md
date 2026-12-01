@@ -290,27 +290,27 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 ### Slice 5: the story
 
-- [ ] 23. Choosing the story
-  - [ ] 23.1 Write the tests
+- [x] 23. Choosing the story
+  - [x] 23.1 Write the tests
     - File: `apps/brief/test/receipt/story.property.test.ts`: random lists of stories and dates: `pickStory` is stable, takes only shelf 1 (and ghost when asked), returns `null` for an empty list; over 14 consecutive dates with 7 stories each is chosen twice; `storyLines` keeps the text whole, one paragraph for each block between blank lines. **Property 17, choosing: Validates: Requirements 14.1, 14.2, 14.4**
     - File: `apps/brief/test/fakes/stories.ts`: a small list of fake `Story` objects (not the real stories)
     - _Requirements: 14.1, 14.2, 14.4_
 
-  - [ ] 23.2 Write the code
+  - [x] 23.2 Write the code
     - Files: `apps/brief/src/receipt/story.ts`; and in `apps/brief/src/stories.ts` check `loadPaperStories` against the real library when it exists
     - _Requirements: 14.1 to 14.5_
 
-- [ ] 24. The story on the paper
-  - [ ] 24.1 Write the tests
+- [x] 24. The story on the paper
+  - [x] 24.1 Write the tests
     - Extend the builder, Fits and budget tests: the `story` Section follows `sudoku`; when present, the reading text holds the story's text whole; it is the third the budget removes, and when removed no word of it remains; no story gives `No one-minute story in this build.`; the credit line holds the edition year and `Public domain`. **Property 17, on the paper. Validates: Requirements 14.4 to 14.7**
     - Extend `print.e2e.test.ts`: with the real library (or, when the library is missing, fake stories that enter only through a harness alias under `apps/brief/test/`, never `src/`) the text copy holds the story's title
     - _Requirements: 14.3 to 14.7, 15.2_
 
-  - [ ] 24.2 Write the code
+  - [x] 24.2 Write the code
     - Add the `story` section function and its id to `SECTIONS_BUILT`. Wire `loadPaperStories` into `usePaper.ts`
     - _Requirements: 14.3 to 14.7, 15.2_
 
-- [ ] 25. Checkpoint - Slice 5
+- [x] 25. Checkpoint - Slice 5
   - Run `pnpm test` and `pnpm --filter @tickertape/app-brief build`. Everything passes
   - If any test fails, stop and say why, naming it. Do not ask the user for input
 

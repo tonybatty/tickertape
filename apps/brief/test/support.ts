@@ -4,6 +4,7 @@ import { CITIES } from "../src/receipt/cities.js";
 import { addDays } from "../src/receipt/date.js";
 import { BUDGET_CHOICES } from "../src/receipt/store.js";
 import type { PaperInput } from "../src/receipt/types.js";
+import { FAKE_STORIES } from "./fakes/stories.js";
 
 // Shared test helpers: profiles at the three widths, random inputs, and text comparison.
 
@@ -74,12 +75,13 @@ export const inputArb: fc.Arbitrary<PaperInput> = fc
         }),
         { nil: null },
       )
-      .map((news) => ({ ...r, news })),
+      .chain((news) => fc.subarray([...FAKE_STORIES]).map((stories) => ({ ...r, news, stories }))),
   )
   .map((r) =>
     baseInput({
       weather: r.weather,
       news: r.news,
+      stories: r.stories,
       date: addDays("2000-01-01", r.offset),
       place: r.place,
       todos: r.todos,

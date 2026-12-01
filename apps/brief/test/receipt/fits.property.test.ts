@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { dateInWords } from "../../src/receipt/date.js";
+import { pickStory } from "../../src/receipt/story.js";
 import type { PaperInput, SectionId } from "../../src/receipt/types.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { inputArb, squash } from "../support.js";
@@ -17,6 +18,7 @@ const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   onThisDay: (i) => (i.news?.data.onThisDay ? `On this day in ${i.news.data.onThisDay.year}:` : null),
   sky: () => "Worked out on this device",
   sudoku: () => "Sudoku",
+  story: (i) => pickStory(i.date, i.stories, { ghostOnly: i.haunt })?.text ?? null,
   storyStub: () => "Another story?",
   note: (i) => (i.note.trim() === "" ? null : i.note.trim()),
   todos: (i) => i.todos[0] ?? null,

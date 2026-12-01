@@ -31,6 +31,7 @@ export const WORDS = {
   weatherCredit: "Weather data by Open-Meteo.com, CC BY 4.0.",
   newsHeading: "The news",
   sudokuHeading: "Sudoku",
+  storyHeading: "A minute's reading",
   yesterdayAnswer: "Yesterday's answer",
   newsCredit: "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened.",
 } as const;
