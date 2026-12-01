@@ -320,7 +320,7 @@ For random titles of 1 to 60 characters (with long words, digits and spaces), ra
 
 For the to-do document on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cutter` of `none`, `layout`, `render`, `encode` and `roundTrip` all succeed with no `partialCut`, with no cut command between stubs.
 
-**Validates: Requirements 2.3, 7.1, 9.2**
+**Validates: Requirements 2.3, 7.1**
 
 ## Unit and golden tests
 
@@ -339,7 +339,7 @@ For the to-do document on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cut
 
 ## Error handling
 
-Nothing here throws on bad input. A bad `size` or `style` is a `validate` error at the option's path. A refused partial cut is a `LayoutFailure` with the cut's path. A bad profile is a `FieldFailure` or a Device_Profile failure with the field. A bad Job or byte string is a `RasterError` with a code, a receipt index or a byte offset. A bad stub option is a thrown error inside the piece, which `expand` turns into `Custom_Part "stub" failed to expand: <message>`, as for every piece. `tearOffAt` returns false and changes nothing when it cannot work. Errors name the path or option, say what happened, then what to do.
+Nothing here throws on bad input. A bad `size` or `style` is a `validate` error at the option's path. A refused partial cut is a `LayoutFailure` with the cut's path. In `runJob` this is the first step to fail: `layout` returns the `LayoutFailure` after `start` and before `render`, `encode`, `onReady` and `transport.open()`. `runJob` reports `drawFailed` to `step` (browser-printing design: "A failure in any of these is `drawFailed`"), so the Job_State is `{ kind: "failed", reason: "draw-failed" }`, the error code is `draw-failed`, and nothing is sent. A bad profile is a `FieldFailure` or a Device_Profile failure with the field. A bad Job or byte string is a `RasterError` with a code, a receipt index or a byte offset. A bad stub option is a thrown error inside the piece, which `expand` turns into `Custom_Part "stub" failed to expand: <message>`, as for every piece. `tearOffAt` returns false and changes nothing when it cannot work. Errors name the path or option, say what happened, then what to do.
 
 ## Assumptions and open points
 

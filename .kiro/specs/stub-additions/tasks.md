@@ -22,7 +22,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
   - [ ] 1.1 Write the tests
     - File: `kit/core/test/layout/profile.partialcut.unit.test.ts`: `validateProfile` with `partialCut` absent gives `partialCut: false`; `true` and `false` are kept; `"yes"` and `1` fail with `field` `partialCut`; the existing profile property test inputs still pass
     - File: `kit/core/test/raster/profile.partialcut.unit.test.ts`: `validateDeviceProfile` with `cutter: "none"` and `printer.partialCut: true` fails with field `printer.partialCut` and a message that says what to do; `cutter: "partial"` with no flag normalises to `printer.partialCut` true; `cutter: "full"` with no flag gives false; `PROFILE_58MM` and `PROFILE_80MM` give false
-    - File: `kit/core/test/stub-additions.source-scan.test.ts`: reads each new source file of this spec that exists (`kit/core/src/raster/cut-marks.ts`, `kit/web/src/stubs.ts`) and fails on `Math.random`, `Date.now`, `new Date`, `performance.now` or an import from `node:` or from a package not in `package.json`. It also reads the changed built files named in `design.md`, "Files that change", and fails on the same names when they appear in a line this spec added (`git diff master`). The files that do not exist yet are not scanned, and task 13 runs the test again once all exist. **Validates: Requirement 8.4**
+    - File: `kit/core/test/stub-additions.source-scan.test.ts`: reads each new source file of this spec that exists (`kit/core/src/raster/cut-marks.ts`, `kit/web/src/stubs.ts`) and fails on `Math.random`, `Date.now`, `new Date`, `performance.now` or an import from `node:` or from a package not in `package.json`. It also makes two fixed checks of the content of named files, which give the same answer before and after the merge and read no branch history: `kit/core/src/raster/fonts/` (or the folder that holds the font files today) holds the same list of font files as the list written in the test, so a new font file fails it; and the `name` of every entry of `standardPartDefinitions` is in a fixed list of ten names written in the test, so a new part name fails it. The files that do not exist yet are not scanned, and task 13 runs the test again once all exist. **Validates: Requirement 8.4**
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.4_
 
   - [ ] 1.2 Add the flag
@@ -30,6 +30,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - `kit/core/src/layout/profile.ts`: the boolean check after `qrModuleDots`, the default false, and the field in the returned profile
     - `kit/core/src/raster/profile.ts`: the `cutter` of `none` check and the `cutter` of `partial` default, as in the design
     - Run the whole of `kit/core/test/` and check that every existing test passes unchanged. If a test builds a `NormalizedProfile` by hand and `tsc` fails on it, stop and say which test
+    - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.1_
 
 - [ ] 2. Large text
@@ -38,7 +39,8 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - File: `kit/core/test/layout/size.wrap.property.test.ts`: for random texts (with long words and digits), sizes 1 and 2, indents and the three Test_Widths, every size-2 Row is `2 * lineHeight` tall, has at most `floor((contentWidth - indent * cellWidth) / (2 * cellWidth))` characters, and every item is inside the Content_Width; the reading text of the size-2 Page equals that of size 1. **Property 1: A size-2 line wraps by its own columns and loses nothing. Validates: Requirements 1.3, 1.4, 1.5**
     - File: `kit/core/test/layout/size.default.property.test.ts`: with the existing document arbitraries, writing `size: 1` on every `textLine` gives a Page equal to the one without it, and a Page of a document without `size` has no `scale` key on any item. **Property 2 (size part): Absent options change nothing. Validates: Requirements 1.9, 8.1**
     - File: `kit/core/test/raster/size.render.property.test.ts`: for random single-line texts at size 2, bold and plain, the Bitmap region equals the size-1 region doubled in both directions, dot for dot; a size-2 item whose box is too narrow gives `item-out-of-bounds`. **Property 3: Size 2 is the doubled dots of size 1. Validates: Requirements 1.2, 1.6, 1.7**
-    - _Requirements: 1.1 to 1.9_
+    - File: `kit/core/test/components/count.unit.test.ts`: `standardPartDefinitions` holds exactly ten entries and `COMPONENTS` holds exactly ten entries. **Validates: Requirement 8.3**
+    - _Requirements: 1.1 to 1.9, 8.3_
 
   - [ ] 2.2 Add large text
     - `kit/core/src/parts/textLine.ts`: the `size` option as in the design
@@ -50,6 +52,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - `kit/core/src/raster/render.ts`: the scaled width check and the `scale` passed to `drawText`
     - `kit/core/test/types.test.ts`: widen `keyof TextLinePart` to include `"size"`, and change nothing else in the file yet
     - Run `pnpm test` and check that every existing test passes
+    - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 1.1 to 1.9, 8.1, 8.2_
 
 - [ ] 3. Cut styles
@@ -96,6 +99,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - `kit/core/src/raster/cut-marks.ts`: `CutMark`, `cutMarks`, `partialCutRows`
     - `kit/core/src/raster/index.ts`: export them
     - Run `pnpm test` and check that every existing test passes
+    - Done only when the full test command, `pnpm test`, passes
     - _Requirements: 4.1 to 4.9, 5.1, 8.1_
 
 - [ ] 6. Checkpoint - Ensure all tests pass
@@ -126,7 +130,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
 
 - [ ] 9. The to-do gallery (needs task 8)
   - [ ] 9.1 Write the tests
-    - File: `kit/core/test/components/todo.golden.test.ts`: for `todo-58mm` and `todo-80mm`, render `todoDocument()` and call `checkGolden(name, bitmap, GALLERY_GOLDEN_DIR)`; the document holds three stubs, each followed by a `cut` of style `tear`; `layout`, `render`, `encode` and `roundTrip` succeed on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cutter` of `none`, with no cut command between stubs. **Property 13: To-do stubs and a tear between them work on any printer. Validates: Requirements 2.3, 7.1, 9.2**
+    - File: `kit/core/test/components/todo.golden.test.ts`: for `todo-58mm` and `todo-80mm`, render `todoDocument()` and call `checkGolden(name, bitmap, GALLERY_GOLDEN_DIR)`; the document holds three stubs, each followed by a `cut` of style `tear`; `layout`, `render`, `encode` and `roundTrip` succeed on `PROFILE_58MM`, `PROFILE_80MM` and a profile with `cutter` of `none`, with no cut command between stubs. **Property 13: To-do stubs and a tear between them work on any printer. Validates: Requirements 2.3, 7.1**
     - File: `kit/core/test/components/todo.script.test.ts`, in the manner of `gallery.script.test.ts`: run `pnpm gallery:todo` into a temporary folder, expect exit 0 and two PNGs of widths 384 and 576; with an unwritable folder, expect exit 1 and a message that starts `gallery:todo failed:`
     - _Requirements: 7.1, 7.2, 7.3_
 
@@ -142,10 +146,11 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - File: `kit/web/test/stubs.property.test.ts`: `stubAtRow` returns the index of the last mark at or above a row and null above the first; `removeRows` takes out exactly `[from, to)` and closes the gap, with the rows above unchanged
     - File: `kit/web/test/screen.stubs.property.test.ts`: random Cut_Marks and paper, a stopped Screen_Printer: after `tearOffAt(i)` the joined Tiles equal the paper without `[mark_i.row, mark_{i+1}.row)` (or to the end), the rows above are the same dots, `tearPoints()` has one fewer mark, the listeners were told once, `surface.trim` was called with the Tile count of the new height; a second call for the same stub, a call with a bad index, and a call while a `send` waits return false and change nothing; `tearOff()` still detaches what is left. **Property 10: A stub tears off where it is tapped. Validates: Requirements 5.3, 5.4, 5.5, 5.6, 5.7**
     - File: `kit/web/test/screen.marks.property.test.ts`: jobs stopped after a random number of Chunks: every mark in `tearPoints()` has a `row` at most `shownRows()`, and `shownRows()` is at most the rows of the consumed bytes; `open()` does not clear the marks; a job with Mid_Cuts is read by `paperFromBytes` at every stop point, with the Bitmap of the whole rows before it. **Property 11: A tear point shows only when the paper has fed to it. Validates: Requirements 5.2, 5.3, 5.9**
-    - File: `kit/web/test/run-job.cuts.unit.test.ts`: `runJob` with a document that has a `partial` cut on a profile with `partialCut` true calls `onReady` with `cuts` equal to `cutMarks(page)`, sends bytes that hold one Mid_Cut, and ends in `done`; the same document on a profile with `partialCut` false ends in `failed` with `draw-failed`
+    - File: `kit/web/test/run-job.cuts.unit.test.ts`: `runJob` with a document that has a `partial` cut on a profile with `partialCut` true calls `onReady` with `cuts` equal to `cutMarks(page)`, sends bytes that hold one Mid_Cut, and ends in `done`; the same document on a profile with `partialCut` false: `layout` returns a `LayoutFailure` (field ending in `.style`), which is the first step of `runJob` to fail, before `render`, `encode`, `onReady` and `transport.open()`. `runJob` reports `drawFailed` to `step`, so the final Job_State is `{ kind: "failed", reason: "draw-failed" }` (error code `draw-failed`), no byte is sent and `transport.open()` is never called
+    - File: `kit/web/test/profiles.partialcut.unit.test.ts`: `MUNBYN_ITPP047` and every other profile exported by `kit/web/src` have `partialCut` false after `validateDeviceProfile`. **Validates: Requirement 3.5**
     - File: `kit/web/test/screen.hiddentext.unit.test.ts`: after a stub is torn with `tearOffAt`, the hidden text copy of the Screen_Printer (as `browser-printing` built it) holds the same text as before the tear, including the words of the torn stub. **Validates: Requirement 5.9**
     - Test support change (not a test): `kit/web/test/memory-surface.ts` records and applies `trim`. Its behaviour for every call that existed before must not change
-    - _Requirements: 5.1 to 5.9, 8.2_
+    - _Requirements: 3.5, 5.1 to 5.9, 8.2_
 
   - [ ] 10.2 Change the screen printer
     - `kit/web/src/stubs.ts` (new), `surface.ts`, `screen-printer.ts`, `run-job.ts`, `paper.ts`, `index.ts` as in the design
@@ -156,6 +161,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
 - [ ] 11. The Control and the demo (needs task 10 and task 9)
   - [ ] 11.1 Write the tests
     - File: `kit/web/test/vue.screen-printer.stubs.unit.test.ts`: render the `ScreenPrinter` Control to a string with two torn-off-able stubs and check that there are two buttons, `Tear off stub 1 of 2` and `Tear off stub 2 of 2`, and that the text never holds `null` or `undefined`; with no tear points there is no button
+    - File: `kit/web/test/vue.screen-printer.tap.unit.test.ts`: with a recording fake printer, a tap on the paper at a dot row calls `stubAtRow(printer.tearPoints(), row)` and then `printer.tearOffAt(index)` with the index it returned, once, in that order; a tap above the first mark calls neither `tearOffAt` nor `onTearStub`. **Validates: Requirement 5.8**
     - File: `kit/web/test/demo.todo.unit.test.ts`: with a hand-made recording `document`, the demo script adds a button labelled `Print to-do stubs`
     - _Requirements: 5.8, 7.4_
 
