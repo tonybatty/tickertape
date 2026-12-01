@@ -75,12 +75,12 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Run `pnpm test` and check that every existing test passes, including `cut.property.test.ts`
     - _Requirements: 2.1 to 2.8, 8.1, 8.2_
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Check that `kit/core/src/layout/cut.ts` exports `TEAR_ROW_DOTS`, that `kit/core/src/parts/textLine.ts` has a `size` option and `kit/core/src/parts/cut.ts` has a `style` option, and that `git diff --stat master -- kit/core/test` lists only the new test files and `kit/core/test/types.test.ts`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 5. A partial cut in the middle of a receipt
-  - [ ] 5.1 Write the tests
+- [x] 5. A partial cut in the middle of a receipt
+  - [x] 5.1 Write the tests
     - File: `kit/core/test/raster/escpos.midcut.unit.test.ts`: a one-receipt job with one cut row on a profile with `partialCut` true gives Bands, `1D 56 42 00`, Bands, then `1D 56 00`; a cut row equal to the height writes no Mid_Cut; Bands on each side respect `bandRows`; the PNG driver gives the same PNG with and without `cuts`; `MID_CUT` is `[0x1d, 0x56, 0x42, 0x00]`
     - File: `kit/core/test/raster/escpos.midcut.property.test.ts`: random documents with a mix of `full`, `partial` and `tear` cuts, laid out, rendered and encoded on profiles with `cutter` of `full` and `partial` and `partialCut` true, using the test parser: `GS V 0` or `GS V 1` appears exactly once, at the end of the receipt; the Mid_Cut count equals the number of `partial` cuts with rows below them. Random documents of only `full` and `tear` cuts on a profile with `cutter` of `none` give bytes with no `GS V` command at all. **Property 6: A full cut is never used where tear or partial was asked. Validates: Requirements 2.7, 4.4**
     - File: `kit/core/test/raster/escpos.midcut.roundtrip.property.test.ts`: random Jobs of 1 to 3 receipts with random ascending cut rows, some equal to the receipt's height, on `cutter` of `full` and `partial` with `partialCut` true: `roundTrip` is ok; the decoded receipts have the same Bitmaps and `ended`; `partialCutRows` equals the rows that went in less any row equal to the height (Requirement 4.4 ignores it); a Job with no rows, or only rows equal to the height, decodes with no `partialCutRows` key; in `escpos.midcut.unit.test.ts`, a Job whose only cut row equals the height encodes to the same bytes as a Job with no `cuts`. **Property 7: Partial cuts survive the round trip. Validates: Requirements 4.1, 4.4, 4.7, 4.8**
@@ -90,7 +90,7 @@ Run `pnpm test` from the repo root for every checkpoint. It runs `tsc` and then 
     - Test support change (a helper, not a test): `kit/core/test/raster/escpos-parse.ts`: make its `cut` branch read four bytes with `mode` `0x42` when `b2` is `0x42`, and three bytes for every other mode as now. Its output for every existing job must not change
     - _Requirements: 4.1 to 4.9, 5.1, 8.1, 8.2_
 
-  - [ ] 5.2 Add the Mid_Cut
+  - [x] 5.2 Add the Mid_Cut
     - `kit/core/src/raster/error.ts`: the codes `invalid-cuts` and `partial-cut-not-supported`
     - `kit/core/src/raster/driver.ts`: `Job.cuts`, `DecodedReceipt.partialCutRows` and the check in `checkJob`
     - `kit/core/src/raster/escpos-encode.ts`: `MID_CUT` and the segmented writing
