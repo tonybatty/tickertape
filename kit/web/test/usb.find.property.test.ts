@@ -29,7 +29,7 @@ function expectedFilters(anyDevice: boolean) {
 }
 
 describe("findDevice", () => {
-  test("Property 18: a known device is reused without a chooser, best rank first", async () => {
+  test("Property 18: Finding a printer follows the order, a known device is reused without a chooser, best rank first", async () => {
     await fc.assert(
       fc.asyncProperty(fc.array(arbKind, { minLength: 1, maxLength: 8 }), fc.boolean(), async (kinds, anyDevice) => {
         const devices = kinds.map((k, i) => spec(k, i, true));
@@ -52,7 +52,7 @@ describe("findDevice", () => {
     );
   });
 
-  test("Property 18: with none known it asks once, with the class filter first, then one vendor filter each", async () => {
+  test("Property 18: Finding a printer follows the order, with none known it asks once, with the class filter first, then one vendor filter each", async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.array(arbKind, { maxLength: 6 }),

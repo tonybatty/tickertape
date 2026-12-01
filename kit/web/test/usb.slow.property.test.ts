@@ -7,7 +7,7 @@ import { runOverUsb } from "./usb-helpers.js";
 // Validates: Requirements 13.1, 13.8
 
 describe("a slow device", () => {
-  test("Property 21: every byte arrives in order and no two writes overlap", async () => {
+  test("Property 21: A slow device gets every byte in order, every byte arrives in order and no two writes overlap", async () => {
     await fc.assert(
       fc.asyncProperty(arbDocument, arbProfile, fc.integer({ min: 0, max: 50 }), async (document, profile, slowMs) => {
         const run = await runOverUsb({ document, profile, fake: { slowMs } });

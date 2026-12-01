@@ -10,7 +10,7 @@ import { runOverUsb } from "./usb-helpers.js";
 afterEach(() => vi.restoreAllMocks());
 
 describe("a cancelled chooser", () => {
-  test("Property 19: ends in no-printer-chosen, never failed, and writes nothing to the console", async () => {
+  test("Property 19: A cancelled chooser is never a failure, ends in no-printer-chosen, never failed, and writes nothing to the console", async () => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => undefined));
     await fc.assert(
       fc.asyncProperty(arbDocument, arbProfile, fc.boolean(), async (document, profile, withOtherDevice) => {

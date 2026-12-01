@@ -119,7 +119,7 @@ describe("Property 26: The Controls show what they should and nothing else", () 
     );
   });
 
-  test("Property 19: statusView of no-printer-chosen is the statusNoPrinter line and is not failed", () => {
+  test("Property 19: A cancelled chooser is never a failure, statusView of no-printer-chosen is the statusNoPrinter line and is not failed", () => {
     const view = statusView({ kind: "no-printer-chosen" }, SCREEN_TEXT);
     expect(view.line).toBe(SCREEN_TEXT.statusNoPrinter);
     expect(view.kind).toBe("no-printer");

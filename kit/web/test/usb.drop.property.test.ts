@@ -7,7 +7,7 @@ import { runOverUsb } from "./usb-helpers.js";
 // Validates: Requirements 13.2, 13.3, 13.4, 13.5
 
 describe("a cable pulled halfway", () => {
-  test("Property 20: below the byte count the job fails with a prefix, at or above it the job is done", async () => {
+  test("Property 20: A cable pulled halfway is a failed job, below the byte count the job fails with a prefix, at or above it the job is done", async () => {
     await fc.assert(
       fc.asyncProperty(arbDocument, arbProfile, fc.nat(), async (document, profile, pick) => {
         const whole = await runOverUsb({ document, profile });
@@ -31,7 +31,7 @@ describe("a cable pulled halfway", () => {
     );
   });
 
-  test("Property 20: every N from 0 to the byte count, for one small job", async () => {
+  test("Property 20: A cable pulled halfway is a failed job, every N from 0 to the byte count, for one small job", async () => {
     const profile = webProfile({ width: 384, chunkBytes: 128 });
     const document = { version: 1, parts: [{ name: "textLine", text: [{ text: "Hi", bold: false }] }] } as never;
     const whole = await runOverUsb({ document, profile });
@@ -49,7 +49,7 @@ describe("a cable pulled halfway", () => {
     }
   });
 
-  test("Property 20: a refused claim is failed with in-use and no byte is written", async () => {
+  test("Property 20: A cable pulled halfway is a failed job, a refused claim is failed with in-use and no byte is written", async () => {
     await fc.assert(
       fc.asyncProperty(arbDocument, arbProfile, async (document, profile) => {
         const run = await runOverUsb({ document, profile, fake: { claim: "refuse" } });
@@ -60,7 +60,7 @@ describe("a cable pulled halfway", () => {
     );
   });
 
-  test("Property 20: a rejected open gives in-use", async () => {
+  test("Property 20: A cable pulled halfway is a failed job, a rejected open gives in-use", async () => {
     await fc.assert(
       fc.asyncProperty(arbDocument, arbProfile, async (document, profile) => {
         const run = await runOverUsb({ document, profile, fake: { open: "refuse" } });
@@ -71,7 +71,7 @@ describe("a cable pulled halfway", () => {
     );
   });
 
-  test("Property 20: a disconnect during the job gives unplugged", async () => {
+  test("Property 20: A cable pulled halfway is a failed job, a disconnect during the job gives unplugged", async () => {
     await fc.assert(
       fc.asyncProperty(arbDocument, async (document) => {
         const profile = webProfile({ width: 384, chunkBytes: 128 });
