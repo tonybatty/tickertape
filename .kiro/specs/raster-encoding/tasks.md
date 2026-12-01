@@ -118,25 +118,25 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `drawQrItem` as in the design, with a module-level wrapper that sets the library's byte converter to UTF-8 once, and turns a library exception into `qr-too-much-data`
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6_
 
-- [ ] 9. Implement the Renderer
-  - [ ] 9.1 Write the render properties
+- [x] 9. Implement the Renderer
+  - [x] 9.1 Write the render properties
     - File: `kit/core/test/raster/render.size.property.test.ts`: documents from the layout arbitraries (`kit/core/test/layout/arbitraries.ts`), with `bodyFont` and with `smallFont`, paper widths 384, 512 and 576, laid out and rendered; assert width and height as in the design. **Property 1: Bitmap dimensions match the page exactly. Validates: Requirements 3.1, 3.2**
     - File: `kit/core/test/raster/render.pure.property.test.ts`: random and hand-broken Pages (items outside the Bitmap, unknown fonts); `render` never throws, inputs equal their deep clones afterwards, two calls give equal Bitmaps. **Property 2: Render is pure and total. Validates: Requirements 3.9, 1.6**
     - File: `kit/core/test/raster/render.font.property.test.ts`: with each Face, no render of a laid-out Page returns `unsupported-glyph`; each text item's width is `codePointCount * cellWidth`. **Property 3: Layout and rendering agree on characters and cells. Validates: Requirements 2.5, 2.7, 3.3, 3.4, 3.10**
     - File: `kit/core/test/raster/render.ink.property.test.ts`: every ink dot lies inside at least one item's box; rendering items one at a time and OR-ing equals rendering all. **Property 4: Ink stays inside placed items. Validates: Requirements 3.3, 3.5**
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.9, 3.10_
 
-  - [ ] 9.2 Write the QR round-trip property
+  - [x] 9.2 Write the QR round-trip property
     - File: `kit/core/test/raster/render.qr.property.test.ts`: random strings (ASCII and non-ASCII, 1 to 300 bytes) in a `qrCode` Part, `qrModuleDots` 1 to 4, laid out, rendered, converted to RGBA and read with `jsqr`; the result equals the input. Also checks the symbol size and the Quiet_Zone
     - **Property 9: A QR code decodes to its text**
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.4**
 
-  - [ ] 9.3 Write the render unit tests and the source scan
+  - [x] 9.3 Write the render unit tests and the source scan
     - File: `kit/core/test/raster/render.unit.test.ts`: `unknown-font` for a 10 by 20 font; `invalid-profile` carrying the field; `item-out-of-bounds` naming the item index; bars and rules as solid rectangles; a `cut` item draws nothing; a text item with `bold: true` has more ink than one without
     - File: `kit/core/test/raster/source-scan.unit.test.ts`: no file under `kit/core/src/raster/` contains `document.`, `window.`, `canvas`, `OffscreenCanvas`, `node:`, `fs`, `net`, `usb` or `bluetooth` as an import or a global use, and none imports a Transport
     - _Requirements: 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 7.4, 7.5, 18.3_
 
-  - [ ] 9.4 Implement `kit/core/src/raster/render.ts`
+  - [x] 9.4 Implement `kit/core/src/raster/render.ts`
     - `render` and `pageHeightDots` as in the design; one `ImageCache` per call; return the first error; check each item's box before drawing it
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9_
 

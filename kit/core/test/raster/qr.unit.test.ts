@@ -19,7 +19,7 @@ describe("QR drawing (Requirements 6.1 to 6.4)", () => {
   ] as const) {
     for (const moduleDots of [1, 2, 4]) {
       it(`reads back ${label} at ${moduleDots} dots per module`, () => {
-        expect(readQr(draw(text, moduleDots).bitmap)).toBe(text);
+        expect(readQr(draw(text, moduleDots).bitmap, Math.ceil(4 / moduleDots))).toBe(text);
       });
     }
   }
