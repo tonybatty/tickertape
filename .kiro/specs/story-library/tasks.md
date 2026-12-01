@@ -145,14 +145,14 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create the thin main `story-library/scripts/check.ts`. It reads the data, calls `checkLibrary` with `bodyFont.characters`, a SHA-256 from `node:crypto` and `process.argv.includes("--release")`, prints the text, and exits with the code
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8_
 
-- [ ] 12. The review command
-  - [ ] 12.1 Write the tests
+- [x] 12. The review command
+  - [x] 12.1 Write the tests
     - Create `story-library/test/fakes/io.ts` with `fakeIo(options)`: an `Io` with a memory file system, a `data()` that returns `options.data` (records, reviews, rejections and picks, each empty by default), a list of answers, a fake git name and date, a fake `sha256`, a font set, a memory cache and a list of printed lines. No other task edits this file
     - File: `story-library/test/review.command.property.test.ts`: for random ids and answers, `runReview` (with `fakeIo({ data })`) with `isTTY` false returns 1, writes no file and prints the message of Requirement 8.2; with `isTTY` true and an answer that is not exactly `yes` (any case other than `yes` is also refused), it writes no file and returns 1. **Property 21: The commands refuse without a terminal. Validates: Requirements 8.2, 8.3**
     - File: `story-library/test/review.unit.test.ts`: with a fake data set given as `fakeIo({ data })` (records from `fakeRecord`, one of them with id `grimm-mr-korbes`), `runReview(["grimm-mr-korbes"], io)` and the answer `yes` writes one Review in the fixed format with the fake name, the fake date, and the record's `textHash`, `ghost` and `ghostReason`; the printed summary has the title, author, shelf, word count, the ghost line and the first 200 characters of the Text; a second run replaces the first Review; an unknown id prints the nearest ids and writes nothing; a rejected story and a held-back story write nothing and print the way out; an empty git name writes nothing and prints two numbered steps; no other file is written
     - _Requirements: 8.1 to 8.9_
 
-  - [ ] 12.2 Write the review command
+  - [x] 12.2 Write the review command
     - Create `story-library/src/commands/io.ts` (the `Io` interface and `CommandData` with every member of the design: `isTTY`, `ask`, `print`, `gitUserName`, `today`, `readFile`, `writeFile`, `sha256`, `fontCharacters`, `readCache`, `writeCache`, `data`) and `story-library/src/commands/review.ts` (`runReview`). They import nothing from `node:`
     - Create `story-library/scripts/io.ts` (the Node `Io`: `process.stdin.isTTY`, `node:readline/promises` for `ask`, `git config user.name` through `node:child_process`, the local date as `YYYY-MM-DD`, `node:fs` with a temporary file and a rename for `writeFile`, `node:crypto` for `sha256`, `bodyFont.characters` from `@tickertape/core` for `fontCharacters`, and `story-library/.cache/gutenberg/` for the cache, and `data()` returning the real `STORIES`, `REVIEWS`, `REJECTIONS` and `PICKS`) and the thin main `story-library/scripts/review.ts`
     - _Requirements: 8.1 to 8.9, 2.3_
