@@ -12,14 +12,14 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 ## Tasks
 
-- [ ] 1. Set up the `kit/web` package
-  - [ ] 1.1 Write the package tests
+- [x] 1. Set up the `kit/web` package
+  - [x] 1.1 Write the package tests
     - File: `kit/web/test/package.unit.test.ts`: `import { layout } from "@tickertape/core"` resolves and is a function; `kit/web/package.json` has `exports` for `.`, `./dom` and `./vue`, lists `vue` as an optional peer dependency and not as a dependency, and lists `@tickertape/core`, `vue`, `@vue/server-renderer`, `vite` and `fast-check` somewhere; `NOTICE` mentions each new runtime or bundled dependency
     - File: `kit/web/test/source-scan.unit.test.ts`: no file under `kit/web/src/` outside `dom/` and `vue/` contains `from "vue"`, `document.`, `window.`, `navigator`, `localStorage`, `HTMLCanvasElement`, `new Blob` or `createObjectURL`; `kit/web/src/vue/` files import `vue` and the core only, and nothing from `kit/web/src/dom/`; the test lists the files it scanned and fails if that list is empty
     - The scan also finds no `fetch(`, `XMLHttpRequest` or `WebSocket` in `kit/web/test/`, so no test reaches the network
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 18.3_
 
-  - [ ] 1.2 Add the exports to core and set up the package
+  - [x] 1.2 Add the exports to core and set up the package
     - In `kit/core/package.json` add `"exports": { ".": "./src/index.ts" }` and change nothing else in `kit/core`
     - In `kit/web/package.json` add `exports` (`.` to `./src/index.ts`, `./dom` to `./src/dom/index.ts`, `./vue` to `./src/vue/index.ts`), `dependencies` with `@tickertape/core` as `workspace:*`, `peerDependencies` and `peerDependenciesMeta` for `vue` `^3.5.0` (optional), `devDependencies` for `vue`, `@vue/server-renderer`, `vite`, `fast-check`, `typescript` and `vitest`, and the scripts `test`, `typecheck`, `demo:dev` and `demo:build`
     - Install with `pnpm install` and commit the updated `pnpm-lock.yaml`. If the install fails, or a package has no types, stop and say why
@@ -27,7 +27,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - Keep the root `vitest.config.ts` as it is. It already includes every `*.test.ts` and runs in Node. If `pnpm vitest run kit/web` does not find the tests, stop and say why
     - _Requirements: 1.1, 1.3, 1.4, 18.3_
 
-  - [ ] 1.3 Record the licences
+  - [x] 1.3 Record the licences
     - In `NOTICE`, add one entry each for `vue`, `@vue/server-renderer`, `vite` and `fast-check`: name, version from the lock file, licence name as given in the package's own `package.json`, and its project URL. Mark the ones used only by tests or by the demo build
     - _Requirements: 1.6_
 

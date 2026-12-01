@@ -18,6 +18,22 @@ jsqr 1.4.0
   QR code reading, used by tests only. Apache-2.0 licence.
   https://github.com/cozmo/jsQR
 
+vue 3.5.46
+  The Vue components of @tickertape/web (an optional peer dependency). MIT licence.
+  https://vuejs.org/
+
+@vue/server-renderer 3.5.46
+  Renders Vue components to text, used by tests only. MIT licence.
+  https://github.com/vuejs/core/tree/main/packages/server-renderer
+
+vite 5.4.21
+  Builds the browser printing demo, used by the demo build only. MIT licence.
+  https://vite.dev
+
+fast-check 4.11.0
+  Property testing, used by tests only. MIT licence.
+  https://fast-check.dev/
+
 Spleen 2.3.0 (bitmap font, used for receipt text)
   BSD 2-Clause licence. https://github.com/fcambus/spleen
   The licence text is also in kit/core/src/raster/fonts/data/LICENSE-spleen.
