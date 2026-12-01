@@ -359,24 +359,24 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 ### Finish
 
-- [ ] 29. Sweep the screen text and the scans
-  - [ ] 29.1 Write the tests
+- [x] 29. Sweep the screen text and the scans
+  - [x] 29.1 Write the tests
     - File: `apps/brief/test/receipt/text.property.test.ts`: for random inputs at the three widths and both editions, every line the builders make has no em dash, no `!`, no `null`, `undefined` or `NaN`, and every character is in `bodyFont.characters` (except text the visitor typed, which the kit's character rules handle); every string in `ui/text.ts` and `receipt/words.ts` passes. **Property 23, lines: Every fixed string follows the style rules. Validates: Requirements 20.1 to 20.5, 2.9**
     - File: `apps/brief/test/network-scan.unit.test.ts` (it skips itself and `source-scan.unit.test.ts`, which name the strings they search for): **Property 25: Nothing reaches the network from a test. Validates: Requirements 1.3, 1.7, 22.1**
     - _Requirements: 1.3, 1.7, 2.9, 20.1 to 20.5, 22.1_
 
-  - [ ] 29.2 Fix what the tests found
+  - [x] 29.2 Fix what the tests found
     - Change the strings or the builders, never the tests. If there is nothing to fix, write `nothing to fix` in the commit message of the tests
     - _Requirements: 2.9, 20.1 to 20.5_
 
-- [ ] 30. Write the stage record
-  - [ ] 30.1 Add the record
+- [x] 30. Write the stage record
+  - [x] 30.1 Add the record
     - File: `records/<date>-morning-paper.md`, in the shape of `records/2026-12-01-receipt-layout.md`: result, test counts before and after, what was built, the task and commit table, what each property test caught, what surprised us, anything cut and why
     - It must say: which stub case was built (Big_Stub or Fallback_Stub) and why; whether `@tickertape/deploy` and `@tickertape/story-library` were on the branch (if `@tickertape/deploy` was missing: that there is no service worker and Requirements 23.2 and 23.6 are unmet); the news check verdict; that the page fetches weather and news once on open and on each Place change as well as on Print, which departs from Tony's answer and which he may change (Decision 4); the Daily Haunt default (Decision 6); that the Browser_Test needs `pnpm exec playwright install chromium` and that the publish workflow needs the same step before `pnpm test` (the orchestrator adds it to the publish workflow); that the kit's device key was changed to `<appName>:device` as a bug fix to stage 3 (Research 14), and that the Browser_Test checks every key and cache name starts with `paper`; that there is no one-minute ghost story; the real length in centimetres of a full paper at 58 mm and 80 mm, measured from `lengthCm` (not guessed); and that the Machine looking the same as the Story dispenser's needs Tony's eye
     - State only what was measured, and label the rest as estimates
     - _Requirements: 25.1 to 25.4_
 
-- [ ] 31. Final checkpoint - Ensure all tests pass
+- [x] 31. Final checkpoint - Ensure all tests pass
   - Check that these exist: `apps/brief/src/receipt/build.ts`, `sections.ts`, `budget.ts`, `fits.ts`, `capabilities.ts`, `todos.ts`, `sun.ts`, `store.ts`, `cities.ts`, `date.ts`, `weather.ts`, `data.ts`, `sudoku.ts`, `sudoku-image.ts`, `story.ts`, `moon.ts`, `countdown.ts`, `apps/brief/src/ui/App.ts`, `apps/brief/test/e2e/print.e2e.test.ts`, `docs/research/morning-paper-feeds.md` and the record. `news.ts` exists unless the verdict was `not usable`
   - Run `pnpm test`, then `pnpm --filter @tickertape/app-brief build`, then `git status --short` and check that nothing under `kit/` or `apps/brief/out/` is listed
   - Push the branch with `git push origin <branch>`. Never push `master`
