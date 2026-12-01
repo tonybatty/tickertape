@@ -355,11 +355,11 @@ Each property test is named after its design property, for example `test("Proper
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.9_
 
 - [x] 23. Public entry point
-  - [ ] 23.1 Write unit tests in `kit/core/test/index.test.ts`
+  - [x] 23.1 Write unit tests in `kit/core/test/index.test.ts`
     - The package entry exports `validate`, the Builder, `generateJsonSchema`, `expand`, `standardRegistry`, `standardPartDefinitions`, `DEFAULT_LIMITS` and the derived types
     - A document built with the Builder and expanded with app Custom_Parts validates through the public API without the app's definitions
     - _Requirements: 8.9, 11.1_
-  - [ ] 23.2 Implement `kit/core/src/index.ts`
+  - [x] 23.2 Implement `kit/core/src/index.ts`
     - Re-export the public API from the modules above
     - _Requirements: 8.9, 11.1_
 
