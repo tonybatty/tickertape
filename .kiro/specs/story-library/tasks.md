@@ -83,8 +83,8 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create `story-library/src/data/slurs.ts` with `SLUR_LIST`. The file starts with a comment that tells Tony what to do: read the terms, add or remove any, then fill in `reviewedBy` and `reviewedOn`. Propose the starting terms: lower-case English words in common use as slurs, with their plurals and possessives as separate entries. Do not copy the list anywhere else, and do not put it in a test name, a commit message or a record. Leave `reviewedBy` and `reviewedOn` as `null`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.6_
 
-- [ ] 6. Choosing the stories
-  - [ ] 6.1 Write the tests
+- [x] 6. Choosing the stories
+  - [x] 6.1 Write the tests
     - Create `story-library/test/arbitraries.ts` (`recordArbitrary`, `dataArbitrary`, which makes records, reviews and rejections, some valid, some lapsed, some for unknown ids) and `story-library/test/fakes/records.ts` (`fakeRecord(overrides)`, which makes a sound record with a fake hash of its text, one `authors` Fact and a source for every Fact). Records in these helpers use short texts, shelves worked out from the texts by padding, and unique ids. No other task edits these two files
     - File: `story-library/test/review.property.test.ts`: for any record and a Review made from it, `reviewIsValid` is true; changing one character of the text (with the hash recomputed), the `ghost` flag or the `ghostReason` makes it false; a Review with another record's hash is false. **Property 7: A review is tied to the exact text and the ghost line. Validates: Requirements 7.5, 8.4, 8.8**
     - File: `story-library/test/select.property.test.ts`: for random data, every story returned with `release: true` is Active, has a valid Review, is not rejected, is not held back, and has `status` `reviewed` (**Property 8: The release build holds only reviewed, active stories. Validates: Requirements 14.1, 14.3**); every story of the release result is in the local result with equal fields, and every other story of the local result is `awaiting-review` with no valid Review (**Property 9: The local build shows the same stories, marked. Validates: Requirements 14.2, 14.5, 14.6**); the sort order is shelf, then ghost first, then first choice before reserve, then `order`, two calls give equal results, and changing a returned story does not change the next result (**Property 18: Output is in the same order every time. Validates: Requirements 10.4, 14.4, 1.6**)
@@ -93,22 +93,22 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - File: `story-library/test/select.unit.test.ts`: with 4 first choice and 2 reserve on a shelf, rejecting the second first choice puts the first reserve on the shelf; rejecting two puts both; rejecting a third leaves 3 and says nothing more; a first choice that is held back is replaced; a reserve with a valid Review stays out while 4 first choices are eligible; a Review that lapsed after a text change gives `awaiting-review`; the order of the 12 stories is as Requirement 10.4 says, with the ghost story first on its shelf
     - _Requirements: 7.3, 7.5, 8.8, 9.4, 9.5, 9.7, 10.1, 10.2, 10.3, 10.4, 14.1 to 14.6, 1.6_
 
-  - [ ] 6.2 Write the selection code, `loadStories` and the empty data files
+  - [x] 6.2 Write the selection code, `loadStories` and the empty data files
     - Create `story-library/src/select.ts` (`reviewIsValid`, `activeStories`, `selectStories`, `shelvesWithoutGhost`) and `story-library/src/load.ts` (`loadStories`), as in the design. Copy every field into a new object in `selectStories`. Use `shelfFor(countWords(text))` for `shelf`; if it is `null`, leave the story out
     - Create `story-library/src/data/index.ts` with `export const STORIES: readonly StoryRecord[] = [];`, and `story-library/src/data/reviews.ts` and `story-library/src/data/rejections.ts` holding an empty list each, with the header comment of the design. Task 8.2 rewrites the last two in the fixed format. Task 15.3 fills the first
     - _Requirements: 1.2, 1.6, 7.3, 8.8, 9.5, 10.1, 10.2, 10.3, 10.4, 14.1 to 14.8_
 
-- [ ] 7. Checkpoint - Ensure all tests pass
+- [x] 7. Checkpoint - Ensure all tests pass
   - Check that `story-library/src/` holds `types.ts`, `words.ts`, `text.ts`, `printable.ts`, `held.ts`, `screen.ts`, `select.ts`, `load.ts`, `store.ts` and `data/slurs.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts`
   - Run `pnpm test`. If any test fails, or a file is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
-- [ ] 8. Writing the review and rejection files
-  - [ ] 8.1 Write the tests
+- [x] 8. Writing the review and rejection files
+  - [x] 8.1 Write the tests
     - File: `story-library/test/store.property.test.ts`: for random lists of Reviews or Rejections in any order, with repeated ids, `serialiseReviews` and `serialiseRejections` give the same text for every order, sorted by `id`, with the later of two records for one id replacing the earlier; parsing the text with a small test helper that reads the exported array and writing it again gives the same text; the text ends with one newline. **Property 20: The files that commands write are canonical. Validates: Requirements 8.4, 8.6, 9.4**
     - File: `story-library/test/store.unit.test.ts`: `serialiseReviews([])` and `serialiseRejections([])` equal the expected text written out in the test, character for character (the header comment, the empty array and the final newline); the committed `story-library/src/data/reviews.ts` equals `serialiseReviews(REVIEWS)` of its own exported list, and the same for rejections (a check that the files are canonical, which holds for any number of records and so does not change when Tony records reviews); strings with quotes, a curly apostrophe and a non-ASCII letter are written with `JSON.stringify`; a story file from `serialiseStory` of `fakeRecord()` can be imported by a test and equals the record, and `serialiseStory({ ...fakeRecord(), text: "" })` has no text
     - _Requirements: 8.4, 8.6, 9.4, 2.8_
 
-  - [ ] 8.2 Write `store.ts`
+  - [x] 8.2 Write `store.ts`
     - Create `story-library/src/store.ts` with `serialiseReviews`, `serialiseRejections` and `serialiseStory`, as in the design. `serialiseStory` writes each file as `export const RECORD: StoryRecord = { ... };`, with the keys in the order of the `StoryRecord` type. Rewrite `story-library/src/data/reviews.ts` and `story-library/src/data/rejections.ts` with `serialiseReviews([])` and `serialiseRejections([])`
     - _Requirements: 8.4, 8.6, 9.4, 2.8_
 
