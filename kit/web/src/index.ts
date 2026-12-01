@@ -37,3 +37,4 @@ export { USB_VENDORS } from "./usb-vendors.js";
 export type { UsbVendor } from "./usb-vendors.js";
 export { findDevice, findEndpoint } from "./usb-find.js";
 export type { FindResult } from "./usb-find.js";
+export { createUsbTransport } from "./usb-transport.js";

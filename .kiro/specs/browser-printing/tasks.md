@@ -171,20 +171,20 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `kit/web/src/usb-find.ts`: `findDevice`, `findEndpoint`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-- [ ] 11. Build the USB Transport
-  - [ ] 11.1 Write the USB Transport tests
+- [x] 11. Build the USB Transport
+  - [x] 11.1 Write the USB Transport tests
     - File: `kit/web/test/usb.cancel.property.test.ts`: with the Fake_Usb chooser set to cancel, at any point where it is asked, `runJob` ends in `no-printer-chosen`, never `failed`, with nothing written to `console`, and the Job_State is the one that `statusView` (task 13) maps to the text key `statusNoPrinter`; the status line itself is checked in task 13.1. **Property 19: A cancelled chooser is never a failure. Validates: Requirement 13.6**
     - File: `kit/web/test/usb.drop.property.test.ts`: random jobs and every `dropAfterBytes` N from 0 to the byte count: below the byte count, `runJob` ends `failed` and never `done`, the device holds at most N bytes and they are a prefix of the job; at N equal to or above the byte count, it ends `done` with every byte held; a refused claim gives `failed` with `in-use` and no byte written; a rejected `open` gives `in-use`; a `disconnect` during the job gives `unplugged`. **Property 20: A cable pulled halfway is a failed job. Validates: Requirements 13.2, 13.3, 13.4, 13.5**
     - File: `kit/web/test/usb.slow.property.test.ts`: `slowMs` 0 to 50 on the fake Clock; the bytes received equal the encoded job and no two `transferOut` calls overlap. **Property 21: A slow device gets every byte in order. Validates: Requirements 13.1, 13.8**
     - File: `kit/web/test/usb.unit.test.ts`: a short write (`bytesWritten` below the chunk length) fails the job; a status of `stall` fails the job; the device is closed after the last chunk and after a failure, and a throwing `close` does not throw out; a `connect` event after a `disconnect` lets the next job find the device again through `getDevices()`; the configuration is selected only when none is
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9_
 
-  - [ ] 11.2 Implement `kit/web/src/usb-transport.ts`
+  - [x] 11.2 Implement `kit/web/src/usb-transport.ts`
     - `createUsbTransport` as in the design. A rejection is turned into a Failure_Reason at the call. Nothing is logged, and no raw error is kept
     - Export it from `kit/web/src/index.ts`
     - _Requirements: 2.3, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9_
 
-- [ ] 12. Checkpoint - Ensure all tests pass
+- [x] 12. Checkpoint - Ensure all tests pass
   - Check that `kit/web/src/paper.ts`, `geometry.ts`, `screen-printer.ts`, `run-job.ts`, `usb-find.ts`, `usb-transport.ts` and `usb-vendors.ts`, and `kit/web/test/fake-usb.ts`, exist and export `paperFromBytes`, `createScreenPrinter` (with a `finishFeed` method and a `reducedMotion` option), `runJob`, `findDevice`, `createUsbTransport` and `createFakeUsb`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
