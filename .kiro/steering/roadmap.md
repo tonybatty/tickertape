@@ -28,7 +28,7 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 3b | Stub additions | Large text (the body font at double size), `cut` styles "tear" and "partial", tear at any tear line on screen, stubs with big wrapping text | The to-do stubs in the gallery and on the screen printer |
 | 4 | Story library | A research list, about 18 stories (first choice and reserve), rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
 | 5 | Story dispenser app | Three buttons, ghost switch, offline, build version | One click prints a ghost story on screen |
-| 6 | Deploy workflow | Pages workflow, relative paths, one address setting | The stories app on a live link, Thursday morning |
+| 6 | Deploy workflow | Pages workflow, every path built from one base setting (absolute, so the 404 page works), one address setting | The stories app on a live link, Thursday morning |
 | 7 | First real print | MUNBYN ITPP047 (80 mm, auto cutter) over USB, or a fix list | A real story on paper, Wednesday evening |
 | 8 | Morning Paper app | Weather, news, sun, to-dos, sudoku, story and stub from date and place, one builder, length budget, the Daily Haunt edition | Today's paper, then the same paper with the Daily Haunt switch on |
 | 9 | Site | One page: a receipt in two seconds, links | The top page of the site |
