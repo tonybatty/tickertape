@@ -119,14 +119,14 @@ Each property test is named after its design property, for example `test("Proper
     - Declare `blankLineDefinition` with no content options and no indent
     - _Requirements: 2.1, 17.3_
 
-- [ ] 8. bar Part
-  - [ ] 8.1 Write unit tests in `kit/core/test/parts/bar.test.ts`
+- [x] 8. bar Part
+  - [x] 8.1 Write unit tests in `kit/core/test/parts/bar.test.ts`
     - A negative finite `value` is accepted
     - NaN and ±Infinity are rejected at the `value` path
     - Values just outside the declared range are rejected, and the range bounds themselves are accepted
     - `indent` is accepted
     - _Requirements: 5.1, 5.2, 5.3, 17.1, 17.2_
-  - [ ] 8.2 Implement `kit/core/src/parts/bar.ts`
+  - [x] 8.2 Implement `kit/core/src/parts/bar.ts`
     - Declare `barDefinition` with a required numeric `value` (`allowNegative: true`, `min`/`max` set) and `indentOption`
     - Take the bar range from design.md. If design.md still names no concrete range, stop and say so (see Notes).
     - _Requirements: 2.1, 5.1, 5.3, 17.1_
