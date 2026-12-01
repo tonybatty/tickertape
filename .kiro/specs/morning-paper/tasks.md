@@ -216,12 +216,12 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 ### Slice 3: news
 
-- [ ] 15. The feed check
-  - [ ] 15.1 Write the test
+- [x] 15. The feed check
+  - [x] 15.1 Write the test
     - File: `apps/brief/test/feeds-record.unit.test.ts`: `docs/research/morning-paper-feeds.md` exists, holds the words `access-control-allow-origin`, `CC BY-SA 4.0` and a line that starts `Verdict:` and ends with `usable` or `not usable`, plus a reason; when the verdict is `not usable` the test also checks that `apps/brief/src/receipt/news.ts` does not exist
     - _Requirements: 12.1, 12.2_
 
-  - [ ] 15.2 Do the check and write the record
+  - [x] 15.2 Do the check and write the record
     - With `curl -s -D - -o /dev/null -H "Origin: https://example.org" https://api.wikimedia.org/feed/v1/wikipedia/en/featured/2026/12/01`, record the status and the `access-control-allow-origin` header. Fetch the body and check that `news` and `onthisday` exist. Read the licence of Wikipedia's text from `https://en.wikipedia.org/wiki/Wikipedia:Copyrights` and note that CC BY-SA 4.0 needs credit, a link to the licence and a note of changes. Write all of it, with the date and time, in `docs/research/morning-paper-feeds.md`. Do the same check for Open-Meteo (header, no key, CC BY 4.0, non-commercial) in the same file
     - This `curl` is the only use of the network in the whole spec, and it is research, not a test
     - If the status is not 200, the header is missing or the licence does not allow this use, write `Verdict: not usable` and why, skip tasks 16 and 17 (tick them with the note `skipped: feed not usable`), and say in the record what Tony must decide. Never choose another source
