@@ -10,7 +10,7 @@
   - station
 - `apps/`: the two apps built on the kit.
   - `stories/`: the Story Dispenser.
-  - `brief/`: the Daily Paper.
+  - `brief/`: the Daily Haunt.
 - `story-library/`: the story library. It is not an app.
 - `site/`: the site. It is not an app.
 - `records/`: work records.

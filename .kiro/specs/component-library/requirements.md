@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The component library is ten pieces that print on the receipt itself: a masthead, a section bar, a badge, a callout, a tick list, an ornament, a field with leader dots, a tear-off stub, a bar chart and a drop cap. The Story dispenser and the Daily Haunt will use them. This spec does not decide those apps or the story library.
+The component library is ten pieces that print on the receipt itself: a masthead, a section bar, a field with leader dots, a tear-off stub, a tick list, a drop cap, an ornament, a badge, a callout and a bar chart. The Story dispenser and the Daily Haunt will use them. This spec does not decide those apps or the story library.
 
 The pieces live in `kit/core/src/components/`. Each piece is a custom part. It is written with the `expand` mechanism in `kit/core/src/expand.ts`, so it turns into standard Parts (`textLine`, `blankLine`, `bar`, `group`, `table`) and gets layout, the length budget and the paper-width rules for free. A piece draws nothing of its own. It cannot draw outside its box, because only `layout` and `render` place dots.
 
@@ -15,7 +15,7 @@ Conventions used in this document:
 - A dot is one pixel of the print head. Sizes are in dots. Columns are always worked out from dots with `metrics` in `kit/core/src/layout/metrics.ts`: `floor(width / font.cellWidth)`.
 - Paper width means `PrinterProfile.paperWidth`: 384 dots for 58 mm, 576 dots for 80 mm, and 512 dots for the real printers between them.
 - A part's behaviour on wider paper follows `.kiro/steering/receipt-design.md`: wider paper never makes a part taller unless the narrow page had to drop or shrink something, and the part says so.
-- The pieces are listed in priority order. The order is also the cut order, and the last piece is cut first. The first six form a safe minimum.
+- The pieces are listed in priority order. The order is also the cut order, and the last piece is cut first. The first seven form a safe minimum. They are the pieces the two apps use.
 
 ## Glossary
 
@@ -31,7 +31,7 @@ Conventions used in this document:
 - **Reading_Text**: The text items of a Page in reading order (by `y`, then by `x`), joined, with spaces, line breaks and the invisible characters of `kit/core/src/layout/chars.ts` removed, and ASCII letters set to lower case.
 - **Test_Widths**: 384, 512 and 576 dots. For 512 the printer profile has a `printHeadWidth` of 576, so the Placement_Offset is 32.
 - **Gallery**: The four pictures made by `pnpm gallery`: every piece, at 58 mm and 80 mm, in each skin.
-- **Safe_Minimum**: The first six pieces in the priority order: masthead, section bar, badge, callout, tick list, ornament.
+- **Safe_Minimum**: The first seven pieces in the priority order: masthead, section bar, field, stub, tick list, drop cap, ornament. The Story dispenser and the Daily Haunt use these seven.
 
 ## Requirements
 
@@ -254,9 +254,9 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL list the pieces in this order, in `kit/core/src/components/index.ts`: `masthead`, `sectionBar`, `badge`, `callout`, `tickList`, `ornament`, `field`, `stub`, `barChart`, `dropCap`.
+1. THE SYSTEM SHALL list the pieces in this order, in `kit/core/src/components/index.ts`: `masthead`, `sectionBar`, `field`, `stub`, `tickList`, `dropCap`, `ornament`, `badge`, `callout`, `barChart`.
 2. THE SYSTEM SHALL drive the Generated_Suite, the skin checks and the Gallery from that one list, so that removing a piece from the list and deleting its files removes it everywhere and breaks nothing else.
-3. THE SYSTEM SHALL name the first six pieces as the Safe_Minimum in a comment on the list, with the reason: `.kiro/steering/roadmap.md` cuts components from ten to six, in this order.
+3. THE SYSTEM SHALL name the first seven pieces as the Safe_Minimum in a comment on the list, with the reason: the apps use these seven, and `.kiro/steering/roadmap.md` cuts components from ten to seven, last first.
 4. THE SYSTEM SHALL provide `componentParts(skin)`, which returns the `CustomPartDefinition` list of the pieces for an accepted skin, ready to pass to `expand`.
 5. THE SYSTEM SHALL export from `kit/core/src/index.ts`: `componentParts`, `contextFor`, `defineSkin`, `everydaySkin`, `halloweenSkin`, and the types `Skin`, `AcceptedSkin`, `ComponentDefinition` and `ComponentContext`.
 

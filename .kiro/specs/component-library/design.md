@@ -67,7 +67,7 @@ Files:
 - `kit/core/src/components/skin.ts`: `defineSkin`.
 - `kit/core/src/components/skins.ts`: `everydaySkinData` and `halloweenSkinData`, as plain data.
 - `kit/core/src/components/define.ts`: `toCustomPart(definition, skin)`.
-- One file for each piece: `masthead.ts`, `sectionBar.ts`, `badge.ts`, `callout.ts`, `tickList.ts`, `ornament.ts`, `field.ts`, `stub.ts`, `barChart.ts`, `dropCap.ts`.
+- One file for each piece: `masthead.ts`, `sectionBar.ts`, `field.ts`, `stub.ts`, `tickList.ts`, `dropCap.ts`, `ornament.ts`, `badge.ts`, `callout.ts`, `barChart.ts`.
 - `kit/core/src/components/index.ts`: the ordered list, `componentParts` and the exports.
 - `kit/core/test/components/`: `describeComponent.ts`, `arbitraries.ts`, one `<piece>.test.ts` for each piece, the cross-piece tests and `golden/`.
 - `kit/core/scripts/render-gallery.ts` and `kit/core/scripts/gallery-document.ts`.
@@ -118,8 +118,8 @@ export function defineSkin(skin: Skin, definitions: readonly ComponentDefinition
 
 `defineSkin` runs these checks for every `skinFields` entry of every definition, and collects every error:
 
-1. The Mark exists. Message: `Skin "halloween" has no mark for "badge" field "open". Add a mark of 2 cells.`
-2. The Mark has exactly `cells` code points. Message: `Skin "halloween" cannot be added: the "badge" mark "open" is 3 cells, but it must be 2. A skin never changes a column count. Shorten or pad the mark to 2 cells.`
+1. The Mark exists. Message: `Skin "halloween" has no mark for "stub" field "perforation". Add a mark of 2 cells.`
+2. The Mark has exactly `cells` code points. Message: `Skin "halloween" cannot be added: the "stub" mark "perforation" is 3 cells, but it must be 2. A skin never changes a column count. Shorten or pad the mark to 2 cells.`
 3. Every code point is in both `bodyFont.characters` and `smallFont.characters`. Message names the character.
 
 A skin can have marks for pieces that have no Skin_Field, and `defineSkin` ignores them. `skins.ts` holds the two skins as plain data, `everydaySkinData` and `halloweenSkinData`. `index.ts` runs `defineSkin` on them against `COMPONENTS` to make `everydaySkin` and `halloweenSkin`. A refusal there is a programmer error and throws with the messages, and a test checks that neither throws.
@@ -177,7 +177,7 @@ These are the component's own option types. They are not `OptionDefinition` from
 `toCustomPart` returns `{ name, expand }`. Its `expand(options, context)` does the following, and every failure is a thrown `Error` that `expand` reports at the part's path:
 
 1. Check `context` is a `ComponentContext`.
-2. `checkOptions(definition, options)`: no unknown name (the one allowed extra is `priority`, an integer 0 to 100 as in `DEFAULT_LIMITS.priorityRange`), required options present, kinds and limits respected, the `rows` count and each row's fields. Message: `The "badge" piece has no option "colour". Its options are text and align.` or `The "badge" option "text" must be 1 to 24 characters, but it has 31. Shorten it.`
+2. `checkOptions(definition, options)`: no unknown name (the one allowed extra is `priority`, an integer 0 to 100 as in `DEFAULT_LIMITS.priorityRange`), required options present, kinds and limits respected, the `rows` count and each row's fields. Message: `The "stub" piece has no option "colour". Its options are title, code and note.` or `The "stub" option "title" must be 1 to 24 characters, but it has 31. Shorten it.`
 3. `definition.build(options, skin, context)`.
 4. Copy `priority` to the group when given.
 
@@ -286,10 +286,10 @@ The ink-band scan treats a window as 20 mm wide: `BAND_MM * dotsPerMm` dots by 8
 
 ```ts
 // kit/core/src/components/index.ts
-// The first six are the Safe_Minimum. .kiro/steering/roadmap.md cuts components from ten to six, last first.
+// The first seven are the Safe_Minimum: the apps use them. .kiro/steering/roadmap.md cuts components from ten to seven, last first.
 export const COMPONENTS: readonly ComponentDefinition[] = [
-  masthead, sectionBar, badge, callout, tickList, ornament, // safe minimum
-  field, stub, barChart, dropCap,
+  masthead, sectionBar, field, stub, tickList, dropCap, ornament, // safe minimum
+  badge, callout, barChart,
 ];
 export function componentParts(skin: AcceptedSkin): readonly CustomPartDefinition[];
 export const everydaySkin: AcceptedSkin;
@@ -438,7 +438,7 @@ These are example tests, not properties:
 
 - **Expand context**: a definition that returns its context; an `expand` call with four arguments still passes every existing `kit/core/test/expand.test.ts` case. **Validates: Requirements 1.1 to 1.5.**
 - **Skins**: `everydaySkin` and `halloweenSkin` are accepted; Halloween has `bold` true in every Role and `upper` true in `title` and `heading`; for every Skin_Field the Halloween Mark differs from the everyday Mark. Both have the same cell counts. **Validates: Requirements 4.2, 4.8.**
-- **Refusal message**: a skin with a 3-cell `badge.open` returns an error whose message contains `halloween`, `badge`, `open`, `3` and `2`. **Validates: Requirement 4.4.**
+- **Refusal message**: a skin with a 3-cell `stub.perforation` returns an error whose message contains `halloween`, `stub`, `perforation`, `3` and `2`. **Validates: Requirement 4.4.**
 - **Masthead, stub, drop cap examples**: a masthead of `The Evening Post` is 5 Rows at 384 and 576 dots; a stub is 384 dots wide at 576; the drop cap of `"Once upon a time` has `"` in the first column before a bold `O`. **Validates: Requirements 8.5, 15.3, 17.3.**
 - **Options**: each piece names its first bad option. **Validates: Requirement 2.5.**
 - **Generated suite catches a bad piece**: a deliberately broken piece (it wraps outside the paper, drops a word, mutates its options, or grows on wide paper) fails the matching check. **Validates: Requirement 7.1 to 7.5.**

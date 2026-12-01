@@ -6,6 +6,10 @@ inclusion: always
 
 Agreed on 1 December 2026. Read this before planning or ordering work. If a stage changes, change this file in the same commit.
 
+## Category
+
+We enter the Skeleton Crew category. The kit is the skeleton. The two apps built on it are `apps/stories` (the Story dispenser) and `apps/brief` (the Daily Haunt). Each is its own folder, as the rules ask.
+
 ## Deadline
 
 - Build freeze: Thursday 3 December, at night. After the freeze nothing new is built.
@@ -35,7 +39,7 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
 
 ### Stage notes
 
-- **Stage 2.** Ten pieces: masthead, section bar, badge, callout, field with leader dots, tear-off stub, bar chart, tick list, drop cap, ornament. Each is built only from layout parts. A masthead widens on 80 mm paper without growing taller. A stub keeps its 58 mm size. A skin that would change a column count is refused. A drop cap sets a letter, never a quotation mark.
+- **Stage 2.** Ten pieces, in priority order: masthead, section bar, field with leader dots, tear-off stub, tick list, drop cap, ornament, badge, callout, bar chart. The apps use the first seven. Badge, callout and bar chart are cut first. Each is built only from layout parts. A masthead widens on 80 mm paper without growing taller. A stub keeps its 58 mm size. A skin that would change a column count is refused. A drop cap sets a letter, never a quotation mark.
 - **Stage 3.** The screen printer draws the real dots from `render()`, in whole screen pixels. It is a Transport, so it never runs ahead of the bytes. Long receipts are split into tiles for phones. A hidden text copy is kept for screen readers. A cm and ink ruler is for developers only. The core has no Vue. USB is found by class and known makers' IDs, then any device. A cancelled chooser means no printer chosen. A cable pulled halfway marks the job failed.
 - **Stage 4.** Shelves: up to 250 words for 1 minute, up to 750 for 3, up to 1,250 for 5. A story goes on the shortest shelf it fits. Public domain means the author and translator both died before 1956 and the edition came out before 1931. Each fact has a source. Stories are never trimmed or edited. A text is screened against a slur list kept as data, and any hit fails the build. Tony reads every story, and the library records who and when. A story missing any of these does not ship, and the build says which. Editions: Lucy Crane for Grimm, Dulcken for Andersen, Constance Garnett for Chekhov, Townsend for Aesop, the Raven Edition for Poe. "Fat and Thin" is left out. Ghost stories come first, with a switch.
 - **Stage 5 and 6.** Every address works under `/tickertape/`. Settings are saved under each app's own name. The build version shows in each app. The web address lives in one setting. Tony makes the repository public and turns Pages on, after the release check. The workflow never publishes by itself.
@@ -52,12 +56,12 @@ Cut in this order if time runs short:
 2. The Power.
 3. The `mcp-server`.
 4. The two kit skills.
-5. Haunt's budget screen, down to one line.
+5. The Daily Haunt's budget screen, down to one line.
 6. The ruler and the save-bytes control.
 7. Stories, from 12 down to 8.
-8. Components, from 10 down to 6: masthead, section bar, badge, callout, tick list, ornament.
+8. Components, from 10 down to 7: cut the bar chart, then the callout, then the badge. Keep masthead, section bar, field with leader dots, tear-off stub, tick list, drop cap, ornament.
 
-Never cut: the screen printer, the stories app, the Haunt, the site, the README, the video.
+Never cut: the screen printer, the stories app, the Daily Haunt, the site, the README, the video.
 
 ## What Tony does
 
@@ -70,11 +74,11 @@ Never cut: the screen printer, the stories app, the Haunt, the site, the README,
 
 - Real USB may fail on Wednesday. The fake device proves the code, not the MUNBYN printer. Its USB maker ID may be its own or an Epson one, so USB is found by class first. Its print width is a stored setting, 576 or 512 dots, set after Tony reads the self-test page. The screen printer still carries the demo.
 - Few ghost stories may fit under 1,250 words. The count script says so before 12 are promised.
-- The Haunt is the biggest app. It has the most to cut if Thursday slips.
+- The Daily Haunt is the biggest app. It has the most to cut if Thursday slips.
 
 ## Later
 
 Not this week:
 
 - The station. It is one browser window beside the printer. It takes receipt documents, lays each out for its own paper, prints them in order, and prints the nightly paper once, on time. It is the "device beside the printer" in `product.md`.
-- The full morning paper.
+- The full Daily Haunt.
