@@ -22,12 +22,12 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 
 ## Tasks
 
-- [ ] 1. Set up the package
-  - [ ] 1.1 Write the tests
+- [x] 1. Set up the package
+  - [x] 1.1 Write the tests
     - File: `story-library/test/package.unit.test.ts`: `story-library/package.json` has `name` `@tickertape/story-library`, `exports` with `"."` set to `./src/index.ts` and `"./release-plugin"` set to `./scripts/release-plugin.ts`, `@tickertape/core`, `fast-check`, `@types/node` and `vite` under `devDependencies`, and no `dependencies`; the root `package.json` has the six scripts `stories:fetch`, `stories:review`, `stories:reject`, `stories:status`, `stories:shelves` and `stories:check`, each of the form `node --import ./kit/core/scripts/register.mjs story-library/scripts/<name>.ts`; `.gitignore` has the line `story-library/.cache/`; `kit/core/package.json` has `exports` with `"."` set to `./src/index.ts`; and `import { bodyFont } from "@tickertape/core"` resolves and `bodyFont.characters` has the character `é`
     - _Requirements: 1.1, 2.1, 2.10, 15.5, 18.1_
 
-  - [ ] 1.2 Add the package files and scripts
+  - [x] 1.2 Add the package files and scripts
     - In `kit/core/package.json`, add `"exports": { ".": "./src/index.ts" }` only if there is no `exports` field yet, and change nothing else in `kit/core`. The browser-printing spec adds the same line. If it is already there, leave it
     - In `story-library/package.json`, add `exports` (`"."` and `"./release-plugin"`), and `devDependencies` for `@tickertape/core` as `workspace:*`, `fast-check` at the version `kit/core/package.json` uses, `@types/node` at the version `kit/core/package.json` uses, and `vite` at the version that `vitest` already pulls in (5.4.21 in `pnpm-lock.yaml`). Add no `dependencies`
     - In `story-library/tsconfig.json`, add `"scripts"` to `include`

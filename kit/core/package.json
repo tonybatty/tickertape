@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "dependencies": {
     "fast-png": "^8.0.0",
     "qrcode-generator": "^2.0.4",
