@@ -105,7 +105,7 @@ Every test task is required. Within each task the test sub-tasks come first and 
     - Route a Numeric_Value to the Overflow_Cut instead
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.7_
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, stop and say why, naming the failing tests. Do not ask the user for input
 
 - [ ] 5. Implement Part dispatch, unrecognised Parts, text, group, bar and cut
