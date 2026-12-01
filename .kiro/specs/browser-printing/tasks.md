@@ -74,7 +74,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `SCREEN_TEXT`, `ERROR_TEXT`, `mergeText`, `fillText`, and the `ScreenText` and `ErrorTextMap` types. No string for a Control is written anywhere else
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.6_
 
-- [ ] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Check that `kit/web/src/job.ts`, `transport.ts`, `profile.ts`, `settings.ts`, `support.ts` and `text.ts` exist and export `step`, `splitChunks`, `MUNBYN_ITPP047`, `loadSettings`, `detectSupport` and `SCREEN_TEXT`, and that `kit/core/package.json` has an `exports` field
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
