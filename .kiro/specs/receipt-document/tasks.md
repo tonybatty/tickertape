@@ -65,8 +65,8 @@ Each property test is named after its design property, for example `test("Proper
     - Cache the result per registry and Limits combination
     - _Requirements: 1.1, 1.3, 1.5, 2.2, 7.3, 7.4, 7.5, 10.3, 14.5, 14.6_
 
-- [ ] 4. Validator core
-  - [ ] 4.1 Write unit tests for `validate` in `kit/core/test/validate.test.ts`
+- [x] 4. Validator core
+  - [x] 4.1 Write unit tests for `validate` in `kit/core/test/validate.test.ts`
     - Use a test-local registry, including a container Part
     - `null`, `undefined`, numbers, strings and arrays give a failure at path `[]`
     - An unsupported `version` gives an error at `["version"]` whose message lists the supported versions
@@ -81,17 +81,17 @@ Each property test is named after its design property, for example `test("Proper
     - Valid output contains no `null` or `undefined` at any depth
     - _Requirements: 1.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.4, 7.6, 8.8, 9.1, 9.2, 9.4, 9.6, 9.7_
 
-  - [ ] 4.2 Implement `kit/core/src/validate/suggest.ts`
+  - [x] 4.2 Implement `kit/core/src/validate/suggest.ts`
     - Levenshtein edit distance, plus `closestName(name, candidates, maxDistance = 2)`
     - _Requirements: 3.6_
 
-  - [ ] 4.3 Implement `kit/core/src/validate/structure.ts`
+  - [x] 4.3 Implement `kit/core/src/validate/structure.ts`
     - A walk over the parsed tree with an explicit depth counter and a `WeakSet` of visited objects
     - Reports the total Part count including nested Parts and Variants (9.4), and nesting depth with early stop (9.6)
     - Treats a revisited object as exceeding the nesting depth
     - _Requirements: 3.8, 7.6, 9.4, 9.6_
 
-  - [ ] 4.4 Implement `kit/core/src/validate/index.ts`
+  - [x] 4.4 Implement `kit/core/src/validate/index.ts`
     - Follow the `validate(input, registry, limits?)` pipeline in design.md: resolve Limits, check the version, run `safeParse`, map issues to `ValidationError`s (a missing required option maps to the Part's path), add suggestions, run the structural walk, cap at 100 errors
     - Wrap the whole body in `try/catch` so any exception becomes a failure at path `[]`
     - _Requirements: 1.4, 2.2, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 8.8, 9.1, 9.2, 10.5_
