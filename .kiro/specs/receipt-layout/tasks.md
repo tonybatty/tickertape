@@ -13,25 +13,25 @@ Every test task is required. Within each task the test sub-tasks come first and 
   - Create `kit/core/test/layout/arbitraries.ts` with `fontArbitrary`, `printerProfileArbitrary` (Paper_Width from 384/512/576, optional Content_Width in range, Print_Head_Width ≥ Paper_Width, optional `qrModuleDots`), `layoutOptionsArbitrary`, a Styled_Run text arbitrary that can include Invisible_Characters and Line_Break_Characters, and targeted bar run, table, list (1 to 120 items), image, qrCode and cut arbitraries; reuse the receipt-document Test_Input_Generator for whole documents
   - _Requirements: 1.1, 1.2, 1.3, 8.1, 16.1, 17.1, 18.1, 20.1_
 
-- [ ] 2. Implement printer profile validation and measurement
-  - [ ] 2.1 Write property test for profile field rejection
+- [x] 2. Implement printer profile validation and measurement
+  - [x] 2.1 Write property test for profile field rejection
     - File: `kit/core/test/layout/profile.property.test.ts`
     - Mutate exactly one field out of range per run (including `qrModuleDots`) and assert the failure names that field
     - **Property 5: Invalid printer profile fields are rejected by name**
     - **Validates: Requirements 1.5, 1.6, 1.7, 1.8**
 
-  - [ ] 2.2 Implement `validateProfile` in `kit/core/src/layout/profile.ts`
+  - [x] 2.2 Implement `validateProfile` in `kit/core/src/layout/profile.ts`
     - Check fields in the design's order: Paper_Width enum, positivity of Dots_Per_Mm, Band_Limit and Print_Head_Width, whole-number `qrModuleDots` when present, non-negative Cutter, Print_Head_Width ≥ Paper_Width, Content_Width between one cell width and Paper_Width
     - Return the first failure as `{ ok: false, field, message }`; on success default Content_Width to Paper_Width and `qrModuleDots` to 4, and compute `placementOffset = floor((printHeadWidth - paperWidth) / 2)`
     - _Requirements: 1.4, 1.5, 1.6, 1.7, 1.8, 13.1, 13.3, 14.8_
 
-  - [ ] 2.3 Write property test for the Columns formula
+  - [x] 2.3 Write property test for the Columns formula
     - File: `kit/core/test/layout/metrics.property.test.ts`
     - Check `metrics` and `narrow` directly, including an indent larger than the Available_Width, which must leave one cell and report a `truncated` Layout_Note of kind `indent`
     - **Property 6: Columns formula**
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.5, 2.6, 6.6**
 
-  - [ ] 2.4 Implement `metrics` and `narrow` in `kit/core/src/layout/metrics.ts`
+  - [x] 2.4 Implement `metrics` and `narrow` in `kit/core/src/layout/metrics.ts`
     - `columns = floor(availableWidth / font.cellWidth)`; `narrow` clamps the reduced width at 0, and an indent helper limits an indent so that one cell remains and returns the `indent` note
     - Read every numeric input from the profile, font or Part options, with no literals tied to a Paper_Width
     - _Requirements: 1.9, 2.1, 2.2, 2.3, 2.4, 2.6_
