@@ -198,17 +198,17 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Run `pnpm stories:status` and check that it lists 18 stories, 12 awaiting review and 6 in reserve
     - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.8, 2.10, 17.1, 17.2, 17.4, 17.5_
 
-- [ ] 16. The release filter
-  - [ ] 16.1 Write the tests
+- [x] 16. The release filter
+  - [x] 16.1 Write the tests
     - File: `story-library/test/release-plugin.property.test.ts`: for random records and a random `keep` set, `releaseModuleSource(record, keep)` has the record's full `text` when its id is in `keep`; otherwise it has `text` `""`, every other field of the record unchanged, and none of the sentences of the text; `transform` returns `null` for every id when `release` is false, and for any id that is not a story file. **Property 22: The release bundle holds no unreviewed text. Validates: Requirements 18.2, 18.3**
     - File: `story-library/test/release-bundle.unit.test.ts`: build, with `build` from `vite` (`write: false`, `logLevel: "silent"`, `mode: "production"`), a small entry in `$TMPDIR` that imports `loadStories` from `story-library/src/index.ts` and logs it, once with `storyLibraryRelease({ release: true })` and once with `{ release: false }`. Probe: for each stored story, the longest run of at least 40 printable ASCII characters in its Text that has no quote, backslash or line break (fail the test if there is none). With `release: true`, the output holds the probe of every story in `selectStories(stored data, { release: true })` and the probe of no other story. With `release: false`, it holds all 18 probes. Also: `storyLibraryRelease({ release: true, data })` with a fake `data` whose one story has a valid Review keeps that story's text and removes the text of the others. The test reads no exact count of reviews, so it keeps passing after Tony records reviews. No network
     - _Requirements: 18.1, 18.2, 18.3, 18.5_
 
-  - [ ] 16.2 Write the release filter
+  - [x] 16.2 Write the release filter
     - Create `story-library/scripts/release-plugin.ts` with `releaseStoryIds`, `releaseModuleSource` and `storyLibraryRelease(options?: { release?: boolean; data?: SelectData })`, as in the design and Requirement 18.1. It imports nothing from `vite`. It uses `selectStories` and `serialiseStory`. Change no other file
     - _Requirements: 18.1, 18.2, 18.3, 18.4_
 
-- [ ] 17. Checkpoint - Ensure all tests pass
+- [x] 17. Checkpoint - Ensure all tests pass
   - Check that `story-library/src/data/stories/` holds 18 files, that `story-library/src/data/picks.ts` has 18 entries, and that `story-library/scripts/release-plugin.ts` exists. Check that `story-library/src/data/reviews.ts` and `story-library/src/data/rejections.ts` hold no record
   - Run `pnpm test`. Then run `pnpm stories:status`, `pnpm stories:shelves` and `pnpm stories:check`, and check that the first two exit with code 0, the third exits with code 0 and prints notices for 12 stories awaiting review, and `pnpm stories:check --release` exits with code 1 and names shelves 1, 3 and 5. Do not run `stories:review` or `stories:reject`
   - If any test fails, a command gives another exit code, or a file is missing, stop and say why, naming it. Do not ask the user for input
