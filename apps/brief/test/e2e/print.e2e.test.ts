@@ -94,6 +94,37 @@ for (const [name, viewport] of [
       }
     }, 60_000);
 
+    it("prints the Daily Haunt with the switch on and the Morning Paper with it off", async () => {
+      // The library has no one-minute ghost story, so with the switch on the story is left out.
+      const { context, page } = await open(viewport, { weather: true, news: true });
+      try {
+        const readText = async () => (await page.locator('[data-testid="screen-paper"] .tt-reader-text').innerText()).toLowerCase();
+        // A second print starts from "done", so wait for the new paper's own title in the text copy.
+        const printFor = async (title: string) => {
+          await page.getByRole("button", { name: "Print paper" }).click();
+          await page.waitForFunction(
+            (t) => (document.querySelector('[data-testid="screen-paper"] .tt-reader-text')?.textContent ?? "").toLowerCase().includes(t),
+            title,
+            { timeout: 30_000 },
+          );
+          await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+        };
+        const toggle = page.getByRole("switch", { name: /Daily Haunt/ });
+        await toggle.check();
+        await printFor("the daily haunt");
+        let text = await readText();
+        expect(text).toContain("the daily haunt");
+        expect(text).toContain("the dark hours");
+        await toggle.uncheck();
+        await printFor("the morning paper");
+        text = await readText();
+        expect(text).toContain("the morning paper");
+        expect(text).not.toContain("the dark hours");
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+
     it("opens the page, prints once and finds a receipt", async () => {
       const { context, page, feedRequests } = await open(viewport, { weather: true, news: true });
       try {

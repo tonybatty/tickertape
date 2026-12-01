@@ -32,6 +32,7 @@ export const WORDS = {
   newsHeading: "The news",
   sudokuHeading: "Sudoku",
   storyHeading: "A minute's reading",
+  moonHeading: "The moon",
   yesterdayAnswer: "Yesterday's answer",
   newsCredit: "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened.",
 } as const;

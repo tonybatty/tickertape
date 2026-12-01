@@ -51,6 +51,17 @@ export const Form = defineComponent({
           h("label", { for: "paper-note" }, TEXT.noteLabel),
           h("textarea", { id: "paper-note", rows: 3, maxlength: 500, value: p.note.value, onInput: (e: Event) => p.setNote(value(e)) }),
         ]),
+        h("label", { class: "field haunt-switch" }, [
+          h("input", {
+            type: "checkbox",
+            role: "switch",
+            "aria-checked": p.haunt.value ? "true" : "false",
+            checked: p.haunt.value,
+            onChange: (e: Event) => p.setHaunt(checked(e)),
+          }),
+          TEXT.hauntLabel,
+          h("span", { class: "hint" }, p.haunt.value ? TEXT.hauntOn : TEXT.hauntOff),
+        ]),
         p.caps.value.partialCut
           ? h("label", { class: "field" }, [
               h("input", { type: "checkbox", checked: p.partialCut.value, onChange: (e: Event) => p.setPartialCut(checked(e)) }),

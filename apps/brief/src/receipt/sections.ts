@@ -3,6 +3,8 @@ import type { ImageData } from "@tickertape/core";
 import { addDays, dateInWords } from "./date.js";
 import { puzzleFor } from "./sudoku.js";
 import { pickStory, storyLines } from "./story.js";
+import { countdownLine } from "./countdown.js";
+import { moonLines } from "./moon.js";
 import { drawSolution, drawSudoku, toImageData } from "./sudoku-image.js";
 import { skyLines } from "./sun.js";
 import { todosChildren } from "./todos.js";
@@ -46,7 +48,7 @@ export const PRIORITY: Record<SectionId, number> = {
 export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
-export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "sudoku", "story", "storyStub", "note", "todos"];
+export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "moon", "sudoku", "story", "storyStub", "note", "todos"];
 
 export interface SectionEnv {
   context: ComponentContext;
@@ -69,8 +71,10 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
         title: input.haunt ? WORDS.hauntTitle : WORDS.paperTitle,
         tagline: `${input.place.name}, ${dateInWords(input.date)}`,
       },
+      ...(input.haunt ? [text(countdownLine(input.date))] : []),
     ],
   }),
+  moon: (input) => (input.haunt ? { children: [bar(WORDS.moonHeading), ...moonLines(input.date).map((l) => text(l))] } : { absent: WORDS.onlyHaunt }),
   sky: (input) => ({
     children: [bar(input.haunt ? WORDS.darkHeading : WORDS.skyHeading), ...skyLines(input).map((l) => text(l))],
   }),

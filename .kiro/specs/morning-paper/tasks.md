@@ -316,44 +316,44 @@ Run `pnpm test` from the repo root for every checkpoint. The Browser_Test is par
 
 ### Slice 6: the Daily Haunt
 
-- [ ] 26. Dark hours, the moon and the countdown
-  - [ ] 26.1 Write the dark hours tests
+- [x] 26. Dark hours, the moon and the countdown
+  - [x] 26.1 Write the dark hours tests
     - File: `apps/brief/test/receipt/dark-hours.unit.test.ts`: London on 2026-12-21 gives a night from about 17:15 to about 06:45 the next day (within 15 minutes of an almanac value named in the file); Tromsø on 2026-06-21 gives `none` and the line `It does not get fully dark tonight.`
     - _Requirements: 17.3, 17.4_
 
-  - [ ] 26.2 Write the dark hours code
+  - [x] 26.2 Write the dark hours code
     - File: `apps/brief/src/receipt/sun.ts`: `darkHours` and its line, as `design.md` gives, with the `shortcut` comment
     - _Requirements: 17.3, 17.4_
 
-  - [ ] 26.3 Write the moon tests
+  - [x] 26.3 Write the moon tests
     - File: `apps/brief/test/receipt/almanac.ts`: add the new and full moon dates of 2026 from a published list, with the source named
     - File: `apps/brief/test/receipt/moon.property.test.ts`: `moonPhase` within one day of the table; for every date, `litPercent` from 0 to 100, one of eight names, `ageDays` from 0 up to 29.53. **Property 21: The moon and the countdown are right (moon half). Validates: Requirements 17.5**
     - _Requirements: 17.5_
 
-  - [ ] 26.4 Write the moon code
+  - [x] 26.4 Write the moon code
     - File: `apps/brief/src/receipt/moon.ts` as `design.md` gives, with the `shortcut` comment
     - _Requirements: 17.5_
 
-  - [ ] 26.5 Write the countdown tests
+  - [x] 26.5 Write the countdown tests
     - File: `apps/brief/test/receipt/countdown.property.test.ts`: `countdown` has `nights >= 0`, picks Halloween up to 31 October, Christmas Eve from 1 November to 24 December, the next Halloween after 24 December; `countdownLine` for 0 and 1 night. **Property 21: The moon and the countdown are right (countdown half). Validates: Requirements 17.7**
     - _Requirements: 17.7_
 
-  - [ ] 26.6 Write the countdown code
+  - [x] 26.6 Write the countdown code
     - File: `apps/brief/src/receipt/countdown.ts` as `design.md` gives
     - _Requirements: 17.7_
 
-- [ ] 27. The Daily Haunt on the paper and the page
-  - [ ] 27.1 Write the tests
+- [x] 27. The Daily Haunt on the paper and the page
+  - [x] 27.1 Write the tests
     - File: `apps/brief/test/receipt/haunt.property.test.ts`: for random inputs, with the switch on and off, the `weather`, `news`, `onThisDay`, `sudoku`, `storyStub`, `note` and `todos` Sections have the same words; the differences are exactly the masthead title, the `sky` heading and dark-hours line, the `moon` Section, the countdown, the story rule and the skin; with the switch off there is no moon, no countdown and no `The Dark Hours`; with the switch on and no ghost story the `story` Section is absent and the Fit says `No one-minute ghost story.`; a scan finds no test of a skin's `id` in `apps/brief/src/`. **Property 20: The Daily Haunt changes only what it should. Validates: Requirements 17.2 to 17.9**
     - Extend `views.unit.test.ts`: the switch named "Daily Haunt" exists, shows its state, and the page has the Halloween class when it is on; the haunt default follows the release flag and a saved choice wins
     - Extend `print.e2e.test.ts`: turn the switch on, press Print, and the text copy holds `The Daily Haunt` and `The Dark Hours`; turn it off and the text copy holds `The Morning Paper` and not `The Dark Hours`. Say in a comment that the library has no one-minute ghost story and so the story is left out in the first case
     - _Requirements: 16.3, 17.1 to 17.10_
 
-  - [ ] 27.2 Write the code
+  - [x] 27.2 Write the code
     - Add the `moon` section function and the countdown line, the Dark Hours heading and lines, the `ghostOnly` rule, the skin choice by `componentParts`, the switch and the Halloween look (CSS only, from the Machine's variables). Add `"moon"` to `SECTIONS_BUILT`
     - _Requirements: 17.1 to 17.10_
 
-- [ ] 28. Checkpoint - Slice 6
+- [x] 28. Checkpoint - Slice 6
   - Run `pnpm test` and `pnpm --filter @tickertape/app-brief build`. Everything passes, with the switch on and off
   - If any test fails, stop and say why, naming it. Do not ask the user for input
 

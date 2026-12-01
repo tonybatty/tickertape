@@ -68,3 +68,25 @@ describe("the views", () => {
     }
   });
 });
+
+describe("the Daily Haunt switch", () => {
+  it("is named, shows its state, and sets the Halloween look", async () => {
+    const off = fakePage();
+    let html = await render(App, { paper: off.paper, onSurface: () => {}, siteHref: "/tickertape/" });
+    expect(html).toContain(TEXT.hauntLabel);
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-checked="false"');
+    expect(html).not.toContain('class="desk haunt"');
+    off.paper.setHaunt(true);
+    html = await render(App, { paper: off.paper, onSurface: () => {}, siteHref: "/tickertape/" });
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toContain('class="desk haunt"');
+  });
+
+  it("follows the release flag by default, and a saved choice wins", () => {
+    expect(fakePage({ release: true }).paper.haunt.value).toBe(true);
+    expect(fakePage({ release: false }).paper.haunt.value).toBe(false);
+    expect(fakePage({ release: true, storage: fakeStorage({ [keyFor("haunt")]: "false" }) }).paper.haunt.value).toBe(false);
+    expect(fakePage({ release: false, storage: fakeStorage({ [keyFor("haunt")]: "true" }) }).paper.haunt.value).toBe(true);
+  });
+});

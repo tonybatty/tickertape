@@ -23,3 +23,14 @@ export const SUN_ALMANAC: readonly AlmanacRow[] = [
 
 /** Astronomical twilight for London, same source: ends 17:57 on 21 December, starts 05:59 on 22 December. */
 export const LONDON_DARK_2026_12_21 = { from: "17:57", until: "05:59", source: "timeanddate.com/sun/uk/london, December 2026" };
+
+// New and full moons of 2026, as calendar dates in London, read on 1 December 2026 from
+// https://www.timeanddate.com/moon/phases/uk/london?year=2026
+export const NEW_MOONS_2026 = [
+  "2026-01-18", "2026-02-17", "2026-03-19", "2026-04-17", "2026-05-16", "2026-06-15",
+  "2026-07-14", "2026-08-12", "2026-09-11", "2026-10-10", "2026-11-09", "2026-12-09",
+];
+export const FULL_MOONS_2026 = [
+  "2026-01-03", "2026-02-01", "2026-03-03", "2026-04-02", "2026-05-01", "2026-05-31", "2026-06-30",
+  "2026-07-29", "2026-08-28", "2026-09-26", "2026-10-26", "2026-11-24", "2026-12-24",
+];
