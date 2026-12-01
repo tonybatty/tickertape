@@ -140,7 +140,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - `render` and `pageHeightDots` as in the design; one `ImageCache` per call; return the first error; check each item's box before drawing it
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9_
 
-- [ ] 10. Checkpoint - Ensure all tests pass
+- [x] 10. Checkpoint - Ensure all tests pass
   - Check that `kit/core/src/raster/render.ts`, `image.ts` and `qr.ts` exist and export `render`, `drawImageItem` and `drawQrItem`
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
