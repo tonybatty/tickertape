@@ -11,10 +11,10 @@ const TOOLS = ["check_document", "preview_document"];
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8")) as Record<string, any>;
 
-function files(dir: string): string[] {
+function files(root: string, dir = root): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
-    return statSync(full).isDirectory() ? files(full) : [relative(dir, full)];
+    return statSync(full).isDirectory() ? files(root, full) : [relative(root, full)];
   });
 }
 
