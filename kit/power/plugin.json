@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tickertape",
+  "version": "0.1.0",
+  "description": "Compose, check and preview receipts for ESC/POS thermal printers with the Tickertape kit, and start a new app on it",
+  "author": {
+    "name": "Tony Batty"
+  },
+  "keywords": ["receipt", "thermal printer", "tickertape", "escpos", "receipt printer", "58mm", "80mm"],
+  "repository": "https://github.com/tonybatty/tickertape",
+  "license": "MIT"
+}

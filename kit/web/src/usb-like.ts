@@ -6,10 +6,16 @@ export interface UsbEndpointLike {
   endpointNumber: number;
   direction: "in" | "out";
   type: "bulk" | "interrupt" | "isochronous";
+  /** Present on a real device. The printer check page shows it when it is there (printer-check, Requirement 1). */
+  packetSize?: number;
 }
 
 export interface UsbAlternateLike {
   interfaceClass: number;
+  /** Optional. Present on a real device (printer-check, Requirement 1.2). */
+  alternateSetting?: number;
+  interfaceSubclass?: number;
+  interfaceProtocol?: number;
   endpoints: readonly UsbEndpointLike[];
 }
 
@@ -26,6 +32,9 @@ export interface UsbConfigurationLike {
 export interface UsbDeviceLike {
   readonly vendorId: number;
   readonly productId: number;
+  /** Optional. Present on a real device when the printer reports them (printer-check, Requirement 1.3). */
+  readonly productName?: string | undefined;
+  readonly manufacturerName?: string | undefined;
   readonly configuration: UsbConfigurationLike | null;
   readonly configurations: readonly UsbConfigurationLike[];
   open(): Promise<void>;

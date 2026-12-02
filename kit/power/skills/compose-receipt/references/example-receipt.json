@@ -1,0 +1,27 @@
+{
+  "version": "1",
+  "parts": [
+    { "name": "masthead", "title": "Corner Cafe", "tagline": "Order ready for collection" },
+    { "name": "blankLine" },
+    { "name": "sectionBar", "title": "Your order" },
+    { "name": "field", "label": "Flat white", "value": "2 x 3.20" },
+    { "name": "field", "label": "Almond croissant", "value": "1 x 3.80" },
+    { "name": "field", "label": "Total", "value": "10.20" },
+    { "name": "blankLine" },
+    { "name": "sectionBar", "title": "Before you go" },
+    {
+      "name": "tickList",
+      "items": [
+        { "text": "Pay at the till", "done": true },
+        { "text": "Ask for a lid and a sleeve" },
+        { "text": "Collect your loyalty stamp" }
+      ]
+    },
+    { "name": "blankLine" },
+    { "name": "callout", "label": "Note", "text": "Your coffee is made fresh. It stays hot for about ten minutes." },
+    { "name": "ornament", "length": "full" },
+    { "name": "textLine", "text": [{ "text": "Thank you for visiting us today.", "bold": false }] },
+    { "name": "stub", "title": "Loyalty stamp", "code": "CC-0042", "note": "Ten stamps, one free coffee" },
+    { "name": "cut" }
+  ]
+}

@@ -13,7 +13,9 @@
     "test": "vitest run --root ../.. kit/web",
     "typecheck": "tsc -p tsconfig.json",
     "demo:dev": "vite demo",
-    "demo:build": "vite build demo"
+    "demo:build": "vite build demo",
+    "check:dev": "vite check",
+    "check:build": "vite build check"
   },
   "dependencies": {
     "@tickertape/core": "workspace:*"

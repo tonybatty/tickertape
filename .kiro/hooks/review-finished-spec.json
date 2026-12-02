@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Review a spec when its last task is ticked",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task finishes, checks whether every task in that spec's tasks.md is ticked. If so, asks the reviewer agent to review the branch.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task has just finished. Open the tasks.md of the spec you were working on, in .kiro/specs/<spec>/tasks.md. Count the tasks and sub-tasks that are still unticked, meaning lines that start with `- [ ]` after any leading spaces, so indented sub-tasks count. If any task is still unticked, do nothing and say nothing more. If every task is ticked, run the reviewer agent defined in .kiro/agents/reviewer.md on the branch that is checked out now. Give it the spec's folder, and tell it to run pnpm test and report. Do not change any file while the reviewer runs. When it finishes, show its list under the heading \"Fix before merging\" and stop. Do not fix anything unless the user asks."
+      }
+    }
+  ]
+}
