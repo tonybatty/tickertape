@@ -14,6 +14,11 @@ export interface FakeDeviceSpec {
   outEndpoint?: boolean;
   /** True makes a device with a configuration already selected. Default false. */
   configured?: boolean;
+  /** What a real device may report and the page may show (printer-check). Left out when not set. */
+  subclass?: number;
+  protocol?: number;
+  productName?: string;
+  manufacturerName?: string;
 }
 
 export interface FakeUsbOptions {
@@ -71,6 +76,9 @@ export function createFakeUsb(o: FakeUsbOptions): FakeUsb {
         alternates: [
           {
             interfaceClass: spec.interfaceClass,
+            alternateSetting: 0,
+            ...(spec.subclass !== undefined ? { interfaceSubclass: spec.subclass } : {}),
+            ...(spec.protocol !== undefined ? { interfaceProtocol: spec.protocol } : {}),
             endpoints:
               spec.outEndpoint === false
                 ? [{ endpointNumber: 2, direction: "in", type: "bulk" }]
@@ -94,6 +102,8 @@ export function createFakeUsb(o: FakeUsbOptions): FakeUsb {
     const device: UsbDeviceLike = {
       vendorId: spec.vendorId,
       productId: spec.productId,
+      ...(spec.productName !== undefined ? { productName: spec.productName } : {}),
+      ...(spec.manufacturerName !== undefined ? { manufacturerName: spec.manufacturerName } : {}),
       get configuration() {
         return selected;
       },

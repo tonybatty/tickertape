@@ -9,7 +9,7 @@ Find button   -> findDevice(usb, { anyDevice }) -> describeDevice -> reportLines
 Print button  -> buildCheckBytes(kind, width) -> splitChunks -> createUsbTransport -> open, send, close
 ```
 
-Nothing new is added to the kit. The ruler is one Bitmap drawn dot by dot, because layout cannot promise which dot a mark lands on, and the whole point is to count dots.
+Nothing new is added to the kit. The ruler is one Bitmap drawn with `fillRect`, because layout cannot promise which dot a mark lands on, and the whole point is to count dots.
 
 ## Research
 
@@ -23,17 +23,20 @@ Nothing new is added to the kit. The ruler is one Bitmap drawn dot by dot, becau
 
 ## Ruler layout
 
-Rows, top to bottom, for a Bitmap `width` dots wide and 160 rows high:
+Rows, top to bottom, for a Bitmap `width` dots wide. The kit's text is 24 rows tall, with ink in rows 4 to 18 of it.
 
 | Rows | What |
 | --- | --- |
 | 0 to 23 | Tick band. Mark `n` is a 2 dot wide line on dots `n - 2` and `n - 1`, 24 rows tall for even `n / 32` and 14 rows tall (rows 10 to 23) for odd. Row 12 is in every tick, and nothing else is drawn in rows 0 to 23. |
 | 24 | A line across the full width. |
-| 28 to 39 | Numbers for odd marks, each ending at the mark's last dot. |
-| 44 to 55 | Numbers for even marks, each ending at the mark's last dot. |
-| 70 to 81 | `RULER <width> DOTS SENT`. |
-| 90 to 101 | `LAST NUMBER YOU CAN READ = WIDTH`. |
-| 112 to 151 | A frame: 2 dot sides on dots 0 and 1 and on the last two dots, and a 2 dot top and bottom. |
+| 28 to 51 | Numbers for odd marks, each ending at the mark's last dot. |
+| 52 to 75 | Numbers for even marks, each ending at the mark's last dot. |
+| 84 to 107 | `RULER <width> DOTS SENT`. |
+| 110 to 133 | `LAST NUMBER YOU CAN READ = WIDTH`. |
+| 140 to 179 | A frame: 2 dot sides on dots 0 and 1 and on the last two dots, and a 2 dot top and bottom. |
+| 180 to 243 | Blank, so that the cutter does not cut through the frame (an 8 mm estimate). |
+
+Text goes through the kit's `layout` and `render` and is copied in with `blit`, because `drawText` needs a font Face that `@tickertape/core` does not export.
 
 Marks are `32, 64, ..., floor(width / 32) * 32`. The Last_Mark's two dots are the last two dots of the row when `width` is a multiple of 32, which holds for 384, 512 and 576.
 
@@ -84,7 +87,7 @@ The bytes of `ruler` start with `ESC @`, decode with `escposDriver.decode` and `
 The bytes of `full-cut` end with `1D 56 00` and hold no `1D 56 42` and no other `1D 56`. **Validates: Requirements 4.1**
 
 ### Property 6: The partial cut test cuts partly, twice
-The bytes of `partial-cut` hold `1D 56 42 00` once, after the first slip's rows, and end with `1D 56 01`. They decode to two parts, with `partialCutRows` of one row. **Validates: Requirements 4.2**
+The bytes of `partial-cut` hold `1D 56 42 00` once, after the first slip's rows, and end with `1D 56 01`. They decode to one Bitmap with one `partialCutRows` entry, after the first slip. **Validates: Requirements 4.2**
 
 ### Property 7: No profile changes
 After every check is built, `MUNBYN_ITPP047.cutter` is `full` and `MUNBYN_ITPP047.printer.partialCut` is not true. **Validates: Requirements 4.4**

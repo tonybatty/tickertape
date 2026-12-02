@@ -46,7 +46,7 @@ A small page for the first real print. It shows what the browser found when the 
 4. THE Ruler SHALL print at the width Tony chose, 576 or 512, with 576 chosen at first.
 5. THE Ruler SHALL carry a frame whose left and right sides touch the first and last dot of the row, so that a printer that clips the row shows no right side.
 6. THE Ruler SHALL carry two lines of text: the width that was sent, and "the last number you can read is the width".
-7. THE Ruler SHALL be one Bitmap drawn with `createBitmap`, `setDot`, `fillRect` and `drawText` from `@tickertape/core`, and sent as ESC/POS raster bytes with `escposDriver`.
+7. THE Ruler SHALL be one Bitmap drawn with `createBitmap`, `fillRect` and `blit` from `@tickertape/core`, with text from the kit's `layout` and `render`, and sent as ESC/POS raster bytes with `escposDriver`.
 
 ### Requirement 4: The cut tests
 
@@ -59,7 +59,7 @@ A small page for the first real print. It shows what the browser found when the 
 
 ### Requirement 5: Limits
 
-1. THE Check_Page SHALL add no new part to the kit. It SHALL use `findDevice`, `createUsbTransport`, `splitChunks`, `withPrintWidth`, `toEscposProfile`, `MUNBYN_ITPP047`, `escposDriver`, `bodyFont` and the drawing functions that exist.
+1. THE Check_Page SHALL add no new part to the kit. It SHALL use `findDevice`, `createUsbTransport`, `splitChunks`, `withPrintWidth`, `toEscposProfile`, `MUNBYN_ITPP047`, `escposDriver`, `layout`, `render` and the bitmap functions that exist.
 2. THE only change to kit source SHALL be optional fields on the `UsbLike` types, so that the Device_Report can name a subclass, a protocol and the names. Every existing caller and test SHALL stay as it is.
 3. Tests SHALL use the Fake_Usb and never a real device, a browser or the network.
 4. THE Check_Page build SHALL fetch nothing from another site.
