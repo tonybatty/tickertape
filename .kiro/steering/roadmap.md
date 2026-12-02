@@ -26,7 +26,7 @@ Each stage with a spec gets one in `.kiro/specs/`. Specs after stage 3 can be sh
 | 2 | Component library | Ten receipt pieces in `kit/core`, two skins, generated tests | A gallery picture of every piece at 58 and 80 mm, both skins |
 | 3 | Browser printing | Screen printer, USB transport, fake USB device, save bytes, ten screen controls, Vue wrapper, in `kit/web` | A demo page where one click feeds a receipt out on screen |
 | 3b | Stub additions | Large text (the body font at double size), `cut` styles "tear" and "partial", tear at any tear line on screen, stubs with big wrapping text | The to-do stubs in the gallery and on the screen printer |
-| 4 | Story library | A research list, ten stories per shelf (first choice and reserve), ghost, dark or neither for each, rules, screening, review records | A shelf report: counts, thin shelves, what is held back |
+| 4 | Story library | A research list, ten stories per shelf (first choice and reserve), ghost, dark or neither for each, rules, review records | A shelf report: counts, thin shelves, what is held back |
 | 5 | Story dispenser app | Three buttons, Dark tales switch, offline, build version | One click prints a dark tale on screen |
 | 6 | Deploy workflow | Pages workflow, every path built from one base setting (absolute, so the 404 page works), one address setting | The stories app on a live link, Thursday morning |
 | 7 | First real print | MUNBYN ITPP047 (80 mm, auto cutter) over USB, or a fix list | A real story on paper, Wednesday evening |
@@ -41,7 +41,7 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
 
 - **Stage 2.** Ten pieces, in priority order: masthead, section bar, field with leader dots, tear-off stub, tick list, drop cap, ornament, badge, callout, bar chart. The apps use the first seven. Badge, callout and bar chart are cut first. Each is built only from layout parts. A masthead widens on 80 mm paper without growing taller. A stub keeps its 58 mm size. A skin that would change a column count is refused. A drop cap sets a letter, never a quotation mark.
 - **Stage 3.** The screen printer draws the real dots from `render()`, in whole screen pixels. It is a Transport, so it never runs ahead of the bytes. Long receipts are split into tiles for phones. A hidden text copy is kept for screen readers. A cm and ink ruler is for developers only. The core has no Vue. USB is found by class and known makers' IDs, then any device. A cancelled chooser means no printer chosen. A cable pulled halfway marks the job failed.
-- **Stage 4.** Shelves: up to 250 words for 1 minute, up to 750 for 3, up to 1,250 for 5. A story goes on the shortest shelf it fits. Public domain means the author and translator both died before 1956 and the edition came out before 1931. Each fact has a source. Stories are never trimmed or edited. A text is screened against a slur list kept as data, and any hit fails the build. Tony reads every story, and the library records who and when. A story missing any of these does not ship, and the build says which. Editions: Lucy Crane for Grimm, Dulcken for Andersen, Constance Garnett for Chekhov, Townsend for Aesop, the Raven Edition for Poe. "Fat and Thin" is left out. Ghost stories come first, with a switch.
+- **Stage 4.** Shelves: up to 250 words for 1 minute, up to 750 for 3, up to 1,250 for 5. A story goes on the shortest shelf it fits. Public domain means the author and translator both died before 1956 and the edition came out before 1931. Each fact has a source. Stories are never trimmed or edited. There is no word list and no automatic screening: Tony reads every story before it ships and leaves out any story with an offensive word, and only reviewed stories go into the release build. That is the only guard. The library records who read each story and when. A story missing any of these does not ship, and the build says which. Editions: Lucy Crane for Grimm, Dulcken for Andersen, Constance Garnett for Chekhov, Townsend for Aesop, the Raven Edition for Poe. "Fat and Thin" is left out. Ghost stories come first, with a switch.
 - **Stage 4, Tony's answers (1 December).**
   - The agent picks the stories, after research. First it lists the candidates with word counts taken from the named editions. It says honestly how many fit each shelf and how many are ghost stories. If fewer than 12 fit, it ships what fits and says so. The list is saved in `docs/research/`.
   - It picks about 18 stories: 12 marked first choice and about 6 marked reserve. Tony can swap a reserve in on Wednesday without a new build. (Changed below: ten per shelf.)
@@ -53,7 +53,7 @@ Stage 7 sits at Wednesday evening only because the printer arrives then. It does
   - Ambrose Bierce, "Present at a Hanging and Other Ghost Stories" and "Can Such Things Be?".
   - Lafcadio Hearn, "Kwaidan".
   - Saki, "The Open Window".
-  - All were written in English, so there is no translator. Each author and edition is checked against the public domain rule above, from a source. Anything that fails is left out. They are screened the same way as the others.
+  - All were written in English, so there is no translator. Each author and edition is checked against the public domain rule above, from a source. Anything that fails is left out. Tony reads them like the others.
   - They are counted the same way and added to the candidates. Goal: at least three ghost stories on every shelf, with reserves (now part of the goal of four dark tales per shelf, below). If the one-minute shelf still has none, Tony is told, with the shortest ones found.
   - No poems for now.
   - Order: the story library build finishes as specced. These stories are then added as a small follow-up, before the dispenser is built.
@@ -140,7 +140,7 @@ Never cut: the screen printer, the stories app, the Morning Paper with its weath
 
 ## What Tony does
 
-- Wednesday: check the slur list. Read the first-choice stories in the order `pnpm stories:status` gives (dark tales first, shortest first), record each review, and swap in a reserve for any story Tony rejects.
+- Wednesday: read the first-choice stories in the order `pnpm stories:status` gives (dark tales first, shortest first), record each review, and swap in a reserve for any story Tony rejects.
 - Wednesday evening: run the first real print.
 - Thursday morning: after the release check, make the repository public and turn Pages on.
 - Friday: record the video, write the write-up, submit.

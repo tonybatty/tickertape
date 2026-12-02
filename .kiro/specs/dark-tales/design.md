@@ -21,7 +21,7 @@ activeStories --> selectStories --> loadStories   (Story has mark and markReason
 
 ## Research
 
-1. **The word count and the markers are the first research's.** `countWords` splits on white space and on em and en dashes and counts the pieces with a letter or a digit. A Candidate is the lines strictly between its own title line and the next title line, run through `makeText`. A throwaway script (`story-library/scripts/research-dark.ts`, not kept) ran `extractLines`, `makeText`, `countWords`, `unprintableCharacters` and `screenText` over the four new Gutenberg files, so the numbers in the research equal what `pnpm stories:fetch` stores.
+1. **The word count and the markers are the first research's.** `countWords` splits on white space and on em and en dashes and counts the pieces with a letter or a digit. A Candidate is the lines strictly between its own title line and the next title line, run through `makeText`. A throwaway script (`story-library/scripts/research-dark.ts`, not kept) ran `extractLines`, `makeText`, `countWords`, and `unprintableCharacters` over the four new Gutenberg files, so the numbers in the research equal what `pnpm stories:fetch` stores.
 2. **Marker lines are exact file lines.** Bierce's `JOHN MORTONSON’S FUNERAL` is the line `JOHN MORTONSON’S FUNERAL {252}` in the file, with the page marker. The first match after the contents is the heading, and the `occurrence` is its position among all equal lines, as `extractLines` counts it. Saki's next title is `THE TREASURE SHIP` with a space. The last Bierce story of each Gutenberg file ends at the file's own `***END OF THE PROJECT GUTENBERG EBOOK ...***` line, as Poe's does.
 3. **The two Bierce files share one edition.** Gutenberg 4366 (`Can Such Things Be?`) and 4387 (`Present at a Hanging and Other Ghost Stories`) both say they were transcribed from the 1918 Boni and Liveright edition (page numbers 13 to 315 and 327 to 421 are one book). The year 1918 comes from the Internet Archive record `https://archive.org/details/cansuchthings00bierrich` (date 1918, publisher Boni & Liveright). The Gutenberg 4387 header says "Can Such Things Be?" for its source, so the edition label is the same for both.
 4. **Bierce has no death date.** He was last seen in 1913 or 1914 (Wikipedia: "disappeared", `c. 1914`). The rule asks that the author died before 1956. Even a man born in 1842 who was alive in 1914 would have been 114 in 1956, so the fact is stored as `died: 1914`, `verified: true` and a note that says the date is the one usually given and that no death date is known.
@@ -133,13 +133,15 @@ The exact marks and reasons are in the research table, which is the source for `
 
 ## Example-based tests on the real data
 
-- `picks.unit.test.ts` and `stories.unit.test.ts`: 44 picks and 44 records; 30 first choice and ten on each shelf; `shelfFor(countWords(text))` equals the pick's shelf; word count and hash equal `story-candidates.markers.json`; every `markReason` valid; no `ghost` field anywhere; the mark count per shelf is the one in the research; at least four Dark_Tales among each shelf's first choices; a ghost story among shelf 3's and shelf 5's; none on shelf 1 and the reports say so; no record held back; no unprintable character; no screening hit; no Review and no Rejection; `chekhov-fat-and-thin` absent.
+- `picks.unit.test.ts` and `stories.unit.test.ts`: 44 picks and 44 records; 30 first choice and ten on each shelf; `shelfFor(countWords(text))` equals the pick's shelf; word count and hash equal `story-candidates.markers.json`; every `markReason` valid; no `ghost` field anywhere; the mark count per shelf is the one in the research; at least four Dark_Tales among each shelf's first choices; a ghost story among shelf 3's and shelf 5's; none on shelf 1 and the reports say so; no record held back; no unprintable character; no Review and no Rejection; `chekhov-fat-and-thin` absent.
 - `facts.unit.test.ts` (inside `picks.unit.test.ts`): every new pick has `translator: null`, `translatorDied: null`, an `https://` source for each fact, `verified: true`, `editionYear` 1918, 1904 or 1914 as the research says.
 - The amended tests of the existing 18-pick, `SHELF_TARGET`, `ghost` and report text.
 
 ## Error handling
 
-`pnpm stories:fetch` stops for a story whose markers do not match, whose text is over 1,250 words, or whose stored text differs from the new one without `--replace`. The build says which. A story that fails the screen or the font is left out of `picks.ts`, and the research says why.
+`pnpm stories:fetch` stops for a story whose markers do not match, whose text is over 1,250 words, or whose stored text differs from the new one without `--replace`. The build says which. A story that fails the font check is left out of `picks.ts`, and the research says why.
+
+Only stories Tony has reviewed go into the release build. That is the only guard against an offensive word. There is no word list and no screening. A new dark tale is awaiting review until Tony runs `pnpm stories:review <id>`, so it ships only after he has read it.
 
 ## Decisions and risks
 

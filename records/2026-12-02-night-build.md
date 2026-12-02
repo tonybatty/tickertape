@@ -37,7 +37,7 @@ Sources: `records/2026-12-02-prove-apps.md`, `records/2026-12-02-judge-pack.md`,
 
 ## What Tony must do
 
-1. Read the slur list in `story-library/src/data/slurs.ts` and fill in `reviewedBy` and `reviewedOn`.
+1. (Removed: the slur list. Tony later removed the slur screening and the word list: only stories he has reviewed go into the release build, he reads every story before it ships and leaves out any story with an offensive word, and no list is kept.)
 2. Review stories with `pnpm stories:review <id>` in the order `pnpm stories:status` gives (dark tales first, shortest first). Until at least one story per shelf is reviewed, `pnpm stories:check --release` fails and a release build of the Story dispenser says "This build has no stories yet."
 3. Add the `mcp-server` to Kiro: copy the entry from `kit/mcp-server/README.md` into `.kiro/settings/mcp.json`. A host policy blocks agents from writing that file.
 4. To try the Power: the Powers panel, Add Custom Power, Import power from a folder, choose `kit/power`.

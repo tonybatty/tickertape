@@ -51,7 +51,7 @@ describe("the import graph of src/index.ts", () => {
       expect(spec, spec).not.toMatch(/^node:/);
       expect(spec, spec).not.toBe("vite");
       expect(spec, spec).not.toBe("@tickertape/core");
-      expect(spec, spec).not.toMatch(/(?:^|\/)(?:screen|printable|store|status|shelves|check|slurs)\.js$/);
+      expect(spec, spec).not.toMatch(/(?:^|\/)(?:printable|store|status|shelves|check)\.js$/);
       expect(spec, spec).not.toMatch(/(?:^|\/)(?:commands|scripts)\//);
     }
   });

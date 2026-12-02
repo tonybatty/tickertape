@@ -17,7 +17,7 @@ picks.ts (what each story is, with facts) + stories/<id>.ts + reviews.ts + rejec
 
 Three kinds of data change at three speeds. The Story_Records change only when `stories:fetch --replace` is run on purpose. The Reviews and Rejections change when Tony runs a command. Everything else is code.
 
-Nothing in `story-library/src/` imports a Node module, and nothing in `story-library/src/index.ts` or the files it imports touches the network, the file system or the clock, so an app bundles it for a browser. The commands, the fetch logic and the screening list sit in `src/` outside that import graph. Only `story-library/scripts/` talks to Node.
+Nothing in `story-library/src/` imports a Node module, and nothing in `story-library/src/index.ts` or the files it imports touches the network, the file system or the clock, so an app bundles it for a browser. The commands and the fetch logic sit in `src/` outside that import graph. Only `story-library/scripts/` talks to Node.
 
 The Story dispenser and the Morning Paper call `loadStories` and nothing else. This spec decides nothing about either app.
 
@@ -32,12 +32,12 @@ Findings from the research file `docs/research/story-candidates.md` and from the
 5. **Gutenberg was down on 1 December.** The site answered 503 all evening. The files were read from a mirror with the same ebook numbers. *Decision:* each pick lists URLs, and the pin that matters is the Text_Hash of the extracted story, not the hash of the whole file. A different mirror that gives the same marker lines gives the same hash.
 6. **The Grimm file is a Dover reprint.** Its front matter says it is an unabridged republication of the 1886 Macmillan book. *Decision:* `editionYear` is 1886, and the Fact's `note` says the file is the 1963 reprint. Tony sees this when he reads the facts.
 7. **The font is the printability rule.** `bodyFont.characters` in `kit/core/src/raster/fonts/faces.ts` holds 1,024 characters, including curly quotes, dashes and accented Latin letters. All 18 picks use only these. The check imports `bodyFont` from `@tickertape/core`. *Decision:* `kit/core/package.json` has no `main` or `exports`, so the package name does not resolve today. The browser-printing spec adds `"exports": { ".": "./src/index.ts" }`. Task 1 here adds the same line if it is still missing, and changes nothing else in `kit/core`.
-8. **The loader must stay small.** An app bundles `loadStories`. The font table (a large file), `node:crypto` and the slur list must not come with it. *Decision:* the hash is computed when the text is stored, and `loadStories` compares strings. The slur check, the font check and the review commands run in Node only.
+8. **The loader must stay small.** An app bundles `loadStories`. The font table (a large file) and `node:crypto` must not come with it. *Decision:* the hash is computed when the text is stored, and `loadStories` compares strings. The font check and the review commands run in Node only.
 9. **A review that the agent could record is worth nothing.** *Decision:* `stories:review` and `stories:reject` need a terminal on standard input, and ask Tony to type a word. A build, a hook or an agent has no terminal, so it cannot record a review by accident or on purpose.
 10. **Reserves.** Tony wants to swap a reserve in on Wednesday without a new build. A reserve moves up only when a first-choice story is rejected or held back, never because it is waiting for review. *Decision:* `activeStories` decides this in one function. Reserves that Tony reviews early stay in reserve until they are needed, and keep their Review.
 11. **TypeScript as data.** Apps import at build time under Vite, and the tests run in Node. A TypeScript module that exports an object literal works in both with no loader and no JSON import flag (`tsconfig.base.json` does not set `resolveJsonModule`). *Decision:* every data file is a TypeScript module written by a script in one fixed format.
 12. **The release bundle must not hold unreviewed text.** `loadStories({ release: true })` leaves out an unreviewed story, but its text is still in the story file, and an app that imports `data/index.ts` bundles every story file. Anyone could read it in the page source. *Decision:* a Vite plugin, `storyLibraryRelease`, runs while the app is built. When `TICKERTAPE_RELEASE=1`, it replaces each story module that the release result does not contain with the same record and an empty `text`. `loadStories` needs no change, because it never returns those stories in a release build. A test builds a real bundle and looks for the text.
-13. **Publish and the slur list.** Tony's Wednesday list says "check the slur list". *Decision:* the library cannot know that he did, so the list has `reviewedBy` and `reviewedOn`, and only `stories:check --release` insists that they are filled in.
+13. **Publish and the slur list (removed).** There is no word list and no automatic screening. Tony reads every story before it ships and leaves out any story with an offensive word. The release build holds only reviewed stories, and `stories:check --release` asks for no signed list.
 
 ## Architecture
 
@@ -55,7 +55,6 @@ story-library/
     load.ts                 loadStories
     text.ts                 extractLines, makeText         (used by fetch and tests)
     printable.ts            unprintableCharacters(text, characters)
-    screen.ts               screenText(text, terms)
     store.ts                serialiseReviews, serialiseRejections, serialiseStory
     status.ts               statusOf, statusReport
     shelves.ts              shelfReport
@@ -70,7 +69,6 @@ story-library/
       stories/<id>.ts       one Story_Record each, with the Text
       reviews.ts            REVIEWS (written by stories:review)
       rejections.ts         REJECTIONS (written by stories:reject)
-      slurs.ts              SLUR_LIST
   scripts/
     fetch.ts review.ts reject.ts status.ts shelves.ts check.ts   one file each, a thin main over the pure parts
     io.ts                   the Node version of Io (terminal, git name, local date, files, hash, font, cache)
@@ -195,16 +193,9 @@ export function heldBackReasons(record: StoryRecord): HeldBackReason[];
 export function unprintableCharacters(text: string, characters: ReadonlySet<string>): string[]; // code points as "U+XXXX", sorted, unique, "\n" allowed
 ```
 
-### Screening (Requirement 6)
+### Screening (Requirement 6, removed)
 
-```ts
-export interface Hit { term: string; line: number; word: string }
-export function screenText(text: string, terms: readonly string[]): Hit[];
-```
-
-`screenText` reads the text line by line (`\n`), turns `’` and `‘` into `'`, splits each line into words on anything that is not a letter, a digit or an apostrophe (so `_`, `-`, `—`, `–`, spaces and punctuation end a word), trims apostrophes from the ends of a word, lower-cases it, and reports a hit for each word that equals a term. A word that only contains a term is no hit. Possessives and plurals are separate entries in the list, because the list is data that Tony can read. The text is not changed and the function reads nothing else.
-
-`SLUR_LIST` is `{ reviewedBy: string | null; reviewedOn: string | null; terms: readonly string[]; exceptions: readonly { id: string; term: string; reason: string; approvedBy: string }[] }`. The file starts with a comment that tells Tony what to do: read the terms, add or remove any, then fill in `reviewedBy` and `reviewedOn`. The agent that builds the task writes the starting terms from well-known lists of slurs in English, and keeps the list in lower case. This document does not repeat them.
+There is no screening code and no word list. Only reviewed stories go into the release build (Requirements 8 and 14), and Tony reads each story before he reviews it.
 
 ### Choosing stories (Requirements 8, 10, 14)
 
@@ -231,10 +222,10 @@ export function loadStories(options: LoadOptions): Story[];     // selectStories
 export type StatusKind = "reviewed" | "awaiting review" | "rejected" | "reserve" | "held back";
 export interface StoryStatus { id: string; kind: StatusKind; detail: string }
 export function statusOf(record, data): StoryStatus;
-export function statusReport(data, slurs): string;
-export function shelfReport(data, slurs): string;
+export function statusReport(data): string;
+export function shelfReport(data): string;
 export interface CheckResult { exitCode: 0 | 1; problems: string[]; notices: string[]; emptyShelves: Shelf[] }
-export function checkLibrary(data, slurs, options: { release: boolean; font: ReadonlySet<string>; sha256: (text: string) => string }): CheckResult;
+export function checkLibrary(data, options: { release: boolean; font: ReadonlySet<string>; sha256: (text: string) => string }): CheckResult;
 ```
 
 `statusOf` applies the order in Requirement 11.2. `statusReport` and `shelfReport` return the whole text of the command, so a test compares text and the script only prints it. `checkLibrary` takes the font set and the hash function as arguments, so the pure part has no Node import. The script passes `bodyFont.characters` and `node:crypto`.
@@ -396,15 +387,13 @@ For any data, the shelves named in the `--release` messages of `checkLibrary` ar
 
 ### Property 14: The check fails for each broken rule and says which
 
-For any sound data and any one of the breaks (a stored hash that is not the hash of the text, a Text over 1,250 words, an empty or two-line `ghostReason`, a duplicate id, a Review for an unknown id, a stored unprintable list that is wrong, a screening hit), `checkLibrary` gives exit code 1 and one problem that names the story. Held_Back and awaiting stories alone give exit code 0 with notices.
+For any sound data and any one of the breaks (a stored hash that is not the hash of the text, a Text over 1,250 words, an empty or two-line `ghostReason`, a duplicate id, a Review for an unknown id, a stored unprintable list that is wrong), `checkLibrary` gives exit code 1 and one problem that names the story. Held_Back and awaiting stories alone give exit code 0 with notices.
 
 **Validates: Requirements 13.2, 13.3, 3.4, 7.2**
 
-### Property 15: Screening finds whole words and changes nothing
+### Property 15: Removed
 
-For any text and any term, a text that holds the term as a whole word, in any case, with any of the ending characters of Requirement 6.2 around it, gives a hit with the right line. A text where the term is inside a longer word gives none. The text is equal before and after.
-
-**Validates: Requirements 6.2, 6.3, 6.4**
+The screening property is removed. Tony decided that the repository holds no word list. The number stays so that the other properties keep theirs.
 
 ### Property 16: An unprintable character holds a story back and leaves the text alone
 
@@ -458,15 +447,13 @@ These are example tests, not properties:
 - **Facts**: all 18 pass `heldBackReasons` with no reason. A fact with `verified` false, no source, an author who died in 1956 and an edition in 1931 each hold a story back. The Grimm stories have two author Facts (Jacob Grimm 1863, Wilhelm Grimm 1859) and one of them dying in 1956 holds the story back; the Aesop stories have one `ancient` author Fact with no year, and an `ancient` Fact with a year, or without a note, holds the story back. A Poe or Chekhov edition Fact with a source that is not `https://` holds the story back, and `statusReport` says which Fact. **Validates: Requirements 4.1, 4.3, 4.4.**
 - **Edition sources**: the Poe edition Fact (1903) and the Chekhov edition Fact (1922) have an `https://` source that is a URL named in `docs/research/story-candidates.md`. **Validates: Requirement 4.3.**
 - **Ghost lines**: every record has a one-line `ghostReason` of at most 200 characters. Exactly one story, `poe-shadow-a-parable`, is a ghost story, and `shelvesWithoutGhost` of the 18 is `[1, 3]`. **Validates: Requirements 7.1, 7.2, 7.4.**
-- **No screening hit**: `screenText` over each of the 18 with the real list gives no hit outside the exceptions. **Validates: Requirements 6.5, 13.2.**
 - **Real records, empty reviews**: `selectStories` over the 18 stored records with `reviews: []` and `rejections: []` passed in as arguments (not the committed ones) gives nothing for `release: true` and 12 stories, four on each shelf, all `awaiting-review`, for `release: false`. This does not change when Tony records reviews or rejections, because the test does not read them. **Validates: Requirements 14.1, 14.2, 17.5.**
 - **Release check, real records, empty reviews**: `checkLibrary` over the 18 stored records with empty reviews and rejections and `{ release: true }` names shelves 1, 3 and 5 and exits 1. **Validates: Requirement 13.4.**
 - **Local check on the committed data**: `checkLibrary` over the committed records, reviews and rejections with `{ release: false }` exits 0. A review or rejection that Tony records keeps it at 0, and a stale one is a real problem. **Validates: Requirement 13.8.**
 - **Release bundle**: the Vite build described under "The release bundle". **Validates: Requirements 18.2, 18.5.**
 - **Empty-shelf message**: the text of Requirement 13.4's example, with a fake record, matches exactly. **Validates: Requirements 13.4, 13.7.**
-- **Import graph**: the files that `src/index.ts` reaches, followed through their imports, import no `node:` module, no `@tickertape/core`, no `screen.ts`, `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts` or `data/slurs.ts`. **Validates: Requirements 1.5, 6.6.**
+- **Import graph**: the files that `src/index.ts` reaches, followed through their imports, import no `node:` module, no `@tickertape/core`, no `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, or `check.ts`. **Validates: Requirement 1.5.**
 - **Source scan**: no file under `story-library/src/` mentions `fetch(`, `Math.random`, `Date.now`, `new Date`, `node:http`, `node:https` or `node:net`. **Validates: Requirements 15.2, 15.3.**
-- **Slur list unread**: `checkLibrary` with `reviewedBy` null and `release` true fails with the message of Requirement 6.7. With `release` false it only notices. **Validates: Requirements 6.7, 13.5.**
 - **Review script**: with a fake `Io`, `runReview("grimm-mr-korbes")` and the answer `yes` writes one Review with the fake name, the fake date, the record's `textHash`, `ghost` and `ghostReason`. An unknown id prints the nearest ids. A rejected id and a held-back id change nothing. An empty git name changes nothing and prints two numbered steps. **Validates: Requirements 8.3 to 8.7.**
 - **Reject script**: with a fake `Io`, a reason writes one Rejection and no change to any record. It prints which reserve moves up, or that the shelf has no reserve. A second rejection of the same id changes nothing. **Validates: Requirements 9.3 to 9.7.**
 - **Fetch pieces**: `extractLines` and `makeText` over a small fake Gutenberg file reproduce the Text by hand. A fake `fetch` returns the file; `runFetch` writes the record, refuses over 1,250 words and a missing marker, and refuses to overwrite a changed Text without `--replace`. No test uses the network. **Validates: Requirements 2.3 to 2.9.**
@@ -487,7 +474,6 @@ A write to `reviews.ts`, `rejections.ts` or a story file goes to a temporary fil
 - **Italic marks stay.** The Gutenberg files mark italics with underscores. They are part of the file's text and are printable, so the library keeps them. The Shadow and clerk stories hold 4 and 6 of them. A receipt will show `_word_`. If Tony would rather strip them, that is an edit of the text, so it is his call and a new fetch rule.
 - **Verse and indents are joined.** Joining lines would spoil verse. None of the 18 picks holds verse. A later story with verse needs a rule first.
 - **`verified` is the agent's claim.** It means the agent read the fact at its source. Tony reads the facts when he reviews, and the research file shows the sources.
-- **The slur list is a proposal.** The agent writes it, Tony reads it, and only `--release` insists he has.
 - **The edition years are upper bounds for Chekhov and Poe.** The research says so.
 - **A reserve that moves up still needs a review.** On Wednesday, a reserve that replaces a rejected story is `awaiting review` until Tony reads it. If it is the only story on its shelf, the release check names that shelf until he does.
 - **Sorting is by shelf, then ghost.** Apps that want another order sort for themselves.

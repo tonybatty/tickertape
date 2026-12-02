@@ -144,7 +144,7 @@ Ghost stories by shelf in these five editions: 1 minute: 0. 3 minutes: 0. 5 minu
 - **Not counted as stories.** Poems, essays, Poe's novel "Pym", forewords, footnotes and indexes. "Fat and Thin" is left out by Tony's rule. It is on the 3-minute shelf (745 words) and is marked "no (excluded)".
 - **Trailing notes checked.** The Poe stories in the picks and near-miss tables were checked for editor's notes after the last line. "Shadow, a Parable" is the last story in ebook 2150 and ends on its last line of text, one blank line before the `*** END OF THE PROJECT GUTENBERG EBOOK 2150 ***` line. The near misses (Oval Portrait, Silence, The Power of Words, Duc de l'Omelette, The Sphinx, Tell-Tale Heart, Masque of the Red Death) end on their last line of text too. No count changed.
 - **Printable characters.** Every picked story was checked against the body font's character set (`bodyFont.characters` in `@tickertape/core`). No picked story has a character the font lacks. Curly quotes, em dashes and accented letters are all in the font.
-- **Not checked yet.** The slur screen is built in the spec and has not been run, so the picks are not yet screened. Tony has not read any story.
+- **Not checked by machine.** There is no word screening (it was removed by Tony's decision). Tony reads every story before it ships and leaves out any story with an offensive word. Tony has not read any story yet.
 - **Public domain.** The roadmap's test: author and translator both died before 1956, and the edition came out before 1931. Every pick passes. The facts and sources are in "Public domain facts".
 - **Marks.** Every candidate is marked `ghost`, `dark` or `neither`, with one line that says why. `ghost` means the dead or a spirit appears, or is said to. `dark` means death, graves, shadows or the uncanny with no ghost. `neither` is the rest, including a comic story with a death in it. Where a story is borderline the line says so and Tony decides at review.
 - **Duplicate titles.** Six Aesop titles occur twice in the file (two different fables). The second one is listed in the CSV with `-dup2` after its id. None is picked.
@@ -309,7 +309,7 @@ The URL read for each ebook is in the `urlRead` field of `docs/research/story-ca
 
 ## What was not done
 
-- No story has been read by Tony. The slur screen has run on every stored text (`pnpm stories:check`) and found no hit, but the slur list itself is unread by Tony, so the screen proves nothing until he reads it.
+- No story has been read by Tony. There is no word screening (an earlier version had one, and Tony removed it). Tony's own reading is the only check for offensive words.
 - All 13 Garnett volumes on Gutenberg were scanned (ebooks 13416, 13505, 13415, 13413, 1883, 1944, 13419, 13418, 1732, 13409, 13412, 13417 and 13414), as were the whole of the Aesop, Grimm, Andersen and Poe files. Two Chekhov titles that start with long novellas, "Ward No. 6" and "The Man in a Case", were not split out, and both are far over the limit.
 - The title-line splitter missed three Andersen and Poe titles: "Jack the Dullard" (about 1,600 words), "The Last Dream of the Old Oak Tree" (about 2,300) and "William Wilson" (long). All are over 1,250 by hand count, so they do not change the shelves.
 - The ghost call is the agent's, one line each. Tony confirms each line when he reviews a story.

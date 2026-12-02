@@ -1,14 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkLibrary } from "../src/check.js";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import type { StoryRecord } from "../src/types.js";
 import { fakeHash, fakeRecord } from "./fakes/records.js";
 
 const font: ReadonlySet<string> = new Set([..."abcdefghijklmnopqrstuvwxyz0123456789 .,"]);
 const options = { release: false, font, sha256: fakeHash };
 const problemsFor = (record: StoryRecord): string[] =>
-  checkLibrary({ records: [record], reviews: [], rejections: [] }, SLUR_LIST, options).problems;
+  checkLibrary({ records: [record], reviews: [], rejections: [] }, options).problems;
 
 describe("the mark of a story", () => {
   it("Property 1: A mark is always valid", () => {

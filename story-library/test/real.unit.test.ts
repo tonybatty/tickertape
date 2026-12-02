@@ -5,7 +5,6 @@ import { checkLibrary } from "../src/check.js";
 import { STORIES } from "../src/data/index.js";
 import { REJECTIONS } from "../src/data/rejections.js";
 import { REVIEWS } from "../src/data/reviews.js";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import { selectStories } from "../src/select.js";
 import { statusOf } from "../src/status.js";
 import { countWords, shelfFor } from "../src/words.js";
@@ -36,13 +35,13 @@ describe("the real library", () => {
   });
 
   it("(b) fails the release check with empty reviews and names shelves 1, 3 and 5", () => {
-    const result = checkLibrary(EMPTY, SLUR_LIST, options(true));
+    const result = checkLibrary(EMPTY, options(true));
     expect(result.exitCode).toBe(1);
     expect(result.emptyShelves).toEqual([1, 3, 5]);
   });
 
   it("(c) passes the local check on the committed data", () => {
-    const result = checkLibrary({ records: STORIES, reviews: REVIEWS, rejections: REJECTIONS }, SLUR_LIST, options(false));
+    const result = checkLibrary({ records: STORIES, reviews: REVIEWS, rejections: REJECTIONS }, options(false));
     expect(result.problems).toEqual([]);
     expect(result.exitCode).toBe(0);
   });

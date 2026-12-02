@@ -1,7 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkLibrary } from "../src/check.js";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import { activeStories, selectStories, shelfOf, shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
 import { shelfReport } from "../src/shelves.js";
 import { shelfName, statusReport } from "../src/status.js";
@@ -22,8 +21,8 @@ describe("the reports", () => {
         });
         const noGhost = shelvesWithoutGhost(active);
         const thinDark = shelvesThinOnDark(active);
-        const status = statusReport(data, SLUR_LIST);
-        const shelves = shelfReport(data, SLUR_LIST);
+        const status = statusReport(data);
+        const shelves = shelfReport(data);
         for (const shelf of SHELVES) {
           const name = shelfName(shelf);
           if (status.includes(`${name} has no ghost story.`) !== noGhost.includes(shelf)) return false;
@@ -38,7 +37,7 @@ describe("the reports", () => {
         if (noGhostLines !== noGhost.length) return false;
 
         // The release check gives the same facts as notices and never as problems.
-        const result = checkLibrary(data, SLUR_LIST, { release: true, font, sha256: fakeHash });
+        const result = checkLibrary(data, { release: true, font, sha256: fakeHash });
         const released = result.notices.filter((n) => n.includes("in the release build"));
         if (released.some((n) => result.problems.includes(n))) return false;
         // The notices name exactly the shelves the two helpers name, for the stories of the release build.
@@ -58,7 +57,7 @@ describe("the reports", () => {
 
   it("says that shelf 1 of the real data has no ghost story", async () => {
     const { STORIES } = await import("../src/data/index.js");
-    const text = statusReport({ records: STORIES, reviews: [], rejections: [] }, SLUR_LIST);
+    const text = statusReport({ records: STORIES, reviews: [], rejections: [] });
     expect(text).toContain("Shelf 1 (1 minute) has no ghost story.");
     expect(text).not.toContain("Shelf 3 (3 minutes) has no ghost story.");
     expect(text).not.toContain("Shelf 5 (5 minutes) has no ghost story.");

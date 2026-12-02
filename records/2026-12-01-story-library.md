@@ -13,15 +13,15 @@ All 20 top-level tasks and their sub-tasks are ticked, apart from this record's 
 | Before this run (master at `62c1f1e`) | 152 | 1577 |
 | After this run | 190 | 1717 |
 
-No story has been read or reviewed. `reviews.ts` and `rejections.ts` are empty. The slur list has not been read: `reviewedBy` and `reviewedOn` are `null`, and `pnpm stories:check --release` fails until Tony fills them in and reviews at least one story on each shelf.
+No story has been read or reviewed. `reviews.ts` and `rejections.ts` are empty. `pnpm stories:check --release` fails until Tony reviews at least one story on each shelf. (At the time of this record the build also had a slur list that Tony had to read and sign. Tony later removed the slur screening and the word list: only stories he has reviewed go into the release build, he reads every story before it ships and leaves out any story with an offensive word, and no list is kept.)
 
 ## What was built
 
 In `story-library/src/`:
 
 - Public entry (`index.ts`, `load.ts`, `select.ts`, `words.ts`, `held.ts`, `types.ts`, `data/`). Imports no Node module, no core package and no network call.
-- Node-side parts outside the public graph: `text.ts`, `printable.ts`, `screen.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts`, `commands/`.
-- Data: `data/picks.ts` (18 picks), `data/stories/*.ts` (18 records with their texts), `data/slurs.ts`, `data/reviews.ts`, `data/rejections.ts`.
+- Node-side parts outside the public graph: `text.ts`, `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts`, `commands/`.
+- Data: `data/picks.ts` (18 picks), `data/stories/*.ts` (18 records with their texts), `data/reviews.ts`, `data/rejections.ts`.
 
 In `story-library/scripts/`: `fetch.ts` (the only network call), `review.ts`, `reject.ts`, `status.ts`, `shelves.ts`, `check.ts`, `io.ts` and `release-plugin.ts` (the Vite plugin).
 
@@ -32,7 +32,7 @@ Outside `story-library/`: six `stories:*` scripts in the root `package.json`, on
 | Task | Commit | Tests after |
 | --- | --- | --- |
 | 1 Package | `756f350` | 1582 |
-| 2 to 5 Words, text, facts, printable characters, screening | `585530f` | 1624 |
+| 2 to 5 Words, text, facts, printable characters, screening (later removed) | `585530f` | 1624 |
 | 6 to 8 Choosing, loading, file writers (7 is a checkpoint) | `6274670` | 1649 |
 | 9, 10 Status and shelf reports | `1d20e26` | 1653 |
 | 11 Check | `66462f7` | 1661 |
@@ -68,7 +68,7 @@ No property test failed against the library code. Failures came from the test co
 1. **Task 16 test needs the library entry before task 18 writes it.** The bundle test imports `story-library/src/load.ts`, which holds `loadStories`. `index.ts` re-exports it, so the bundled graph is the same.
 2. **A fifth shared fake.** `story-library/test/fakes/dataset.ts` holds one small data set, shared by the status, shelf and check example tests, so their expected texts agree.
 3. **Edition facts for Grimm and Andersen use the Gutenberg file as their source.** The research gives no outside page for the 1886 and 1866 years. The files' own front matter and title page state them. Both Facts carry a note saying so.
-4. **The slur list is the agent's proposal.** It has 19 base terms, each with plural and possessive forms. Tony must read it. No term appears in any test name, commit message or record.
+4. **The slur list (removed later).** The build first had a slur list that the agent proposed and Tony had to read. Tony later removed the slur screening and the word list: only stories he has reviewed go into the release build, he reads every story before it ships and leaves out any story with an offensive word, and no list is kept.
 5. **Two italic marks remain.** Gutenberg underscores for italics are part of the stored text and print as `_word_`. The design lists this as an open point.
 6. **Tool block.** One shell heredoc was refused by a safety rule that matched on text. The files were written with the file tool instead.
 7. **Lockfile.** `pnpm-lock.yaml` changed only in the `story-library` importer. Expect a conflict with the kit/web and kit/deploy branches. The orchestrator resolves it.

@@ -1,7 +1,6 @@
-import type { SlurList } from "./data/slurs.js";
 import { heldBackReasons } from "./held.js";
 import { activeStories, reviewOrder, shelfOf, type SelectData } from "./select.js";
-import { SLUR_NOTICE, countByShelf, describeReason, shelfName, statusOf } from "./status.js";
+import { countByShelf, describeReason, shelfName, statusOf } from "./status.js";
 import type { Shelf } from "./types.js";
 import { DARK_TARGET, SHELF_LIMITS, SHELF_TARGET, SHELVES, isDark } from "./words.js";
 
@@ -12,7 +11,7 @@ const RANGE: Record<Shelf, string> = {
 };
 
 /** The whole text of `pnpm stories:shelves`. A pure function of the data. */
-export function shelfReport(data: SelectData, slurs: SlurList): string {
+export function shelfReport(data: SelectData): string {
   const statuses = data.records.map((record) => statusOf(record, data));
   const counts = countByShelf(data, statuses);
   const active = activeStories(data.records, data.rejections);
@@ -56,6 +55,5 @@ export function shelfReport(data: SelectData, slurs: SlurList): string {
   if (next.length === 0) lines.push("  nothing is waiting for review");
   for (const record of next) lines.push(`  ${record.id} (shelf ${shelfOf(record)})`);
 
-  if (slurs.reviewedBy === null) lines.push("", SLUR_NOTICE);
   return `${lines.join("\n")}\n`;
 }
