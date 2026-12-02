@@ -99,10 +99,15 @@ function frame(bitmap: Bitmap, x: number, y: number, w: number, h: number): void
   fillRect(bitmap, x + w - 2, y, 2, h, true);
 }
 
+/** Rows of a slip: the frame and its lines, then the blank rows for the cutter. */
+export function slipHeight(lines: readonly string[]): number {
+  return 16 + lines.length * 28 + 12 + CUT_PAD_ROWS;
+}
+
 /** A slip: a frame, lines of text, and blank rows for the cutter. */
 function slipBitmap(width: number, lines: readonly string[]): Bitmap {
-  const inkRows = 16 + lines.length * 28 + 12;
-  const bitmap = createBitmap(width, inkRows + CUT_PAD_ROWS);
+  const inkRows = slipHeight(lines) - CUT_PAD_ROWS;
+  const bitmap = createBitmap(width, slipHeight(lines));
   frame(bitmap, 0, 0, width, inkRows);
   for (const [index, line] of lines.entries()) blit(bitmap, textBitmap(line), 12, 14 + index * 28);
   return bitmap;

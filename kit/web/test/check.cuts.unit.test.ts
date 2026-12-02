@@ -1,7 +1,7 @@
 import { escposDriver } from "@tickertape/core";
 import { describe, expect, test } from "vitest";
 import { MUNBYN_ITPP047, toEscposProfile } from "../src/index.js";
-import { CUT_PAD_ROWS, buildCheckBytes, checkProfile } from "../check/check.js";
+import { PARTIAL_SLIP_A, PARTIAL_SLIP_B, buildCheckBytes, checkProfile, slipHeight } from "../check/check.js";
 
 // Feature: printer-check, Properties 5, 6 and 7
 // Validates: Requirements 4.1 to 4.4
@@ -43,9 +43,9 @@ describe("the cut tests", () => {
     expect(decoded.receipts.length).toBe(1);
     const rows = decoded.receipts[0]!.partialCutRows ?? [];
     expect(rows.length).toBe(1);
-    // The cut comes after the first slip, with blank rows for the cutter before it.
-    expect(rows[0]!).toBeGreaterThan(CUT_PAD_ROWS);
-    expect(rows[0]!).toBeLessThan(decoded.receipts[0]!.bitmap.height - CUT_PAD_ROWS);
+    // The cut is exactly where the first slip ends, and the second slip fills the rest.
+    expect(rows[0]!).toBe(slipHeight(PARTIAL_SLIP_A));
+    expect(decoded.receipts[0]!.bitmap.height).toBe(slipHeight(PARTIAL_SLIP_A) + slipHeight(PARTIAL_SLIP_B));
   });
 
   test("Property 7: building every check leaves MUNBYN_ITPP047 as it was", () => {
