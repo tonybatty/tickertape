@@ -1,0 +1,192 @@
+/* The Halloween look and the Machine. Plain CSS: no image, no font and no style is fetched from the network. */
+:root {
+  --page: #150d1c;
+  --machine: #241632;
+  --ink: #f2e8d8;
+  --accent: #f08a24;
+  --button: #f08a24;
+  --button-ink: #1a0f00;
+  --dock-room: 13rem;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.page-head {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  padding: 1rem 1rem 0;
+  box-sizing: border-box;
+}
+
+.page-head h1 {
+  margin: 0 0 0.25rem;
+  color: var(--accent);
+}
+
+.page-head p {
+  margin: 0 0 0.35rem;
+}
+
+.build-version {
+  font-size: 0.85rem;
+}
+
+.page-head a {
+  color: var(--accent);
+}
+
+/* The page scrolls as normal: no height and no overflow on the Machine or the Paper_Area. */
+.machine {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  padding: 0.5rem 1rem var(--dock-room);
+  box-sizing: border-box;
+  background: var(--machine);
+}
+
+.paper-area {
+  display: block;
+}
+
+.empty-hint {
+  margin: 0.5rem 0;
+}
+
+.tt-paper {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.tt-paper canvas {
+  display: block;
+  max-width: 100%;
+}
+
+.tt-status {
+  margin: 0.5rem 0;
+}
+
+.tt-error {
+  border: 2px solid var(--accent);
+  padding: 0.5rem 1rem;
+}
+
+.offer,
+.failure {
+  border: 2px solid var(--accent);
+  padding: 0.5rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.offer-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.printer-settings {
+  margin: 1rem 0;
+}
+
+.dock {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 30rem);
+  box-sizing: border-box;
+  padding: 0 1rem 0.75rem;
+  background: var(--machine);
+  border-top: 2px solid var(--accent);
+}
+
+.slot {
+  height: 0.75rem;
+  margin: 0 0 0.5rem;
+  background: var(--page);
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.dark-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 1.5rem;
+  padding: 0 1rem;
+  font: inherit;
+}
+
+.dark-switch[aria-checked="true"] {
+  border-color: var(--accent);
+}
+
+.switch-knob {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.dark-switch[aria-checked="true"] .switch-knob {
+  background: var(--accent);
+}
+
+.dark-hint {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.shelf-button,
+.choice-button,
+.tt-connect button,
+.tt-paper button {
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--button);
+  color: var(--button-ink);
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+}
+
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

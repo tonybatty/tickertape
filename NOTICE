@@ -45,7 +45,7 @@ Wikipedia featured feed (https://api.wikimedia.org/feed/v1/wikipedia/en/featured
   credit line "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened."
 
 playwright 1.65.1
-  Drives headless Chromium in the Morning Paper's browser test, used by tests only. Apache-2.0 licence.
+  Drives headless Chromium in the Morning Paper's and the Story dispenser's browser tests, used by tests only. Apache-2.0 licence.
   Copyright (c) Microsoft Corporation.
   https://github.com/microsoft/playwright
 
