@@ -15,6 +15,7 @@
     "sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts",
     "release:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/release-check.ts",
     "deploy:assemble": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/assemble.ts",
+    "prove": "pnpm --filter @tickertape/prove prove",
     "deploy:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/check-artifact.ts out/pages",
     "stories:fetch": "node --import ./kit/core/scripts/register.mjs story-library/scripts/fetch.ts",
     "stories:review": "node --import ./kit/core/scripts/register.mjs story-library/scripts/review.ts",

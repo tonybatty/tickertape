@@ -24,13 +24,13 @@ Code goes in `tools/prove/`. Tests come before the code they test. Every test ta
 
 - [x] 4. Checkpoint: `pnpm test` passes.
 
-- [ ] 5. Fix the visible Can wait items
-  - [ ] 5.1 A test and a fix for each
+- [x] 5. Fix the visible Can wait items
+  - [x] 5.1 A test and a fix for each
     - _Requirements: 6.1_
 
-- [ ] 6. Checkpoint: `pnpm test` passes.
+- [x] 6. Checkpoint: `pnpm test` passes.
 
-- [ ] 7. Write `records/2026-12-02-prove-apps.md`
+- [x] 7. Write `records/2026-12-02-prove-apps.md`
   - _Requirements: 6.2, 7.1_
 
 ## Task Dependency Graph
