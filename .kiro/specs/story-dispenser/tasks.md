@@ -138,18 +138,18 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
   - Run `pnpm test`. If any test fails, fix the code, not the test. Do not go on until it passes
   - _Requirements: 18.1_
 
-- [ ] 11. The build plugin, the page and the icons
-  - [ ] 11.1 Write the tests
+- [x] 11. The build plugin, the page and the icons
+  - [x] 11.1 Write the tests
     - File: `apps/stories/test/plugin.unit.test.ts`: `renderStoriesModule([])` is `export default [];`; `renderStoriesModule(stories)` parses back to the stories, each with a `words` field equal to `countWords(text)`; `storiesConfig({ env: {} }).plugins` holds a plugin whose `name` equals that of `storyLibraryRelease()`, and the same with `TICKERTAPE_RELEASE: "1"`; `apps/stories/src/clock.ts`: with fake timers `timerClock.sleep(100)` is pending at 99 ms and resolved at 100 ms; `storiesConfig({ env: {} })` has `base` equal to `appBase("stories")`; its `define` holds `__TICKERTAPE_VERSION__` and `__TICKERTAPE_RELEASE__`; with `TICKERTAPE_RELEASE: "1"` the release flag is true. **Validates: Requirements 1.3, 1.5**
     - File: `apps/stories/test/icons.unit.test.ts`: `public/icons/icon-192.png` and `icon-512.png` decode to 192 by 192 and 512 by 512. **Validates: Requirement 14.4**
     - _Requirements: 1.3, 1.5, 14.4_
 
-  - [ ] 11.2 Write the plugin, the config and the page
+  - [x] 11.2 Write the plugin, the config and the page
     - `apps/stories/vite/stories-module.ts` (`renderStoriesModule`, adding `words` with `countWords`), `apps/stories/src/clock.ts` (`timerClock`), the `storyLibraryRelease({ release: isReleaseBuild(env) })` plugin in `storiesConfig` (Requirements 1.8, 1.9), `emitWorker({ app, base, version, files })` with `files` made by `withBase(base, path)`, the manifest and home links made by `withBase(appBase("stories"), "manifest.webmanifest")` and `siteLink()` (both calls take two arguments, or none for `siteLink`), and `apps/stories/vite/plugin.ts` (`storiesPlugin`: `virtual:stories`, `transformIndexHtml` with `stampPage`, `writeBundle` with `emitWorker` and `manifestFor`) and `apps/stories/vite.config.ts` (`storiesConfig` and the default export), as the design says. `apps/stories/src/virtual-stories.d.ts` declares the module. Finish `index.html`: the manifest link and the home link, both with addresses made by `withBase` and `siteLink` at build time through `transformIndexHtml` (the tokens are replaced by the plugin, so `index.html` itself holds no address)
     - If Vite cannot load `vite.config.ts` because a workspace package exports TypeScript, change the `build`, `dev` and `preview` scripts to add `--configLoader runner`, and say so in the commit message. Change nothing else
     - _Requirements: 1.2 to 1.6, 13.1 to 13.3, 14.2, 14.3, 14.6_
 
-  - [ ] 11.3 Make the icons
+  - [x] 11.3 Make the icons
     - `apps/stories/scripts/make-icons.ts` as the design says. Run it with `node --import ./kit/core/scripts/register.mjs apps/stories/scripts/make-icons.ts`. Commit the two PNGs. Open both and check by eye that the ghost shape reads at both sizes
     - _Requirements: 14.3, 14.4_
 
