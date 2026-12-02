@@ -22,6 +22,7 @@ if (!profile.ok) throw new Error(profile.error.message);
 const decoded = paperFromBytes(hello.bytes, hello.bytes.length, profile.profile);
 if (!decoded.ok || decoded.bitmap === null) throw new Error("The expected bitmap could not be read from the bytes.");
 const expected = decoded.bitmap;
+const plainText = hello.page.plainText;
 
 let browser: Browser;
 let built: BuiltSite;
@@ -72,7 +73,7 @@ const readerText = (page: Page): Promise<string> => page.locator("[data-hello-pa
 async function expectTextCopy(page: Page): Promise<void> {
   const text = await readerText(page);
   let from = 0;
-  for (const line of hello.page.plainText.split("\n").map((l) => l.trim()).filter((l) => l !== "")) {
+  for (const line of plainText.split("\n").map((l) => l.trim()).filter((l) => l !== "")) {
     const at = text.indexOf(line, from);
     expect(at, `line "${line}" in order`).toBeGreaterThanOrEqual(from);
     from = at + line.length;

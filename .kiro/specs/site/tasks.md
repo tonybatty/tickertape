@@ -18,7 +18,7 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
 
 ## Tasks
 
-- [ ] 1. Check the parts and set up the package
+- [x] 1. Check the parts and set up the package
   - [x] 1.1 Write the tests
     - File: `site/test/package.unit.test.ts`: `site/package.json` has the name `@tickertape/site`, the scripts `dev`, `build` and `preview`, `playwright` in `devDependencies`, `@tickertape/core`, `@tickertape/web` and `@tickertape/deploy` as `workspace:*` in `dependencies`, and `vue` and `vite`; it has no other dependency than those; `site/tsconfig.json` includes `src`, `test` and `vite.config.ts`
     - _Requirements: 10.1, 11.1, 11.8, 11.9_
@@ -29,7 +29,7 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - Change no other package's `package.json`
     - _Requirements: 10.1, 11.1, 11.8, 11.9, 12.1, 12.2, 12.3_
 
-- [ ] 2. Write the page text as data
+- [x] 2. Write the page text as data
   - [x] 2.1 Write the tests
     - File: `site/test/copy.property.test.ts`: for every string in `SITE_TEXT`, `REPO_STEPS` and `BROWSER_LINE`, assert no em dash or en dash, no `!`, no `null`, `undefined` or `NaN`, no empty string, and none of the banned words. The text of each App_Card link (`storiesLink`, `paperLink`) starts with `Open`; the footer link texts are not held to this. The rules also run on `paperLineFor` output for every subset of the ids. **Property 7: Every sentence of the page follows the style. Validates: Requirements 7.6, 13.2, 13.6**
     - File: `site/test/claims.property.test.ts`: none of `pnpm add`, `npm install`, `npm i `, `yarn add`, `npx` in any string; every `pnpm <word>` in `REPO_STEPS` is `install`, `test` or a script of the root `package.json` read from disk; every `pnpm --filter <name> <script>` names a workspace package and a script that exists; every `@tickertape/<name>` is the `name` of a `package.json` under `kit/*`, `apps/*`, `site` or `story-library`; the `git clone` address equals `REPO_URL`; no printer model name unless a file in `records/` holds the model name and the words `printed` and `worked`. **Property 8: The page claims only what is true. Validates: Requirements 7.1, 7.2, 7.3, 7.5, 7.6**
@@ -43,7 +43,7 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - Use no clock and no randomness
     - _Requirements: 1.2, 2.2, 2.5, 2.6, 7.2, 9.2, 9.3, 9.4, 9.5_
 
-- [ ] 3. Write the hello document and the receipt
+- [x] 3. Write the hello document and the receipt
   - [x] 3.1 Write the tests
     - File: `site/test/hello-receipt.property.test.ts`: for the widths 384, 512 and 576 dots (a profile from `withPrintWidth` or the `PROFILE_58MM`, `PROFILE_80MM` pair), `makeHello` returns `ok: true` and reports no layout note that says text was cut. **Property 6: The hello receipt works at every paper width. Validates: Requirements 3.8**
     - File: `site/test/hello-receipt.unit.test.ts`: at 384 dots, `makeHello` succeeds; `page.plainText` holds `Tickertape`; two calls give equal bitmaps and equal bytes; the bitmap is 384 dots wide; `paperFromBytes(bytes, bytes.length, profile)` equals the bitmap; at most 4,000 rows high; `height / feedDotsPerSecond` of the `generic-58mm` profile is 2 seconds or less; the last 30 rows hold ink; for every row count `n` below the height with ink in the rows from `n` on, the bitmap cut at `n` differs from the whole. **Properties 4 and 5: The hello receipt is the kit's output for the Hello_Document; The hello receipt is quick and ends in ink. Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.2**
@@ -56,7 +56,7 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - Run the whole of `kit/core/test/` and check it passes unchanged
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.2, 6.3, 6.4_
 
-- [ ] 4. Write the page filler
+- [x] 4. Write the page filler
   - [x] 4.1 Write the tests
     - File: `site/test/fill-page.property.test.ts`: for random values, including text with `<`, `>`, `&`, quotes, `%TOKEN%` look-alikes and line breaks, `fillPage` gives a page whose placed text, decoded with the five entities, equals the value, holds no raw `<` from the value, and does not replace a value a second time; a token missing from the page, a token left over (other than `%BUILD_VERSION%`) and an empty value each fail and name the token. **Property 3: Filling a page keeps every character of a value. Validates: Requirements 6.2, 6.8, 11.4**
     - File: `site/test/fill-page.unit.test.ts`: a hand-made page with two tokens; a value that holds `<script>alert(1)</script>`, which comes out escaped; a value that holds `%OTHER%`, which stays as text
@@ -66,7 +66,7 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - File: `site/src/fill-page.ts`: `escapeHtml` and `fillPage`, as the design says. Use one pass over the page and no clock
     - _Requirements: 6.2, 6.8, 11.4_
 
-- [ ] 5. Write the browser-missing helper
+- [x] 5. Write the browser-missing helper
   - [x] 5.1 Write the tests
     - File: `site/test/launch.unit.test.ts`: a fake launcher that throws an error whose text holds `Executable doesn't exist at /somewhere` gives an error whose message equals `BROWSER_MISSING_MESSAGE`, holds the exact command `pnpm --filter @tickertape/site exec playwright install chromium`, and holds none of the original text; a launcher that throws `other` rethrows the same error; a launcher that returns a fake browser returns it. **Property 15: A missing browser gives a clear message. Validates: Requirements 10.4**
     - _Requirements: 10.4_
@@ -75,7 +75,7 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - File: `site/test/helpers/launch.ts`: `launchOrExplain`, `isMissingBrowser` and `BROWSER_MISSING_MESSAGE`, as the design says. The message names the browser, then the numbered steps, in plain words
     - _Requirements: 10.4_
 
-- [ ] 6. Build the page
+- [x] 6. Build the page
   - [x] 6.1 Write the source tests
     - File: `site/test/index-source.unit.test.ts`: `site/index.html` has `lang="en"`, one `<h1>` whose text is `Tickertape`, a `<p class="lede">` holding the token `%SENTENCE%`, the landmarks `<header>`, `<main>` and `<footer>`, the tokens of the design, an element with `data-build-version` and `%BUILD_VERSION%`, a `<ul>` with two `.app-card` items in the order stories, paper, an element `data-hello-paper`, and a `<pre tabindex="0"><code>%HELLO_CODE%</code></pre>`; the `<h1>` comes before the first `.app-card` in the source. **Property 1 (source half): the name and the sentence are in the page. Validates: Requirements 1.1, 1.5, 2.1, 6.7, 13.1**
     - File: `site/test/runtime-scan.unit.test.ts`: no file in `site/src/` holds `serviceWorker`, `fetch(`, `XMLHttpRequest`, `WebSocket` or an `https://` address other than `REPO_URL`; no import in `site/` (outside `test/`) uses a path into `kit/`; `main.ts` imports from `@tickertape/web/vue` only `ScreenPrinter` and `usePrinting`, so no other Control is on the Page (Requirement 4.3); no file in `site/` outside `test/` holds the string `/tickertape/` (apart from `index.html` comments that the scan test names, if any; there should be none). **Property 16 (source half): Version, tokens and runtime stay clean. Validates: Requirements 8.7, 11.5, 11.6, 11.8**
@@ -109,12 +109,12 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - Run `pnpm --filter @tickertape/site build`. The layout at 1280 by 720 is checked by the browser test of task 6.3, not by eye
     - _Requirements: 1.1 to 1.5, 2.1 to 2.6, 3.1 to 3.4, 4.1 to 4.5, 5.1 to 5.5, 6.1 to 6.8, 7.1 to 7.4, 8.1 to 8.7, 9.1, 11.1 to 11.9, 13.1 to 13.6_
 
-- [ ] 7. Checkpoint - the page works
+- [x] 7. Checkpoint - the page works
   - Check that `site/src/` holds `copy.ts`, `hello-document.ts`, `hello-receipt.ts`, `fill-page.ts`, `main.ts` and `style.css`, that `site/index.html` and `site/vite.config.ts` exist, and that `site/test/page.browser.test.ts` exists
   - Run `pnpm test`. If any test fails, or a file or export is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input. If the failure is the missing-browser message, run `pnpm --filter @tickertape/site exec playwright install chromium` and run `pnpm test` again
   - Run `pnpm --filter @tickertape/site build` and check that `git status --short` lists nothing under `site/dist/`
 
-- [ ] 8. Install the browser in CI
+- [x] 8. Install the browser in CI
   - [x] 8.1 Write the tests
     - File: `site/test/ci.unit.test.ts`: `.github/workflows/ci.yml` has a step whose `run` holds `playwright install` and `chromium`, after the `pnpm install --frozen-lockfile` step and before the `pnpm test` step. IF `.github/workflows/publish.yml` exists, THEN its `check` job has the same, and the file's only trigger is still `workflow_dispatch`. No file under `.github/workflows/` holds `gh workflow run`
     - _Requirements: 10.10_
@@ -125,15 +125,15 @@ Never run, trigger or start a workflow. Never run `gh workflow run`. Never push 
     - **Do not run the workflow. Do not run `gh workflow run`, `gh api`, or any call that starts it. Do not push to `master`**
     - _Requirements: 10.10, 12.3_
 
-- [ ] 9. Write the stage record
-  - [ ] 9.1 Add the record
+- [x] 9. Write the stage record
+  - [x] 9.1 Add the record
     - File: `records/<date>-site.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what the tests caught, what surprised us, anything cut and why
     - Say whether the browser test ran in CI (it cannot be known until a push runs it, so say "not known" if it has not), that Chromium only was tested, that Opera was not tested and the Browser_Line repeats the roadmap, that the sentence, card lines and example document are first drafts for Tony to change, and which kit names differed from the design
     - List what Tony does: make the repository public, turn Pages on, set `origin` in `kit/deploy/site.config.json`, press "Run workflow", then open the live page and click each link, check the Version_Text, and add a Video link by hand when the video exists
     - State only what was measured, and label anything else as an estimate. Give the hello receipt's real height in dots and its feed time at `feedDotsPerSecond`, from the test
     - _Requirements: 7.7, 14.3, 14.4, 14.5_
 
-- [ ] 10. Final checkpoint - Ensure all tests pass
+- [x] 10. Final checkpoint - Ensure all tests pass
   - Check that these exist: `site/package.json`, `site/index.html`, `site/vite.config.ts`, every file of `site/src/` named in the design, `site/test/page.browser.test.ts`, `site/test/built-page.test.ts`, and `records/<date>-site.md`
   - Run `pnpm test`, then check that `git status --short` lists nothing under `site/dist/` or `out/`
   - Check that no file outside `site/`, `pnpm-lock.yaml`, the two workflow files named in task 8 and `records/` changed (`git diff --stat master`)
