@@ -160,8 +160,11 @@ describe("choosing a story", () => {
   // Feature: story-dispenser, Property 8: The Offer follows the rules of the roadmap
   it("Property 8: The Offer follows the rules of the roadmap", () => {
     let noDarkCases = 0;
+    // Half the libraries hold no ghost story and no dark tale, so the no-dark rule is reached on
+    // every run (a plain random library reached it 14 times in 400 once, under the bar of 20).
+    const arbLibraryOrPlain = fc.oneof(arbLibrary, arbLibrary.map((lib) => lib.map((s) => ({ ...s, mark: "neither" as const }))));
     fc.assert(
-      fc.property(arbLibrary, arbShelf, fc.boolean(), arbRandom, (library, shelf, darkTales, random) => {
+      fc.property(arbLibraryOrPlain, arbShelf, fc.boolean(), arbRandom, (library, shelf, darkTales, random) => {
         const out = chooseStory({ stories: library, shelf, darkTales, memory: emptyMemory, random });
         const onShelf = library.filter((s) => s.shelf === shelf);
         if (out.kind === "story") {
