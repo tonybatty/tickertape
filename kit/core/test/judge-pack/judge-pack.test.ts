@@ -7,7 +7,11 @@ import { SHELVES, SHELF_MINUTES, countWords, loadStories } from "../../../../sto
 import { STORIES } from "../../../../story-library/src/data/index.js";
 import { receiptParts } from "../../../../apps/stories/src/receipt/parts.js";
 import { CURRENT_VERSION } from "../../src/version.js";
-import { ROOT, commitExists, facts, folders, git, names, read, readme, walk } from "./repo.js";
+import { ROOT, commitExists, facts, folders, names, read, readme, walk } from "./repo.js";
+import { SNAPSHOT_PATH, computeSnapshot, historyKind, readSnapshot, snapshotText, statedFacts } from "./history.js";
+
+// Full clone, shallow clone or no history (a zip). See history.ts.
+const HISTORY = historyKind();
 
 const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const toNumber = (text: string): number => (/^\d+$/.test(text) ? Number(text) : (WORDS[text.toLowerCase()] ?? NaN));
@@ -277,7 +281,9 @@ describe("Property 7: Every fact has a source", () => {
       for (const token of match![1]!.split(", ").map((t) => t.trim())) {
         if (token === "night plan") continue;
         if (/^[0-9a-f]{7,40}$/.test(token)) {
-          expect(commitExists(token), `${token} in ${line}`).toBe(true);
+          // Every copy: the commit is recorded in the snapshot. A full clone also checks git itself.
+          expect(readSnapshot().commits[token], `${token} in ${line}, recorded in ${SNAPSHOT_PATH}`).toMatch(/^[0-9a-f]{40}$/);
+          if (HISTORY === "full") expect(commitExists(token), `${token} in ${line}`).toBe(true);
         } else {
           expect(existsSync(join(ROOT, token)), `${token} in ${line}`).toBe(true);
         }
@@ -294,34 +300,40 @@ describe("Property 7: Every fact has a source", () => {
     expect(facts()).toContain(NIGHT_PLAN_MARK);
   });
 
-  it("checks the opening paragraph against git", () => {
-    const opening = /The repository had (\d+) commits on master when this file was written: (\d+) on 30 November, (\d+) on 1 December and (\d+) on 2 December\. \[source: ([0-9a-f]+), ([0-9a-f]+)\]/.exec(facts());
-    expect(opening).not.toBeNull();
-    const [, total, nov30, dec1, dec2, first, last] = opening!;
-    expect(commitExists(first!)).toBe(true);
-    expect(commitExists(last!)).toBe(true);
-    // Counted at the commit the file names, so later commits do not change the facts.
-    expect(git("rev-list", "--count", last!).trim()).toBe(total);
-    const days = git("log", last!, "--format=%ad", "--date=format:%Y-%m-%d").split("\n").filter((line) => line !== "");
-    const on = (day: string): number => days.filter((d) => d === day).length;
-    expect([on("2026-11-30"), on("2026-12-01"), on("2026-12-02")]).toEqual([Number(nov30), Number(dec1), Number(dec2)]);
-    expect(days.length).toBe(Number(total));
-    expect(git("log", "--reverse", "--format=%h", last!).split("\n")[0]).toBe(first!.slice(0, 7));
+  it("checks the opening paragraph against the recorded git facts", () => {
+    const stated = statedFacts();
+    const snap = readSnapshot();
+    expect(stated.opening).not.toBeNull();
+    const opening = stated.opening!;
+    expect(snap.opening.first.startsWith(opening.first)).toBe(true);
+    expect(snap.opening.last).toBe(opening.last);
+    expect(snap.opening.total).toBe(opening.total);
+    for (const [day, count] of Object.entries(opening.perDay)) expect(snap.opening.perDay[day] ?? 0, day).toBe(count);
+    expect(Object.values(snap.opening.perDay).reduce((x, y) => x + y, 0)).toBe(opening.total);
+  });
+
+  // On a full clone the recorded facts are worked out from git again, so they cannot drift from
+  // history. This is what the git checks proved before the snapshot existed.
+  it.runIf(HISTORY === "full")("the recorded git facts match git, in a full clone", () => {
+    expect(snapshotText(computeSnapshot())).toBe(read(SNAPSHOT_PATH));
+  });
+
+  // Only a copy without full history may leave out the check above, and it must really lack it.
+  it.runIf(HISTORY !== "full")("has no full history to check against, so the recorded git facts stand", () => {
+    expect(["shallow", "none"]).toContain(HISTORY);
+    expect(Object.keys(readSnapshot().commits).sort()).toEqual(statedFacts().cited);
   });
 
   it("checks the counts of properties, specs, steering, hooks and skills", () => {
     const text = facts();
     const tags = /The code holds (\d+) such tags across (\d+) specs\./.exec(text);
     expect(tags).not.toBeNull();
-    // The tags are counted at the commit the opening paragraph names, before this stage added its own.
-    const at = /\[source: [0-9a-f]+, ([0-9a-f]+)\]/.exec(text)![1]!;
-    const found = git("grep", "-hoE", "Feature: [a-z0-9-]+, Property [0-9]+", at, "--", "*.ts")
-      .split("\n")
-      .map((line) => line.replace(/^[0-9a-f]+:/, ""))
-      .filter((line) => line !== "");
-    const unique = new Set(found);
-    expect(unique.size).toBe(Number(tags![1]));
-    expect(new Set([...unique].map((line) => line.split(",")[0])).size).toBe(Number(tags![2]));
+    // The tags were counted in git at the commit the opening paragraph names, before later stages
+    // added their own. The count is recorded in the snapshot, which a full clone checks against git.
+    const snap = readSnapshot();
+    expect(snap.tags.at).toBe(/\[source: [0-9a-f]+, ([0-9a-f]+)\]/.exec(text)![1]);
+    expect(snap.tags.count).toBe(Number(tags![1]));
+    expect(snap.tags.specs).toBe(Number(tags![2]));
     expect(text).toContain(`${folders(".kiro/specs").length} folders in \`.kiro/specs/\``);
     expect(text).toContain(`${names(".kiro/steering").length} files in \`.kiro/steering/\``);
     expect(text).toContain(`${names(".kiro/hooks").filter((n) => n.endsWith(".json")).length} files in \`.kiro/hooks/\``);

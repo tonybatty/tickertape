@@ -13,6 +13,8 @@
     "test": "pnpm typecheck && vitest run",
     "sample:layout": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/sample-receipt.ts",
     "sample:raster": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-sample.ts",
+    "browsers": "pnpm --filter @tickertape/app-brief exec playwright install chromium chromium-headless-shell",
+    "facts:snapshot": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/facts-snapshot.ts",
     "receipt:preview": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-document.ts",
     "release:check": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/release-check.ts",
     "deploy:assemble": "node --import ./kit/core/scripts/register.mjs kit/deploy/scripts/assemble.ts",
