@@ -32,6 +32,18 @@ describe("dropCap sets the rest of the first word right after the cap letter (Re
     expect(rows.length).toBeGreaterThan(1);
     for (const row of rows.slice(1)) expect(row.slice(0, 1)).toBe(" ");
   });
+
+  // A story that opens with a quotation mark: the first column holds the mark and the cap, so the
+  // wrapped lines start two cells in, under the first letter after the cap.
+  it("hangs wrapped lines two cells in when the text opens with a quotation mark", () => {
+    const rows = rowsOf(pageOf(dropCap, { text: '"The lantern was lit long before anyone came to the shop, said the old man, and it burned on' }));
+    expect(rows[0]!.startsWith('"The lantern')).toBe(true);
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows.slice(1)) {
+      expect(row.slice(0, 2)).toBe("  ");
+      expect(row.charAt(2)).not.toBe(" ");
+    }
+  });
 });
 
 describe("table gap option", () => {
@@ -39,7 +51,7 @@ describe("table gap option", () => {
   const tableDoc = (extra: Record<string, unknown>): ReceiptDocument =>
     ({
       version: CURRENT_VERSION,
-      parts: [{ name: "table", columns: [{ minWidth: 2 }, { minWidth: 1 }], rows: [[[{ text: "ab" }], [{ text: "cd" }]]], ...extra }],
+      parts: [{ name: "table", columns: [{ minWidth: 2 }, { minWidth: 1 }], rows: [[[{ text: "ab", bold: false }], [{ text: "cd", bold: false }]]], ...extra }],
     }) as unknown as ReceiptDocument;
   const plain = (doc: ReceiptDocument): string => {
     const laid = layout(doc, profile);
@@ -65,6 +77,17 @@ describe("table gap option", () => {
       const result = expand(tableDoc({ gap }), [], standardRegistry);
       const laid = result.ok ? layout(result.document as unknown as ReceiptDocument, profile) : result;
       expect(laid.ok, String(gap)).toBe(false);
+      // The refusal is about the gap option, not some other failure: the same table with a good
+      // gap is accepted (the test below), and the error names the option.
+      expect(JSON.stringify(laid), String(gap)).toMatch(/gap/);
+    }
+  });
+
+  it("accepts every integer gap from 0 to 4", () => {
+    for (const gap of [0, 1, 2, 3, 4]) {
+      const result = expand(tableDoc({ gap }), [], standardRegistry);
+      const laid = result.ok ? layout(result.document as unknown as ReceiptDocument, profile) : result;
+      expect(laid.ok, String(gap)).toBe(true);
     }
   });
 });

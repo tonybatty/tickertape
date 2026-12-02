@@ -16,7 +16,7 @@ describe("dropCap examples (Requirements 17.2 to 17.4)", () => {
 
   it("keeps an opening quotation mark in the first column, in the body Role, in front of a title Role letter", () => {
     const page = pageOf(dropCap, { text: '"Once upon a time' }, 384);
-    expect(rowsOf(page)[0]!.startsWith('"O')).toBe(true);
+    expect(rowsOf(page)[0]!.startsWith('"Once')).toBe(true);
     const items = textItems(page);
     const cap = items.find((item) => item.text === "O");
     const quote = items.find((item) => item.text === '"');
@@ -27,7 +27,7 @@ describe("dropCap examples (Requirements 17.2 to 17.4)", () => {
   });
 
   it("sets a curly quotation mark the same way", () => {
-    expect(rowsFor("\u201CThe lamp").at(0)!.startsWith("\u201CT")).toBe(true);
+    expect(rowsFor("\u201CThe lamp").at(0)!.startsWith("\u201CThe lamp")).toBe(true);
   });
 
   it("prints text that starts with a digit, a long run of punctuation, or no letter as plain text with no cap", () => {
