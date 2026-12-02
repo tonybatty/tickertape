@@ -26,7 +26,7 @@ Tony's layout answers are in `.kiro/steering/roadmap.md`, Stage 8: the desk, wit
 1. THE script `apps/brief/scripts/design-shots.ts` SHALL build the app, serve it with `vite preview` on 127.0.0.1, open it in headless Chromium and write four Shots for a round and a phase: laptop first, laptop printed, phone first, phone printed.
 2. THE Shots SHALL be named `round<N>-<laptop|phone>-<first|printed>-<before|after>.png` and kept in `records/design-pass/paper/`.
 3. WHEN the page asks for weather or news, THE script SHALL answer from the fixtures in `apps/brief/test/fixtures/`, and SHALL refuse every other host.
-4. THE laptop size SHALL be 1366 by 768 and the phone size 390 by 844.
+4. THE laptop size SHALL be 1366 by 768 at one device pixel to each CSS pixel, and the phone size 390 by 844 at two, as a real phone has.
 
 ### Requirement 2: Three rounds
 

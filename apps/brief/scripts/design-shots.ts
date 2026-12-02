@@ -3,6 +3,7 @@
 // The weather and news requests are answered from the test fixtures. No other host is reachable.
 // Run: node --import ./kit/core/scripts/register.mjs apps/brief/scripts/design-shots.ts <round> <before|after> [outDir]
 // The laptop is taken at 1 pixel per CSS pixel and the phone at 2, as a real phone has.
+// DESIGN_SHOTS_FULL=1 takes the whole page instead of the first screen (for looking, into a scratch folder).
 // Pictures: <outDir>/round<N>-<laptop|phone>-<first|printed>-<before|after>.png (default records/design-pass/paper).
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -61,7 +62,7 @@ try {
     await page.goto(url);
     await page.waitForTimeout(1200);
     const shot = (kind: "first" | "printed") =>
-      page.screenshot({ path: join(outDir, `round${roundArg}-${size.name}-${kind}-${phase}.png`), fullPage: false });
+      page.screenshot({ path: join(outDir, `round${roundArg}-${size.name}-${kind}-${phase}.png`), fullPage: process.env.DESIGN_SHOTS_FULL === "1" });
     await shot("first");
     await page.locator('[data-testid="print-button"] button').click();
     await page.waitForTimeout(6000);

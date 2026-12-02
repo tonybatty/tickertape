@@ -6,27 +6,27 @@ Files: `apps/brief/scripts/design-shots.ts`, `apps/brief/test/e2e/layout.e2e.tes
 
 ## Tasks
 
-- [ ] 1. The Shots script
-  - [ ] 1.1 Write `apps/brief/scripts/design-shots.ts` and take the round 1 "before" Shots
+- [x] 1. The Shots script
+  - [x] 1.1 Write `apps/brief/scripts/design-shots.ts` and take the round 1 "before" Shots
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-- [ ] 2. Round 1
-  - [ ] 2.1 Write the browser test `apps/brief/test/e2e/layout.e2e.test.ts` (Properties 1 to 3). It fails on the round 1 "before" build
+- [x] 2. Round 1
+  - [x] 2.1 Write the browser test `apps/brief/test/e2e/layout.e2e.test.ts` (Properties 1 to 3). It fails on the round 1 "before" build
     - _Requirements: 3.1, 3.2, 3.3, 3.6_
-  - [ ] 2.2 Look at the Shots, list what is wrong, fix it in `apps/brief/`, take the "after" Shots, make the test pass
+  - [x] 2.2 Look at the Shots, list what is wrong, fix it in `apps/brief/`, take the "after" Shots, make the test pass
     - _Requirements: 3.1 to 3.9, 4.1, 5.1 to 5.4_
 
-- [ ] 3. Checkpoint: `pnpm test`
+- [x] 3. Checkpoint: `pnpm test`
 
-- [ ] 4. Round 2: "before" Shots, look, fix, "after" Shots
+- [x] 4. Round 2: "before" Shots, look, fix, "after" Shots
   - _Requirements: 2.1, 3.1 to 3.9, 4.1_
 
-- [ ] 5. Round 3: "before" Shots, look, fix, "after" Shots
+- [x] 5. Round 3: "before" Shots, look, fix, "after" Shots
   - _Requirements: 2.1, 3.1 to 3.9, 4.1_
 
-- [ ] 6. Checkpoint: `pnpm test`
+- [x] 6. Checkpoint: `pnpm test`
 
-- [ ] 7. Write `records/2026-12-02-design-pass-paper.md`
+- [x] 7. Write `records/2026-12-02-design-pass-paper.md`
   - _Requirements: 2.2_
 
 ## Task Dependency Graph
