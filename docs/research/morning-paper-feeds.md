@@ -1,6 +1,6 @@
 # Morning Paper: the feed check
 
-Checked on 1 December 2026 at 23:29 UTC, from Tony's computer, with `curl`. This is research, done once. No test uses the network.
+Checked on 1 December 2026 at 23:29 UTC, from the machine that ran the research, with `curl`. This is research, done once. No test uses the network.
 
 ## Wikipedia featured feed (news and "On this day")
 
