@@ -1,0 +1,269 @@
+{
+  "results": [
+    {
+      "subject": "paper",
+      "width": 80,
+      "id": "before",
+      "file": "paper-80-before.png",
+      "lengthCm": 28.4,
+      "worst": 0.2896875,
+      "x": 208,
+      "y": 1354
+    },
+    {
+      "subject": "story",
+      "width": 80,
+      "id": "before",
+      "file": "story-80-before.png",
+      "lengthCm": 24.8,
+      "worst": 0.1534765625,
+      "x": 1,
+      "y": 747
+    },
+    {
+      "subject": "paper",
+      "width": 80,
+      "id": "clear",
+      "file": "paper-80-clear.png",
+      "lengthCm": 34.6,
+      "worst": 0.2896875,
+      "x": 208,
+      "y": 1728
+    },
+    {
+      "subject": "paper",
+      "width": 80,
+      "id": "picture",
+      "file": "paper-80-picture.png",
+      "lengthCm": 38.3,
+      "worst": 0.2896875,
+      "x": 208,
+      "y": 1904
+    },
+    {
+      "subject": "paper",
+      "width": 80,
+      "id": "display",
+      "file": "paper-80-display.png",
+      "lengthCm": 34.2,
+      "worst": 0.2896875,
+      "x": 208,
+      "y": 1666
+    },
+    {
+      "subject": "story",
+      "width": 80,
+      "id": "clear",
+      "file": "story-80-clear.png",
+      "lengthCm": 26.9,
+      "worst": 0.1531640625,
+      "x": 25,
+      "y": 803
+    },
+    {
+      "subject": "story",
+      "width": 80,
+      "id": "picture",
+      "file": "story-80-picture.png",
+      "lengthCm": 29.8,
+      "worst": 0.2139453125,
+      "x": 184,
+      "y": 198
+    },
+    {
+      "subject": "story",
+      "width": 80,
+      "id": "display",
+      "file": "story-80-display.png",
+      "lengthCm": 27.5,
+      "worst": 0.245625,
+      "x": 205,
+      "y": 9
+    },
+    {
+      "subject": "paper",
+      "width": 58,
+      "id": "before",
+      "file": "paper-58-before.png",
+      "lengthCm": 29.9,
+      "worst": 0.29109375,
+      "x": 8,
+      "y": 2058
+    },
+    {
+      "subject": "story",
+      "width": 58,
+      "id": "before",
+      "file": "story-58-before.png",
+      "lengthCm": 34.1,
+      "worst": 0.15546875,
+      "x": 1,
+      "y": 1731
+    },
+    {
+      "subject": "paper",
+      "width": 58,
+      "id": "clear",
+      "file": "paper-58-clear.png",
+      "lengthCm": 35.9,
+      "worst": 0.29109375,
+      "x": 24,
+      "y": 2539
+    },
+    {
+      "subject": "paper",
+      "width": 58,
+      "id": "picture",
+      "file": "paper-58-picture.png",
+      "lengthCm": 39.6,
+      "worst": 0.29109375,
+      "x": 24,
+      "y": 2837
+    },
+    {
+      "subject": "paper",
+      "width": 58,
+      "id": "display",
+      "file": "paper-58-display.png",
+      "lengthCm": 35.6,
+      "worst": 0.29109375,
+      "x": 24,
+      "y": 2514
+    },
+    {
+      "subject": "story",
+      "width": 58,
+      "id": "clear",
+      "file": "story-58-clear.png",
+      "lengthCm": 38,
+      "worst": 0.15171875,
+      "x": 17,
+      "y": 1163
+    },
+    {
+      "subject": "story",
+      "width": 58,
+      "id": "picture",
+      "file": "story-58-picture.png",
+      "lengthCm": 40.9,
+      "worst": 0.18921875,
+      "x": 89,
+      "y": 209
+    },
+    {
+      "subject": "story",
+      "width": 58,
+      "id": "display",
+      "file": "story-58-display.png",
+      "lengthCm": 38.2,
+      "worst": 0.226875,
+      "x": 112,
+      "y": 8
+    }
+  ],
+  "pics": [
+    {
+      "file": "pic-weather-drizzle.png",
+      "title": "Weather: drizzle",
+      "note": "Cloud outline and rain strokes, 144 by 112 dots.",
+      "worst": 0.0572265625,
+      "w": 144,
+      "h": 112
+    },
+    {
+      "file": "pic-moon.png",
+      "title": "Moon: Last quarter, 44 percent lit",
+      "note": "Lit side is paper, dark side is a stipple. 104 dots across.",
+      "worst": 0.0884375,
+      "w": 104,
+      "h": 104
+    },
+    {
+      "file": "pic-sun-80.png",
+      "title": "Sunrise and sunset, 80 mm",
+      "note": "Dotted arc over a horizon. Times in the kit's body face.",
+      "worst": 0.0590625,
+      "w": 528,
+      "h": 169
+    },
+    {
+      "file": "pic-sun-58.png",
+      "title": "Sunrise and sunset, 58 mm",
+      "note": "The same drawing at 336 dots.",
+      "worst": 0.0590625,
+      "w": 336,
+      "h": 169
+    },
+    {
+      "file": "pic-tree.png",
+      "title": "Cherry tree",
+      "note": "Above the Jiu-Roku-Zakura story. 216 by 136 dots.",
+      "worst": 0.152265625,
+      "w": 216,
+      "h": 136
+    },
+    {
+      "file": "pic-ghost.png",
+      "title": "Ghost",
+      "note": "Above the Morning Paper's story. 64 by 80 dots.",
+      "worst": 0.0336328125,
+      "w": 64,
+      "h": 80
+    },
+    {
+      "file": "pic-rule-diamond.png",
+      "title": "Ornament: diamond rule",
+      "note": "Between sections.",
+      "worst": 0.00796875,
+      "w": 528,
+      "h": 21
+    },
+    {
+      "file": "pic-rule-scallop.png",
+      "title": "Ornament: scallops",
+      "note": "A lace edge.",
+      "worst": 0.02265625,
+      "w": 528,
+      "h": 14
+    },
+    {
+      "file": "pic-rule-ghost.png",
+      "title": "Ornament: ghost rule",
+      "note": "End of a story.",
+      "worst": 0.0147265625,
+      "w": 528,
+      "h": 42
+    },
+    {
+      "file": "pic-bunting.png",
+      "title": "Ornament: bunting",
+      "note": "Top of the paper.",
+      "worst": 0.069921875,
+      "w": 528,
+      "h": 40
+    },
+    {
+      "file": "pic-tab.png",
+      "title": "Inverse tab heading",
+      "note": "White on black, 20 mm or less of black.",
+      "worst": 0.0700390625,
+      "w": 528,
+      "h": 26
+    },
+    {
+      "file": "pic-tab-long.png",
+      "title": "Long heading (boxed)",
+      "note": "A label over 20 mm is boxed, not filled.",
+      "worst": 0.0476171875,
+      "w": 528,
+      "h": 26
+    }
+  ],
+  "moon": {
+    "phase": "Last quarter",
+    "lit": 44
+  },
+  "rise": "07:45",
+  "set": "15:54",
+  "daylight": "8 h 9 min"
+}
