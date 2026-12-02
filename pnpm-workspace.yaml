@@ -3,6 +3,7 @@ packages:
   - "apps/*"
   - "story-library"
   - "site"
+  - "tools/*"
 
 allowBuilds:
   esbuild: false
