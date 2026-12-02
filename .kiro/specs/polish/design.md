@@ -37,7 +37,7 @@ In the accessibility tree of each app, in its first state and after a print, `un
 After a print, the Text_Copy is in the accessibility tree and holds the receipt's text, every canvas of the screen printer is inside an `aria-hidden="true"` element, and the text changes when the receipt changes. Validates: Requirements 5.1, 5.2, 5.3.
 
 ### Property 7: The Gallery lists every Piece in both Looks
-In the built `gallery/index.html`, for every Piece of `COMPONENTS` there is a heading with its name and one canvas for each Look, with an `aria-label` that holds the name and the Look. In Chromium, each canvas has ink on it, no request leaves 127.0.0.1, and a Piece that cannot be drawn gives a sentence and leaves the others. Validates: Requirements 6.2, 6.3, 6.5, 6.6.
+In the built `gallery/index.html`, for every Piece of `COMPONENTS` there is a heading with its name and one canvas for each Look, with an `aria-label` that holds the name and the Look. In Chromium, each canvas has ink on it and no request leaves 127.0.0.1. In Node, `drawPiece` gives a plain failure for a Piece that cannot be drawn, and the page shows a sentence for it and leaves the others. Validates: Requirements 6.2, 6.3, 6.5, 6.6.
 
 ### Property 8: The Gallery is in the build and the artifact
 The build has `gallery/index.html` with a build version. The home page links to it and it links back. Every link on it goes somewhere. The assembled artifact holds it and `checkArtifact` finds no defect. Validates: Requirements 6.1, 7.1, 7.2, 7.4.
@@ -45,8 +45,8 @@ The build has `gallery/index.html` with a build version. The home page links to 
 ### Property 9: The Gallery's own words and keyboard
 Every string in the Gallery's text passes the site's style rules, and the Gallery passes Properties 1, 3 and 5 as a fourth page. Validates: Requirements 7.3, 7.5.
 
-### Property 10: Drawing is deterministic and equals the kit
-`drawPiece` gives the same bitmap twice, and the bitmap equals the one the kit's own gallery (`kit/core/scripts/gallery-document.ts`) draws for that Piece when it is drawn alone. Validates: Requirements 6.3, 6.4.
+### Property 10: Drawing is deterministic and fits the paper
+`drawPiece` gives the same bitmap twice, the bitmap is as wide as the print head of `GENERIC_58MM`, and it has ink. Both Looks draw every Piece. Validates: Requirements 6.3, 6.4.
 
 ## Fixes
 

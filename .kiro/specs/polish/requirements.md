@@ -4,7 +4,7 @@
 
 This is the last item of the finish-early list: polish. It has two parts. First, keyboard and screen reader checks on the Story dispenser, the Morning Paper and the playground, as Chromium tests, with a fix in the app for each check that fails. Second, a gallery page on the site, at `/tickertape/gallery/`, that shows every receipt piece in the everyday and the Halloween look at 58 mm.
 
-It adds `site/gallery/index.html`, `site/src/gallery.ts`, `site/src/gallery-core.ts` and the tests named in the tasks. It changes `site/vite.config.ts` (a third page), `site/index.html` (one footer link) and the app files that a failing check points at. It does not touch `README.md`, `docs/` or the kit. It uses no accessibility test library and no network.
+It adds `site/gallery/index.html`, `site/src/gallery.ts`, `site/src/gallery-core.ts` and the tests named in the tasks. It changes `site/vite.config.ts` (a third page), `site/index.html` (one footer link) and the app files that a failing check points at. It adds one export to the kit, `COMPONENTS` in `kit/core/src/index.ts`, so the site can read the list by the package name. It does not touch `README.md` or `docs/`, except the one count line of `docs/write-up-facts.md` that the new spec folder and the new page change. It uses no accessibility test library and no network.
 
 ## Glossary
 

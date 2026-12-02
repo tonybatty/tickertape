@@ -260,7 +260,7 @@ describe("in Chromium", () => {
       await expect(page.locator(".app-card").count()).resolves.toBe(2);
       await expect(page.locator("pre").isVisible()).resolves.toBe(true);
       // Two apps, the repository, the licence and the playground.
-      expect(await page.locator("a").count()).toBe(5);
+      expect(await page.locator("a").count()).toBe(6);
     } finally {
       await context.close();
       await preview.close();

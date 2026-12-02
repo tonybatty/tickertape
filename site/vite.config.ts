@@ -13,9 +13,11 @@ import {
   viteSettings,
 } from "../kit/deploy/src/index.js";
 import type { BuildVersion } from "../kit/deploy/src/index.js";
+import { COMPONENTS } from "../kit/core/src/components/index.js";
+import { GALLERY_TEXT } from "./src/gallery-text";
 import { PLAYGROUND_TEXT } from "./src/playground-text";
 import { REPO_STEPS, REPO_URL, SITE_TEXT, BROWSER_LINE, paperLineFor } from "./src/copy";
-import { fillPage } from "./src/fill-page";
+import { escapeHtml, fillPage } from "./src/fill-page";
 
 type Env = Record<string, string | undefined>;
 
@@ -64,6 +66,28 @@ function playgroundPage(html: string, version: BuildVersion): string {
   return unwrap(stampPage(filled.html, version));
 }
 
+/** The gallery page: its words, the links, the version, and one figure for each piece of `COMPONENTS`, from the list itself. */
+function galleryPage(html: string, version: BuildVersion): string {
+  const figures = COMPONENTS.map(({ name }) => {
+    const canvas = (look: "everyday" | "halloween"): string =>
+      `<figure><canvas data-piece="${escapeHtml(name)}" data-look="${look}" role="img" aria-label="${escapeHtml(name)}, ${GALLERY_TEXT[look]}" width="384" height="48"></canvas><figcaption>${GALLERY_TEXT[look]}</figcaption></figure>`;
+    return `<article class="piece"><h2>${escapeHtml(name)}</h2><div class="looks">${canvas("everyday")}${canvas("halloween")}</div></article>`;
+  }).join("\n");
+  const filled = fillPage(html, {
+    "%GL_TITLE%": GALLERY_TEXT.title,
+    "%GL_LEDE%": GALLERY_TEXT.lede,
+    "%GL_BACK%": GALLERY_TEXT.back,
+    "%GL_NOSCRIPT%": GALLERY_TEXT.noScript,
+    "%LINK_HOME%": siteBase(),
+    "%LINK_REPO%": REPO_URL,
+    "%FOOTER_REPO%": SITE_TEXT.footerRepo,
+    "%LINK_LICENCE%": `${REPO_URL}/blob/master/LICENSE`,
+    "%FOOTER_LICENCE%": SITE_TEXT.footerLicence,
+  });
+  if (!filled.ok) throw new Error(filled.message);
+  return unwrap(stampPage(filled.html.replace("<!--PIECES-->", figures), version));
+}
+
 export interface SitePluginOptions {
   version: BuildVersion;
   /** Tests only: another file to show and to run as the Hello_Document. */
@@ -88,6 +112,7 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
       order: "pre",
       handler(html, context) {
         if (context.filename.replace(/\\/g, "/").endsWith("/playground/index.html")) return playgroundPage(html, o.version);
+        if (context.filename.replace(/\\/g, "/").endsWith("/gallery/index.html")) return galleryPage(html, o.version);
         const code = readText(helloPath, "The Hello_Document").replace(/\n$/, "");
         if (code.trim() === "") throw new Error(`The Hello_Document is empty: ${helloPath}`);
         const line = paperLineFor(readSectionIds(readText(sectionsPath, "The Morning Paper's sections file"), sectionsPath));
@@ -118,6 +143,8 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
           "%FOOTER_LICENCE%": SITE_TEXT.footerLicence,
           "%LINK_PLAYGROUND%": `${siteBase()}playground/`,
           "%FOOTER_PLAYGROUND%": PLAYGROUND_TEXT.footerPlayground,
+          "%LINK_GALLERY%": `${siteBase()}gallery/`,
+          "%FOOTER_GALLERY%": GALLERY_TEXT.footerGallery,
         });
         if (!filled.ok) throw new Error(filled.message);
         return unwrap(stampPage(filled.html, o.version));
@@ -152,8 +179,8 @@ export function siteConfig(o: SiteConfigOptions): InlineConfig {
     build: {
       outDir: o.outDir ?? "dist",
       emptyOutDir: true,
-      // Two real pages, so /playground/ is its own file that survives a refresh and a pasted link.
-      rollupOptions: { input: { main: join(SITE_ROOT, "index.html"), playground: join(SITE_ROOT, "playground/index.html") } },
+      // Three real pages, so /playground/ and /gallery/ are its own file that survives a refresh and a pasted link.
+      rollupOptions: { input: { main: join(SITE_ROOT, "index.html"), playground: join(SITE_ROOT, "playground/index.html"), gallery: join(SITE_ROOT, "gallery/index.html") } },
     },
     preview: { host: "127.0.0.1" },
     server: { host: "127.0.0.1" },
