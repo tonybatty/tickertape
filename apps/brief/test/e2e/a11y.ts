@@ -10,8 +10,11 @@ export interface Stop {
   tag: string;
   name: string;
   tabindex: number | null;
-  /** True when the element has a visible outline or shadow while it has focus. */
+  /** True when the outline or the shadow of the element is different with focus than without it. */
   focusVisible: boolean;
+  /** The top and the left edge of the element's box, in page pixels. */
+  top: number;
+  left: number;
 }
 
 const CONTROLS =
@@ -35,16 +38,26 @@ export async function tabThrough(page: Page, max = 80): Promise<Stop[]> {
         .join(" ");
       const labels = Array.from((el as HTMLInputElement).labels ?? []).map((l) => l.textContent ?? "").join(" ");
       const name = (el.getAttribute("aria-label") ?? labelled ?? labels ?? "") || labels || el.textContent || el.getAttribute("title") || "";
-      const style = getComputedStyle(el);
-      const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
-      const shadow = style.boxShadow !== "none" && style.boxShadow !== "";
+      const look = (): string => {
+        const style = getComputedStyle(el);
+        const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0 ? `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} ${style.outlineOffset}` : "";
+        return `${outline}|${style.boxShadow}`;
+      };
+      const rect = el.getBoundingClientRect();
+      const focused = look();
+      // Take focus away and read again: a focus style is a difference, not an outline that is always there.
+      el.blur();
+      const plain = look();
+      el.focus();
       const attr = el.getAttribute("tabindex");
       return {
         index: Array.from(document.querySelectorAll("*")).indexOf(el),
         tag: el.tagName.toLowerCase(),
         name: name.replace(/\s+/g, " ").trim(),
         tabindex: attr === null ? null : Number(attr),
-        focusVisible: outline || shadow,
+        focusVisible: focused !== plain && focused !== "|none",
+        top: Math.round(rect.top + window.scrollY),
+        left: Math.round(rect.left + window.scrollX),
       };
     });
     if (stop === null) break;
@@ -52,6 +65,24 @@ export async function tabThrough(page: Page, max = 80): Promise<Stop[]> {
     stops.push(stop);
   }
   return stops;
+}
+
+/**
+ * Stops that go against the reading order: by each box's top, then its left. A move down is a new row, wherever it
+ * starts. A move up is a fault, unless it is also 200 px or more to the right: that is the next column of a page of two
+ * columns (the form and the machine of the Morning Paper), read after the left one.
+ */
+export function outOfOrder(stops: readonly Stop[]): string[] {
+  const bad: string[] = [];
+  const NEW_COLUMN = 200;
+  for (let i = 1; i < stops.length; i += 1) {
+    const a = stops[i - 1]!;
+    const b = stops[i]!;
+    const mark = `${a.name} (${a.top},${a.left}) then ${b.name} (${b.top},${b.left})`;
+    if (b.top < a.top && b.left - a.left < NEW_COLUMN) bad.push(mark);
+    else if (b.top === a.top && b.left < a.left) bad.push(mark);
+  }
+  return bad;
 }
 
 /** The place, among all elements, of each visible Control that Tab should reach. */
@@ -101,7 +132,8 @@ export async function tabTo(page: Page, name: string | RegExp, max = 80): Promis
     await page.keyboard.press("Tab");
     const current = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
-      if (el === null) return "";
+      // The body has the whole page as its text, so it must never count as a match.
+      if (el === null || el === document.body || el === document.documentElement) return "";
       const labels = Array.from((el as HTMLInputElement).labels ?? []).map((l) => l.textContent ?? "").join(" ");
       return (el.getAttribute("aria-label") ?? (labels || el.textContent || "")).replace(/\s+/g, " ").trim();
     });

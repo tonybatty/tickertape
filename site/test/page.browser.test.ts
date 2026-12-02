@@ -9,7 +9,7 @@ import { buildSite, servePreview, type BuiltSite } from "./helpers/build-site";
 import { launchOrExplain } from "./helpers/launch";
 import { canvasToBitmap, inkCount } from "./helpers/page-facts";
 
-// Feature: site, Properties 1, 2, 11, 12, 13, 14 and 18, in Chromium. Chromium only: Safari and Firefox are not tested.
+// Feature: site, Properties 1, 2, 11, 12, 13, 14 and 18, in Chromium. Chromium only: Safari and Firefox are not tested. The home page's footer links to the playground and to the gallery, so the failed-draw page has six links.
 const BROWSER_TEST_TIMEOUT = 60_000;
 const WAIT = { timeout: 5000 };
 const PAPER = "[data-hello-paper] .tt-paper";

@@ -2,7 +2,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildSite, servePreview, type BuiltSite } from "./helpers/build-site";
 import { launchOrExplain } from "./helpers/launch";
-import { readableCanvases, tabThrough, tabTo, tree, unnamed, visibleControls } from "./helpers/a11y";
+import { readableCanvases, outOfOrder, tabThrough, tabTo, tree, unnamed, visibleControls } from "./helpers/a11y";
 
 // Feature: polish, Properties 1 to 6 for the playground, and 1, 3, 5, 9 for the gallery. Validates: Requirements 1.1 to 5.3, 7.5.
 let browser: Browser;
@@ -36,7 +36,7 @@ async function open(path: string, ready: string): Promise<Page> {
 async function checkTab(page: Page): Promise<void> {
   const stops = await tabThrough(page);
   const indexes = stops.map((s) => s.index);
-  expect(indexes, "stops are in page order").toEqual([...indexes].sort((a, b) => a - b));
+  expect(outOfOrder(stops), "stops go top to bottom, then left to right").toEqual([]);
   for (const wanted of await visibleControls(page)) expect(indexes, `a Control at ${wanted} is not reached by Tab`).toContain(wanted);
   expect(stops.filter((s) => s.tabindex !== null && s.tabindex > 0)).toEqual([]);
   expect(stops.filter((s) => !s.focusVisible).map((s) => `${s.tag} ${s.name}`)).toEqual([]);
@@ -63,6 +63,13 @@ describe("keyboard and screen reader checks: the playground", () => {
     await expect.poll(() => box.inputValue()).not.toBe(first);
     await expect.poll(() => page.locator(".tt-reader-text").textContent(), { timeout: 8000 }).not.toBe(before);
     expect(await readableCanvases(page)).toBe(0);
+
+    // Space on the first Load button goes back to the first example and prints it.
+    const second = await page.locator(".tt-reader-text").textContent();
+    await page.getByRole("button", { name: /^Load / }).first().focus();
+    await page.keyboard.press("Space");
+    await expect.poll(() => box.inputValue()).toBe(first);
+    await expect.poll(() => page.locator(".tt-reader-text").textContent(), { timeout: 8000 }).not.toBe(second);
     await page.context().close();
   }, 60_000);
 });

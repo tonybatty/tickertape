@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp, type BuiltApp } from "../helpers/build.js";
 import { launchChromium, newGuardedContext, startPreview } from "../helpers/browser.js";
-import { readableCanvases, tabThrough, tabTo, tree, unnamed, visibleControls } from "../helpers/a11y.js";
+import { readableCanvases, outOfOrder, tabThrough, tabTo, tree, unnamed, visibleControls } from "../helpers/a11y.js";
 
 // Feature: polish, Properties 1 to 6 for the Story dispenser. Validates: Requirements 1.1 to 5.3.
 let browser: Browser;
@@ -36,7 +36,7 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
     const page = await open();
     const stops = await tabThrough(page);
     const indexes = stops.map((s) => s.index);
-    expect(indexes, "stops are in page order").toEqual([...indexes].sort((a, b) => a - b));
+    expect(outOfOrder(stops), "stops go top to bottom, then left to right").toEqual([]);
     for (const wanted of await visibleControls(page)) expect(indexes, `a Control at ${wanted} is not reached by Tab`).toContain(wanted);
     expect(stops.filter((s) => s.tabindex !== null && s.tabindex > 0)).toEqual([]);
     expect(stops.filter((s) => !s.focusVisible).map((s) => s.name)).toEqual([]);
@@ -71,24 +71,31 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
     await page.context().close();
   }, 60_000);
 
-  it("Property 2, 6: Enter prints with the keyboard alone, the text copy is read and the canvas is hidden", async () => {
+  it("Property 2, 6, 5.3: Enter and Space print a real story, the text copy is read, hidden from the canvas, and changes with the receipt", async () => {
     const page = await open();
-    expect(await tabTo(page, "Print a 5 minute story")).toBe(true);
-    await page.keyboard.press("Enter");
-    await page.getByText("Your story is ready to read.").waitFor({ timeout: 20_000 });
-    const text = await page.locator(".tt-reader-text").innerText();
-    expect(text.length).toBeGreaterThan(40);
-    expect(await tree(page)).toContain(text.split("\n")[0]!.trim().slice(0, 20));
-    expect(await readableCanvases(page)).toBe(0);
-    expect(await unnamed(page)).toEqual([]);
+    try {
+      expect(await tabTo(page, "Print a 5 minute story")).toBe(true);
+      await page.keyboard.press("Enter");
+      await page.getByText("Your story is ready to read.").waitFor({ timeout: 20_000 });
+      const first = await page.locator(".tt-reader-text").innerText();
+      expect(first.length).toBeGreaterThan(40);
+      expect(await tree(page)).toContain(first.split("\n")[0]!.trim().slice(0, 20));
+      expect(await readableCanvases(page)).toBe(0);
+      expect(await unnamed(page)).toEqual([]);
 
-    await page.context().close();
-
-    // Space works on a shelf button too. A shelf with no story gives the Offer, so either result counts.
-    const second = await open();
-    expect(await tabTo(second, "Print a 3 minute story")).toBe(true);
-    await second.keyboard.press("Space");
-    await second.getByText("Your story is ready to read.").or(second.locator('[data-testid="offer"]')).first().waitFor({ timeout: 20_000 });
-    await page.context().close();
-  }, 90_000);
+      // Space on the same shelf prints again. The story is chosen at random, so a few presses show a different text copy.
+      let changed = false;
+      for (let i = 0; i < 6 && !changed; i += 1) {
+        await page.getByRole("button", { name: "Print a 5 minute story" }).focus();
+        await page.keyboard.press("Space");
+        await page.getByText("Your story is ready to read.").waitFor({ timeout: 20_000 });
+        await page.waitForTimeout(400);
+        changed = (await page.locator(".tt-reader-text").innerText()) !== first;
+        expect(await page.locator('[data-testid="offer"]').count()).toBe(0);
+      }
+      expect(changed, "the text copy never changed with the receipt").toBe(true);
+    } finally {
+      await page.context().close();
+    }
+  }, 120_000);
 });

@@ -1,6 +1,7 @@
 import { COMPONENTS } from "@tickertape/core";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { GALLERY_TEXT } from "../src/gallery-text";
 import { buildSite, servePreview, type BuiltSite } from "./helpers/build-site";
 import { launchOrExplain } from "./helpers/launch";
 
@@ -56,6 +57,30 @@ describe("the gallery in Chromium", () => {
         expect(d.ink, `${d.piece} ${d.look}`).toBeGreaterThan(0);
       }
       expect(blocked).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("Property 7: a piece that cannot be drawn is replaced by its sentence and the others still draw (Requirement 6.5)", { timeout: 60_000 }, async () => {
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const first = COMPONENTS[0]!.name;
+    // The built page is changed on the way in: one canvas names a piece the kit does not have, so its drawing fails.
+    await context.route("**/gallery/", async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(`data-piece="${first}" data-look="everyday"`, 'data-piece="no-such-piece" data-look="everyday"');
+      await route.fulfill({ response, body: html });
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto(`${server.url}gallery/`);
+      await page.waitForFunction((count) => document.querySelectorAll("canvas[data-drawn]").length === count, COMPONENTS.length * 2 - 1, { timeout: 10_000 });
+      const failed = page.locator("p.draw-failed");
+      expect(await failed.count()).toBe(1);
+      expect(await failed.innerText()).toBe(GALLERY_TEXT.drawFailed);
+      expect(await page.locator("canvas[data-piece]").count()).toBe(COMPONENTS.length * 2 - 1);
+      // Its name is still on the page, next to the sentence.
+      expect(await page.locator("article.piece", { has: failed }).locator("h2").innerText()).toBe(first);
     } finally {
       await context.close();
     }

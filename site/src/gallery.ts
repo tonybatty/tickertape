@@ -1,6 +1,7 @@
 import { COMPONENTS, everydaySkin, halloweenSkin } from "@tickertape/core";
 import { GENERIC_58MM } from "@tickertape/web";
 import { drawPiece } from "./gallery-core";
+import { GALLERY_TEXT } from "./gallery-text";
 import "./style.css";
 
 // The browser glue of the gallery. Each canvas the build wrote is drawn from the kit, one dot to one canvas pixel.
@@ -11,8 +12,8 @@ const SKINS = { everyday: everydaySkin, halloween: halloweenSkin } as const;
 for (const canvas of Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas[data-piece]"))) {
   const definition = COMPONENTS.find((c) => c.name === canvas.dataset["piece"]);
   const skin = SKINS[canvas.dataset["look"] as keyof typeof SKINS];
-  if (definition === undefined || skin === undefined) continue;
-  const drawn = drawPiece(definition, skin, GENERIC_58MM);
+  // A piece or a look the kit does not know is a failed drawing too, so the page says so and keeps the others.
+  const drawn = definition === undefined || skin === undefined ? { ok: false as const, message: GALLERY_TEXT.drawFailed } : drawPiece(definition, skin, GENERIC_58MM);
   if (!drawn.ok) {
     const note = document.createElement("p");
     note.className = "draw-failed";

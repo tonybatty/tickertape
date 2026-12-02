@@ -19,7 +19,7 @@ The page list comes from `COMPONENTS` itself, so a new Piece shows up with no se
 ## Correctness properties
 
 ### Property 1: Tab reaches every Control in page order
-For each of the three apps, the Tab stops include every visible Control, none has a positive `tabindex`, and the tops of the stops never go back up the page by more than the height of one row. Validates: Requirements 1.1, 1.2.
+For each of the three apps, the Tab stops include every visible Control, none has a positive `tabindex`, and the stops go by each box's top, then its left. A move down is a new row. A move up is allowed only 200 px or more to the right, where it starts the next column of a page of two columns. Validates: Requirements 1.1, 1.2.
 
 ### Property 2: The keyboard prints
 In each app, Tab to the Print button and press Enter (and Space for a button): a receipt appears on the screen printer. Validates: Requirements 1.3, 1.4.
