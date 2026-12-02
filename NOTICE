@@ -30,9 +30,24 @@ vite 5.4.21
   Builds the browser printing demo, used by the demo build only. MIT licence.
   https://vite.dev
 
+Data sources (Morning Paper)
+----------------------------
+Open-Meteo (https://open-meteo.com/)
+  Weather forecasts fetched by the Morning Paper in the visitor's browser. The data is under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) and the API is free for
+  non-commercial use. Tickertape is non-commercial. The paper prints the credit line
+  "Weather data by Open-Meteo.com, CC BY 4.0."
+
+Wikipedia featured feed (https://api.wikimedia.org/feed/v1/wikipedia/en/featured/)
+  Headlines and "On this day" lines fetched by the Morning Paper in the visitor's browser.
+  Wikipedia's text is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/),
+  by Wikipedia's editors and contributors. The paper shortens headlines and says so in its
+  credit line "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened."
+
 playwright 1.65.1
-  Drives a headless browser in the Story dispenser's browser test, used by tests only. Apache-2.0 licence.
-  https://playwright.dev/
+  Drives headless Chromium in the Morning Paper's and the Story dispenser's browser tests, used by tests only. Apache-2.0 licence.
+  Copyright (c) Microsoft Corporation.
+  https://github.com/microsoft/playwright
 
 fast-check 4.11.0
   Property testing, used by tests only. MIT licence.

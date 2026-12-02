@@ -38,7 +38,7 @@ Conventions used in this document:
 - **Kit_Capabilities**: What the installed kit can do, found by trying it: `bigStub`, `tearCut` and `partialCut`.
 - **Big_Stub**: A `stub` of the kit made with its `big` option, which `stub-additions` adds. Its text is at double size.
 - **Fallback_Stub**: The to-do stub that the app builds from standard parts when the kit has no Big_Stub.
-- **Tear_Line**: The line between two to-do stubs. A line of characters, a `cut` of style `tear`, or a `cut` of style `partial`.
+- **Tear_Line**: The line above a to-do stub. A line of characters, a `cut` of style `tear`, or a `cut` of style `partial`.
 - **Dated_Data**: Weather or news data with the time it was fetched. Its age is the current time less that time.
 - **Last_Good_Data**: Dated_Data saved on the device after a good fetch.
 - **Fetcher**: A function the app is given in place of `fetch`. Tests give a fake one.
@@ -138,7 +138,7 @@ Conventions used in this document:
 2. THE SYSTEM SHALL save the to-dos on the device under the key `paper.todos`, and SHALL load them again on the next visit. THE SYSTEM SHALL give each to-do row a button named "Remove", so that the visitor can remove the done ones before the next print.
 3. THE SYSTEM SHALL print each to-do as its own stub, with no tick box, and SHALL print the first to-do on the list at the very bottom of the paper, so that it tears off first. The to-dos are the last Section.
 4. THE SYSTEM SHALL print the to-do text in the largest text the kit has (Requirement 7).
-5. THE SYSTEM SHALL put a Tear_Line between two stubs and SHALL NOT put one after the last stub, so that the paper ends at the foot of the first to-do's stub.
+5. THE SYSTEM SHALL put a Tear_Line above every stub, the top one included, and SHALL NOT put one after the last stub, so that the paper ends at the foot of the first to-do's stub. For `n` stubs there are `n` Tear_Lines.
 6. THE SYSTEM SHALL use a Tear_Line of characters by default. It works on any printer.
 7. WHERE `caps.partialCut` is true (the kit has the partial cut and the real `profile.printer.partialCut` of the printer in use is true), THE SYSTEM SHALL offer a setting named "Cut between stubs", with the choices "Dashed line" and "Partial cut", saved under `paper.partialCut`. WHEN "Partial cut" is chosen, THE SYSTEM SHALL make each Tear_Line a `cut` Part of style `partial`, so that each stub hangs by a tab.
 8. THE SYSTEM SHALL NOT offer the setting when `caps.partialCut` is false, which includes a profile whose `printer.partialCut` is false, and SHALL ignore a saved "Partial cut" then.

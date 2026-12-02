@@ -1,0 +1,181 @@
+/* The Desk and the Machine. Colours are variables so the Daily Haunt changes only them. */
+:root {
+  --desk: #f4efe6;
+  --ink: #1d1b18;
+  --machine: #2c2a27;
+  --machine-edge: #47433d;
+  --slot: #0d0c0b;
+  --accent: #b5452b;
+  --bar-height: 4.5rem;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--desk);
+}
+
+.desk.haunt {
+  --desk: #1a1520;
+  --ink: #efe6d8;
+  --machine: #3a2f45;
+  --machine-edge: #5b4a6b;
+  --accent: #e07a1f;
+}
+
+body {
+  margin: 0;
+}
+
+.desk {
+  background: var(--desk);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 1rem 1rem calc(var(--bar-height) + 1rem);
+  box-sizing: border-box;
+}
+
+.desk-head h1 {
+  margin: 0 0 0.25rem;
+}
+
+.intro {
+  margin: 0 0 0.5rem;
+  max-width: 50rem;
+}
+
+.desk-main {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .desk-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .desk-machine {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.field {
+  margin: 0.75rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.todos {
+  border: 1px solid var(--machine-edge);
+  padding: 0.5rem 0.75rem;
+}
+
+.todo-row {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.todo-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.print-bar {
+  padding: 0.75rem 0;
+  position: sticky;
+  bottom: 0;
+  background: var(--desk);
+}
+
+.print-bar button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 0.4rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+}
+
+@media (max-width: 899px) {
+  .print-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--bar-height);
+    box-sizing: border-box;
+    padding: 0.75rem 1rem;
+    background: var(--desk);
+    border-top: 1px solid var(--machine-edge);
+    z-index: 10;
+  }
+  .print-bar button {
+    width: 100%;
+  }
+}
+
+.machine-body {
+  background: var(--machine);
+  border: 2px solid var(--machine-edge);
+  border-radius: 1rem;
+  padding: 1rem 1rem 0;
+}
+
+.machine-slot {
+  height: 0.6rem;
+  background: var(--slot);
+  border-radius: 0.3rem;
+  margin: 0 1.5rem;
+}
+
+.machine-paper {
+  margin: -0.3rem 2rem 0;
+  max-height: 80vh;
+  overflow: auto;
+}
+
+.machine-paper .tt-paper {
+  background: #fff;
+  min-height: 4rem;
+}
+
+/* The kit sizes each canvas to a whole number of screen pixels per dot (at least 1) and keeps its own left
+   margin. Do not shrink the canvas to the column: a fractional size blurs the dots. A paper wider than a narrow
+   column scrolls inside .machine-paper instead. */
+.machine-paper .tt-paper canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.machine-controls {
+  margin-top: 0.75rem;
+}
+
+.message {
+  border-left: 4px solid var(--accent);
+  padding: 0.25rem 0.75rem;
+}
+
+.build-version {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  padding: 0 1rem calc(var(--bar-height) + 0.5rem);
+  margin: 0;
+}
