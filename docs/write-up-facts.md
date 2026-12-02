@@ -100,26 +100,28 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 
 ## Credits by stage
 
-Copied from the "Credits" table of the night plan, as written there (about 23:30 UTC). The plan's heading says "52 finished runs", and its table total says 93. The plan's own sentence about the uncounted runs says the true total is higher than 419.97, which does not match the table total. Both are copied as written. [source: night plan] [unchecked: from the orchestrator's night plan]
+Final figures from the "Credits" table of the night plan, written by the orchestrator at the end of the night (about 03:30 UTC on 2 December). Credits are as each worker's completion report gave them. [source: night plan] [unchecked: from the orchestrator's night plan]
 
-| Stage | Runs | Credits |
+| Work | Runs | Credits |
 | --- | --- | --- |
-| 2 Component library (build, reviews, fix, drop cap fix and review) | 7 | 58.18 |
-| 3 Browser printing (spec additions, reviews, build, fix, 2 dashboard retries, canvas bug fix and review) | 10 | 23.91 |
-| 3b Stub additions (spec, reviews, fixes, build) | 9 | 77.48 |
-| 4 Story library (research and spec, reviews, fixes, build in 3 runs) | 9 | 131.49 |
-| 4b Dark tales (spec, research, build, review, fix) | 3 | 100.54 |
-| 5 Dispenser build, Opus review, fix | 4 | 85.44 |
-| 5 Story dispenser (spec, reviews, fix) | 5 | 39.43 |
-| 6 Deploy (spec, reviews, fixes, build in 3 runs) | 9 | 66.97 |
-| 8 Morning Paper (spec, reviews incl. throttled and duplicate, fixes, build, Opus review, fixes) | 12 | 195.66 |
-| 9 Site (spec, reviews, fixes, build, review) | 7 | 66.69 |
-| 0 Design pass (3 screens, 3 reviews, 2 round-4 fixes) | 8 | 55.58 |
-| 2 First print prep (build, review, fix) | 3 | 30.40 |
-| 3 Kiro features (skills, hooks, mcp-server, Power, reviews, fixes) | 7 | 46.20 |
-| Total counted | 93 | 977.97 |
+| Roadmap 2: component library (build, reviews, fix, drop cap fix and review) | 7 | 58.18 |
+| Roadmap 3: browser printing (spec additions, reviews, build, fix, 2 dashboard retries, canvas fix and review) | 10 | 23.91 |
+| Roadmap 3b: stub additions (spec, reviews, fixes, build) | 9 | 77.48 |
+| Roadmap 4: story library (research and spec, reviews, fixes, build in 3 runs) | 9 | 131.49 |
+| Roadmap 4b: Dark tales (spec, research, build, review, fix) | 3 | 100.54 |
+| Roadmap 5: story dispenser spec (spec, reviews, fix) | 5 | 39.43 |
+| Roadmap 5: story dispenser build (build, Opus review, fix) | 4 | 85.44 |
+| Roadmap 6: deploy (spec, reviews, fixes, build in 3 runs) | 9 | 66.97 |
+| Roadmap 8: Morning Paper (spec, reviews incl. throttled and duplicate, fixes, build, Opus review) | 12 | 195.66 |
+| Roadmap 9: site (spec, reviews, fixes, build, review) | 7 | 66.69 |
+| Finish-early 0: design pass (3 screens, 3 reviews, 2 round-4 fixes) | 8 | 55.58 |
+| Finish-early 1: prove the apps (build, review) | 2 | 38.11 |
+| Finish-early 2: first print prep (build, review, fix) | 3 | 30.40 |
+| Finish-early 3: Kiro features (skills, hooks, mcp-server, Power, reviews, fixes) | 7 | 46.20 |
+| Finish-early 4: judge pack (build, review, fix) | 3 | 36.21 |
+| Finish-early 4b: playground (build, review) | 2 | 15.86 |
+| Finish-early 5: polish (build, review, fix) | 3 | 22.12 |
+| Total counted | 103 | 1090.27 |
 
-- Not counted, because the tools cannot read them: 21 runs started by workers and not by the orchestrator. The stage 3 builder started 8 sub-builders of its own, and its own figure of 3.95 credits for 41 minutes leaves them out. Six reviewers started 13 read-only helpers to run commands. The orchestrator's own turns are not counted. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Runs after the table: prove apps used 36.1 credits, and its review and this judge pack are not counted. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Budget rule: if the night's total passed 1,200 credits, finish what runs, skip the rest of the finish-early list, write the morning record and stop. The counted total at the time of the table was 977.97. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Pinned runs (Opus 5.5) are inside the stage rows above: 14.0 credits for the Morning Paper build review and 17.8 for the Story dispenser build review. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Pinned runs (Opus 5.5, the only pinned model): the Morning Paper build review, 14.0 credits, 7 fix items; the Story dispenser build review, 17.8 credits, 9 fix items. Every other run used `auto`. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Not counted, because the tools cannot read them: 21 runs started by workers rather than by the orchestrator (the stage 3 builder started 8 sub-builders; six reviewers started 13 read-only helpers), and the orchestrator's own turns. The true total is higher than 1090.27. The dashboard's usage view has the full figure. [source: night plan] [unchecked: from the orchestrator's night plan]
