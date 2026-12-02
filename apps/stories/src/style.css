@@ -16,18 +16,24 @@ html {
   background: var(--page);
 }
 
+/* The Halloween look around the Machine: a dim orange glow at the top of the page and a faint floor. */
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--page);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(240, 138, 36, 0.22), transparent 55%),
+    linear-gradient(var(--page), #0d0711);
+  background-attachment: fixed;
   color: var(--ink);
 }
 
 .page-head {
   width: min(100%, 30rem);
   margin-inline: auto;
-  padding: 1rem 1rem 0;
+  padding: 1rem 1rem 0.75rem;
   box-sizing: border-box;
+  /* The heading is the top of the Machine, not a strip above it. */
+  background: var(--machine);
 }
 
 .page-head h1 {
@@ -54,24 +60,74 @@ body {
   padding: 0.5rem 1rem var(--dock-room);
   box-sizing: border-box;
   background: var(--machine);
+  /* The Machine fills the rest of the screen (see #app), so it never ends in the middle of the page. */
+  flex: 1;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 9rem);
 }
 
 .paper-area {
   display: block;
 }
 
+/* The page heading already says this sentence. The text stays in the page for the tests, but is not shown twice. */
 .empty-hint {
-  margin: 0.5rem 0;
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .page-head {
+    border-inline: 1px solid rgba(240, 138, 36, 0.35);
+    margin-top: 1rem;
+    border-top: 1px solid rgba(240, 138, 36, 0.35);
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .machine {
+    border-inline: 1px solid rgba(240, 138, 36, 0.35);
+  }
 }
 
 .tt-paper {
   width: 100%;
   margin-inline: auto;
+  filter: drop-shadow(0 0 0.5rem rgba(0, 0, 0, 0.6));
 }
 
+/* The kit gives each canvas an inline margin-left for the blank edge of the 58 mm paper (40 dots), which pushes the
+   white print area off a phone screen. The print area is what the visitor reads, so centre it and drop the margin. */
 .tt-paper canvas {
   display: block;
-  max-width: 100%;
+  margin-left: auto !important;
+  margin-right: auto;
+}
+
+/* The white print area is 384 px wide. On a phone the Machine gives it the whole width. */
+@media (max-width: 480px) {
+  .machine {
+    padding-inline: 0;
+  }
+
+  .machine > .paper-area > :not([data-testid="receipt"]) {
+    margin-inline: 1rem;
+  }
+}
+
+/* A phone narrower than the print area shrinks the paper to fit. */
+@media (max-width: 383px) {
+  .tt-paper {
+    zoom: 0.9;
+  }
+}
+
+@media (max-width: 349px) {
+  .tt-paper {
+    zoom: 0.8;
+  }
 }
 
 .tt-status {
@@ -111,11 +167,14 @@ body {
   border-top: 2px solid var(--accent);
 }
 
+/* The printer slot: a dark mouth the paper comes out of, wider than the paper. */
 .slot {
-  height: 0.75rem;
-  margin: 0 0 0.5rem;
-  background: var(--page);
-  border-radius: 0 0 0.5rem 0.5rem;
+  height: 0.9rem;
+  margin: 0.5rem 0 0.6rem;
+  background: #0b0610;
+  border: 2px solid #000;
+  border-radius: 0.45rem;
+  box-shadow: inset 0 0.3rem 0.4rem rgba(0, 0, 0, 0.8);
 }
 
 .dark-switch {
