@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test the kit package of a saved file",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[/\\\\])kit[/\\\\](core|web|deploy)[/\\\\].*\\.ts$",
+      "description": "When a .ts file under kit/core, kit/web or kit/deploy is saved, runs that package's tests with vitest. A failure goes to stderr, so Kiro hands it to the agent.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/test-kit-package.mjs \"{{filePath}}\""
+      },
+      "timeout": 300
+    }
+  ]
+}
