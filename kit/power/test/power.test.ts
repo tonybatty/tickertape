@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,12 +89,15 @@ describe("Requirement 3: server", () => {
     const source = readFileSync(join(REPO, "kit", "mcp-server", "src", "server.ts"), "utf8");
     for (const tool of TOOLS) expect(source).toContain(`"${tool}"`);
   });
+  // This used to diff against `master`, which says nothing once merged and fails in a clone with
+  // no master ref. The Power ships its own `mcp.json`; nothing in it may write the repo's settings.
   it("3.5 does not change .kiro/settings/mcp.json", () => {
-    const out = execFileSync("git", ["diff", "--name-only", "master", "--", ".kiro/settings/mcp.json"], {
-      cwd: REPO,
-      encoding: "utf8",
-    });
-    expect(out.trim()).toBe("");
+    const own = ["plugin.json", "mcp.json", join("dev.kiro", "INSTRUCTIONS.md")].map((f) => readFileSync(join(POWER, f), "utf8"));
+    for (const text of own) expect(text).not.toMatch(/\.kiro\/settings/);
+    const src = join(POWER, "src");
+    if (existsSync(src)) {
+      for (const name of readdirSync(src)) expect(readFileSync(join(src, name), "utf8")).not.toMatch(/\.kiro\/settings/);
+    }
   });
 });
 
