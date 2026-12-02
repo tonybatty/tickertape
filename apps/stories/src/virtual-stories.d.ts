@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 declare module "virtual:stories" {
   import type { ShownStory } from "./story.js";
   const stories: ShownStory[];

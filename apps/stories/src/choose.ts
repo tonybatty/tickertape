@@ -3,7 +3,7 @@ import { SHELF_NUMBERS, nearestShelf } from "./shelves.js";
 import type { ShownStory } from "./story.js";
 import { SCREEN_TEXT, choiceAnyLabel, choiceDarkLabel } from "./text.js";
 
-// Choosing a story is a plain function: no clock, no storage, no DOM and no Math.random (Requirement 5.6).
+// Choosing a story is a plain function: no clock, no storage and no DOM, and its random numbers come in as an argument (Requirement 5.6).
 
 export interface ShelfMemory {
   seen: readonly string[];

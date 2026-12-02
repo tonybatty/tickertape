@@ -153,8 +153,8 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - `apps/stories/scripts/make-icons.ts` as the design says. Run it with `node --import ./kit/core/scripts/register.mjs apps/stories/scripts/make-icons.ts`. Commit the two PNGs. Open both and check by eye that the ghost shape reads at both sizes
     - _Requirements: 14.3, 14.4_
 
-- [ ] 12. The browser tests, the wiring tests and the root component
-  - [ ] 12.1 Write the browser tests first
+- [x] 12. The browser tests, the wiring tests and the root component
+  - [x] 12.1 Write the browser tests first
     - File: `apps/stories/test/helpers/browser.ts`: `startPreview(outDir)` (Vite `preview` on `127.0.0.1`, port 0, returns the address and a `close`), `launchChromium()` (catches a missing browser and throws the message `Chromium is not installed. Run: pnpm exec playwright install chromium-headless-shell`), `newGuardedContext(browser, options)` (aborts and records any request whose host is not `127.0.0.1`), `blackPixels(page)` (reads the canvases of `[data-testid=receipt]` with `getImageData`) and `storyTitle(page)` (from the text copy)
     - File: `apps/stories/test/browser/dispenser.browser.test.ts`: the ten tests of the table in the design's Browser tests section, each named after the requirements it checks, in this order: Print one story, The Offer, Skip the feed, Reduced motion, Reading first, Laptop, No repeats, Reload, Offline, Version and way home. An `afterEach` fails the test when the guarded context recorded a blocked request. Each test uses a fresh context. The setup builds once and has a 180 second timeout, each test 60 seconds
     - The `Skip the feed` test uses `page.clock.install()`. The app's `timerClock` waits with `setTimeout` (Requirement 9), so the feed stands still under it
@@ -164,24 +164,24 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - **Validates: Requirements 2.2, 3.5, 4.1 to 4.5, 5.3, 5.4, 5.8, 7.2, 7.3, 8.2, 8.3, 9.2, 9.3, 10.1 to 10.3, 13.1, 13.3, 14.5, 17.1 to 17.5**
     - _Requirements: 17.1 to 17.5_
 
-  - [ ] 12.2 Write the wiring, scan and build tests
+  - [x] 12.2 Write the wiring, scan and build tests
     - File: `apps/stories/test/app.wiring.unit.test.ts`: with `@vue/server-renderer`, render the root component with fake dependencies (a fake `storage`, a fixed `random`, a fixed stories list, a fake `usePrinting`-style environment as the design's `createApp` options allow) and find: the Dock with three buttons; the `ScreenPrinter` Control; the `PaperPicker` inside `details`; no `PrintButton`; `BrowserNote` when printing is not supported; the empty-Machine line before the first tap. Read `src/main.ts` and `src/app.ts` as text and find `browserReducedMotion` passed as `reducedMotion`, `finishFeed` called for `skip`, `tearOff` called, `settleTop` called and `registerWorker("stories"` only under a production check. **Validates: Requirements 7.5, 7.7, 9.2, 9.3, 12.1, 12.2, 12.3, 14.1**
     - File: `apps/stories/test/source-scan.unit.test.ts`: the files under `apps/stories/src/`, `vite/` and `scripts/` (the test lists what it scanned and fails when the list is empty) do not contain `/tickertape/`, `fetch(`, `XMLHttpRequest`, `WebSocket` or `EventSource`; `Math.random` appears only in `src/main.ts`; `countWords` and `loadStories` appear nowhere under `src/`, and every import from `@tickertape/story-library` there is an `import type`; `localStorage` appears only in `src/main.ts` and, as a type name, in `src/settings.ts`; `clearOwnData` and `localStorage.clear` appear nowhere. **Property 24 (source part): Nothing is fetched. Validates: Requirements 1.3, 1.6, 1.7, 5.6, 11.6**
     - File: `apps/stories/test/build.property.test.ts`: build a Local_Build into a temporary folder with `build(storiesConfig({ env: {}, outDir }))` (helper `test/helpers/build.ts`, which also removes the folder afterwards). Find `index.html` with no `%BUILD_VERSION%` and one `data-build-version` element whose text is of the form `Build <word>, <d> <month> <year>`; `sw.js`, `manifest.webmanifest` and `icons/icon-192.png`; the manifest's `id`, `start_url` and `scope` equal `appBase("stories")`, with a 192 and a 512 icon under it; `sw.js` mentions only cache names that start with `stories-`; the link `Back to Tickertape` has the `href` of `siteLink()`; no `src`, `href` or `url(` points to another site (**Property 24, built part**); every story of `loadStories({ release: false })` is in the bundle. A build with `TICKERTAPE_COMMIT` set to `nothex` throws with a message that names the variable (**Validates: Requirement 13.2**). Then build a Release_Build (`env: { TICKERTAPE_RELEASE: "1" }`) into another folder and find no file whose text holds `needleOf(text)` (helper `test/helpers/needle.ts`: the first run of at least 30 characters of ASCII letters and single spaces) of any story whose `status` is `awaiting-review` in `loadStories({ release: false })`. The test fails with a message when no story is awaiting review or a story has no such run. The Local_Build check uses the same helper and finds the needle of every story of `loadStories({ release: false })`. **Property 23: A release holds no unreviewed text. Validates: Requirements 1.5, 1.6, 13.1, 13.2, 13.3, 14.2, 14.3, 14.6, 17.6**
     - _Requirements: 1.3, 1.5, 1.6, 1.7, 5.6, 7.5, 7.7, 9.2, 9.3, 11.6, 12.1 to 12.3, 13.1 to 13.3, 14.1 to 14.3, 14.6, 17.6_
 
-  - [ ] 12.3 Write `app.ts` and `main.ts`
+  - [x] 12.3 Write `app.ts` and `main.ts`
     - `apps/stories/src/app.ts`: `createStoriesApp(options)` with `options` for `stories`, `storage`, `random`, `registerWorker`, `reducedMotion` and the printing environment, so a test can pass fakes. It composes the page of the design: the Machine, the Paper_Area, the notices, the Controls, `details` with `PaperPicker`, and the Dock; and wires `chooseStory`, `buildReceipt`, `nextAfterTap`, `afterJob`, `usePrinting`, `tearOff`, `finishFeed` and `settleTop` as the design lists. Follow the feed with `window.scrollTo({ top: document.documentElement.scrollHeight })` and settle with `window.scrollTo` after `settleTop`, both through options a test can fake. Wrap `ScreenPrinter` in `div[data-testid="receipt"]`. Pass `clock` (the `timerClock` of `src/clock.ts` in `main.ts`, a fake in tests) and `surface` to `usePrinting` Never scroll after the settle
     - `apps/stories/src/main.ts`: import `virtual:stories` and `style.css`, make the real options (`browserStorage()`, `Math.random`, `browserReducedMotion`, `browserEnv()`, `registerWorker`), mount to `#app`, and call `registerWorker("stories", navigator)` only when `import.meta.env.PROD` is true. This is the only file that calls `Math.random`
     - Run `pnpm --filter ./apps/stories build` and `pnpm --filter ./apps/stories preview` once by hand, and open the page in the headless browser of task 14 if it is installed, to see that it loads
     - _Requirements: 2 to 5, 7 to 9, 11, 12, 14, 15_
 
-- [ ] 13. Checkpoint - Ensure all tests pass
+- [x] 13. Checkpoint - Ensure all tests pass
   - Run `pnpm vitest run --exclude "apps/stories/test/browser/**"`. The browser file from task 12.1 is left out here and runs in task 14. If any test fails, fix the code, not the test
   - _Requirements: 18.1_
 
-- [ ] 14. Run the browser tests
-  - [ ] 14.1 Run them and fix the app, not the test
+- [x] 14. Run the browser tests
+  - [x] 14.1 Run them and fix the app, not the test
     - Run `pnpm vitest run apps/stories/test/browser`. If the browser is missing, the failure must print the install command. Install it, run again, and make every test pass by fixing the app. Run `pnpm test` as well
     - If a browser test shows a defect in the app (the Dock covers the last row, the Machine is not centred, the switch is not saved), fix `app.ts`, `style.css` or a component, and add a unit test for the defect where one can catch it without a browser
     - _Requirements: 17.1 to 17.5_

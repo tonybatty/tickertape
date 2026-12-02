@@ -1,0 +1,62 @@
+import { renderToString } from "@vue/server-renderer";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createSSRApp, h } from "vue";
+import { describe, expect, it } from "vitest";
+import { createStoriesApp, type StoriesAppOptions } from "../src/app.js";
+import { FakeStorage } from "./helpers/fake-storage.js";
+import { fixedLibrary } from "./helpers/stories.js";
+
+// Validates: Requirements 7.5, 7.7, 9.2, 9.3, 12.1, 12.2, 12.3, 14.1
+const source = (name: string): string => readFileSync(fileURLToPath(new URL(`../src/${name}`, import.meta.url)), "utf8");
+
+const options = (over: Partial<StoriesAppOptions> = {}): StoriesAppOptions => ({
+  stories: fixedLibrary(),
+  storage: new FakeStorage(),
+  random: () => 0.5,
+  clock: { sleep: async () => undefined },
+  env: {},
+  reducedMotion: () => false,
+  ...over,
+});
+
+const render = (over?: Partial<StoriesAppOptions>): Promise<string> =>
+  renderToString(createSSRApp({ render: () => h(createStoriesApp(options(over))) }));
+
+describe("the root component", () => {
+  it("renders the Machine: Dock, ScreenPrinter, settings and the empty line", async () => {
+    const html = await render();
+    expect(html.match(/class="shelf-button"/g)).toHaveLength(3);
+    expect(html).toContain('data-testid="receipt"');
+    expect(html).toContain("tt-screen-printer");
+    expect(html).toMatch(/<details class="printer-settings">.*tt-paper-picker/s);
+    expect(html).toContain("Printer settings");
+    expect(html).toContain("Pick how long you have. A story comes out of the slot.");
+    expect(html).not.toContain("Print receipt");
+    expect(html).toContain('data-testid="dock"');
+    expect(html).toContain("Pick a shelf to print a story.");
+  });
+
+  it("shows the browser note when printing is not supported, and not otherwise", async () => {
+    expect(await render({ env: {} })).toContain("tt-browser-note");
+    expect(await render({ env: { usb: {}, isSecureContext: true } })).not.toContain("tt-browser-note");
+  });
+
+  it("reads the saved Dark_Switch", async () => {
+    const storage = new FakeStorage();
+    storage.setItem("stories.settings", '{"darkTales":false}');
+    expect(await render({ storage })).toContain('aria-checked="false"');
+  });
+
+  it("wires the kit's calls in the source", () => {
+    const app = source("app.ts");
+    expect(app).toMatch(/reducedMotion: options\.reducedMotion/);
+    expect(app).toMatch(/onSkip: \(\) => p\.finishFeed\(\)/);
+    expect(app).toContain("printing.tearOff()");
+    expect(app).toContain("settleTop(");
+    expect(app).not.toContain("PrintButton");
+    const main = source("main.ts");
+    expect(main).toContain("browserReducedMotion");
+    expect(main).toMatch(/if \(import\.meta\.env\.PROD\) void registerWorker\("stories"/);
+  });
+});
