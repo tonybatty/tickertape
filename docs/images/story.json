@@ -1,0 +1,82 @@
+{
+  "version": "1",
+  "parts": [
+    {
+      "name": "masthead",
+      "title": "Tickertape",
+      "tagline": "A 1 minute story"
+    },
+    {
+      "name": "textLine",
+      "text": [
+        {
+          "text": "The Old Man and Death",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "name": "textLine",
+      "text": [
+        {
+          "text": "by Aesop",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "textLine",
+      "text": [
+        {
+          "text": "Translated by George Fyler Townsend",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "textLine",
+      "text": [
+        {
+          "text": "Awaiting review. This story is not in the published build.",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "ornament",
+      "length": "short"
+    },
+    {
+      "name": "blankLine"
+    },
+    {
+      "name": "dropCap",
+      "text": "AN OLD MAN was employed in cutting wood in the forest, and, in carrying the faggots to the city for sale one day, became very wearied with his long journey. He sat down by the wayside, and throwing down his load, besought “Death” to come. “Death” immediately appeared in answer to his summons and asked for what reason he had called him. The Old Man hurriedly replied, “That, lifting up the load, you may place it again upon my shoulders.”"
+    },
+    {
+      "name": "blankLine"
+    },
+    {
+      "name": "ornament",
+      "length": "full"
+    },
+    {
+      "name": "textLine",
+      "text": [
+        {
+          "text": "1867 edition. Public domain.",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "stub",
+      "title": "Story ticket",
+      "code": "80 words",
+      "note": "Dark tale, 1 min"
+    },
+    {
+      "name": "cut"
+    }
+  ]
+}

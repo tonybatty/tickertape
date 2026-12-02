@@ -2,7 +2,7 @@
 
 # Web/JS receipt printing libraries, compared with tickertape
 
-For tickertape I read only `/Users/tony/dev/apps/tickertape/README.md` and `.kiro/specs/{raster-encoding,receipt-document,receipt-layout}/requirements.md`, and only the first ~40 lines of each spec.
+For tickertape I read only `README.md` and `.kiro/specs/{raster-encoding,receipt-document,receipt-layout}/requirements.md`, and only the first ~40 lines of each spec.
 
 Release dates and licences come from the npm registry. GitHub API data (pushed dates, stars) was fetched live where noted. Status, transport and rendering come from READMEs I fetched, except where marked **UNVERIFIED**.
 
@@ -22,9 +22,9 @@ Release dates and licences come from the npm registry. GitHub API data (pushed d
 | **@tillpos/xml-escpos-helper** | XML templates to ESC/POS bytes. | None | Text commands | Apache-2.0 | 0.3.1, 2024-01-29. Stale. |
 | **Epson ePOS SDK for JavaScript** (ePOS-Print / ePOS-Device) | Vendor SDK for Epson printers, with a command-building API. | Network (HTTP/WebSocket to the printer). Supported connection types: **UNVERIFIED**. | Text commands, bitmaps and a print-by-canvas option. **UNVERIFIED.** | Proprietary Epson licence. **UNVERIFIED.** | **UNVERIFIED.** The doc URL I tried returned 404. |
 | **Star WebPRNT SDK** | Vendor SDK. JS builds StarWebPRNT XML requests to the printer's web service. | HTTP to the printer or a Star bridge. **UNVERIFIED.** | Text commands and canvas bitmaps. **UNVERIFIED.** | Proprietary. **UNVERIFIED.** | **UNVERIFIED.** Both the GitHub and docs URLs returned 404. |
-| **recibo** | Named in the brief. I could not find a package (npm returned nothing) or a repo (404). | **UNVERIFIED** | **UNVERIFIED** | **UNVERIFIED** | **UNVERIFIED** |
+| **recibo** | Named in the task description. I could not find a package (npm returned nothing) or a repo (404). | **UNVERIFIED** | **UNVERIFIED** | **UNVERIFIED** | **UNVERIFIED** |
 
-The following repo names from the brief no longer resolve. All have moved to the `at-point-of-sale` GitHub organisation:
+The following repo names from that description no longer resolve. All have moved to the `at-point-of-sale` GitHub organisation:
 - `NielsLeenheer/EscPosEncoder`
 - `NielsLeenheer/WebUSB-ESC-POS-Encoder`
 - `point-of-sale/webusb-receipt-printer`
@@ -58,7 +58,7 @@ Based only on the README and the three requirements specs I read:
 - https://github.com/qzind/tray, https://registry.npmjs.org/qz-tray and https://api.github.com/repos/qzind/tray
 - https://registry.npmjs.org/print-js
 - https://registry.npmjs.org/@tillpos/xml-escpos-helper
-- Local: `/Users/tony/dev/apps/tickertape/README.md`
-- Local: `/Users/tony/dev/apps/tickertape/.kiro/specs/raster-encoding/requirements.md`
-- Local: `/Users/tony/dev/apps/tickertape/.kiro/specs/receipt-document/requirements.md`
-- Local: `/Users/tony/dev/apps/tickertape/.kiro/specs/receipt-layout/requirements.md`
+- Local: `README.md`
+- Local: `.kiro/specs/raster-encoding/requirements.md`
+- Local: `.kiro/specs/receipt-document/requirements.md`
+- Local: `.kiro/specs/receipt-layout/requirements.md`
