@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tickertape playground: edit a receipt and watch it print</title>
+  </head>
+  <body>
+    <div class="page playground">
+      <header>
+        <h1>%PG_TITLE%</h1>
+        <p class="lede">%PG_LEDE%</p>
+        <p class="back"><a href="%LINK_HOME%">%PG_BACK%</a></p>
+      </header>
+      <main>
+        <section class="editor">
+          <div class="examples" role="group" aria-labelledby="examples-label">
+            <span id="examples-label">%PG_EXAMPLES_LABEL%</span>
+            <span data-examples></span>
+          </div>
+          <label for="document-box">%PG_BOX_LABEL%</label>
+          <textarea id="document-box" data-box spellcheck="false" autocomplete="off" rows="22"></textarea>
+          <p class="message" role="status" data-message></p>
+          <noscript><p class="message">%PG_NOSCRIPT%</p></noscript>
+        </section>
+        <section class="hello">
+          <div class="printer"><div id="hello-paper" data-hello-paper></div></div>
+        </section>
+      </main>
+      <footer>
+        <p>
+          <a href="%LINK_REPO%" rel="noopener">%FOOTER_REPO%</a>
+          <a href="%LINK_LICENCE%" rel="noopener">%FOOTER_LICENCE%</a>
+        </p>
+        <p class="build-version" data-build-version>%BUILD_VERSION%</p>
+      </footer>
+    </div>
+    <script type="module" src="../src/playground.ts"></script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type InlineConfig, type Plugin } from "vite";
 // Relative paths, because Vite 5 bundles this file before its aliases apply and cannot load a TypeScript workspace
@@ -7,10 +8,12 @@ import {
   appLink,
   formatVersion,
   readBuildVersion,
+  siteBase,
   stampPage,
   viteSettings,
 } from "../kit/deploy/src/index.js";
 import type { BuildVersion } from "../kit/deploy/src/index.js";
+import { PLAYGROUND_TEXT } from "./src/playground-text";
 import { REPO_STEPS, REPO_URL, SITE_TEXT, BROWSER_LINE, paperLineFor } from "./src/copy";
 import { fillPage } from "./src/fill-page";
 
@@ -42,6 +45,25 @@ export function readSectionIds(text: string, path: string): string[] {
   return ids;
 }
 
+/** The playground page: its words, the links home and to the repository, and the version. */
+function playgroundPage(html: string, version: BuildVersion): string {
+  const filled = fillPage(html, {
+    "%PG_TITLE%": PLAYGROUND_TEXT.title,
+    "%PG_LEDE%": PLAYGROUND_TEXT.lede,
+    "%PG_BACK%": PLAYGROUND_TEXT.back,
+    "%LINK_HOME%": siteBase(),
+    "%PG_EXAMPLES_LABEL%": PLAYGROUND_TEXT.examplesLabel,
+    "%PG_BOX_LABEL%": PLAYGROUND_TEXT.boxLabel,
+    "%PG_NOSCRIPT%": PLAYGROUND_TEXT.noScript,
+    "%LINK_REPO%": REPO_URL,
+    "%FOOTER_REPO%": SITE_TEXT.footerRepo,
+    "%LINK_LICENCE%": `${REPO_URL}/blob/master/LICENSE`,
+    "%FOOTER_LICENCE%": SITE_TEXT.footerLicence,
+  });
+  if (!filled.ok) throw new Error(filled.message);
+  return unwrap(stampPage(filled.html, version));
+}
+
 export interface SitePluginOptions {
   version: BuildVersion;
   /** Tests only: another file to show and to run as the Hello_Document. */
@@ -64,7 +86,8 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
     },
     transformIndexHtml: {
       order: "pre",
-      handler(html) {
+      handler(html, context) {
+        if (context.filename.replace(/\\/g, "/").endsWith("/playground/index.html")) return playgroundPage(html, o.version);
         const code = readText(helloPath, "The Hello_Document").replace(/\n$/, "");
         if (code.trim() === "") throw new Error(`The Hello_Document is empty: ${helloPath}`);
         const line = paperLineFor(readSectionIds(readText(sectionsPath, "The Morning Paper's sections file"), sectionsPath));
@@ -93,6 +116,8 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
           "%FOOTER_REPO%": SITE_TEXT.footerRepo,
           "%LINK_LICENCE%": `${REPO_URL}/blob/master/LICENSE`,
           "%FOOTER_LICENCE%": SITE_TEXT.footerLicence,
+          "%LINK_PLAYGROUND%": `${siteBase()}playground/`,
+          "%FOOTER_PLAYGROUND%": PLAYGROUND_TEXT.footerPlayground,
         });
         if (!filled.ok) throw new Error(filled.message);
         return unwrap(stampPage(filled.html, o.version));
@@ -124,7 +149,12 @@ export function siteConfig(o: SiteConfigOptions): InlineConfig {
         ...(o.briefSectionsPath !== undefined ? { briefSectionsPath: o.briefSectionsPath } : {}),
       }),
     ],
-    build: { outDir: o.outDir ?? "dist", emptyOutDir: true },
+    build: {
+      outDir: o.outDir ?? "dist",
+      emptyOutDir: true,
+      // Two real pages, so /playground/ is its own file that survives a refresh and a pasted link.
+      rollupOptions: { input: { main: join(SITE_ROOT, "index.html"), playground: join(SITE_ROOT, "playground/index.html") } },
+    },
     preview: { host: "127.0.0.1" },
     server: { host: "127.0.0.1" },
   };
