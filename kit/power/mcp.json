@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "tickertape": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["--import", "./kit/core/scripts/register.mjs", "kit/mcp-server/src/main.ts"],
+      "autoApprove": ["check_document", "preview_document"]
+    }
+  }
+}
