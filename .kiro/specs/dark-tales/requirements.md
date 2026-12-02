@@ -123,7 +123,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL add each picked new story to `story-library/src/data/picks.ts` with its markers, facts, sources, Mark and Mark_Reason, and SHALL store its record in `story-library/src/data/stories/<id>.ts` with the exact Text, the Text_Hash, the markers, the Facts and the list of unprintable characters, by running `pnpm stories:fetch`.
 2. THE SYSTEM SHALL store each Text exactly as the extraction gives it. No story is trimmed, shortened or edited. A story over 1,250 words is left out.
-3. THE SYSTEM SHALL find no unprintable character in any picked story. WHEN there is one, THE SYSTEM SHALL leave the story out and say so in the research. There is no screening for offensive words: Tony reads every story before it ships and leaves out any story with one.
+3. THE SYSTEM SHALL find no unprintable character in any picked story. WHEN there is one, THE SYSTEM SHALL leave the story out and say so in the research. Only stories Tony has reviewed go into the release build. That is the only guard against an offensive word. There is no word list and no screening, so Tony reads every story and leaves out any story with one.
 4. THE SYSTEM SHALL list every new story in `story-library/src/data/index.ts` in the order of Requirement 9.
 5. THE SYSTEM SHALL keep the saved Gutenberg files for `pnpm stories:fetch` under `story-library/.cache/gutenberg/`, named by ebook number, as the first research did. That folder is not committed. Tests SHALL NOT read it or the network. They SHALL read the committed records and the committed research.
 

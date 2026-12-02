@@ -78,7 +78,7 @@ This spec never records a Review or a Rejection, never edits a text, and never u
 - Every test task is required. Nothing is optional
 - Never edit `.kiro/steering/roadmap.md` or `.kiro/steering/unattended.md`, or a requirements or design file of `receipt-document`
 - Never run `pnpm stories:review` or `pnpm stories:reject`
-- Never trim or edit a story text, and there is no slur list and no screening: Tony reads every story and leaves out any story with an offensive word
+- Never trim or edit a story text. Only stories Tony has reviewed go into the release build, and that is the only guard against an offensive word
 
 ## Task Dependency Graph
 

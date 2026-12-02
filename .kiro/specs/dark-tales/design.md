@@ -141,6 +141,8 @@ The exact marks and reasons are in the research table, which is the source for `
 
 `pnpm stories:fetch` stops for a story whose markers do not match, whose text is over 1,250 words, or whose stored text differs from the new one without `--replace`. The build says which. A story that fails the font check is left out of `picks.ts`, and the research says why.
 
+Only stories Tony has reviewed go into the release build. That is the only guard against an offensive word. There is no word list and no screening. A new dark tale is awaiting review until Tony runs `pnpm stories:review <id>`, so it ships only after he has read it.
+
 ## Decisions and risks
 
 - **`ghost` is removed, not kept beside `mark`.** Two fields that say nearly the same thing would drift. The dispenser, the only other reader, is not built yet, so nothing else breaks.

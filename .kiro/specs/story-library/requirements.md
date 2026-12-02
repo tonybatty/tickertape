@@ -4,7 +4,7 @@
 
 The story library holds the stories that the Story dispenser and the Morning Paper print. It is the workspace package `@tickertape/story-library`, in `story-library/` at the repository root. It is not an app (`.kiro/steering/structure.md`).
 
-It holds each story's exact text as data, with the facts that show the story is in the public domain and a source for each fact. A story is never trimmed or edited. Only stories Tony has reviewed go into the release build. Tony reads every story before it ships and leaves out any story with an offensive word. There is no word list and no automatic screening. Tony reads every story, and the library records who read it, when, and a hash of the exact text. A story that Tony has not read does not ship. Tony can also reject a story with a reason. Rejected stories stay in the data.
+It holds each story's exact text as data, with the facts that show the story is in the public domain and a source for each fact. A story is never trimmed or edited. Only stories Tony has reviewed go into the release build. Tony reads every story before it ships and leaves out any story with an offensive word. There is no word list and no automatic screening, so the reviewed-only rule is the only guard. The library records who read each story, when, and a hash of the exact text. A story that Tony has not read does not ship. Tony can also reject a story with a reason. Rejected stories stay in the data.
 
 Apps never fetch story text when they run. They import it at build time. The texts come into the repository once, from Project Gutenberg, by a script that finds each story with exact marker lines. The result is committed as data, and a test checks that the stored hash matches the stored text.
 
