@@ -1,11 +1,17 @@
-/* The Desk and the Machine. Colours are variables so the Daily Haunt changes only them. */
+/* The Desk and the Machine. Colours are variables so the Daily Haunt changes only them.
+   The Machine copies the Story dispenser's look (apps/stories/src/style.css): the same dark machine colour,
+   the same accent, the same slot and the same white paper. The values are copied, not imported. */
 :root {
   --desk: #f4efe6;
   --ink: #1d1b18;
-  --machine: #2c2a27;
+  --machine: #241632;
   --machine-edge: #47433d;
-  --slot: #0d0c0b;
+  --slot: #150d1c;
   --accent: #b5452b;
+  --accent-ink: #fff;
+  --machine-accent: #f08a24;
+  --field: #fff;
+  --line: #b9b0a2;
   --bar-height: 4.5rem;
   font-family: system-ui, sans-serif;
   color: var(--ink);
@@ -18,6 +24,13 @@
   --machine: #3a2f45;
   --machine-edge: #5b4a6b;
   --accent: #e07a1f;
+  --accent-ink: #1a0f00;
+  --field: #261d30;
+  --line: #5b4a6b;
+}
+
+html {
+  background: var(--desk);
 }
 
 body {
@@ -30,6 +43,8 @@ body {
   min-height: 100vh;
   padding: 1rem 1rem calc(var(--bar-height) + 1rem);
   box-sizing: border-box;
+  max-width: 90rem;
+  margin-inline: auto;
 }
 
 .desk-head h1 {
@@ -41,19 +56,45 @@ body {
   max-width: 50rem;
 }
 
+.paper-for {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+/* One column on a phone: the form, the paper below it, then the Fits list. Each cell may shrink (minmax 0),
+   so a wide control cannot push the page sideways. */
 .desk-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
-@media (min-width: 900px) {
+.desk-form,
+.desk-machine,
+.desk-fits {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
   .desk-main {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(20rem, 1fr) 43rem;
+    grid-template-areas:
+      "form machine"
+      "fits machine";
     align-items: start;
+    column-gap: 2rem;
+    row-gap: 0;
+  }
+  .desk-form {
+    grid-area: form;
   }
   .desk-machine {
+    grid-area: machine;
     position: sticky;
     top: 1rem;
+  }
+  .desk-fits {
+    grid-area: fits;
   }
 }
 
@@ -65,15 +106,33 @@ body {
   align-items: center;
 }
 
+.field > label {
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
 .todos {
-  border: 1px solid var(--machine-edge);
-  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  margin: 0.75rem 0;
+  min-width: 0;
+}
+
+.todos legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
 }
 
 .todo-row {
   display: flex;
   gap: 0.5rem;
-  margin: 0.25rem 0;
+  margin: 0.4rem 0;
 }
 
 .todo-row input {
@@ -95,6 +154,61 @@ input,
 select,
 textarea {
   font: inherit;
+  color: inherit;
+}
+
+input[type="text"],
+select,
+textarea {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+select {
+  min-width: 0;
+}
+
+textarea {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.field textarea {
+  flex: 1 1 100%;
+}
+
+button {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.haunt-switch {
+  min-height: 44px;
+}
+
+.haunt-switch input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--accent);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .print-bar {
@@ -106,14 +220,15 @@ textarea {
 
 .print-bar button {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border: 0;
   border-radius: 0.4rem;
   padding: 0.75rem 1.5rem;
   font-weight: 600;
+  min-height: 48px;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .print-bar {
     position: fixed;
     left: 0;
@@ -123,7 +238,7 @@ textarea {
     box-sizing: border-box;
     padding: 0.75rem 1rem;
     background: var(--desk);
-    border-top: 1px solid var(--machine-edge);
+    border-top: 1px solid var(--line);
     z-index: 10;
   }
   .print-bar button {
@@ -131,22 +246,23 @@ textarea {
   }
 }
 
+/* The Machine: the dispenser's machine colour, its slot, and the paper coming out of the slot. */
 .machine-body {
   background: var(--machine);
-  border: 2px solid var(--machine-edge);
-  border-radius: 1rem;
-  padding: 1rem 1rem 0;
+  border-radius: 0.75rem;
+  padding: 0 1rem 1rem;
+  overflow: hidden;
 }
 
 .machine-slot {
-  height: 0.6rem;
+  height: 0.75rem;
+  margin: 0 -1rem 0.75rem;
   background: var(--slot);
-  border-radius: 0.3rem;
-  margin: 0 1.5rem;
+  border-radius: 0 0 0.5rem 0.5rem;
 }
 
 .machine-paper {
-  margin: -0.3rem 2rem 0;
+  margin: 0;
   max-height: 80vh;
   overflow: auto;
 }
@@ -154,6 +270,7 @@ textarea {
 .machine-paper .tt-paper {
   background: #fff;
   min-height: 4rem;
+  margin-inline: auto;
 }
 
 /* The kit sizes each canvas to a whole number of screen pixels per dot (at least 1) and keeps its own left
@@ -166,11 +283,50 @@ textarea {
 
 .machine-controls {
   margin-top: 0.75rem;
+  color: #f2e8d8;
+}
+
+.machine-controls button,
+.machine-paper .tt-paper button {
+  background: var(--machine-accent);
+  color: #1a0f00;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.machine-controls select {
+  background: #150d1c;
+  color: #f2e8d8;
+  border-color: #5b4a6b;
 }
 
 .message {
   border-left: 4px solid var(--accent);
   padding: 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.fits h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.fits ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.fits li {
+  margin: 0.15rem 0;
+}
+
+.desk-foot {
+  margin-top: 1.5rem;
+}
+
+.desk-foot a {
+  color: var(--accent);
 }
 
 .build-version {

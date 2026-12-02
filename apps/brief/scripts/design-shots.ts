@@ -2,6 +2,7 @@
 // It builds the app, serves it with `vite preview` on 127.0.0.1 and drives headless Chromium.
 // The weather and news requests are answered from the test fixtures. No other host is reachable.
 // Run: node --import ./kit/core/scripts/register.mjs apps/brief/scripts/design-shots.ts <round> <before|after> [outDir]
+// The laptop is taken at 1 pixel per CSS pixel and the phone at 2, as a real phone has.
 // Pictures: <outDir>/round<N>-<laptop|phone>-<first|printed>-<before|after>.png (default records/design-pass/paper).
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,8 +23,8 @@ const WEATHER = JSON.parse(readFileSync(here("../test/fixtures/open-meteo-london
 const NEWS = readFileSync(here("../test/fixtures/wikipedia-featured-2026-12-01.json"), "utf8");
 
 const SIZES = [
-  { name: "laptop", viewport: { width: 1366, height: 768 } },
-  { name: "phone", viewport: { width: 390, height: 844 } },
+  { name: "laptop", viewport: { width: 1366, height: 768 }, scale: 1 },
+  { name: "phone", viewport: { width: 390, height: 844 }, scale: 2 },
 ] as const;
 
 const scratch = mkdtempSync(join(tmpdir(), "paper-shots-"));
@@ -42,7 +43,7 @@ const url = new URL(server.config.base, local).href;
 const browser = await chromium.launch({ headless: true });
 try {
   for (const size of SIZES) {
-    const context = await browser.newContext({ viewport: size.viewport, reducedMotion: "reduce", serviceWorkers: "block" });
+    const context = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: size.scale, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.route("**/*", async (route) => {
       const request = route.request().url();
       const parsed = new URL(request);
