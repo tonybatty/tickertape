@@ -186,12 +186,12 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - If a browser test shows a defect in the app (the Dock covers the last row, the Machine is not centred, the switch is not saved), fix `app.ts`, `style.css` or a component, and add a unit test for the defect where one can catch it without a browser
     - _Requirements: 17.1 to 17.5_
 
-- [ ] 15. Write the stage record
-  - [ ] 15.1 Add the record
+- [x] 15. Write the stage record
+  - [x] 15.1 Add the record
     - File: `records/<date>-story-dispenser.md`, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what the property tests caught, what surprised us, anything cut and why, how many stories each shelf held in the Local_Build and in the Release_Build on the day, which shelves had a ghost story and how many dark tales, and the real length of the longest story's feed if the browser test measured it. State only what was measured, and label anything else as an estimate. Name the open points of the design that are still open (the key names, the first paragraph split)
     - _Requirement: 18.6. `.kiro/steering/roadmap.md` asks for one short record at the end of every stage_
 
-- [ ] 16. Final checkpoint - Ensure all tests pass
+- [x] 16. Final checkpoint - Ensure all tests pass
   - Check that these exist: `apps/stories/src/choose.ts`, `settings.ts`, `tap.ts`, `settle.ts`, `theme.ts`, `text.ts`, `app.ts`, `main.ts`, `style.css`, `receipt/index.ts`, `receipt/parts.ts`, `apps/stories/vite/plugin.ts`, `apps/stories/vite.config.ts`, `apps/stories/public/icons/icon-192.png`, `icon-512.png`, `apps/stories/test/browser/dispenser.browser.test.ts` and the record
   - Run `pnpm test`, then `pnpm --filter ./apps/stories build`, and check that `apps/stories/dist/` holds `index.html`, `sw.js` and `manifest.webmanifest`, and that `git status --short` does not list `apps/stories/dist/`
   - If any test fails, a command fails, or a file is missing, stop and say why, naming it. Do not ask the user for input. Do not run the publish workflow
