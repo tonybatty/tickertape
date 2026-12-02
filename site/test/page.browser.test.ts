@@ -138,7 +138,12 @@ describe("in Chromium", () => {
     const normal = await open({ reducedMotion: "no-preference" });
     try {
       await normal.page.waitForSelector(PAPER, WAIT);
-      expect(same(await canvasToBitmap(normal.page, 384), expected)).toBe(false);
+      // Without reduced motion, the same held clock means the feed has not started: no canvas and
+      // no ink, where the reduced-motion page above already shows the whole receipt.
+      const held = await canvasToBitmap(normal.page, 384);
+      expect(await normal.page.locator("[data-hello-paper] canvas").count()).toBe(0);
+      expect(inkCount(held)).toBe(0);
+      expect(same(held, expected)).toBe(false);
     } finally {
       await normal.context.close();
     }
