@@ -81,19 +81,19 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - `apps/stories/src/settings.ts`: `StorageLike`, `Settings`, `SETTINGS_KEY`, `SEEN_KEY`, `loadSettings`, `saveSettings`, `loadMemory`, `saveMemory`. Every read is checked (parse, shape, version, string ids, ids that are on that shelf in `stories`). Every storage call is in a `try`. `Memory` and `emptyMemory` come from `choose.ts`
     - _Requirements: 3.2, 3.5, 5.8, 11.1 to 11.5_
 
-- [ ] 6. Receipt helpers
-  - [ ] 6.1 Write the tests
+- [x] 6. Receipt helpers
+  - [x] 6.1 Write the tests
     - File: `apps/stories/test/receipt.paragraphs.property.test.ts`: **Property 16: Splitting the first paragraph loses nothing** (random paragraphs with and without sentence ends, quotation marks, long words; limits from 20 to 700) and the unit cases: a paragraph within the limit is whole; a cut after `.`, `!` and `?`, and after one followed by a closing quote; a cut at the last space when there is no sentence end; `paragraphsOf("a\n\nb")` is `["a", "b"]`. **Validates: Requirements 6.3, 6.6**
     - File: `apps/stories/test/receipt.format.unit.test.ts`: `formatWords(0)` is `0`, `999` is `999`, `1000` is `1,000`, `1250` is `1,250`; `bylineOf` with and without a translator; the stub note is `Ghost story, 5 min`, `Dark tale, 5 min` or `Story, 1 min`; the longest masthead title, tagline, stub title, code and note are within 40, 60, 24, 24 and 30 characters. **Validates: Requirements 6.2, 6.8**
     - _Requirements: 6.2, 6.3, 6.6, 6.8_
 
-  - [ ] 6.2 Write `paragraphs.ts` and `format.ts`
+  - [x] 6.2 Write `paragraphs.ts` and `format.ts`
     - `apps/stories/src/receipt/paragraphs.ts`: `paragraphsOf`, `splitFirstParagraph`, with `// shortcut: the dropCap piece takes at most 600 characters, so a longer first paragraph is split after the cap block; a larger limit in the piece would remove the split`
     - `apps/stories/src/receipt/format.ts`: `formatWords`, `bylineOf`, `taglineOf`, `stubOf` (title, code, note), `creditOf`. `formatWords` does not use `Intl`. `stubOf` reads the story's `words` field and never counts (Requirement 1.8)
     - _Requirements: 6.2, 6.3, 6.6, 6.8_
 
-- [ ] 7. The receipt
-  - [ ] 7.1 Write the tests
+- [x] 7. The receipt
+  - [x] 7.1 Write the tests
     - File: `apps/stories/test/helpers/reading-text.ts`: `readingText(page)` by the rule in the Glossary (the same rule as the component-library's), and `wordsOf(text)`
     - File: `apps/stories/test/receipt.words.property.test.ts`: **Property 13: The receipt keeps every word, in order** for random stories at 384, 512 and 576 dots, and for every story of `loadStories({ release: false })` at 58 mm and 80 mm. **Validates: Requirements 6.3, 6.4, 6.6, 6.7**
     - File: `apps/stories/test/receipt.report.property.test.ts`: **Property 14: Nothing is cut or dropped**, for the library at both papers and for random printable stories. **Validates: Requirement 6.5**
@@ -103,12 +103,12 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - File: `apps/stories/test/receipt.golden.test.ts`: a fixed fake story (a title, an author, a translator, three paragraphs, the first starting with a quotation mark) at `PROFILE_58MM` and `PROFILE_80MM`, compared dot for dot with `checkGolden` from `kit/core/test/raster/golden.helpers.ts`, goldens in `apps/stories/test/golden/`. **Validates: Requirements 6.1, 6.9, 6.10**
     - _Requirements: 2.6, 6.1 to 6.11_
 
-  - [ ] 7.2 Write `parts.ts` and `index.ts`
+  - [x] 7.2 Write `parts.ts` and `index.ts`
     - `apps/stories/src/receipt/parts.ts`: `receiptParts(story)` in the order of the design
     - `apps/stories/src/receipt/index.ts`: `buildReceipt(story, printer)`: `contextFor`, then `expand` with `componentParts(everydaySkin)` and `standardRegistry`, with no `limits` change and no length budget; a failure of either returns `{ ok: false, message }` with a plain message and never throws
     - _Requirements: 2.6, 6.1 to 6.11_
 
-  - [ ] 7.3 Make the golden images
+  - [x] 7.3 Make the golden images
     - Run `UPDATE_GOLDEN=1 pnpm vitest run apps/stories/test/receipt.golden.test.ts` once, to write the two PNGs in `apps/stories/test/golden/`. This is the only time `UPDATE_GOLDEN=1` is used in this spec
     - Open each PNG and check by eye: the masthead, the title, the byline, the drop cap, the ornaments and the stub are all there, nothing is cut off, and the quotation mark stands in front of the cap letter. If a picture is wrong, fix the receipt and write the PNG again, never the check. Then run the golden test without `UPDATE_GOLDEN`
     - _Requirements: 6.1, 6.7, 6.9, 6.10_
