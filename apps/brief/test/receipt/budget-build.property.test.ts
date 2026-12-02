@@ -35,5 +35,6 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
       }),
       { numRuns: 100 },
     );
-  });
+    // 100 full paper builds took 10.7 s once under a full parallel run; the 5 s default is too tight.
+  }, 60_000);
 });
