@@ -59,7 +59,10 @@ describe("Property 8: the page claims only what is true", () => {
   });
 
   test("no printer model is named unless a record says it printed and worked", () => {
-    const records = readdirSync(join(root, "records"), { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name).map((name) => readFileSync(join(root, "records", name), "utf8"));
+    // Files only: records/ also holds folders of pictures (records/design-pass/).
+    const records = readdirSync(join(root, "records"), { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(join(root, "records", entry.name), "utf8"));
     for (const model of ["MUNBYN", "ITPP047", "Epson", "TM-T20", "TM-m30"]) {
       const proven = records.some((record) => record.includes(model) && /\bprinted\b/.test(record) && /\bworked\b/.test(record));
       if (proven) continue;
