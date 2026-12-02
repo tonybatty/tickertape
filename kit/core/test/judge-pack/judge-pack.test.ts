@@ -1,24 +1,21 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPONENTS } from "../../src/components/index.js";
 import { previewDocument } from "../../scripts/render-document.js";
-import { SHELVES, SHELF_MINUTES, loadStories } from "../../../../story-library/src/index.js";
+import { SHELVES, SHELF_MINUTES, countWords, loadStories } from "../../../../story-library/src/index.js";
 import { STORIES } from "../../../../story-library/src/data/index.js";
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
-const read = (path: string): string => readFileSync(join(ROOT, path), "utf8");
-const readme = (): string => read("README.md");
+import { receiptParts } from "../../../../apps/stories/src/receipt/parts.js";
+import { CURRENT_VERSION } from "../../src/version.js";
+import { ROOT, commitExists, facts, folders, git, names, read, readme, walk } from "./repo.js";
 
 const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const toNumber = (text: string): number => (/^\d+$/.test(text) ? Number(text) : (WORDS[text.toLowerCase()] ?? NaN));
 const NUMBER = "(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
 
 const rootPackage = JSON.parse(read("package.json")) as { engines: { node: string }; scripts: Record<string, string> };
-const hookCount = readdirSync(join(ROOT, ".kiro", "hooks")).filter((name) => name.endsWith(".json")).length;
-const appCount = readdirSync(join(ROOT, "apps")).filter((name) => statSync(join(ROOT, "apps", name)).isDirectory()).length;
+const hookCount = names(".kiro/hooks").filter((name) => name.endsWith(".json")).length;
+const appCount = folders("apps").length;
 const paperWidths = (() => {
   const result = previewDocument(read("docs/images/hello.json"));
   if (!result.ok) throw new Error(result.message);
@@ -76,11 +73,16 @@ describe("Property 1: Every number is a checked claim", () => {
     for (const claim of CLAIMS) text = text.replace(claim.pattern, " ");
     expect(text.match(/\d+/g)).toBeNull();
   });
+
+  it("leaves no number word from one to ten that no claim covers", () => {
+    let text = prose(readme());
+    for (const claim of CLAIMS) text = text.replace(claim.pattern, " ");
+    expect(text.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/gi)).toBeNull();
+  });
 });
 
 const IMAGES = join(ROOT, "docs", "images");
 const GOLDENS: Record<string, string> = {
-  "story-58mm.png": "apps/stories/test/golden/story-58mm.png",
   "gallery-everyday-58mm.png": "kit/core/test/components/golden/gallery-everyday-58mm.png",
   "gallery-halloween-58mm.png": "kit/core/test/components/golden/gallery-halloween-58mm.png",
   "todo-58mm.png": "kit/core/test/components/golden/todo-58mm.png",
@@ -89,9 +91,9 @@ const GOLDENS: Record<string, string> = {
 describe("Property 2: Pictures are real", () => {
   // Feature: judge-pack, Property 2: Pictures are real
   it("holds only PNG files and the one document", () => {
-    const names = readdirSync(IMAGES).sort();
-    expect(names.filter((name) => !name.endsWith(".png"))).toEqual(["hello.json"]);
-    for (const name of names.filter((n) => n.endsWith(".png"))) {
+    const listed = readdirSync(IMAGES).sort();
+    expect(listed.filter((name) => !name.endsWith(".png"))).toEqual(["hello.json", "story.json"]);
+    for (const name of listed.filter((n) => n.endsWith(".png"))) {
       expect(readFileSync(join(IMAGES, name)).subarray(1, 4).toString("latin1"), name).toBe("PNG");
     }
   });
@@ -107,6 +109,20 @@ describe("Property 2: Pictures are real", () => {
     if (!result.ok) throw new Error(result.message);
     const picture = result.pictures.find((p) => p.file === "receipt-58mm.png")!;
     expect(readFileSync(join(IMAGES, "hello-58mm.png")).equals(Buffer.from(picture.png))).toBe(true);
+  });
+
+  it("makes story.json the receipt document the Story dispenser builds for a stored story", () => {
+    const story = loadStories({ release: false }).find((s) => s.id === "aesop-the-old-man-and-death");
+    expect(story).toBeDefined();
+    const built = { version: CURRENT_VERSION, parts: receiptParts({ ...story!, words: countWords(story!.text) }) };
+    expect(JSON.parse(read("docs/images/story.json"))).toEqual(JSON.parse(JSON.stringify(built)));
+  });
+
+  it("makes story-58mm.png byte-equal to what receipt:preview gives for story.json", () => {
+    const result = previewDocument(read("docs/images/story.json"));
+    if (!result.ok) throw new Error(result.message);
+    const picture = result.pictures.find((p) => p.file === "receipt-58mm.png")!;
+    expect(readFileSync(join(IMAGES, "story-58mm.png")).equals(Buffer.from(picture.png))).toBe(true);
   });
 
   it("names every picture in the README, and every named picture exists", () => {
@@ -228,13 +244,6 @@ describe("Property 5: Not built yet is honest", () => {
   });
 });
 
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const full = join(dir, name);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
-}
-
 describe("Property 6: Research is clean", () => {
   // Feature: judge-pack, Property 6: Research is clean
   it("holds no path from a machine and no mention of the brief", () => {
@@ -250,10 +259,6 @@ describe("Property 6: Research is clean", () => {
 
 const PRAISE = ["excellent", "impressive", "powerful", "elegant", "seamless", "robust", "amazing", "great", "beautiful", "stunning", "innovative", "best", "wonderful", "polished", "delightful", "magical"];
 
-function facts(): string {
-  return read("docs/write-up-facts.md");
-}
-
 describe("Property 7: Every fact has a source", () => {
   // Feature: judge-pack, Property 7: Every fact has a source
   const factLines = (): string[] =>
@@ -261,21 +266,66 @@ describe("Property 7: Every fact has a source", () => {
       .split("\n")
       .filter((line) => line.startsWith("- "));
 
+  const NIGHT_PLAN_MARK = "[unchecked: from the orchestrator's night plan]";
+
   it("ends every fact line with a source that exists", () => {
     const lines = factLines();
     expect(lines.length).toBeGreaterThan(40);
     for (const line of lines) {
-      const match = /\[source: ([^\]]+)\]\s*$/.exec(line);
+      const match = /\[source: ([^\]]+)\]( \[unchecked: from the orchestrator's night plan\])?\s*$/.exec(line);
       expect(match, line).not.toBeNull();
       for (const token of match![1]!.split(", ").map((t) => t.trim())) {
         if (token === "night plan") continue;
         if (/^[0-9a-f]{7,40}$/.test(token)) {
-          expect(() => execFileSync("git", ["cat-file", "-e", `${token}^{commit}`], { cwd: ROOT, stdio: "ignore" }), `${token} in ${line}`).not.toThrow();
+          expect(commitExists(token), `${token} in ${line}`).toBe(true);
         } else {
           expect(existsSync(join(ROOT, token)), `${token} in ${line}`).toBe(true);
         }
       }
     }
+  });
+
+  it("marks every fact that cites only the night plan as unchecked, and no other", () => {
+    for (const line of factLines()) {
+      const match = /\[source: ([^\]]+)\]( \[unchecked: from the orchestrator's night plan\])?\s*$/.exec(line)!;
+      const onlyPlan = match[1] === "night plan";
+      expect(match[2] === undefined, line).toBe(!onlyPlan);
+    }
+    expect(facts()).toContain(NIGHT_PLAN_MARK);
+  });
+
+  it("checks the opening paragraph against git", () => {
+    const opening = /The repository had (\d+) commits on master when this file was written: (\d+) on 30 November, (\d+) on 1 December and (\d+) on 2 December\. \[source: ([0-9a-f]+), ([0-9a-f]+)\]/.exec(facts());
+    expect(opening).not.toBeNull();
+    const [, total, nov30, dec1, dec2, first, last] = opening!;
+    expect(commitExists(first!)).toBe(true);
+    expect(commitExists(last!)).toBe(true);
+    // Counted at the commit the file names, so later commits do not change the facts.
+    expect(git("rev-list", "--count", last!).trim()).toBe(total);
+    const days = git("log", last!, "--format=%ad", "--date=format:%Y-%m-%d").split("\n").filter((line) => line !== "");
+    const on = (day: string): number => days.filter((d) => d === day).length;
+    expect([on("2026-11-30"), on("2026-12-01"), on("2026-12-02")]).toEqual([Number(nov30), Number(dec1), Number(dec2)]);
+    expect(days.length).toBe(Number(total));
+    expect(git("log", "--reverse", "--format=%h", last!).split("\n")[0]).toBe(first!.slice(0, 7));
+  });
+
+  it("checks the counts of properties, specs, steering, hooks and skills", () => {
+    const text = facts();
+    const tags = /The code holds (\d+) such tags across (\d+) specs\./.exec(text);
+    expect(tags).not.toBeNull();
+    // The tags are counted at the commit the opening paragraph names, before this stage added its own.
+    const at = /\[source: [0-9a-f]+, ([0-9a-f]+)\]/.exec(text)![1]!;
+    const found = git("grep", "-hoE", "Feature: [a-z0-9-]+, Property [0-9]+", at, "--", "*.ts")
+      .split("\n")
+      .map((line) => line.replace(/^[0-9a-f]+:/, ""))
+      .filter((line) => line !== "");
+    const unique = new Set(found);
+    expect(unique.size).toBe(Number(tags![1]));
+    expect(new Set([...unique].map((line) => line.split(",")[0])).size).toBe(Number(tags![2]));
+    expect(text).toContain(`${folders(".kiro/specs").length} folders in \`.kiro/specs/\``);
+    expect(text).toContain(`${names(".kiro/steering").length} files in \`.kiro/steering/\``);
+    expect(text).toContain(`${names(".kiro/hooks").filter((n) => n.endsWith(".json")).length} files in \`.kiro/hooks/\``);
+    expect(text).toContain(`${names(".kiro/skills").length} in \`.kiro/skills/\``);
   });
 
   it("has the six parts in order", () => {

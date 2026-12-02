@@ -19,7 +19,7 @@ records/2026-12-02-judge-pack.md
 | File | Source |
 | --- | --- |
 | `hello-58mm.png` | `pnpm receipt:preview docs/images/hello.json docs/images` (the site's hello document) |
-| `story-58mm.png` | copy of `apps/stories/test/golden/story-58mm.png` |
+| `story-58mm.png` | `pnpm receipt:preview docs/images/story.json`, where `story.json` is the receipt document the Story dispenser builds for the stored story `aesop-the-old-man-and-death` (`receiptParts` of `apps/stories`) |
 | `gallery-everyday-58mm.png` | copy of `kit/core/test/components/golden/gallery-everyday-58mm.png` |
 | `gallery-halloween-58mm.png` | copy of `kit/core/test/components/golden/gallery-halloween-58mm.png` |
 | `todo-58mm.png` | copy of `kit/core/test/components/golden/todo-58mm.png` |
@@ -49,7 +49,7 @@ For the README text outside code and links, every digit run is inside a matched 
 
 ### Property 2: Pictures are real
 
-Every PNG in `docs/images/` is either byte-equal to its golden source, or byte-equal to what `previewDocument` returns for `docs/images/hello.json`. The README names every picture and every named picture exists. Checks Requirements 3.1 to 3.4, 1.3.
+Every PNG in `docs/images/` is either byte-equal to its golden source, or byte-equal to what `previewDocument` returns for its document (`hello.json` or `story.json`). `story.json` equals what `receiptParts` builds from the stored story. The README names every picture and every named picture exists. Checks Requirements 3.1 to 3.4, 1.3.
 
 ### Property 3: Every command is a real script
 
