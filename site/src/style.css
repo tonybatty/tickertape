@@ -1,0 +1,186 @@
+/* Colours are custom properties so the contrast test can read them. All text on the page is light on dark. */
+:root {
+  --ground: #150d1c;
+  --paper: #241733;
+  --ink: #f4efe6;
+  --accent: #e8741a;
+  --link: #ffb36b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a {
+  color: var(--link);
+}
+
+.page {
+  display: grid;
+  gap: 0.75rem 2rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "paper" "apps" "brow" "code" "use" "foot";
+}
+
+/* The sections are the grid items, so the layout can put the receipt beside the text. */
+main {
+  display: contents;
+}
+/* A grid item is as wide as its content unless told otherwise, and the receipt and the code are wide. */
+header,
+.apps,
+.browser-line,
+.hello,
+.code,
+.use-it,
+footer {
+  min-width: 0;
+}
+header {
+  grid-area: head;
+}
+.apps {
+  grid-area: apps;
+}
+.browser-line {
+  grid-area: brow;
+  margin: 0;
+}
+.hello {
+  grid-area: paper;
+}
+.code {
+  grid-area: code;
+}
+.use-it {
+  grid-area: use;
+}
+footer {
+  grid-area: foot;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+.lede {
+  margin: 0.4rem 0 0;
+  font-size: 1.15rem;
+}
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.apps ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+.app-card p {
+  flex: 1;
+  margin: 0;
+}
+
+/* The printer: a dark body, an orange rule and a slot the paper comes out of. */
+.printer {
+  padding: 0.75rem 0.75rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-top: 6px solid var(--accent);
+  border-radius: 6px;
+}
+#hello-paper {
+  max-width: 100%;
+  overflow-x: auto;
+  border-top: 8px solid #000;
+}
+#hello-paper .tt-paper {
+  min-height: 8rem;
+  cursor: pointer;
+}
+
+.code figcaption {
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+pre:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.use-it code {
+  overflow-wrap: anywhere;
+}
+.use-it ol {
+  padding-left: 1.5rem;
+}
+.use-it li {
+  margin-bottom: 0.4rem;
+}
+footer {
+  font-size: 0.9rem;
+}
+footer a {
+  margin-right: 1rem;
+}
+.build-version {
+  margin: 0;
+}
+
+/* Two columns on a laptop: the text on the left, the receipt and its code on the right. */
+@media (min-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 28.75rem;
+    grid-template-areas:
+      "head paper"
+      "apps paper"
+      "brow code"
+      "use  use"
+      "foot foot";
+    align-items: start;
+  }
+  h1 {
+    font-size: 3.2rem;
+  }
+}
