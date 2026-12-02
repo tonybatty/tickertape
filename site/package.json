@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run --root ../.. site"
+    "test": "vitest run --root ../.. site",
+    "design-shots": "node --import ../kit/core/scripts/register.mjs scripts/design-shots.ts"
   },
   "dependencies": {
     "@tickertape/core": "workspace:*",
