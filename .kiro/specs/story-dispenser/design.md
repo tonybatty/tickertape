@@ -257,9 +257,9 @@ How the hook takes the document (a ref, a getter, or an argument of `print`) is 
 
 ```css
 body { margin: 0; min-height: 100dvh; background: <PALETTE.page> }
-.machine { width: min(100%, 30rem); margin-inline: auto; padding-bottom: <dock height + gap> }
+.machine { width: 100%; /* 44rem from 640px up, design pass round 4 */ margin-inline: auto; padding-bottom: <dock height + gap> }
 .paper-area { /* no height and no overflow: it is in the normal flow of the page */ }
-.dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 30rem) }
+.dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; /* 44rem from 640px up */ }
 .dock button { min-height: 44px; min-width: 44px }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
 ```
@@ -477,7 +477,7 @@ If `chromium.launch()` throws because the browser file is missing, the setup thr
 | Skip the feed | `page.clock.install()`. Click `Print a 5 minute story`. Find the status not done. Click the paper. Find the status done and the canvas whole, with no `clock.runFor`. **9.2** |
 | Reduced motion | `emulateMedia({ reducedMotion: "reduce" })`. Click a button. Find the status done within 1 second, with a canvas, and the scroll position at the top of the receipt without smooth scrolling. **9.3, 8.3** |
 | Reading first | At 390 by 844. Print a 5 minute story. After the feed, find the receipt's top in view on the page (`getBoundingClientRect().top` from 0 to the gap), `window.scrollY` above 0 when the receipt is taller than the screen, and the Dock's bounding box inside the screen. Find that the computed `overflow-y` of the Machine and the Paper_Area is `visible` and that their `scrollHeight` equals their `clientHeight`. Scroll the page to its end and find the last row of the receipt above the Dock. **7.2, 7.3, 7.8, 8.2** |
-| Laptop | At 1440 by 900. Find the Machine's left and right margins equal within 2 pixels, its width 480 pixels or less, the Dock the same width and left edge as the Machine, and the page's background dark at its far left and far right. **10.1 to 10.3** |
+| Laptop | At 1440 by 900. Find the Machine's left and right margins equal within 2 pixels, its width 704 pixels (44 rem) or less, the Dock the same width and left edge as the Machine, and the page's background dark at its far left and far right. **10.1 to 10.3** |
 | No repeats | Switch the Dark_Switch off. Click `Print a 3 minute story` twice, reading the story title from the text copy each time. When the shelf holds two or more stories, the titles differ. When it holds fewer, the test states that and asserts only that both prints give a receipt. **5.3, 5.4** |
 | Reload | Switch the Dark_Switch off, print, reload. The switch is still off. Print on the same shelf again and find a story that is not the one printed before reload, when the shelf holds two or more. **3.5, 5.8** |
 | Offline | After one load, wait for `navigator.serviceWorker.ready`. Set the context offline. Reload. Click a button. Find a receipt. **14.5** |

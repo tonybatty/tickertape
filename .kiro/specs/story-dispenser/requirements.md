@@ -181,7 +181,7 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL give the Machine a width of the smaller of 100 percent of the screen and 30 rem, and centre it. On a screen wider than 30 rem, the margins left and right of the Machine SHALL be equal to within 2 pixels.
+1. THE SYSTEM SHALL give the Machine a width of 100 percent of the screen up to 640 px, and of 44 rem from 640 px up, and centre it (changed from 30 rem in the design pass, so that a laptop does not show a phone column on an empty page, as Tony's Stage 5 answer asks). On a screen wider than 44 rem, the margins left and right of the Machine SHALL be equal to within 2 pixels.
 2. THE SYSTEM SHALL fill the whole page behind the Machine with the Halloween look: a dark background and warm accent colours, in plain CSS, with no image fetched from the network. The look SHALL cover the page from edge to edge, with no white or empty bands.
 3. THE SYSTEM SHALL keep the Dock the same width as the Machine and centred with it, so that on a laptop the buttons sit under the paper and not at the screen's edges.
 4. THE SYSTEM SHALL keep a contrast ratio of at least 4.5 to 1 for every pair of text colour and background colour that the page uses, worked out from the palette in `apps/stories/src/theme.ts`. A test SHALL check every pair.
