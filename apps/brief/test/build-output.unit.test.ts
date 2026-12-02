@@ -57,6 +57,24 @@ describe("the built app", () => {
     expect(js).toContain(JSON.stringify(href).slice(1, -1));
   });
 
+  // Found by tools/prove: Cache.addAll refuses a list that names one file twice, so the worker never installed and
+  // the paper did not work offline.
+  it("lists each file the worker keeps once only", async () => {
+    const worker = await readFile(join(out, "sw.js"), "utf8");
+    const config = /createTickertapeWorker\((\{.*\}), self\)/s.exec(worker);
+    const { files } = JSON.parse(config![1]!) as { files: string[] };
+    expect(files.length).toBeGreaterThan(3);
+    expect(new Set(files).size).toBe(files.length);
+  });
+
+  // Found by tools/prove: `pnpm deploy:check` refused the page, so the publish workflow would stop at its build job.
+  it("passes the publish check: absolute addresses under the app base and a link back in the page", async () => {
+    const html = await readFile(join(out, "index.html"), "utf8");
+    expect(html).toContain('href="/tickertape/paper/manifest.webmanifest"');
+    expect(html).toContain('href="/tickertape/paper/icon-192.png"');
+    expect(html).toContain(`href="${siteLink()}"`);
+  });
+
   it("does not name the other app's path except for the QR address", async () => {
     for (const file of await allFiles(out)) {
       if (!/\.(html|js|css|webmanifest)$/.test(file) || file.endsWith("sw.js")) continue;

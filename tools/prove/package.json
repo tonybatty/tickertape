@@ -1,0 +1,16 @@
+{
+  "name": "@tickertape/prove",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "prove": "vitest run --root ../.. tools/prove/test/prove.browser.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "playwright": "^1.57.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

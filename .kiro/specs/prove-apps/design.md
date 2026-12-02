@@ -8,6 +8,7 @@ A new package `tools/prove` (`@tickertape/prove`) holds one browser test and a s
 
 - `tools/prove/src/pages-server.ts`: `servePages(root, base)` returns `{ url, close }`. It maps `/tickertape/x/` to `root/x/index.html`, a file path to the file, and anything else under the Base to `404.html` with status 404. A request outside the Base also gets 404.
 - `tools/prove/src/build-artifact.ts`: `buildArtifact()` builds the three apps and assembles them. It sets `TICKERTAPE_RELEASE`, `TICKERTAPE_COMMIT` and `TICKERTAPE_COMMIT_DATE` for the child builds only.
+  The Story dispenser is the one exception: it is built without `TICKERTAPE_RELEASE`, because a release build ships only reviewed stories and none is reviewed yet. `buildReleaseStories()` builds it in release mode as well, and the Prover checks that build loads and says it has no stories.
 - `tools/prove/src/fakes.ts`: the weather and news route fakes, from the Morning Paper test fixtures.
 - `tools/prove/test/prove.browser.test.ts`: the Prover.
 - `tools/prove/test/pages-server.unit.test.ts`: tests of the server.

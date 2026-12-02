@@ -370,6 +370,21 @@ importers:
         specifier: ^5.4.21
         version: 5.4.21(@types/node@22.20.7)
 
+  tools/prove:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      playwright:
+        specifier: ^1.57.0
+        version: 1.65.1
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@22.20.7)
+
 packages:
 
   '@babel/helper-string-parser@7.29.15':

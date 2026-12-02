@@ -9,6 +9,7 @@ import {
   isReleaseBuild,
   manifestFor,
   readBuildVersion,
+  siteLink,
   stampPage,
   viteSettings,
 } from "../../deploy-entry.js";
@@ -25,10 +26,15 @@ const base = appBase("paper");
 function paperShell(): Plugin {
   return {
     name: "paper-shell",
-    transformIndexHtml(html) {
-      const stamped = stampPage(html, version.ok ? version.value : { commit: "local", date: "1970-01-01" });
-      if (!stamped.ok) throw new Error(stamped.message);
-      return stamped.value;
+    // "pre", so the addresses are filled in before Vite reads the page for its assets.
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        const stamped = stampPage(html, version.ok ? version.value : { commit: "local", date: "1970-01-01" });
+        if (!stamped.ok) throw new Error(stamped.message);
+        // Absolute addresses under the app base, so `pnpm deploy:check` accepts the page and a deep address still finds them.
+        return stamped.value.split("%APP_BASE%").join(base).split("%HOME_HREF%").join(siteLink());
+      },
     },
     generateBundle(_options, bundle) {
       const manifest = manifestFor("paper", {
@@ -43,7 +49,8 @@ function paperShell(): Plugin {
       });
       if (!manifest.ok) throw new Error(manifest.message);
       this.emitFile({ type: "asset", fileName: "manifest.webmanifest", source: JSON.stringify(manifest.value, null, 2) });
-      const files = [base, ...Object.keys(bundle).map((name) => base + name), `${base}manifest.webmanifest`, `${base}icon-192.png`, `${base}icon-512.png`];
+      // A Set: the manifest is in the bundle by now, and Cache.addAll refuses a list that names one file twice.
+      const files = [...new Set([base, ...Object.keys(bundle).map((name) => base + name), `${base}manifest.webmanifest`, `${base}icon-192.png`, `${base}icon-512.png`])];
       const commit = version.ok ? version.value.commit.slice(0, 7) : "local";
       this.emitFile({ type: "asset", fileName: "sw.js", source: emitWorker({ app: "paper", base, commit, files }) });
     },
