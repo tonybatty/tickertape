@@ -22,6 +22,8 @@
     "stories:status": "node --import ./kit/core/scripts/register.mjs story-library/scripts/status.ts",
     "stories:shelves": "node --import ./kit/core/scripts/register.mjs story-library/scripts/shelves.ts",
     "stories:check": "node --import ./kit/core/scripts/register.mjs story-library/scripts/check.ts",
+    "check:dev": "pnpm --filter @tickertape/web check:dev",
+    "check:build": "pnpm --filter @tickertape/web check:build",
     "gallery": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-gallery.ts",
     "gallery:todo": "node --import ./kit/core/scripts/register.mjs kit/core/scripts/render-todo-gallery.ts"
   },
