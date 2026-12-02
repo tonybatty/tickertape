@@ -21,14 +21,14 @@ afterAll(async () => {
 }, 30_000);
 
 describe("the playground in the build", () => {
-  test("it is its own file, with a version, and the home page and it link to each other", () => {
+  test("Property 6: The page is in the build and the artifact, it is its own file, with a version, and the home page and it link to each other", () => {
     expect(page).toContain("data-build-version");
     expect(page).not.toContain("%BUILD_VERSION%");
     expect(readLinks(home)).toContain(`${siteBase()}playground/`);
     expect(readLinks(page)).toContain(siteBase());
   });
 
-  test("every link on the playground page goes somewhere", () => {
+  test("Property 6: The page is in the build and the artifact, every link on the playground page goes somewhere", () => {
     const ctx = {
       base: siteBase(),
       files: new Set(built.files.keys()),
@@ -44,7 +44,7 @@ describe("the playground in the build", () => {
     expect(defects).toEqual([]);
   });
 
-  test("the assembled artifact holds the page and has no defect", () => {
+  test("Property 6: The page is in the build and the artifact, the assembled artifact holds the page and has no defect", () => {
     const site: Record<string, string | Uint8Array> = {};
     for (const [path, content] of built.files) site[path] = /\.(html|js|css|json)$/.test(path) ? content.toString("utf8") : new Uint8Array(content);
     const assembled = assembleArtifact({ site, stories: null, paper: null }, { commit: ENV.TICKERTAPE_COMMIT, date: ENV.TICKERTAPE_COMMIT_DATE });
