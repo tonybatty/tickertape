@@ -1,0 +1,125 @@
+# Facts for the write-up
+
+Facts only. Each fact ends with its source in square brackets: a record in `records/`, a path in the repository, a commit, or `night plan` (the orchestrator's file `NIGHT-PLAN.md` in the `.worktrees/` folder, which git ignores, so it is not in the repository). A test checks that every named record, path and commit exists. The words are Tony's.
+
+The build ran from 30 November 2026 to 2 December 2026. The repository had 295 commits on master when this file was written: 2 on 30 November, 228 on 1 December and 65 on 2 December. [source: f73f980, 6aa8458]
+
+## What each stage's property tests caught
+
+Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test. The code holds 264 such tags across 15 specs. [source: kit/core/test, kit/web/test, apps/stories/test, apps/brief/test, story-library/test, site/test, kit/deploy/test]
+
+- Receipt document (15 properties): not recorded. The record was written afterwards from the commit history and does not say which property found what. [source: records/2026-12-01-receipt-document.md]
+- Receipt layout (39 properties): the record does not name a property that failed. It records that length budget reduction threw on documents with Variants, because a Variant's children had the same path as the full Part's children. That was fixed with a `contentPath` helper and a regression test. [source: records/2026-12-01-receipt-layout.md, e5a51de]
+- Raster encoding (21 properties): not recorded as findings. The record notes that Property 1 skips pages with no length, that a QR code at one dot per module cannot be read by jsQR, and that `fast-png` decodes a PNG that lost only its closing chunk, so Property 17 for PNG says "never throw, and a success must be the original picture". [source: records/2026-12-01-raster-encoding.md]
+- Component library: a bar chart at 512 dots left 164 dots for the bars, over the 160 dot limit, because 512 is not a whole number of 12 dot cells. The generated "no black slab" check failed there. [source: records/2026-12-01-component-library.md]
+- Component library: a build function that edits its options was missed at first, because `toCustomPart` passed a copy. The harness self-test found it. [source: records/2026-12-01-component-library.md]
+- Stub additions, Property 1: a size 2 line on paper narrower than one size 2 cell placed an item outside the content width. Such a line now keeps size 1. [source: records/2026-12-02-stub-additions.md]
+- Stub additions: the older receipt-layout and raster-encoding properties failed once `size` and `style` were generated at random, because they describe documents without them. The shared generator now keeps the defaults for those two options. [source: records/2026-12-02-stub-additions.md]
+- Browser printing: not recorded. The record says nothing is claimed. It does record Property 31, the feed time of a 1,250 word story: 2.15 to 2.31 seconds on the 80 mm profile and 3.15 to 3.37 on the 58 mm profile, under the limit of 4 seconds, from the screen printer's clock. [source: records/2026-12-02-browser-printing.md]
+- Story library and Dark tales: no property test failed against library code. The failures were in test code, and two fixtures needed widening from four stories to ten. [source: records/2026-12-01-story-library.md, records/2026-12-01-dark-tales.md]
+- Deploy workflow: the "two faults at once" property found that a missing manifest hides a bad manifest, and a missing `build.json` hides a wrong version, so the property skips those pairs. [source: records/2026-12-01-deploy-workflow.md]
+- Story dispenser, Properties 14 and 17: failed on long random stories, because a `textLine` takes at most 2,000 characters. The receipt now splits a paragraph over 1,800 characters into several lines. [source: records/2026-12-02-story-dispenser.md]
+- Morning Paper, Property 6: the design's short series for sun times was 4 minutes out at Reykjavik in March, past the 3 minutes allowed. The code now uses the NOAA formulas. [source: records/2026-12-02-morning-paper.md]
+- Morning Paper, Property 19: caught a Section with no marker when the sudoku was added. [source: records/2026-12-02-morning-paper.md]
+- Morning Paper, Property 20: the Halloween skin sets titles in capitals, so the checks compare without case. [source: records/2026-12-02-morning-paper.md]
+- Morning Paper browser test: found a canvas that showed only its first 56 rows, a canvas that spilled out of its column, and a space left where a tag was in the news. [source: records/2026-12-02-morning-paper.md]
+- Site: a claims check refused the page's own step because `pnpm install` contains the letters `npm install`. The check now uses word boundaries. [source: records/2026-12-02-site.md]
+- Properties found bugs after the merges, by running with more cases. The big-stub property generated a title of spaces only, found with 20,000 runs on seed -505782721. The ScreenPrinter property generated a line that spelled `null` and failed its own no-null check, on seed 723918592. The dispenser's Property 8 reached the no-dark rule 14 of 400 times. [source: 030ec49, 909ec3c, 35bec84]
+- Raising a count: a review found two raster property tests at 50 runs, and they were raised to 100. [source: c18be9e]
+- Design pass tests: new browser tests failed on the old styles. The Morning Paper's paper was 608 wide in a 555 box, and the phone page was 420 wide in 390. The Story dispenser's page scrolled sideways by 24 px. [source: records/2026-12-02-design-pass-paper.md, records/2026-12-02-design-pass-stories.md]
+- Prove apps: tests written first failed on the old code for three bugs, listed under "What surprised us". [source: records/2026-12-02-prove-apps.md]
+
+## What surprised us
+
+- The first taskrunner plan ran in an empty folder. Every task was blocked, and nothing was invented. Later reviewers also looked in the plan folder and not the repository, and reported blockers that were not there. [source: records/2026-12-01-receipt-document.md]
+- The first unattended run of receipt layout ended with task 10 ticked and task 9 not built. Tasks 9, 11, 12 and 13 were missing, and the run was marked incomplete. [source: records/2026-12-01-receipt-layout.md, 999b649]
+- Master was pushed once with one failing test, because the push was chained after a search and not after a test result. A fix followed. [source: night plan, defb0e0]
+- The root test run picked up the tests inside `.worktrees/`, and 108 files from other branches failed. The config now excludes that folder. [source: night plan, 9172abe]
+- A safety rule on the host blocked long shell commands with heredocs, matching on text and not on intent. Builders wrote the same files with the file tool. It was recorded in the raster, deploy, story library, dark tales and mcp-server runs. [source: records/2026-12-01-raster-encoding.md, records/2026-12-01-deploy-workflow.md, records/2026-12-01-story-library.md, records/2026-12-01-dark-tales.md]
+- The same kind of block stopped an agent from writing `.kiro/settings/mcp.json`, so the mcp-server is built and not registered. [source: records/2026-12-02-mcp-server.md]
+- Vite 5 bundles `vite.config.ts` and cannot load a workspace package of TypeScript source, so the config files import the kit by relative path. The root `vitest.config.ts` alias is a prefix match, so `@tickertape/deploy/browser` cannot be imported. [source: records/2026-12-02-story-dispenser.md]
+- `vite preview` sends `Vary: Origin`, so the worker's cached files did not match the page's module requests and the offline test got 504. The test server turns `preview.cors` off. [source: records/2026-12-02-story-dispenser.md]
+- Vitest sets `NODE_ENV` to `test`, so a build made by the tests did not register the worker. [source: records/2026-12-02-story-dispenser.md, records/2026-12-02-prove-apps.md]
+- The drop cap table had a one cell column gap, so the cap and the text showed as `"T he lantern`. A `gap` option was added to the `table` part, and the drop cap uses 0. After the fix the cap is the same size as the body text, and the story reads as a hanging indent. [source: records/2026-12-01-component-library.md, 58089c2, night plan]
+- Upper case from a role also changes a mark inside it: the Halloween ornament `}x{` prints as `}X{`. In the Halloween skin a done tick prints as an `X`. [source: records/2026-12-01-component-library.md, records/2026-12-02-site.md]
+- The kit left 41 blank rows under the last ink of the hello receipt, with or without a `cut` part, so the site's property says the last inked row is within 50 rows of the end. [source: records/2026-12-02-site.md]
+- The kit's canvas sized a Tile the first time it painted it and never resized it, so a paper sent in chunks showed only 56 rows. It was found by the Morning Paper's browser test and fixed in the kit with a test that fails on the old code. [source: records/2026-12-02-morning-paper.md, 9e9daf4]
+- The kit puts a 40 dot blank margin left of each canvas, so a 384 dot receipt ran 24 px past a 390 px phone. [source: records/2026-12-02-design-pass-stories.md]
+- In the first research only one ghost story fitted any shelf (Poe, 1,008 words). After the Dark tales stage there are 8 ghost stories among the 30 first choices, but nothing by Bierce, Hearn or Saki fits 250 words, so the one-minute shelf has no ghost story and, with the Daily Haunt on, the Morning Paper leaves its story out. [source: records/2026-12-01-dark-tales.md, records/2026-12-02-prove-apps.md, night plan]
+- The design's estimate for the Morning Paper's length was 60 to 80 cm. Measured on the screen printer it was 28.0 to 34.9 cm. [source: records/2026-12-02-morning-paper.md]
+- The long-dark times in a task were nautical twilight, and the design's 18 degrees is astronomical twilight, so the test uses 17:57 to 05:59. [source: records/2026-12-02-morning-paper.md]
+- Prove apps found three bugs in code that had passed all earlier tests. The Morning Paper failed `pnpm deploy:check` because its manifest and icon addresses were relative and the page held no link to the site, so a publish would have stopped. Its service worker never installed, because `sw.js` listed one file twice and `Cache.addAll` refuses a repeat, so it did not work offline. The Story dispenser on 80 mm paper scrolled sideways by 186 px on a phone. [source: records/2026-12-02-prove-apps.md, c668956, 03da283]
+- The printer's USB maker ID, product ID, class and endpoints are not published anywhere that was found. The check page reads them. [source: records/2026-12-02-first-print-prep.md]
+- Hooks and the Power were built without a live Kiro session, so none of them has been seen to run. [source: records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-power.md]
+
+## What was built unattended and what in chat
+
+- In chat, with Tony: the roadmap of stages, the cut order, the rules for pushing and merging, the Kiro rules of the hackathon, the first reviewer agent, and the models and rate-limit rules. The roadmap file was added on 1 December at 15:13. [source: .kiro/steering/roadmap.md, deb6285, 59307b5, 385a870]
+- In chat: the push rule was relaxed so a build may push its feature branch, and may merge into master and push it once every task is ticked and tests pass. [source: .kiro/steering/unattended.md, c2a4f29]
+- In chat: the receipt-document spec was brought in line with the parts as built, with six fixes. [source: records/2026-12-01-receipt-document.md, 2bd436f]
+- Unattended, by taskrunner plans on 1 December: receipt document (24 tasks), receipt layout (13 tasks, finished over later runs) and raster encoding (19 tasks). [source: records/2026-12-01-receipt-document.md, records/2026-12-01-receipt-layout.md, records/2026-12-01-raster-encoding.md]
+- Unattended, the night build of 1 to 2 December: component library (18 tasks), deploy workflow (23 tasks), story library (20 tasks), dark tales, browser printing (19 tasks), stub additions (13 tasks), the Story dispenser (16 tasks), the Morning Paper (31 tasks), the site, and the finish-early list. [source: records/2026-12-01-component-library.md, records/2026-12-01-deploy-workflow.md, records/2026-12-01-story-library.md, records/2026-12-01-dark-tales.md, records/2026-12-02-browser-printing.md, records/2026-12-02-stub-additions.md, records/2026-12-02-story-dispenser.md, records/2026-12-02-morning-paper.md, records/2026-12-02-site.md]
+- Unattended, the finish-early list: the design pass (three screens, three or four rounds each), first print preparation, kit skills and hooks, the mcp-server, the Power, prove apps, and this judge pack. [source: records/2026-12-02-design-pass-paper.md, records/2026-12-02-design-pass-site.md, records/2026-12-02-design-pass-stories.md, records/2026-12-02-first-print-prep.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-mcp-server.md, records/2026-12-02-power.md, records/2026-12-02-prove-apps.md]
+- Orchestrated in one chat session: the night plan lists 91 runs started by the orchestrator in its table of workers. By name they are 17 builds, 5 spec writers, 22 fixers, 34 reviews and 2 bug fixes, with the rest as continuations and retries. [source: night plan]
+- The first real print on the MUNBYN ITPP047 is not done. It is Tony's, on Wednesday evening. [source: .kiro/steering/roadmap.md, records/2026-12-02-first-print-prep.md]
+- Not tried: the real printer, real USB, the look on a real phone, a live Kiro session for the hooks, the Power and the mcp-server, and the publish workflow, which was never run. [source: records/2026-12-02-story-dispenser.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-01-deploy-workflow.md]
+
+## The reviewer agent and the parallel workers
+
+- The reviewer is a custom agent, written in chat as `.kiro/agents/reviewer.md` and committed on master as 59307b5, then rewritten as 385a870. Kiro Crew could not load the first version, so a generic worker ran the first review of raster encoding. [source: .kiro/agents/reviewer.md, 59307b5, 385a870]
+- The first review found two property tests at 50 runs, raised to 100. The same worker claimed `.config.kiro` was deleted. That claim was wrong, because it read a diff and not the checked-out tree. [source: c18be9e, night plan]
+- Rule for the night: run the reviewer on every spec and every built branch before merging, fix only its "Fix before merging" list, and review each branch at most twice. [source: night plan]
+- Count from the night plan's table of runs: 34 review runs, 22 fixer runs, 5 spec writer runs, 17 build runs and 2 bug fix runs. The table lists 91 runs, and the rest are continuations and retries. [source: night plan]
+- Reviews for specs found fix lists of 7 to 10 items per round. Browser printing additions: round 1 gave 8 items, round 2 gave 7. Site spec: round 1 gave 10 items, round 2 gave 7 small items. Story library spec needed three review rounds. [source: night plan, 6e08f54, 9ba6162, 379a92c, 2098558, 1cc1b27]
+- Reviews of builds found these: the Story dispenser (9 items, including a drop cap gap and `kit/deploy` changed against master); the Morning Paper (7 items, including n tear lines, 24 almanac rows and whole-dot canvas); Dark tales (7 items); the site (6 items, including a loosened CI test and a before-tap check that passed trivially); kit skills and hooks (5 items, including the CLI stdin shape); first print (checklist gaps for Zadig, udev, `pnpm install` and a busy port); the Power (4 items). [source: night plan, 02aa9a9, e66d567, a75c57f, 10489b7, 597850c, 63a4a7a]
+- A reviewer found that a fixer's "invalid gap" test passed for an unrelated reason, because its test table lacked `bold`. The orchestrator fixed the test and added cases. [source: 68309ee, night plan]
+- A reviewer on the design pass found the laptop view of the Story dispenser still looked like a phone column on an empty page, and a fixer added round 4. A reviewer found the Daily Haunt look had never been photographed. [source: records/2026-12-02-design-pass-stories.md, records/2026-12-02-design-pass-paper.md]
+- Two build reviews, of the Story dispenser and the Morning Paper, were pinned to Opus 5.5: 17.8 credits (4m 10s, 9 items) and 14.0 credits (3m 29s, 7 items). All other runs used the default model with no effort set. [source: night plan]
+- Kiro throttled requests at about 23:00 UTC and again at about 23:15 UTC, and the deploy build and a Morning Paper review were cut off. Tony set the cap at three workers at once, counting builders, reviewers and fixers, with two if throttled again. A cut-off worker waits at least 2 minutes, then 4, then 8 before resuming. [source: night plan]
+- Tony pressed Retry on one failed worker from the dashboard at about 22:58. Two retries followed, and one duplicate review of the Morning Paper spec was stopped at 23:05. No duplicate writer was found on any branch. [source: night plan]
+- Workers were told not to start sub-agents, because those count against the cap and their credits cannot be counted. [source: night plan]
+
+## Specs, steering, hooks, skills, the mcp-server and the Power
+
+- Specs: 21 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
+- Spec order: the receipt-document, receipt-layout and raster-encoding specs came first, then the component library, browser printing, stub additions, story library, dark tales, deploy workflow, story dispenser, Morning Paper and site specs, then the finish-early specs. [source: .kiro/specs, records/2026-12-01-component-library.md]
+- Specs for the unattended runs ended with a stage record task, a checkpoint that runs `pnpm test`, and a JSON task dependency graph. Requirements and designs were not edited by builders, and each record says so. [source: .kiro/specs/power/tasks.md, records/2026-12-02-power.md]
+- Steering: 11 files in `.kiro/steering/`. Five are always included, two apply to matching files and one is manual (`release-check.md`). They hold the hackathon rules, product, structure, tech, safety, specs, receipt design, writing style, unattended rules and the roadmap. [source: .kiro/steering]
+- Steering for unattended builds: follow the task list in order, property test tasks are required, tests pass before every commit, never edit approved requirements or design, never weaken a test, never publish. [source: .kiro/steering/unattended.md]
+- Hooks: 3 files in `.kiro/hooks/`. One runs `pnpm test` after a spec task, one runs the tests of a kit package when a `.ts` file there is saved, and one asks the reviewer agent to review the branch when every task in a spec is ticked. None has fired in a live Kiro session. [source: .kiro/hooks, records/2026-12-02-kiro-skills-hooks.md]
+- Skills: two in `.kiro/skills/`. `compose-receipt` lists the ten pieces with every option and limit, and `start-third-app` lists what to read and write to start a third app. Tests check the skill text against the kit's `COMPONENTS` line by line. [source: .kiro/skills, records/2026-12-02-kiro-skills-hooks.md]
+- The mcp-server: `kit/mcp-server` is a stdio server with two tools, `check_document` and `preview_document`, built on `@modelcontextprotocol/sdk` 1.32.2. A test starts it with the SDK's client. It is not registered in `.kiro/settings/mcp.json`, and no live Kiro session loaded it. [source: kit/mcp-server, records/2026-12-02-mcp-server.md, 3dce8fa]
+- The Power: `kit/power` holds `plugin.json`, `mcp.json`, `dev.kiro/INSTRUCTIONS.md` and byte copies of the two skills. It adds no new code, and 17 tests check its files. It has not been installed in Kiro, and the server paths are relative to the repository root. [source: kit/power, records/2026-12-02-power.md, 1d76170]
+- Preview command: `pnpm receipt:preview <file>` turns a JSON document into two PNGs, and the mcp-server and the skills use it. [source: kit/core/scripts/render-document.ts, records/2026-12-02-kiro-skills-hooks.md]
+- Prove apps: `pnpm prove` builds the site and both apps as the publish workflow does, serves them under `/tickertape/`, and drives each from first load to a printed receipt in headless Chromium at 1366x768 and 390x844, online and offline. It took about 4 minutes. [source: records/2026-12-02-prove-apps.md, tools/prove]
+- Prove apps ended with 416 test files and 2781 tests on its merged branch, from the night plan. Master at the start of this branch had 414 files and 2749 tests. [source: night plan, records/2026-12-02-power.md]
+- Test counts at merge points: 87 files and 625 tests before raster encoding, 124 and 834 after it, 152 and 999 after the component library, 188 and 1710 after the deploy workflow. [source: records/2026-12-01-raster-encoding.md, records/2026-12-01-component-library.md, records/2026-12-01-deploy-workflow.md]
+- Story library: 44 stories stored, 30 first choice (10 on each shelf), 14 in reserve. None is reviewed, so a release build holds none. [source: records/2026-12-01-dark-tales.md, records/2026-12-02-story-dispenser.md]
+- Kiro documentation read for the build: skills, hooks, hook triggers and actions, MCP configuration, and the Powers pages (overview, create, installation). [source: records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-power.md, records/2026-12-02-mcp-server.md]
+- Imported skills and saved rules: the night plan lists no imported skill used. It names saved rules applied (run `git status --short` before each commit, no AI attribution in commits, name the exact test command) and one not applied (reviewers on Opus). [source: night plan]
+
+## Credits by stage
+
+Copied from the "Credits" table of the night plan, as written there (about 23:30 UTC). The plan's heading says "52 finished runs", and its table total says 93. The plan's own sentence about the uncounted runs says the true total is higher than 419.97, which does not match the table total. Both are copied as written. [source: night plan]
+
+| Stage | Runs | Credits |
+| --- | --- | --- |
+| 2 Component library (build, reviews, fix, drop cap fix and review) | 7 | 58.18 |
+| 3 Browser printing (spec additions, reviews, build, fix, 2 dashboard retries, canvas bug fix and review) | 10 | 23.91 |
+| 3b Stub additions (spec, reviews, fixes, build) | 9 | 77.48 |
+| 4 Story library (research and spec, reviews, fixes, build in 3 runs) | 9 | 131.49 |
+| 4b Dark tales (spec, research, build, review, fix) | 3 | 100.54 |
+| 5 Dispenser build, Opus review, fix | 4 | 85.44 |
+| 5 Story dispenser (spec, reviews, fix) | 5 | 39.43 |
+| 6 Deploy (spec, reviews, fixes, build in 3 runs) | 9 | 66.97 |
+| 8 Morning Paper (spec, reviews incl. throttled and duplicate, fixes, build, Opus review, fixes) | 12 | 195.66 |
+| 9 Site (spec, reviews, fixes, build, review) | 7 | 66.69 |
+| 0 Design pass (3 screens, 3 reviews, 2 round-4 fixes) | 8 | 55.58 |
+| 2 First print prep (build, review, fix) | 3 | 30.40 |
+| 3 Kiro features (skills, hooks, mcp-server, Power, reviews, fixes) | 7 | 46.20 |
+| Total counted | 93 | 977.97 |
+
+- Not counted, because the tools cannot read them: 21 runs started by workers and not by the orchestrator. The stage 3 builder started 8 sub-builders of its own, and its own figure of 3.95 credits for 41 minutes leaves them out. Six reviewers started 13 read-only helpers to run commands. The orchestrator's own turns are not counted. [source: night plan]
+- Runs after the table: prove apps used 36.1 credits, and its review and this judge pack are not counted. [source: night plan]
+- Budget rule: if the night's total passed 1,200 credits, finish what runs, skip the rest of the finish-early list, write the morning record and stop. The counted total at the time of the table was 977.97. [source: night plan]
+- Pinned runs (Opus 5.5) are inside the stage rows above: 14.0 credits for the Morning Paper build review and 17.8 for the Story dispenser build review. [source: night plan]
