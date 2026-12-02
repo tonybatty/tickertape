@@ -4,7 +4,7 @@ import type { Rejection, Review, StoryRecord } from "./types.js";
 // change in git is only the changed records.
 
 const REVIEWS_HEADER = `// Tony's reviews of the stories. Written by \`pnpm stories:review <id>\`, in this fixed format, sorted by id.
-// Do not edit by hand. A review is tied to the exact text and ghost line it was made for. If either changes, the review lapses.
+// Do not edit by hand. A review is tied to the exact text and mark it was made for. If either changes, the review lapses.
 
 import type { Review } from "../types.js";
 
@@ -57,8 +57,8 @@ export function serialiseReviews(reviews: readonly Review[]): string {
     reviewer: r.reviewer,
     date: r.date,
     textHash: r.textHash,
-    ghost: r.ghost,
-    ghostReason: r.ghostReason,
+    mark: r.mark,
+    markReason: r.markReason,
   }));
   return `${REVIEWS_HEADER}export const REVIEWS: readonly Review[] = ${literal(ordered, 0)};\n`;
 }
@@ -87,8 +87,8 @@ export function serialiseStory(record: StoryRecord): string {
     translator: record.translator,
     selection: record.selection,
     order: record.order,
-    ghost: record.ghost,
-    ghostReason: record.ghostReason,
+    mark: record.mark,
+    markReason: record.markReason,
     text: record.text,
     textHash: record.textHash,
     unprintable: [...record.unprintable],

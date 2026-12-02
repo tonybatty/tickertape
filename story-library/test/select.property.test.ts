@@ -5,7 +5,8 @@ import { activeStories, reviewIsValid, selectStories } from "../src/select.js";
 import type { Story } from "../src/types.js";
 import { dataArbitrary } from "./arbitraries.js";
 
-const ghostFirst = (a: Story, b: Story): boolean => a.ghost === b.ghost || a.ghost;
+const RANK = { ghost: 0, dark: 1, neither: 2 } as const;
+const markFirst = (a: Story, b: Story): boolean => RANK[a.mark] <= RANK[b.mark];
 
 describe("selectStories", () => {
   it("Property 8: The release build holds only reviewed, active stories", () => {
@@ -70,8 +71,8 @@ describe("selectStories", () => {
           const b = first[i] as Story;
           if (a.shelf > b.shelf) return false;
           if (a.shelf === b.shelf) {
-            if (!ghostFirst(a, b)) return false;
-            if (a.ghost === b.ghost) {
+            if (!markFirst(a, b)) return false;
+            if (a.mark === b.mark) {
               const ra = order.get(a.id);
               const rb = order.get(b.id);
               if (ra === undefined || rb === undefined) return false;

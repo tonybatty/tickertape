@@ -1,0 +1,814 @@
+[
+  {
+    "id": "aesop-the-old-man-and-death",
+    "title": "The Old Man and Death",
+    "author": "Aesop",
+    "translator": "George Fyler Townsend",
+    "selection": "first",
+    "ebook": 21,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+      "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+    ],
+    "start": {
+      "line": "The Old Man and Death",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "The Fir-Tree and the Bramble",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Aesop",
+          "died": null,
+          "ancient": true,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Aesop",
+          "verified": true,
+          "note": "traditional figure of the 6th century BC; no death year is recorded"
+        }
+      ],
+      "translatorDied": {
+        "value": 1900,
+        "sourceUrl": "https://en.wikipedia.org/wiki/George_Fyler_Townsend",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1867,
+        "sourceUrl": "https://archive.org/details/threehundredaeso00weir_0",
+        "verified": true
+      },
+      "editionLabel": "Three Hundred Aesop’s Fables, Routledge, 1867"
+    }
+  },
+  {
+    "id": "aesop-the-wolf-in-sheeps-clothing",
+    "title": "The Wolf in Sheep’s Clothing",
+    "author": "Aesop",
+    "translator": "George Fyler Townsend",
+    "selection": "first",
+    "ebook": 21,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+      "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+    ],
+    "start": {
+      "line": "The Wolf in Sheep’s Clothing",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "The Goat and the Goatherd",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Aesop",
+          "died": null,
+          "ancient": true,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Aesop",
+          "verified": true,
+          "note": "traditional figure of the 6th century BC; no death year is recorded"
+        }
+      ],
+      "translatorDied": {
+        "value": 1900,
+        "sourceUrl": "https://en.wikipedia.org/wiki/George_Fyler_Townsend",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1867,
+        "sourceUrl": "https://archive.org/details/threehundredaeso00weir_0",
+        "verified": true
+      },
+      "editionLabel": "Three Hundred Aesop’s Fables, Routledge, 1867"
+    }
+  },
+  {
+    "id": "aesop-the-ass-in-the-lions-skin",
+    "title": "The Ass in the Lion’s Skin",
+    "author": "Aesop",
+    "translator": "George Fyler Townsend",
+    "selection": "first",
+    "ebook": 21,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+      "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+    ],
+    "start": {
+      "line": "The Ass in the Lion’s Skin",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "The Sparrow and the Hare",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Aesop",
+          "died": null,
+          "ancient": true,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Aesop",
+          "verified": true,
+          "note": "traditional figure of the 6th century BC; no death year is recorded"
+        }
+      ],
+      "translatorDied": {
+        "value": 1900,
+        "sourceUrl": "https://en.wikipedia.org/wiki/George_Fyler_Townsend",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1867,
+        "sourceUrl": "https://archive.org/details/threehundredaeso00weir_0",
+        "verified": true
+      },
+      "editionLabel": "Three Hundred Aesop’s Fables, Routledge, 1867"
+    }
+  },
+  {
+    "id": "aesop-the-dog-and-the-shadow",
+    "title": "The Dog and the Shadow",
+    "author": "Aesop",
+    "translator": "George Fyler Townsend",
+    "selection": "first",
+    "ebook": 21,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+      "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+    ],
+    "start": {
+      "line": "The Dog and the Shadow",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "Hercules and the Wagoner",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Aesop",
+          "died": null,
+          "ancient": true,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Aesop",
+          "verified": true,
+          "note": "traditional figure of the 6th century BC; no death year is recorded"
+        }
+      ],
+      "translatorDied": {
+        "value": 1900,
+        "sourceUrl": "https://en.wikipedia.org/wiki/George_Fyler_Townsend",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1867,
+        "sourceUrl": "https://archive.org/details/threehundredaeso00weir_0",
+        "verified": true
+      },
+      "editionLabel": "Three Hundred Aesop’s Fables, Routledge, 1867"
+    }
+  },
+  {
+    "id": "grimm-mr-korbes",
+    "title": "Mr. Korbes",
+    "author": "Jacob and Wilhelm Grimm",
+    "translator": "Lucy Crane",
+    "selection": "first",
+    "ebook": 19068,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+      "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+    ],
+    "start": {
+      "line": "MR KORBES",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "TOM THUMB'S TRAVELS",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Jacob Grimm",
+          "died": 1863,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Jacob_Grimm",
+          "verified": true
+        },
+        {
+          "name": "Wilhelm Grimm",
+          "died": 1859,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1882,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lucy_Crane",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1886,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+        "verified": true,
+        "note": "The Gutenberg file is the 1963 Dover reprint of the 1886 Macmillan book. Its front matter calls it an unabridged republication."
+      },
+      "editionLabel": "Household Stories, Macmillan, 1886"
+    }
+  },
+  {
+    "id": "grimm-the-death-of-the-hen",
+    "title": "The Death of the Hen",
+    "author": "Jacob and Wilhelm Grimm",
+    "translator": "Lucy Crane",
+    "selection": "first",
+    "ebook": 19068,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+      "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+    ],
+    "start": {
+      "line": "The DEATH of the HEN",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "HANS IN LUCK",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Jacob Grimm",
+          "died": 1863,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Jacob_Grimm",
+          "verified": true
+        },
+        {
+          "name": "Wilhelm Grimm",
+          "died": 1859,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1882,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lucy_Crane",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1886,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+        "verified": true,
+        "note": "The Gutenberg file is the 1963 Dover reprint of the 1886 Macmillan book. Its front matter calls it an unabridged republication."
+      },
+      "editionLabel": "Household Stories, Macmillan, 1886"
+    }
+  },
+  {
+    "id": "andersen-the-dumb-book",
+    "title": "The Dumb Book",
+    "author": "Hans Christian Andersen",
+    "translator": "H. W. Dulcken",
+    "selection": "first",
+    "ebook": 27000,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/7/0/0/27000/27000.txt",
+      "https://www.gutenberg.org/cache/epub/27000/pg27000.txt"
+    ],
+    "start": {
+      "line": "THE DUMB BOOK.",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "THE JEWISH GIRL.",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Hans Christian Andersen",
+          "died": 1875,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Hans_Christian_Andersen",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1894,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Henry_William_Dulcken",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1866,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/7/0/0/27000/27000.txt",
+        "verified": true,
+        "note": "From the title page in the Gutenberg file."
+      },
+      "editionLabel": "What the Moon Saw, Routledge, 1866"
+    }
+  },
+  {
+    "id": "chekhov-joy",
+    "title": "Joy",
+    "author": "Anton Chekhov",
+    "translator": "Constance Garnett",
+    "selection": "first",
+    "ebook": 13412,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/3/4/1/13412/13412-0.txt",
+      "https://www.gutenberg.org/cache/epub/13412/pg13412.txt"
+    ],
+    "start": {
+      "line": "JOY",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "LADIES",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Anton Chekhov",
+          "died": 1904,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Anton_Chekhov",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1946,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Constance_Garnett",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1922,
+        "sourceUrl": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12",
+        "verified": true,
+        "note": "upper bound; volumes appeared 1916 to 1922"
+      },
+      "editionLabel": "The Tales of Chekhov, Macmillan, 1916 to 1922"
+    }
+  },
+  {
+    "id": "poe-shadow-a-parable",
+    "title": "Shadow—A Parable",
+    "author": "Edgar Allan Poe",
+    "translator": null,
+    "selection": "first",
+    "ebook": 2150,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/1/5/2150/2150-0.txt",
+      "https://www.gutenberg.org/cache/epub/2150/pg2150.txt"
+    ],
+    "start": {
+      "line": "SHADOW—A PARABLE",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "*** END OF THE PROJECT GUTENBERG EBOOK 2150 ***",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Edgar Allan Poe",
+          "died": 1849,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Edgar_Allan_Poe",
+          "verified": true
+        }
+      ],
+      "translatorDied": null,
+      "editionYear": {
+        "value": 1903,
+        "sourceUrl": "https://archive.org/details/worksedgarallan00unkngoog",
+        "verified": true,
+        "note": "The Gutenberg file has no year. The year is from the archive.org record of the five-volume P. F. Collier set."
+      },
+      "editionLabel": "Works, Raven Edition, Collier, 1903"
+    }
+  },
+  {
+    "id": "grimm-the-wolf-and-the-seven-little-goats",
+    "title": "The Wolf and the Seven Little Goats",
+    "author": "Jacob and Wilhelm Grimm",
+    "translator": "Lucy Crane",
+    "selection": "first",
+    "ebook": 19068,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+      "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+    ],
+    "start": {
+      "line": "The WOLF and the SEVEN LITTLE GOATS.",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "FAITHFUL JOHN",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Jacob Grimm",
+          "died": 1863,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Jacob_Grimm",
+          "verified": true
+        },
+        {
+          "name": "Wilhelm Grimm",
+          "died": 1859,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1882,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lucy_Crane",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1886,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+        "verified": true,
+        "note": "The Gutenberg file is the 1963 Dover reprint of the 1886 Macmillan book. Its front matter calls it an unabridged republication."
+      },
+      "editionLabel": "Household Stories, Macmillan, 1886"
+    }
+  },
+  {
+    "id": "chekhov-the-death-of-a-government-clerk",
+    "title": "The Death of a Government Clerk",
+    "author": "Anton Chekhov",
+    "translator": "Constance Garnett",
+    "selection": "first",
+    "ebook": 13414,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/3/4/1/13414/13414-0.txt",
+      "https://www.gutenberg.org/cache/epub/13414/pg13414.txt"
+    ],
+    "start": {
+      "line": "THE DEATH OF A GOVERNMENT CLERK",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "A PINK STOCKING",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Anton Chekhov",
+          "died": 1904,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Anton_Chekhov",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1946,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Constance_Garnett",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1922,
+        "sourceUrl": "https://en.wikisource.org/wiki/The_Tales_of_Chekhov/Volume_12",
+        "verified": true,
+        "note": "upper bound; volumes appeared 1916 to 1922"
+      },
+      "editionLabel": "The Tales of Chekhov, Macmillan, 1916 to 1922"
+    }
+  },
+  {
+    "id": "andersen-a-leaf-from-the-sky",
+    "title": "A Leaf from the Sky",
+    "author": "Hans Christian Andersen",
+    "translator": "H. W. Dulcken",
+    "selection": "first",
+    "ebook": 27000,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/7/0/0/27000/27000.txt",
+      "https://www.gutenberg.org/cache/epub/27000/pg27000.txt"
+    ],
+    "start": {
+      "line": "A LEAF FROM THE SKY.",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "THE DUMB BOOK.",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Hans Christian Andersen",
+          "died": 1875,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Hans_Christian_Andersen",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1894,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Henry_William_Dulcken",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1866,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/7/0/0/27000/27000.txt",
+        "verified": true,
+        "note": "From the title page in the Gutenberg file."
+      },
+      "editionLabel": "What the Moon Saw, Routledge, 1866"
+    }
+  },
+  {
+    "id": "aesop-the-lark-burying-her-father",
+    "title": "The Lark Burying Her Father",
+    "author": "Aesop",
+    "translator": "George Fyler Townsend",
+    "selection": "reserve",
+    "ebook": 21,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+      "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+    ],
+    "start": {
+      "line": "The Lark Burying Her Father",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "The Gnat and the Bull",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Aesop",
+          "died": null,
+          "ancient": true,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Aesop",
+          "verified": true,
+          "note": "traditional figure of the 6th century BC; no death year is recorded"
+        }
+      ],
+      "translatorDied": {
+        "value": 1900,
+        "sourceUrl": "https://en.wikipedia.org/wiki/George_Fyler_Townsend",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1867,
+        "sourceUrl": "https://archive.org/details/threehundredaeso00weir_0",
+        "verified": true
+      },
+      "editionLabel": "Three Hundred Aesop’s Fables, Routledge, 1867"
+    }
+  },
+  {
+    "id": "aesop-the-lamp",
+    "title": "The Lamp",
+    "author": "Aesop",
+    "translator": "George Fyler Townsend",
+    "selection": "reserve",
+    "ebook": 21,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+      "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+    ],
+    "start": {
+      "line": "The Lamp",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "The Camel and the Arab",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Aesop",
+          "died": null,
+          "ancient": true,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Aesop",
+          "verified": true,
+          "note": "traditional figure of the 6th century BC; no death year is recorded"
+        }
+      ],
+      "translatorDied": {
+        "value": 1900,
+        "sourceUrl": "https://en.wikipedia.org/wiki/George_Fyler_Townsend",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1867,
+        "sourceUrl": "https://archive.org/details/threehundredaeso00weir_0",
+        "verified": true
+      },
+      "editionLabel": "Three Hundred Aesop’s Fables, Routledge, 1867"
+    }
+  },
+  {
+    "id": "grimm-the-mouse-the-bird-and-the-sausage",
+    "title": "The Mouse, the Bird, and the Sausage",
+    "author": "Jacob and Wilhelm Grimm",
+    "translator": "Lucy Crane",
+    "selection": "reserve",
+    "ebook": 19068,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+      "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+    ],
+    "start": {
+      "line": "The MOUSE, the BIRD, and the SAUSAGE",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "MOTHER HULDA",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Jacob Grimm",
+          "died": 1863,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Jacob_Grimm",
+          "verified": true
+        },
+        {
+          "name": "Wilhelm Grimm",
+          "died": 1859,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1882,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lucy_Crane",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1886,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+        "verified": true,
+        "note": "The Gutenberg file is the 1963 Dover reprint of the 1886 Macmillan book. Its front matter calls it an unabridged republication."
+      },
+      "editionLabel": "Household Stories, Macmillan, 1886"
+    }
+  },
+  {
+    "id": "andersen-in-a-thousand-years",
+    "title": "In a Thousand Years",
+    "author": "Hans Christian Andersen",
+    "translator": "H. W. Dulcken",
+    "selection": "reserve",
+    "ebook": 27000,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/2/7/0/0/27000/27000.txt",
+      "https://www.gutenberg.org/cache/epub/27000/pg27000.txt"
+    ],
+    "start": {
+      "line": "IN A THOUSAND YEARS.",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "THE BOND OF FRIENDSHIP.",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Hans Christian Andersen",
+          "died": 1875,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Hans_Christian_Andersen",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1894,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Henry_William_Dulcken",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1866,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/7/0/0/27000/27000.txt",
+        "verified": true,
+        "note": "From the title page in the Gutenberg file."
+      },
+      "editionLabel": "What the Moon Saw, Routledge, 1866"
+    }
+  },
+  {
+    "id": "grimm-the-elves",
+    "title": "The Elves",
+    "author": "Jacob and Wilhelm Grimm",
+    "translator": "Lucy Crane",
+    "selection": "reserve",
+    "ebook": 19068,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+      "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+    ],
+    "start": {
+      "line": "THE ELVES",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "THE ROBBER BRIDEGROOM",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Jacob Grimm",
+          "died": 1863,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Jacob_Grimm",
+          "verified": true
+        },
+        {
+          "name": "Wilhelm Grimm",
+          "died": 1859,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1882,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lucy_Crane",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1886,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+        "verified": true,
+        "note": "The Gutenberg file is the 1963 Dover reprint of the 1886 Macmillan book. Its front matter calls it an unabridged republication."
+      },
+      "editionLabel": "Household Stories, Macmillan, 1886"
+    }
+  },
+  {
+    "id": "grimm-mother-hulda",
+    "title": "Mother Hulda",
+    "author": "Jacob and Wilhelm Grimm",
+    "translator": "Lucy Crane",
+    "selection": "reserve",
+    "ebook": 19068,
+    "urls": [
+      "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+      "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+    ],
+    "start": {
+      "line": "MOTHER HULDA",
+      "occurrence": 1
+    },
+    "end": {
+      "line": "LITTLE RED CAP",
+      "occurrence": 1
+    },
+    "facts": {
+      "authors": [
+        {
+          "name": "Jacob Grimm",
+          "died": 1863,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Jacob_Grimm",
+          "verified": true
+        },
+        {
+          "name": "Wilhelm Grimm",
+          "died": 1859,
+          "ancient": false,
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+          "verified": true
+        }
+      ],
+      "translatorDied": {
+        "value": 1882,
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lucy_Crane",
+        "verified": true
+      },
+      "editionYear": {
+        "value": 1886,
+        "sourceUrl": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+        "verified": true,
+        "note": "The Gutenberg file is the 1963 Dover reprint of the 1886 Macmillan book. Its front matter calls it an unabridged republication."
+      },
+      "editionLabel": "Household Stories, Macmillan, 1886"
+    }
+  }
+]

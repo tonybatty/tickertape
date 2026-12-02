@@ -1,6 +1,6 @@
 import { heldBackReasons } from "./held.js";
-import type { LoadOptions, Rejection, Review, Shelf, Story, StoryRecord } from "./types.js";
-import { SHELVES, SHELF_TARGET, countWords, shelfFor } from "./words.js";
+import type { LoadOptions, Mark, Rejection, Review, Shelf, Story, StoryRecord } from "./types.js";
+import { DARK_TARGET, SHELVES, SHELF_TARGET, countWords, isDark, shelfFor } from "./words.js";
 
 export interface SelectData {
   records: readonly StoryRecord[];
@@ -13,21 +13,24 @@ export function shelfOf(record: StoryRecord): Shelf | null {
   return shelfFor(countWords(record.text));
 }
 
-/** A Review counts only while it matches the story's current text and ghost line. Compares strings, never hashes. */
+/** A Review counts only while it matches the story's current text and mark. Compares strings, never hashes. */
 export function reviewIsValid(review: Review | undefined, record: StoryRecord): boolean {
   return (
     review !== undefined &&
     review.textHash === record.textHash &&
-    review.ghost === record.ghost &&
-    review.ghostReason === record.ghostReason
+    review.mark === record.mark &&
+    review.markReason === record.markReason
   );
 }
+
+/** Ghost stories first, then dark tales, then the rest. */
+const MARK_RANK: Readonly<Record<Mark, number>> = { ghost: 0, dark: 1, neither: 2 };
 
 function compareActive(a: StoryRecord, b: StoryRecord): number {
   const shelfA = shelfOf(a) ?? 99;
   const shelfB = shelfOf(b) ?? 99;
   if (shelfA !== shelfB) return shelfA - shelfB;
-  if (a.ghost !== b.ghost) return a.ghost ? -1 : 1;
+  if (a.mark !== b.mark) return MARK_RANK[a.mark] - MARK_RANK[b.mark];
   if (a.selection !== b.selection) return a.selection === "first" ? -1 : 1;
   return a.order - b.order;
 }
@@ -68,8 +71,8 @@ export function selectStories(data: SelectData, options: LoadOptions): Story[] {
       author: record.author,
       translator: record.translator,
       shelf,
-      ghost: record.ghost,
-      ghostReason: record.ghostReason,
+      mark: record.mark,
+      markReason: record.markReason,
       text: record.text,
       status: reviewed ? "reviewed" : "awaiting-review",
       editionYear: record.facts.editionYear.value,
@@ -79,6 +82,27 @@ export function selectStories(data: SelectData, options: LoadOptions): Story[] {
 }
 
 /** The shelves from 1, 3 and 5 that have no ghost story in the list. */
-export function shelvesWithoutGhost(stories: readonly { shelf: Shelf; ghost: boolean }[]): Shelf[] {
-  return SHELVES.filter((shelf) => !stories.some((s) => s.shelf === shelf && s.ghost));
+export function shelvesWithoutGhost(stories: readonly { shelf: Shelf; mark: Mark }[]): Shelf[] {
+  return SHELVES.filter((shelf) => !stories.some((s) => s.shelf === shelf && s.mark === "ghost"));
+}
+
+/** The shelves from 1, 3 and 5 with fewer than DARK_TARGET dark tales (ghost stories count) in the list. */
+export function shelvesThinOnDark(stories: readonly { shelf: Shelf; mark: Mark }[]): Shelf[] {
+  return SHELVES.filter((shelf) => stories.filter((s) => s.shelf === shelf && isDark(s.mark)).length < DARK_TARGET);
+}
+
+/**
+ * Every record once, in the order Tony reads: dark tales (ghost or dark) before the rest, and within each
+ * group the shortest story first, then by id. Does not change its input.
+ */
+export function reviewOrder(records: readonly StoryRecord[]): StoryRecord[] {
+  const sizes = new Map(records.map((r) => [r.id, countWords(r.text)] as const));
+  const size = (r: StoryRecord): number => sizes.get(r.id) ?? 0;
+  return [...records].sort((a, b) => {
+    const darkA = isDark(a.mark) ? 0 : 1;
+    const darkB = isDark(b.mark) ? 0 : 1;
+    if (darkA !== darkB) return darkA - darkB;
+    if (size(a) !== size(b)) return size(a) - size(b);
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
 }

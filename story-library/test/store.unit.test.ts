@@ -15,7 +15,7 @@ describe("serialise examples", () => {
     expect(serialiseReviews([])).toBe(
       [
         "// Tony's reviews of the stories. Written by `pnpm stories:review <id>`, in this fixed format, sorted by id.",
-        "// Do not edit by hand. A review is tied to the exact text and ghost line it was made for. If either changes, the review lapses.",
+        "// Do not edit by hand. A review is tied to the exact text and mark it was made for. If either changes, the review lapses.",
         "",
         'import type { Review } from "../types.js";',
         "",
@@ -42,7 +42,7 @@ describe("serialise examples", () => {
   it("writes one review in the fixed format", () => {
     expect(
       serialiseReviews([
-        { id: "b", reviewer: "Tony", date: "2026-12-02", textHash: "ab", ghost: false, ghostReason: "No." },
+        { id: "b", reviewer: "Tony", date: "2026-12-02", textHash: "ab", mark: "neither", markReason: "No." },
       ]),
     ).toContain(
       [
@@ -52,8 +52,8 @@ describe("serialise examples", () => {
         '    reviewer: "Tony",',
         '    date: "2026-12-02",',
         '    textHash: "ab",',
-        "    ghost: false,",
-        '    ghostReason: "No.",',
+        '    mark: "neither",',
+        '    markReason: "No.",',
         "  },",
         "];",
         "",
@@ -90,7 +90,7 @@ describe("serialiseStory", () => {
 
   it("writes the keys in the order of the type", () => {
     const text = serialiseStory(fakeRecord());
-    const keys = ["id:", "title:", "author:", "translator:", "selection:", "order:", "ghost:", "ghostReason:", "text:", "textHash:", "unprintable:", "source:", "facts:"];
+    const keys = ["id:", "title:", "author:", "translator:", "selection:", "order:", "mark:", "markReason:", "text:", "textHash:", "unprintable:", "source:", "facts:"];
     const positions = keys.map((k) => text.indexOf(`\n  ${k}`));
     expect(positions.every((p) => p > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);

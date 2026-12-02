@@ -6,7 +6,7 @@ import type { Rejection, Review } from "../src/types.js";
 import { fakeIo } from "./fakes/io.js";
 import { fakeRecord, textOfWords } from "./fakes/records.js";
 
-const korbes = fakeRecord({ id: "grimm-mr-korbes", title: "Mr. Korbes", text: textOfWords(300, "k"), ghost: false, ghostReason: "No. A sinister tale." });
+const korbes = fakeRecord({ id: "grimm-mr-korbes", title: "Mr. Korbes", text: textOfWords(300, "k"), mark: "neither", markReason: "No. A sinister tale." });
 const other = fakeRecord({ id: "grimm-the-elves", title: "The Elves", text: textOfWords(20, "e") });
 const data = { records: [korbes, other] };
 
@@ -19,8 +19,8 @@ describe("runReview", () => {
       reviewer: "Fake Name",
       date: "2026-12-05",
       textHash: korbes.textHash,
-      ghost: false,
-      ghostReason: "No. A sinister tale.",
+      mark: "neither",
+      markReason: "No. A sinister tale.",
     };
     expect([...io.written.keys()]).toEqual([REVIEWS_PATH]);
     expect(io.written.get(REVIEWS_PATH)).toBe(serialiseReviews([review]));
@@ -40,7 +40,7 @@ describe("runReview", () => {
   });
 
   it("replaces an earlier Review of the same story", async () => {
-    const old: Review = { id: "grimm-mr-korbes", reviewer: "Old", date: "2026-01-01", textHash: "x", ghost: false, ghostReason: "x" };
+    const old: Review = { id: "grimm-mr-korbes", reviewer: "Old", date: "2026-01-01", textHash: "x", mark: "neither", markReason: "x" };
     const io = fakeIo({ answers: ["yes"], data: { ...data, reviews: [old] } });
     await runReview(["grimm-mr-korbes"], io);
     const written = io.written.get(REVIEWS_PATH) as string;

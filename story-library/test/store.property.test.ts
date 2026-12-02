@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
 import { serialiseRejections, serialiseReviews } from "../src/store.js";
-import type { Rejection, Review } from "../src/types.js";
+import type { Mark, Rejection, Review } from "../src/types.js";
 
 const idArb = fc.constantFrom("a", "b", "c", "d", "e", "story-1", "Z");
 const strArb = fc.string({ maxLength: 20 });
@@ -11,8 +11,8 @@ const reviewArb: fc.Arbitrary<Review> = fc.record({
   reviewer: strArb,
   date: fc.constantFrom("2026-12-02", "2026-12-03"),
   textHash: fc.stringMatching(/^[0-9a-f]{64}$/),
-  ghost: fc.boolean(),
-  ghostReason: strArb,
+  mark: fc.constantFrom<Mark>("ghost", "dark", "neither"),
+  markReason: strArb,
 });
 const rejectionArb: fc.Arbitrary<Rejection> = fc.record({
   id: idArb,

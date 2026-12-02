@@ -22,6 +22,116 @@
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
  },
  {
+  "id": "aesop-the-dog-and-the-shadow",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Dog and the Shadow",
+   "occ": 1
+  },
+  "end": {
+   "line": "Hercules and the Wagoner",
+   "occ": 1
+  },
+  "words": 87,
+  "hash": "e24a05de9571b48d12863b8b89aad1f94bb4fd9b6051033be0b0864f580f66a5",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 87,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-lark-burying-her-father",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Lark Burying Her Father",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Gnat and the Bull",
+   "occ": 1
+  },
+  "words": 79,
+  "hash": "1308cd51a4fc70c1858a33e616198c91cc24019d4c849efbd51d873a6203e2bf",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 79,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-bull-the-lioness-and-the-wild-boar-hunter",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Bull, the Lioness, and the Wild-Boar Hunter",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Bowman and Lion",
+   "occ": 1
+  },
+  "words": 63,
+  "hash": "b21d053af41197cd7b13d863e2a13a50a90e65ab25072552d9af96969a3f9a40",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 63,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-wasp-and-the-snake",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Wasp and the Snake",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Peacock and the Crane",
+   "occ": 1
+  },
+  "words": 64,
+  "hash": "8783c125fb4bb16f2e99c3164978ac6f8412fbcb421f05fff8bea8802aac5b28",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 64,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-boys-and-the-frogs",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Boys and the Frogs",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Salt Merchant and His Ass",
+   "occ": 1
+  },
+  "words": 53,
+  "hash": "a14c8efa5320a32513a6f70e0b06c469b53193509ac3a231b861276bf0872b4f",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 53,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
   "id": "aesop-the-wolf-in-sheeps-clothing",
   "book": "21",
   "sel": "first",
@@ -66,53 +176,9 @@
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
  },
  {
-  "id": "aesop-the-dog-and-the-shadow",
-  "book": "21",
-  "sel": "first",
-  "start": {
-   "line": "The Dog and the Shadow",
-   "occ": 1
-  },
-  "end": {
-   "line": "Hercules and the Wagoner",
-   "occ": 1
-  },
-  "words": 87,
-  "hash": "e24a05de9571b48d12863b8b89aad1f94bb4fd9b6051033be0b0864f580f66a5",
-  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
-  "bytes": 252598,
-  "bad": [],
-  "expect": 87,
-  "ebook": 21,
-  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
-  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
- },
- {
-  "id": "aesop-the-lark-burying-her-father",
-  "book": "21",
-  "sel": "reserve",
-  "start": {
-   "line": "The Lark Burying Her Father",
-   "occ": 1
-  },
-  "end": {
-   "line": "The Gnat and the Bull",
-   "occ": 1
-  },
-  "words": 79,
-  "hash": "1308cd51a4fc70c1858a33e616198c91cc24019d4c849efbd51d873a6203e2bf",
-  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
-  "bytes": 252598,
-  "bad": [],
-  "expect": 79,
-  "ebook": 21,
-  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
-  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
- },
- {
   "id": "aesop-the-lamp",
   "book": "21",
-  "sel": "reserve",
+  "sel": "first",
   "start": {
    "line": "The Lamp",
    "occ": 1
@@ -132,6 +198,204 @@
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
  },
  {
+  "id": "aesop-the-shepherds-boy-and-the-wolf",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Shepherd’s Boy and the Wolf",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Boys and the Frogs",
+   "occ": 1
+  },
+  "words": 110,
+  "hash": "3d3a96d5ff628b420f6bcd89b1ed6113fd183be78f01467b704dd41a772fe93f",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 110,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-old-lion",
+  "book": "21",
+  "sel": "reserve",
+  "start": {
+   "line": "The Old Lion",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Wolf and the Shepherds",
+   "occ": 1
+  },
+  "words": 106,
+  "hash": "fe229bb13f2c64dde2de04c4ceee48c856303ba93751a3a5565320538d4b141a",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 106,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-sick-kite",
+  "book": "21",
+  "sel": "reserve",
+  "start": {
+   "line": "The Sick Kite",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Lion and the Boar",
+   "occ": 1
+  },
+  "words": 78,
+  "hash": "1146a06aebe721457c2f7d9aa6d8bb626ba25f688035b1b5897e1daeec05acb9",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 78,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "aesop-the-laborer-and-the-snake",
+  "book": "21",
+  "sel": "reserve",
+  "start": {
+   "line": "The Laborer and the Snake",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Lion, the Mouse, and the Fox",
+   "occ": 1
+  },
+  "words": 148,
+  "hash": "8f335d0b89d2df634ad4b38b980c28d5e0815e572b1e5b6d3d8932f3c6faf393",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 148,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "bierce-present-at-a-hanging",
+  "book": "4387",
+  "sel": "first",
+  "start": {
+   "line": "PRESENT AT A HANGING",
+   "occ": 1
+  },
+  "end": {
+   "line": "A COLD GREETING",
+   "occ": 1
+  },
+  "words": 703,
+  "hash": "705cb251ae83246f5eee52ca1c448b267df3f20166bafe1fe7408b4de810e5b7",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 703,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "bierce-a-cold-greeting",
+  "book": "4387",
+  "sel": "first",
+  "start": {
+   "line": "A COLD GREETING",
+   "occ": 1
+  },
+  "end": {
+   "line": "A WIRELESS MESSAGE",
+   "occ": 1
+  },
+  "words": 617,
+  "hash": "932530313af70add9c1374b5338d6cb84bf5306a600b1f42109fd7147974c0ee",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 617,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "hearn-jiu-roku-zakura",
+  "book": "1210",
+  "sel": "first",
+  "start": {
+   "line": "JIU-ROKU-ZAKURA",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE DREAM OF AKINOSUKÉ",
+   "occ": 1
+  },
+  "words": 478,
+  "hash": "0d3ffafec475ed397e72b11eef55c8b5ce2d9827dab5e4cfbb8de9b8de205af9",
+  "filehash": "0e09d8ea4cd63375b5a74316c8fde4fee9931e10deff0659435e8130cecfd214",
+  "bytes": 219623,
+  "bad": [],
+  "expect": 478,
+  "ebook": 1210,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/2/1/1210/1210-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/1210/pg1210.txt"
+ },
+ {
+  "id": "hearn-oshidori",
+  "book": "1210",
+  "sel": "first",
+  "start": {
+   "line": "OSHIDORI",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE STORY OF O-TEI",
+   "occ": 1
+  },
+  "words": 476,
+  "hash": "838e2aa697c3341455facb7193f3a4203c1f326375134dd1c74f794cafcf4bb9",
+  "filehash": "0e09d8ea4cd63375b5a74316c8fde4fee9931e10deff0659435e8130cecfd214",
+  "bytes": 219623,
+  "bad": [],
+  "expect": 476,
+  "ebook": 1210,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/2/1/1210/1210-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/1210/pg1210.txt"
+ },
+ {
+  "id": "hearn-mujina",
+  "book": "1210",
+  "sel": "first",
+  "start": {
+   "line": "MUJINA",
+   "occ": 1
+  },
+  "end": {
+   "line": "ROKURO-KUBI",
+   "occ": 1
+  },
+  "words": 596,
+  "hash": "0b58d2c05b93b56648a75da3a0d9b811462a75732d368d052735c7eeeeca0a3c",
+  "filehash": "0e09d8ea4cd63375b5a74316c8fde4fee9931e10deff0659435e8130cecfd214",
+  "bytes": 219623,
+  "bad": [],
+  "expect": 596,
+  "ebook": 1210,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/2/1/1210/1210-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/1210/pg1210.txt"
+ },
+ {
   "id": "grimm-mr-korbes",
   "book": "19068",
   "sel": "first",
@@ -149,28 +413,6 @@
   "bytes": 496265,
   "bad": [],
   "expect": 377,
-  "ebook": 19068,
-  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
-  "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
- },
- {
-  "id": "grimm-the-death-of-the-hen",
-  "book": "19068",
-  "sel": "first",
-  "start": {
-   "line": "The DEATH of the HEN",
-   "occ": 1
-  },
-  "end": {
-   "line": "HANS IN LUCK",
-   "occ": 1
-  },
-  "words": 629,
-  "hash": "a300449eddea27b42bed209cc6ce99658f7928cc628b4d96f5f955d18fb7dd7d",
-  "filehash": "6d98c2a81a891df22b32ad99265bc3939c7059615bff31b6f38d3b5fa7a1c88b",
-  "bytes": 496265,
-  "bad": [],
-  "expect": 629,
   "ebook": 19068,
   "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
@@ -218,6 +460,138 @@
   "ebook": 13412,
   "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/3/4/1/13412/13412-0.txt",
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/13412/pg13412.txt"
+ },
+ {
+  "id": "grimm-the-straw-the-coal-and-the-bean",
+  "book": "19068",
+  "sel": "first",
+  "start": {
+   "line": "The STRAW, The COAL, and the BEAN",
+   "occ": 1
+  },
+  "end": {
+   "line": "The FISHERMAN and his WIFE",
+   "occ": 1
+  },
+  "words": 520,
+  "hash": "fcc4cc22945792bd04c2b3d75f78d386c87845990414a69811460464b2994b54",
+  "filehash": "6d98c2a81a891df22b32ad99265bc3939c7059615bff31b6f38d3b5fa7a1c88b",
+  "bytes": 496265,
+  "bad": [],
+  "expect": 520,
+  "ebook": 19068,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+ },
+ {
+  "id": "aesop-the-town-mouse-and-the-country-mouse",
+  "book": "21",
+  "sel": "first",
+  "start": {
+   "line": "The Town Mouse and the Country Mouse",
+   "occ": 1
+  },
+  "end": {
+   "line": "The Wolf, the Fox, and the Ape",
+   "occ": 1
+  },
+  "words": 283,
+  "hash": "ca5f1d0fb6f08dcd5a954e70ccf237abb64b5262872c20f8dd46accef8206fbc",
+  "filehash": "444d101edd13595592266993eb532d3e02b3ef27aa0b7821caaee8ca7fef855f",
+  "bytes": 252598,
+  "bad": [],
+  "expect": 283,
+  "ebook": 21,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/21/21-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt"
+ },
+ {
+  "id": "grimm-the-death-of-the-hen",
+  "book": "19068",
+  "sel": "reserve",
+  "start": {
+   "line": "The DEATH of the HEN",
+   "occ": 1
+  },
+  "end": {
+   "line": "HANS IN LUCK",
+   "occ": 1
+  },
+  "words": 629,
+  "hash": "a300449eddea27b42bed209cc6ce99658f7928cc628b4d96f5f955d18fb7dd7d",
+  "filehash": "6d98c2a81a891df22b32ad99265bc3939c7059615bff31b6f38d3b5fa7a1c88b",
+  "bytes": 496265,
+  "bad": [],
+  "expect": 629,
+  "ebook": 19068,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+ },
+ {
+  "id": "hearn-ubazakura",
+  "book": "1210",
+  "sel": "reserve",
+  "start": {
+   "line": "UBAZAKURA",
+   "occ": 1
+  },
+  "end": {
+   "line": "DIPLOMACY",
+   "occ": 1
+  },
+  "words": 513,
+  "hash": "5105b13a7cb6e7ac88b05366ee8b2fd22bc3b58939f0c6664137bb05359a40d3",
+  "filehash": "0e09d8ea4cd63375b5a74316c8fde4fee9931e10deff0659435e8130cecfd214",
+  "bytes": 219623,
+  "bad": [],
+  "expect": 513,
+  "ebook": 1210,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/2/1/1210/1210-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/1210/pg1210.txt"
+ },
+ {
+  "id": "bierce-one-summer-night",
+  "book": "4366",
+  "sel": "reserve",
+  "start": {
+   "line": "ONE SUMMER NIGHT",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE MOONLIT ROAD",
+   "occ": 1
+  },
+  "words": 611,
+  "hash": "644f0cb3efb7f9a990289f922f13740c373d78f0b9c45a4fa9e2d60c29a73688",
+  "filehash": "9dd4d3856c1341ff53c16ba9cbfde162c71eda3e9de915c611c9871d1e63a91e",
+  "bytes": 370968,
+  "bad": [],
+  "expect": 611,
+  "ebook": 4366,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/6/4366/4366-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4366/pg4366.txt"
+ },
+ {
+  "id": "bierce-an-unfinished-race",
+  "book": "4387",
+  "sel": "reserve",
+  "start": {
+   "line": "AN UNFINISHED RACE",
+   "occ": 1
+  },
+  "end": {
+   "line": "CHARLES ASHMORE’S TRAIL",
+   "occ": 1
+  },
+  "words": 370,
+  "hash": "1a7ddbad0e69b7ea4fda640b144dbd73fd597f135c09011a90e283be7f52458a",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 370,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
  },
  {
   "id": "grimm-the-mouse-the-bird-and-the-sausage",
@@ -286,26 +660,114 @@
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/2150/pg2150.txt"
  },
  {
-  "id": "grimm-the-wolf-and-the-seven-little-goats",
-  "book": "19068",
+  "id": "bierce-a-fruitless-assignment",
+  "book": "4387",
   "sel": "first",
   "start": {
-   "line": "The WOLF and the SEVEN LITTLE GOATS.",
+   "line": "A FRUITLESS ASSIGNMENT",
    "occ": 1
   },
   "end": {
-   "line": "FAITHFUL JOHN",
+   "line": "A VINE ON A HOUSE",
    "occ": 1
   },
-  "words": 1043,
-  "hash": "6d03a519fd251048089f936e91b363ebdbd48bd24b54981dff4d3116a6704ac8",
-  "filehash": "6d98c2a81a891df22b32ad99265bc3939c7059615bff31b6f38d3b5fa7a1c88b",
-  "bytes": 496265,
+  "words": 1077,
+  "hash": "09a159387f9c9850502171e561acec25f30d39196d798eccac19ecccef529c59",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
   "bad": [],
-  "expect": 1043,
-  "ebook": 19068,
-  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
-  "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+  "expect": 1077,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "bierce-the-other-lodgers",
+  "book": "4387",
+  "sel": "first",
+  "start": {
+   "line": "THE OTHER LODGERS",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE THING AT NOLAN",
+   "occ": 1
+  },
+  "words": 896,
+  "hash": "93cfbdca11fadf1a46b3d1ec07a2326d20fe0dd77ca7c4e9962c687aa8ed6cf6",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 896,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "hearn-a-dead-secret",
+  "book": "1210",
+  "sel": "first",
+  "start": {
+   "line": "A DEAD SECRET",
+   "occ": 1
+  },
+  "end": {
+   "line": "YUKI-ONNA",
+   "occ": 1
+  },
+  "words": 900,
+  "hash": "62d9d3d0a668b0efd52f904f347bbbab13d547bbd0c5e2ea196d4762cb7ea8d5",
+  "filehash": "0e09d8ea4cd63375b5a74316c8fde4fee9931e10deff0659435e8130cecfd214",
+  "bytes": 219623,
+  "bad": [],
+  "expect": 900,
+  "ebook": 1210,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/2/1/1210/1210-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/1210/pg1210.txt"
+ },
+ {
+  "id": "bierce-a-wireless-message",
+  "book": "4387",
+  "sel": "first",
+  "start": {
+   "line": "A WIRELESS MESSAGE",
+   "occ": 1
+  },
+  "end": {
+   "line": "AN ARREST",
+   "occ": 1
+  },
+  "words": 817,
+  "hash": "606f0e627e8517108dad24c4e45f7ffa425d1a8360d661b1a9453fff72d93fc2",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 817,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "bierce-three-and-one-are-one",
+  "book": "4387",
+  "sel": "first",
+  "start": {
+   "line": "THREE AND ONE ARE ONE",
+   "occ": 1
+  },
+  "end": {
+   "line": "A BAFFLED AMBUSCADE",
+   "occ": 1
+  },
+  "words": 1112,
+  "hash": "9fe22f8ae4bef8381742ce167d7655dfb4e28e01c5c0bf88cef77cc2dbf9c7a9",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 1112,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
  },
  {
   "id": "chekhov-the-death-of-a-government-clerk",
@@ -330,6 +792,28 @@
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/13414/pg13414.txt"
  },
  {
+  "id": "saki-the-open-window",
+  "book": "269",
+  "sel": "first",
+  "start": {
+   "line": "THE OPEN WINDOW",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE TREASURE SHIP",
+   "occ": 1
+  },
+  "words": 1209,
+  "hash": "e3b10b2e62da0eeba458ba7fe2c78dcf445bdc583781ae9406aba6e0c2ce93a6",
+  "filehash": "c8f4da5df2729475cb49d77d4f4f5895198408d65fd6eec565d43b54ab96fb15",
+  "bytes": 392547,
+  "bad": [],
+  "expect": 1209,
+  "ebook": 269,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/2/6/269/269-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/269/pg269.txt"
+ },
+ {
   "id": "andersen-a-leaf-from-the-sky",
   "book": "27000",
   "sel": "first",
@@ -352,26 +836,92 @@
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/27000/pg27000.txt"
  },
  {
-  "id": "grimm-the-elves",
+  "id": "grimm-the-wolf-and-the-seven-little-goats",
   "book": "19068",
-  "sel": "reserve",
+  "sel": "first",
   "start": {
-   "line": "THE ELVES",
+   "line": "The WOLF and the SEVEN LITTLE GOATS.",
    "occ": 1
   },
   "end": {
-   "line": "THE ROBBER BRIDEGROOM",
+   "line": "FAITHFUL JOHN",
    "occ": 1
   },
-  "words": 1200,
-  "hash": "39e377269c5f43b3d860d55deb4fc4955a324c9aacccf1308b4d52edd469f07c",
+  "words": 1043,
+  "hash": "6d03a519fd251048089f936e91b363ebdbd48bd24b54981dff4d3116a6704ac8",
   "filehash": "6d98c2a81a891df22b32ad99265bc3939c7059615bff31b6f38d3b5fa7a1c88b",
   "bytes": 496265,
   "bad": [],
-  "expect": 1200,
+  "expect": 1043,
   "ebook": 19068,
   "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+ },
+ {
+  "id": "bierce-at-old-man-eckerts",
+  "book": "4387",
+  "sel": "reserve",
+  "start": {
+   "line": "AT OLD MAN ECKERT’S",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE SPOOK HOUSE",
+   "occ": 1
+  },
+  "words": 803,
+  "hash": "49128ee0be4d9f8f8af7d8f7b3f0ee7b632a08022891bfae67512b941066ccaa",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 803,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "bierce-a-vine-on-a-house",
+  "book": "4387",
+  "sel": "reserve",
+  "start": {
+   "line": "A VINE ON A HOUSE",
+   "occ": 1
+  },
+  "end": {
+   "line": "AT OLD MAN ECKERT’S",
+   "occ": 1
+  },
+  "words": 1165,
+  "hash": "868a43629ae9d904dd6237d3c9a940d6adee884724f0a8c50f99da558bd18dfe",
+  "filehash": "75ac7581df0470a8bbad66794ba8fdb59b94159a66b1a410be20ebd74e475ccc",
+  "bytes": 123153,
+  "bad": [],
+  "expect": 1165,
+  "ebook": 4387,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/4/3/8/4387/4387-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/4387/pg4387.txt"
+ },
+ {
+  "id": "hearn-the-story-of-o-tei",
+  "book": "1210",
+  "sel": "reserve",
+  "start": {
+   "line": "THE STORY OF O-TEI",
+   "occ": 1
+  },
+  "end": {
+   "line": "UBAZAKURA",
+   "occ": 1
+  },
+  "words": 1090,
+  "hash": "e46b7759b4d7affe8d6fbdd1c5d7991e820c18291dcb22b9d51a4c869d26b5c6",
+  "filehash": "0e09d8ea4cd63375b5a74316c8fde4fee9931e10deff0659435e8130cecfd214",
+  "bytes": 219623,
+  "bad": [],
+  "expect": 1090,
+  "ebook": 1210,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/2/1/1210/1210-0.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/1210/pg1210.txt"
  },
  {
   "id": "grimm-mother-hulda",
@@ -391,6 +941,28 @@
   "bytes": 496265,
   "bad": [],
   "expect": 1184,
+  "ebook": 19068,
+  "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
+  "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
+ },
+ {
+  "id": "grimm-the-elves",
+  "book": "19068",
+  "sel": "reserve",
+  "start": {
+   "line": "THE ELVES",
+   "occ": 1
+  },
+  "end": {
+   "line": "THE ROBBER BRIDEGROOM",
+   "occ": 1
+  },
+  "words": 1200,
+  "hash": "39e377269c5f43b3d860d55deb4fc4955a324c9aacccf1308b4d52edd469f07c",
+  "filehash": "6d98c2a81a891df22b32ad99265bc3939c7059615bff31b6f38d3b5fa7a1c88b",
+  "bytes": 496265,
+  "bad": [],
+  "expect": 1200,
   "ebook": 19068,
   "urlRead": "https://mirror.csclub.uwaterloo.ca/gutenberg/1/9/0/6/19068/19068.txt",
   "fallbackUrl": "https://www.gutenberg.org/cache/epub/19068/pg19068.txt"
