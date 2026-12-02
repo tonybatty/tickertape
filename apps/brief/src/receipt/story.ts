@@ -6,7 +6,7 @@ import type { DateKey } from "./types.js";
 
 export function pickStory(date: DateKey, stories: readonly Story[], opts: { ghostOnly: boolean }): Story | null {
   const list = stories
-    .filter((s) => s.shelf === 1 && (!opts.ghostOnly || s.ghost))
+    .filter((s) => s.shelf === 1 && (!opts.ghostOnly || s.mark === "ghost"))
     .slice()
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   if (list.length === 0) return null;

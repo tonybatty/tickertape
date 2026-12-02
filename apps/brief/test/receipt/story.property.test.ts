@@ -11,8 +11,8 @@ const storyArb: fc.Arbitrary<Story> = fc.record({
   author: fc.constant("Someone"),
   translator: fc.option(fc.constant("Someone else"), { nil: null }),
   shelf: fc.constantFrom(1 as const, 3 as const, 5 as const),
-  ghost: fc.boolean(),
-  ghostReason: fc.constant("reason"),
+  mark: fc.constantFrom("ghost" as const, "dark" as const, "neither" as const),
+  markReason: fc.constant("reason"),
   text: fc.array(fc.stringMatching(/^[A-Z][a-z]{1,8}( [a-z]{1,8}){0,10}\.$/), { minLength: 1, maxLength: 5 }).map((ps) => ps.join("\n\n")),
   status: fc.constant("reviewed" as const),
   editionYear: fc.integer({ min: 1800, max: 1950 }),
@@ -26,11 +26,14 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
       fc.property(listArb, dateArb, fc.boolean(), (stories, date, ghostOnly) => {
         const a = pickStory(date, stories, { ghostOnly });
         expect(pickStory(date, [...stories].reverse(), { ghostOnly })).toEqual(a);
-        const eligible = stories.filter((s) => s.shelf === 1 && (!ghostOnly || s.ghost));
+        const eligible = stories.filter((s) => s.shelf === 1 && (!ghostOnly || s.mark === "ghost"));
         if (eligible.length === 0) expect(a).toBeNull();
         else {
           expect(a!.shelf).toBe(1);
-          if (ghostOnly) expect(a!.ghost).toBe(true);
+          if (ghostOnly) {
+            expect(a!.mark).toBe("ghost");
+            expect(a!.mark).not.toBe("dark");
+          }
         }
       }),
       { numRuns: 100 },
@@ -40,7 +43,7 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
   it("chooses each of 7 stories twice over 14 days", () => {
     fc.assert(
       fc.property(dateArb, (start) => {
-        const stories = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, title: "t", author: "a", translator: null, shelf: 1 as const, ghost: false, ghostReason: "", text: "x", status: "reviewed" as const, editionYear: 1900 }));
+        const stories = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, title: "t", author: "a", translator: null, shelf: 1 as const, mark: "neither" as const, markReason: "", text: "x", status: "reviewed" as const, editionYear: 1900 }));
         const counts = new Map<string, number>();
         for (let d = 0; d < 14; d++) {
           const s = pickStory(addDays(start, d), stories, { ghostOnly: false })!;

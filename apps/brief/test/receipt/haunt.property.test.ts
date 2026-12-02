@@ -56,7 +56,7 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
         expect(on.page.plainText.toLowerCase()).toContain("the dark hours");
         expect(on.page.plainText).toMatch(/nights? until|Tonight is/);
         expect(on.fits.find((f) => f.part === "moon")!.state).toBe("full");
-        if (!input.stories.some((s) => s.shelf === 1 && s.ghost)) {
+        if (!input.stories.some((s) => s.shelf === 1 && s.mark === "ghost")) {
           expect(on.fits.find((f) => f.part === "story")).toEqual({ part: "story", state: "left-out", reason: "No one-minute ghost story." });
         }
       }),
