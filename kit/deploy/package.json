@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts"
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "fast-check": "^4.11.0"

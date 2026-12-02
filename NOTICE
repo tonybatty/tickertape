@@ -30,6 +30,10 @@ vite 5.4.21
   Builds the browser printing demo, used by the demo build only. MIT licence.
   https://vite.dev
 
+playwright 1.65.1
+  Drives a headless browser in the Story dispenser's browser test, used by tests only. Apache-2.0 licence.
+  https://playwright.dev/
+
 fast-check 4.11.0
   Property testing, used by tests only. MIT licence.
   https://fast-check.dev/

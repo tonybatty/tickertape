@@ -14,23 +14,23 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
 
 ## Tasks
 
-- [ ] 1. Check the ground, then set up the package
-  - [ ] 1.1 Write the package tests
+- [x] 1. Check the ground, then set up the package
+  - [x] 1.1 Write the package tests
     - File: `apps/stories/test/package.unit.test.ts`: `apps/stories/package.json` has the name `@tickertape/app-stories`, the scripts `dev`, `build`, `preview` and `test`, and lists `@tickertape/core`, `@tickertape/web`, `@tickertape/story-library` and `@tickertape/deploy` as `workspace:*`, and `vue`, `vite`, `playwright`, `fast-check` and `@vue/server-renderer` somewhere; `index.html` holds the text `Story dispenser`, the line `Pick how long you have. A story comes out of the slot.`, one `data-build-version` element with the token `%BUILD_VERSION%`, one `<div id="app">`, and no `src` or `href` that starts with `http` or `//`; no `.vue` file exists under `apps/stories/` (outside `node_modules`)
     - _Requirements: 1.1, 1.2, 1.3, 1.7_
 
-  - [ ] 1.2 Check the preconditions and set up the package
+  - [x] 1.2 Check the preconditions and set up the package
     - Check these exist, and stop and say which is missing if one does not: `@tickertape/story-library` exporting `loadStories`, `Story`, `Shelf`, `SHELVES` and `SHELF_MINUTES` (`story-library/src/index.ts`); `@tickertape/web` with `usePrinting`, the Controls, `mergeText`, `fillText`, `GENERIC_58MM` and `browserReducedMotion`, `browserStorage`, `browserEnv` in its `dom` entry (`kit/web/src/`); `@tickertape/deploy` exporting `viteSettings`, `readBuildVersion`, `stampPage`, `storiesForBuild`, `isReleaseBuild`, `settingsKey`, `emitWorker`, `registerWorker`, `manifestFor`, `appBase`, `withBase` and `siteLink`; `@tickertape/story-library/release-plugin` exporting `storyLibraryRelease`; `kit/core/src/index.ts` exporting `componentParts`, `contextFor`, `everydaySkin`, `expand` and `standardRegistry`; `pnpm stories:check --release` in the root `package.json`. Run `loadStories({ release: false })` once in a script and check it returns at least one story on shelf 5
     - Read `kit/web/src/vue/` to find how `usePrinting` takes a document, a surface and a clock and what it returns, and `kit/deploy/src/worker.ts` for the `emitWorker` config (`{ app, base, version, files }`). Check that `kit/web/src/settings.ts` makes the device key `<appName>:device` (so `stories:device`); if it is still `tickertape:stories:device`, stop and report, because the orchestrator's kit change must be on master before this build starts. Write what you found in the commit message of this task
     - Fill `apps/stories/package.json` (scripts `dev: vite`, `build: vite build`, `preview: vite preview`, `test: vitest run`; `dependencies` for `vue` and the four workspace packages as `workspace:*`; `devDependencies` for `vite`, `playwright`, `fast-check`, `@vue/server-renderer`, `typescript` and `vitest`, with `vue` and `vite` at the versions `kit/web/package.json` uses). Fill `tsconfig.json` (include `src`, `test`, `vite`, `scripts`, `vite.config.ts`). Write `index.html` as the test describes. Add `playwright` to `NOTICE` if `NOTICE` lists the other bundled dependencies
     - Run `pnpm install`, commit the updated `pnpm-lock.yaml`, then `pnpm exec playwright install chromium-headless-shell`. If the install fails or a package has no types, stop and say why
     - _Requirements: 1.1, 1.2, 1.7, 17.2, 18.4, 18.5_
 
-  - [ ] 1.3 Write the CI test
+  - [x] 1.3 Write the CI test
     - File: `apps/stories/test/ci.unit.test.ts`: read `.github/workflows/ci.yml` as text. It holds the line `pnpm exec playwright install --with-deps chromium-headless-shell`, after `pnpm install --frozen-lockfile` and before `pnpm test`. The test does not read the publish workflow, which belongs to the deploy build
     - _Requirements: 17.3_
 
-  - [ ] 1.4 Add the browser install step to CI
+  - [x] 1.4 Add the browser install step to CI
     - In `.github/workflows/ci.yml`, add `- run: pnpm exec playwright install --with-deps chromium-headless-shell` straight before `- run: pnpm test`. Change nothing else in the file
     - The publish workflow needs the same step before its test step. The orchestrator adds it, because that workflow belongs to the deploy build (`.kiro/specs/deploy-workflow/`). This task does not touch it
     - _Requirements: 17.3_
