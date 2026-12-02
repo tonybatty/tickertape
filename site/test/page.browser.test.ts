@@ -103,8 +103,12 @@ describe("in Chromium", () => {
       expect(await page.locator("h1").innerText()).toBe("Tickertape");
       expect(await page.locator(".lede").innerText()).toBe(SITE_TEXT.sentence);
       const before = await canvasToBitmap(page, 384);
-      expect(same(before, expected)).toBe(false);
-      expect(inkCount(before)).toBeLessThanOrEqual(inkCount(expected));
+      // With the clock held no row has come out yet: the paper element is there and holds no canvas and no ink.
+      await expect(page.locator(PAPER).isVisible()).resolves.toBe(true);
+      expect(await page.locator("[data-hello-paper] canvas").count()).toBe(0);
+      expect(before.height).toBe(0);
+      expect(inkCount(before)).toBe(0);
+      expect(expected.height).toBeGreaterThan(0);
       await noControls(page);
       await expectTextCopy(page);
 

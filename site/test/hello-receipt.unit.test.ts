@@ -13,12 +13,12 @@ describe("the hello receipt at 384 dots", () => {
   const hello = makeHello(GENERIC_58MM);
   if (!hello.ok) throw new Error(`${hello.step}: ${hello.message}`);
 
-  test("it succeeds and says Tickertape", () => {
+  test("Property 4: the receipt succeeds and says Tickertape", () => {
     // The Halloween skin sets titles in capitals, so the title is read without regard to case.
     expect(hello.page.plainText.toLowerCase()).toContain("tickertape");
   });
 
-  test("two calls give equal bitmaps and bytes", () => {
+  test("Property 4: two calls give equal bitmaps and bytes", () => {
     const again = makeHello(GENERIC_58MM);
     expect(again.ok).toBe(true);
     if (!again.ok) return;
@@ -26,7 +26,7 @@ describe("the hello receipt at 384 dots", () => {
     expect(again.bytes).toEqual(hello.bytes);
   });
 
-  test("the bitmap is 384 wide and the bytes decode to it", () => {
+  test("Property 4: the bitmap is 384 wide and the bytes decode to it", () => {
     expect(hello.bitmap.width).toBe(384);
     const profile = toEscposProfile(GENERIC_58MM);
     if (!profile.ok) throw new Error(profile.error.message);
@@ -35,20 +35,20 @@ describe("the hello receipt at 384 dots", () => {
     if (paper.ok) expect(paper.bitmap).toEqual(hello.bitmap);
   });
 
-  test("it is short and feeds in 2 seconds or less", () => {
+  test("Property 5: the receipt is quick, short and feeds in 2 seconds or less", () => {
     expect(hello.bitmap.height).toBeLessThanOrEqual(4000);
     expect(hello.bitmap.height / GENERIC_58MM.web.feedDotsPerSecond).toBeLessThanOrEqual(2);
     console.log(`hello receipt: ${hello.bitmap.height} dots high, feed ${(hello.bitmap.height / GENERIC_58MM.web.feedDotsPerSecond).toFixed(2)} s at ${GENERIC_58MM.web.feedDotsPerSecond} dots a second`);
   });
 
-  test("the receipt ends in ink, apart from the kit's bottom margin", () => {
+  test("Property 5: the receipt ends in ink, apart from the kit's bottom margin", () => {
     // Measured: the kit leaves 41 blank rows under the last ink, with or without `cut`, so the rule is 50 and not 30.
     let last = -1;
     for (let row = 0; row < hello.bitmap.height; row++) if (inked(hello.bitmap, row)) last = row;
     expect(hello.bitmap.height - 1 - last).toBeLessThanOrEqual(50);
   });
 
-  test("a receipt fed to any row short of the last inked row differs from the whole", () => {
+  test("Property 5: a receipt fed to any row short of the last inked row differs from the whole", () => {
     const stride = Math.ceil(hello.bitmap.width / 8);
     let lastInked = -1;
     for (let row = 0; row < hello.bitmap.height; row++) if (inked(hello.bitmap, row)) lastInked = row;

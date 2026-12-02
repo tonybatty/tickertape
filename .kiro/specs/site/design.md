@@ -147,7 +147,7 @@ Rules the file follows:
 
 - It exports `helloDocument` and nothing else, and has no function and no side effect.
 - It names `masthead` and `tickList` and `ornament`, which are pieces from `COMPONENTS`. Their option names (`title`, `tagline`, `items`, `length`) are the ones in `kit/core/src/components/`. The builder reads the pieces and fixes the example above where an option name or value differs.
-- It ends with an `ornament` before `cut`, so the last 30 dot rows hold ink (Requirement 3.6). The test finds the real last inked row and fixes the rule if the `cut` leaves blank paper.
+- It ends with an `ornament` before `cut`, so the last inked row is within 50 rows of the end (Requirement 3.6). The test finds the real last inked row and fixes the rule if the `cut` leaves blank paper.
 - It is 58 mm wide in intent, but holds no width. `makeHello(profile)` decides the width.
 
 `hello-receipt.ts`:
@@ -305,7 +305,7 @@ For `PROFILE_58MM` at 384 dots, `makeHello` succeeds, expands with no failure, a
 
 ### Property 5: The hello receipt is quick and ends in ink
 
-The bitmap's height is at most 4,000 rows, and `height / feedDotsPerSecond` of the `generic-58mm` profile is at most 2 seconds. The last 30 rows of the bitmap hold at least one inked dot. So a receipt fed to any row count short of the full height differs from the finished one.
+The bitmap's height is at most 4,000 rows, and `height / feedDotsPerSecond` of the `generic-58mm` profile is at most 2 seconds. The last inked row is within 50 rows of the end of the bitmap (the kit leaves 41 blank rows under the last ink, with or without `cut`). So a receipt fed to any row count short of the full height differs from the finished one.
 
 **Validates: Requirements 3.6, 4.2**
 

@@ -137,7 +137,7 @@ describe("the page's claims and structure", () => {
 });
 
 describe("builds that change one input", () => {
-  test("Property 3 and 14.2: two builds of one source are byte-equal, apart from nothing", { timeout: SLOW }, async () => {
+  test("Requirement 14.2: two builds of one source are byte-equal, apart from nothing", { timeout: SLOW }, async () => {
     const again = await buildSite({ env: ENV });
     try {
       expect([...again.files.keys()].sort()).toEqual([...built.files.keys()].sort());

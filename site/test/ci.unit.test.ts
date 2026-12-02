@@ -3,14 +3,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 
 // Feature: site, CI. Validates: Requirement 10.10
-// The site's browser test uses the same playwright version as the apps (one lockfile entry), so the Chromium step the
-// workflows already run before `pnpm test` is the one it needs. No workflow was edited for the site.
+// Both workflows install Chromium for the site's own playwright dependency, after the install and before `pnpm test`.
 const dir = fileURLToPath(new URL("../../.github/workflows/", import.meta.url));
 const read = (name: string): string => readFileSync(dir + name, "utf8");
 
 function checkOrder(text: string): void {
   const install = text.indexOf("pnpm install --frozen-lockfile");
-  const browser = text.search(/playwright install[^\n]*chromium/);
+  const browser = text.indexOf("- run: pnpm --filter @tickertape/site exec playwright install --with-deps chromium");
   const run = text.indexOf("- run: pnpm test");
   expect(install).toBeGreaterThan(-1);
   expect(browser).toBeGreaterThan(install);
