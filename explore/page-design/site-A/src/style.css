@@ -1,0 +1,240 @@
+/* Version A, "Receipt Stage". The receipt is the centre of the first screen, with the two apps on either side of it.
+   The code moves below the fold, into a band of its own with the steps and the place for a photo. */
+:root {
+  --ground: #150d1c;
+  --paper: #241733;
+  --ink: #f4efe6;
+  --accent: #e8741a;
+  --link: #ffb36b;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(50rem 28rem at 50% 30%, rgba(232, 116, 26, 0.18), transparent 70%), var(--ground);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a {
+  color: var(--link);
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+}
+main {
+  display: block;
+}
+header {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+h1 {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+}
+.lede {
+  margin: 0.3rem auto 0;
+  font-size: 1.15rem;
+  max-width: 40rem;
+}
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+/* The stage: app, receipt, app. On a phone the receipt comes first, then the two apps. */
+.stage {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.apps,
+.apps ul {
+  display: contents;
+}
+.apps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hello {
+  order: -1;
+  min-width: 0;
+}
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  list-style: none;
+}
+.app-card h2 {
+  font-size: 1.35rem;
+}
+.app-card p {
+  flex: 1;
+  margin: 0;
+}
+.app-card a {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.6rem 1rem;
+  min-height: 44px;
+  color: #1a0f00;
+  background: var(--accent);
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (min-width: 900px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) 28.75rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .hello {
+    order: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .app-stories {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .app-paper {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.printer {
+  padding: 0.75rem 0.75rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-top: 6px solid var(--accent);
+  border-radius: 6px;
+}
+#hello-paper {
+  max-width: 100%;
+  overflow-x: auto;
+  border-top: 8px solid #000;
+}
+#hello-paper .tt-paper {
+  /* As tall as the finished receipt, so nothing below jumps while the paper feeds. */
+  min-height: 19.5rem;
+  cursor: pointer;
+}
+@media (max-width: 440px) {
+  .printer {
+    padding: 0.5rem;
+  }
+  #hello-paper {
+    zoom: 0.8;
+  }
+}
+@media (max-width: 380px) {
+  #hello-paper {
+    zoom: 0.7;
+  }
+}
+
+.browser-line {
+  max-width: 48rem;
+  margin: 1.25rem auto 0;
+  text-align: center;
+}
+
+/* The band under the fold: the code, then the steps and the photo place. */
+.under {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--accent);
+}
+.under > *,
+.under-side > * {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .under {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.code {
+  margin: 0;
+}
+.code figcaption {
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.use-it code {
+  overflow-wrap: anywhere;
+}
+.use-it ol {
+  padding-left: 1.5rem;
+}
+.use-it li {
+  margin-bottom: 0.4rem;
+}
+
+/* A marked place for a photo of a real receipt. Nothing fake is shown in it. */
+.photo-slot {
+  margin-top: 1rem;
+  padding: 1.5rem 1rem;
+  min-height: 12rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  border: 2px dashed var(--link);
+  border-radius: 8px;
+  color: var(--link);
+}
+.photo-slot p {
+  margin: 0.2rem 0;
+}
+
+pre:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+footer {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
+footer a {
+  margin-right: 1rem;
+}
+.build-version {
+  margin: 0;
+}

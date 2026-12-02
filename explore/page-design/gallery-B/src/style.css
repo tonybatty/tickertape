@@ -1,0 +1,149 @@
+/* Version B, "Look Switch". A sticky switch picks Everyday, Halloween or Both, and the grid shows that one look,
+   so the eye compares piece against piece. The switch is plain radio buttons and CSS: no script. Halloween is the
+   judge look, so it is the one shown first. */
+:root {
+  --ground: #150d1c;
+  --paper: #241733;
+  --ink: #f4efe6;
+  --accent: #e8741a;
+  --link: #ffb36b;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a {
+  color: var(--link);
+}
+.page {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+}
+header {
+  margin-bottom: 0.5rem;
+}
+h1 {
+  margin: 0;
+  font-size: 2.2rem;
+  letter-spacing: 0.04em;
+}
+.lede {
+  margin: 0.2rem 0;
+  max-width: 50rem;
+}
+.back {
+  margin: 0;
+}
+
+.look-switch {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0;
+  border: 0;
+  background: var(--ground);
+  border-bottom: 1px solid var(--accent);
+}
+.look-switch legend {
+  float: left;
+  margin-right: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+.look-switch input {
+  position: absolute;
+  opacity: 0;
+}
+.look-switch label {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.look-switch input:checked + label {
+  background: var(--accent);
+  color: #1a0f00;
+  font-weight: 700;
+}
+.look-switch input:focus-visible + label {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.piece {
+  padding: 0.6rem;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+.looks {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.looks figure {
+  margin: 0;
+  max-width: 100%;
+}
+.looks figcaption {
+  display: none;
+}
+.looks canvas {
+  display: block;
+  max-width: 100%;
+  background: #fff;
+  image-rendering: pixelated;
+}
+/* One look at a time, unless Both is on. */
+body:has(#look-everyday:checked) .looks figure:has(canvas[data-look="halloween"]),
+body:has(#look-halloween:checked) .looks figure:has(canvas[data-look="everyday"]) {
+  display: none;
+}
+body:has(#look-both:checked) .looks figcaption {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.draw-failed {
+  margin: 0;
+}
+a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+footer {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+footer a {
+  margin-right: 1rem;
+}
+.build-version {
+  margin: 0;
+}

@@ -1,0 +1,437 @@
+/* Version A, "Paper First". The machine is the first thing on the page at every size. The form is a set of desk
+   objects beside or below it: a place tag, sticky notes for the to-dos, a notepad, a switch. Print is a dock fixed
+   to the foot of the screen. Values for the machine are the dispenser's, as in the app. */
+:root {
+  --desk: #1a1520;
+  --ink: #efe6d8;
+  --machine: #3a2f45;
+  --slot: #150d1c;
+  --accent: #e07a1f;
+  --accent-ink: #1a0f00;
+  --machine-accent: #f08a24;
+  --field: #261d30;
+  --line: #5b4a6b;
+  --bar-height: 4.5rem;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--desk);
+}
+.desk:not(.haunt) {
+  --desk: #f4efe6;
+  --ink: #1d1b18;
+  --machine: #241632;
+  --accent: #b5452b;
+  --accent-ink: #fff;
+  --field: #fff;
+  --line: #b9b0a2;
+}
+
+html {
+  background: var(--desk);
+}
+body {
+  margin: 0;
+}
+* {
+  box-sizing: border-box;
+}
+
+.desk {
+  min-height: 100vh;
+  padding: 0.75rem 1rem calc(var(--bar-height) + 1.5rem);
+  max-width: 82rem;
+  margin-inline: auto;
+  color: var(--ink);
+  /* A lamp on the desk: a soft pool of light behind the paper. */
+  background: radial-gradient(60rem 36rem at 30% 8%, rgba(240, 138, 36, 0.13), transparent 70%), var(--desk);
+}
+
+/* One slim header: the name, the sentence, the place. */
+.desk-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 1rem;
+  row-gap: 0.1rem;
+  margin-bottom: 0.75rem;
+}
+.desk-head h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.paper-for {
+  margin: 0;
+  font-weight: 600;
+  color: var(--machine-accent);
+  justify-self: end;
+  text-align: right;
+}
+.desk:not(.haunt) .paper-for {
+  color: var(--accent);
+}
+.intro {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  max-width: 50rem;
+}
+
+.desk-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.desk-form,
+.desk-machine {
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  .desk-main {
+    grid-template-columns: minmax(0, 43rem) minmax(18rem, 1fr);
+    align-items: start;
+    column-gap: 2rem;
+  }
+}
+
+/* The machine. */
+.machine-body {
+  background: var(--machine);
+  border-radius: 0.9rem;
+  padding: 0 1rem 1rem;
+  overflow: hidden;
+  box-shadow: 0 1.2rem 2.4rem rgba(0, 0, 0, 0.45);
+}
+.machine-slot {
+  height: 0.8rem;
+  margin: 0 -1rem 0.75rem;
+  background: var(--slot);
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+.machine-paper {
+  margin: 0;
+  max-height: max(18rem, calc(100vh - 13.5rem));
+  overflow: auto;
+}
+.machine-paper .tt-paper {
+  background: #fff;
+  min-height: 4rem;
+  margin-inline: auto;
+}
+.machine-paper .tt-paper canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.machine-controls {
+  margin-top: 0.5rem;
+  padding: 0.4rem 1rem 0.6rem;
+  background: var(--machine);
+  border-radius: 0.75rem;
+  color: #f2e8d8;
+  font-size: 0.9rem;
+}
+.machine-controls p {
+  margin: 0.3rem 0;
+}
+.machine-controls button,
+.machine-paper .tt-paper button {
+  background: var(--machine-accent);
+  color: #1a0f00;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+.machine-controls select {
+  background: #150d1c;
+  color: #f2e8d8;
+  border: 1px solid #5b4a6b;
+  margin: 0.25rem 1rem 0.25rem 0.25rem;
+}
+@media (max-width: 999px) {
+  /* On a phone the paper peeks out of the machine, about 60% of the screen, and scrolls inside its slot, so the
+     form stays within reach below it. */
+  .machine-paper {
+    max-height: 60vh;
+    overflow: auto;
+  }
+}
+
+/* The desk objects. */
+.desk-form > form {
+  display: grid;
+  gap: 0.9rem;
+}
+.field {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.field > label {
+  font-weight: 600;
+}
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+input[type="text"],
+select,
+textarea {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  min-height: 44px;
+  max-width: 100%;
+}
+button {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+/* Place: a luggage tag. */
+.field.place {
+  background: #e9dcc0;
+  color: #2a2118;
+  padding: 0.7rem 0.9rem 0.7rem 2.3rem;
+  border-radius: 0.3rem 0.9rem 0.9rem 0.3rem;
+  position: relative;
+  box-shadow: 0 0.4rem 0.9rem rgba(0, 0, 0, 0.35);
+}
+.field.place::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: -0.4rem;
+  border-radius: 50%;
+  background: var(--desk);
+  box-shadow: inset 0 0 0 2px #b9a982;
+}
+.field.place select,
+.field.place button {
+  background: #fff8e6;
+  color: #2a2118;
+  border-color: #b9a982;
+  min-width: 0;
+}
+.field.place select {
+  flex: 1 1 10rem;
+}
+
+/* To-dos: yellow sticky notes, each slightly turned. */
+.todos {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.todos legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+.todo-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  background: #f6df7a;
+  color: #2b2410;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.2rem;
+  box-shadow: 0 0.35rem 0.7rem rgba(0, 0, 0, 0.35);
+  transform: rotate(-0.6deg);
+}
+.todo-row:nth-of-type(even) {
+  transform: rotate(0.5deg);
+  background: #f2cf8a;
+}
+.todo-row input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed rgba(43, 36, 16, 0.4);
+  border-radius: 0;
+  font-family: "Bradley Hand", "Marker Felt", "Segoe Print", cursive;
+  font-size: 1.15rem;
+}
+.todo-row button {
+  background: transparent;
+  border: 0;
+  color: #5a4a1a;
+  text-decoration: underline;
+}
+.todos > button {
+  justify-self: start;
+}
+
+/* Note: a lined notepad. */
+.field.note {
+  display: block;
+}
+.field.note label {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.field.note textarea {
+  width: 100%;
+  background: repeating-linear-gradient(#fbf6e6 0 1.6rem, #cdd9e8 1.6rem calc(1.6rem + 1px));
+  color: #2b2410;
+  border: 0;
+  border-top: 0.6rem solid #b5452b;
+  border-radius: 0.2rem;
+  line-height: 1.6rem;
+  font-family: "Bradley Hand", "Marker Felt", "Segoe Print", cursive;
+  box-shadow: 0 0.35rem 0.7rem rgba(0, 0, 0, 0.35);
+}
+
+/* The Daily Haunt switch: a lamp switch. */
+.haunt-switch {
+  min-height: 44px;
+  justify-content: space-between;
+  padding: 0.2rem 0;
+}
+.haunt-switch input {
+  appearance: none;
+  width: 3.2rem;
+  height: 1.8rem;
+  border-radius: 1rem;
+  background: #4a4152;
+  position: relative;
+  margin: 0;
+  flex: none;
+  order: 2;
+  cursor: pointer;
+}
+.haunt-switch input::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+.haunt-switch input:checked {
+  background: var(--machine-accent);
+}
+.haunt-switch input:checked::after {
+  left: 1.6rem;
+}
+.haunt-switch .hint {
+  margin-left: auto;
+  order: 1;
+}
+.field.length select {
+  min-width: 6rem;
+}
+.field.length .hint {
+  flex-basis: 100%;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--machine-accent);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.message {
+  border-left: 4px solid var(--accent);
+  padding: 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+}
+
+/* The dock: fixed to the foot of the screen at every size. */
+.print-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bar-height);
+  padding: 0.75rem 1rem;
+  background: var(--slot);
+  border-top: 2px solid var(--machine-accent);
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+}
+.print-button {
+  display: block;
+  width: 100%;
+  max-width: 43rem;
+}
+.print-bar button {
+  width: 100%;
+  background: var(--machine-accent);
+  color: #1a0f00;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  min-height: 48px;
+}
+
+.desk-fits {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+}
+.fits h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.fits ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.fits li {
+  margin: 0.1rem 0;
+}
+.desk-foot {
+  margin-top: 1.5rem;
+}
+.desk-foot a {
+  color: var(--machine-accent);
+}
+.build-version {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  padding: 0 1rem calc(var(--bar-height) + 0.5rem);
+  margin: 0;
+  color: var(--ink);
+}

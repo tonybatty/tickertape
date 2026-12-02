@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tickertape: print from a web page to a receipt printer</title>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Tickertape</h1>
+        <p class="lede">%SENTENCE%</p>
+      </header>
+      <main>
+        <div class="left">
+          <section class="apps">
+            <ul>
+            <li class="app-card app-stories">
+              <h2>%STORIES_NAME%</h2>
+              <p>%STORIES_LINE%</p>
+              <a href="%LINK_STORIES%">%STORIES_LINK%</a>
+            </li>
+            <li class="app-card app-paper">
+              <h2>%PAPER_NAME%</h2>
+              <p>%PAPER_LINE%</p>
+              <a href="%LINK_PAPER%">%PAPER_LINK%</a>
+            </li>
+            </ul>
+          </section>
+          <p class="browser-line">%BROWSER_LINE%</p>
+        </div>
+        <div class="right">
+          <section class="hello">
+            <div class="printer"><div id="hello-paper" data-hello-paper></div></div>
+          </section>
+        <!-- MARKED PLACE: Tony will supply photos of real receipts. No fake photo here. -->
+        <aside class="photo-slot" aria-label="Place for a photo of a real receipt">
+          <p><strong>Photo place</strong></p>
+          <p>A photo of a real Tickertape receipt, printed on a real printer, goes here.</p>
+        </aside>
+        </div>
+        <div class="under">
+        <figure class="code">
+          <figcaption>%HELLO_CAPTION%</figcaption>
+          <pre tabindex="0"><code>%HELLO_CODE%</code></pre>
+        </figure>
+        <section class="use-it">
+          <h2>%USE_TITLE%</h2>
+          <p>%USE_INTRO%</p>
+          <ol>
+            <li><code>%STEP_1%</code></li>
+            <li><code>%STEP_2%</code></li>
+            <li><code>%STEP_3%</code></li>
+            <li>%STEP_4%</li>
+          </ol>
+        </section>
+        </div>
+      </main>
+      <footer>
+        <p>
+          <a href="%LINK_REPO%" rel="noopener">%FOOTER_REPO%</a>
+          <a href="%LINK_LICENCE%" rel="noopener">%FOOTER_LICENCE%</a>
+          <a href="%LINK_PLAYGROUND%">%FOOTER_PLAYGROUND%</a>
+          <a href="%LINK_GALLERY%">%FOOTER_GALLERY%</a>
+        </p>
+        <p class="build-version" data-build-version>%BUILD_VERSION%</p>
+      </footer>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
