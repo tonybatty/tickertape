@@ -85,11 +85,19 @@ It writes a picture for 58 mm paper and a picture for 80 mm paper to `kit/core/o
 
 ## Run the tests
 
+The tests open the site and both apps in Playwright's Chromium, a browser with no window. Install it once, after `pnpm install`:
+
+```sh
+pnpm browsers
+```
+
+On Linux, run `pnpm browsers --with-deps` instead, to add the system libraries Chromium needs. This step downloads Chromium, so it needs the network once. The tests themselves need no network and no printer.
+
 ```sh
 pnpm test
 ```
 
-This command runs every test in the workspace. The same command runs on every push. To drive the site and both apps in a headless browser, from first load to a printed receipt, online and offline, run:
+This command runs every test in the workspace. It passes in a full clone, in a clone of only the latest commit, and in a downloaded zip with no git history. The same command runs on every push. To drive the site and both apps in a headless browser, from first load to a printed receipt, online and offline, run:
 
 ```sh
 pnpm prove
