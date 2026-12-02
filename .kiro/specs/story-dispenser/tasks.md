@@ -35,19 +35,19 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - The publish workflow needs the same step before its test step. The orchestrator adds it, because that workflow belongs to the deploy build (`.kiro/specs/deploy-workflow/`). This task does not touch it
     - _Requirements: 17.3_
 
-- [ ] 2. Shelves and screen text
-  - [ ] 2.1 Write the tests
+- [x] 2. Shelves and screen text
+  - [x] 2.1 Write the tests
     - File: `apps/stories/test/shelves.unit.test.ts`: `nearestShelf(1, [3, 5])` is 3; `nearestShelf(3, [1, 5])` is 1; `nearestShelf(5, [1, 3])` is 3; `nearestShelf(3, [])` is null; `from` is never returned; `SHELF_BUTTONS` has the shelves 1, 3, 5 in order, and its shelves and minutes equal `SHELVES` and `SHELF_MINUTES` of `@tickertape/story-library`. **Validates: Requirements 2.1, 4.4**
     - File: `apps/stories/test/text.property.test.ts`: for every string in `SCREEN_TEXT` and `OVERRIDES` of `src/text.ts`, after its slots are filled with sample values, there is no `—`, `–` or `!`, and no `null`, `undefined` or `NaN`; every button label (the three shelf labels and each Choice label) starts with `Print`; the three shelf labels are exactly `Print a 1 minute story`, `Print a 3 minute story` and `Print a 5 minute story`. **Property 21: The words follow the style rules. Validates: Requirements 2.1, 16.1, 16.2**
     - _Requirements: 2.1, 4.4, 16.1, 16.2_
 
-  - [ ] 2.2 Write `shelves.ts` and `text.ts`
+  - [x] 2.2 Write `shelves.ts` and `text.ts`
     - `apps/stories/src/shelves.ts`: `SHELF_BUTTONS`, `nearestShelf`, with `// shortcut: the shelves are copied here as numbers so that the library's runtime code stays out of the browser bundle; the unit test keeps them equal to the library's`
     - `apps/stories/src/text.ts`: `SCREEN_TEXT` with every string of Requirements 2 to 4, 7, 12 and 13 (the shelf labels, `darkLabel` (`Dark tales`), `darkOn`, `darkOff`, the Offer titles, `choiceDark`, `choiceAny`, `emptyHint`, `settingsTitle`, `backHome`, `failureTitle`, `failureSteps`, `awaitingReview`), and `OVERRIDES` for `mergeText` (`statusIdle`, `statusDone`). Use `fillText` for slots
     - _Requirements: 2.1, 3.1, 3.7, 4.2, 4.3, 4.6, 6.2, 7.7, 12.5, 13.3, 16.1_
 
-- [ ] 3. Choosing a story
-  - [ ] 3.1 Write the tests
+- [x] 3. Choosing a story
+  - [x] 3.1 Write the tests
     - File: `apps/stories/test/helpers/arbitraries.ts`: `arbStory`, `arbLibrary`, `arbMemory`, `arbRandom` as the design describes. File: `apps/stories/test/helpers/stories.ts`: `makeStory(overrides)` and a fixed small library
     - File: `apps/stories/test/choose.pool.property.test.ts`: **Property 1: A story comes from the Pool** and **Property 6: An empty Pool gives an Offer and no story**. **Validates: Requirements 3.3, 3.4, 4.1, 5.1, 5.2**
     - File: `apps/stories/test/choose.rounds.property.test.ts`: **Property 2: A round prints every story once**, **Property 3: A new round never repeats the last story**, with a Pool of one story giving that story every time. **Validates: Requirements 5.3, 5.4**
@@ -56,28 +56,28 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - File: `apps/stories/test/choose.library.unit.test.ts`: with `loadStories({ release: false })`, every shelf with the switch on gives a story and no Offer. The test names its premise (every shelf has at least four dark tales in the dark-tales library) and its failure message says which fact changed. **Validates: Requirement 4.9**
     - _Requirements: 3.3, 3.4, 4.1 to 4.9, 5.1 to 5.7_
 
-  - [ ] 3.2 Write `choose.ts`
+  - [x] 3.2 Write `choose.ts`
     - `apps/stories/src/choose.ts`: `ShelfMemory`, `Memory`, `emptyMemory`, `Choice`, `Offer`, `Outcome`, `offerFor` and `chooseStory`, as the design says. Types of `Story` and `Shelf` come in with `import type`. Take Offer titles and Choice labels from `text.ts`. No `Math.random`, no clock, no storage, no DOM
     - _Requirements: 3.3, 3.4, 4.1 to 4.9, 5.1 to 5.7_
 
-- [ ] 4. The queue
-  - [ ] 4.1 Write the tests
+- [x] 4. The queue
+  - [x] 4.1 Write the tests
     - File: `apps/stories/test/tap.property.test.ts`: for random sequences of taps and job endings, a tap with no job running gives `{ start }` and queues nothing; a tap during a job gives `{ queue, finishFeed: true }`; after the job ends, `afterJob` names the last shelf tapped during it, and nothing when none was; a failed job ends the same way. **Property 9: The last tap wins. Validates: Requirements 2.3, 2.4**
     - _Requirements: 2.3, 2.4_
 
-  - [ ] 4.2 Write `tap.ts`
+  - [x] 4.2 Write `tap.ts`
     - `apps/stories/src/tap.ts`: `nextAfterTap`, `afterJob`, as the design says
     - _Requirements: 2.3, 2.4_
 
-- [ ] 5. Settings and Memory
-  - [ ] 5.1 Write the tests
+- [x] 5. Settings and Memory
+  - [x] 5.1 Write the tests
     - File: `apps/stories/test/helpers/fake-storage.ts`: a `FakeStorage` with `getItem`, `setItem`, `keys()` and an option to throw on either call
     - File: `apps/stories/test/settings.roundtrip.property.test.ts`: **Property 10: Settings round-trip under their own keys**. The fake's keys after any run are a subset of `stories.settings` and `stories.seen`, and a foreign key put in the fake first is untouched. **Validates: Requirements 3.5, 11.1, 11.2, 11.3**
     - File: `apps/stories/test/settings.untrusted.property.test.ts`: **Property 11: Bad stored values give defaults and never throw** (random strings, JSON of the wrong shape, wrong version, non-boolean `darkTales`, numeric ids, a storage whose calls throw, and `undefined` storage) and **Property 12: A loaded Memory holds only live ids**. **Validates: Requirements 3.2, 5.8, 11.4, 11.5**
     - File: `apps/stories/test/settings.keys.unit.test.ts`: `SETTINGS_KEY` is `stories.settings` and `SEEN_KEY` is `stories.seen`, both made with `settingsKey` from `@tickertape/deploy`; the saved text of a fixed Memory equals the example in the design, character for character. **Validates: Requirements 11.1, 11.2**
     - _Requirements: 3.2, 3.5, 5.8, 11.1 to 11.5_
 
-  - [ ] 5.2 Write `settings.ts`
+  - [x] 5.2 Write `settings.ts`
     - `apps/stories/src/settings.ts`: `StorageLike`, `Settings`, `SETTINGS_KEY`, `SEEN_KEY`, `loadSettings`, `saveSettings`, `loadMemory`, `saveMemory`. Every read is checked (parse, shape, version, string ids, ids that are on that shelf in `stories`). Every storage call is in a `try`. `Memory` and `emptyMemory` come from `choose.ts`
     - _Requirements: 3.2, 3.5, 5.8, 11.1 to 11.5_
 
