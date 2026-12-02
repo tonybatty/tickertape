@@ -29,9 +29,9 @@ export const App = defineComponent({
               ? h("div", { class: "message", role: "alert" }, [h("p", TEXT.buildFailed), h("ol", TEXT.buildFailedSteps.map((s) => h("li", s)))])
               : null,
             h(PrintBar, { paper: p }),
-            h(FitsPanel, { paper: p.paper.value, budgetCm: p.budgetCm.value }),
           ]),
           h("div", { class: "desk-machine" }, [h(Machine, { paper: p, onSurface: props.onSurface })]),
+          h("div", { class: "desk-fits" }, [h(FitsPanel, { paper: p.paper.value, budgetCm: p.budgetCm.value })]),
         ]),
         h("footer", { class: "desk-foot" }, [h("a", { href: props.siteHref }, TEXT.siteLink)]),
       ]);
