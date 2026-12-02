@@ -28,6 +28,8 @@ export const dropCap: ComponentDefinition = {
     const first: StyledRun[] = [...(prefix === "" ? [] : [run(prefix, "body", skin)]), run(cap, "title", skin)];
     return group({
       name: "table",
+      // No gap: the rest of the first word follows the cap letter directly (Requirement 17.2).
+      gap: 0,
       columns: [
         { priority: 90, minWidth: cells(prefix) + 1 },
         { priority: 100, minWidth: 1 },

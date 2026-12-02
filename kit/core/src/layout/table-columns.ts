@@ -13,9 +13,9 @@ export interface ColumnPlan {
 }
 
 const DEFAULT_PRIORITY = 50;
-/** Empty cells between two neighbouring kept columns. */
+/** Empty cells between two neighbouring kept columns, when the table gives no `gap`. */
 export const COLUMN_GAP = 1;
-const gapsFor = (count: number): number => COLUMN_GAP * Math.max(0, count - 1);
+const gapsFor = (count: number, gap: number): number => gap * Math.max(0, count - 1);
 const DEFAULT_MIN_WIDTH = 1;
 
 const priorityOf = (column: TableColumn): number => column.priority ?? DEFAULT_PRIORITY;
@@ -36,7 +36,7 @@ function dropCandidate(candidates: readonly number[], columns: readonly TableCol
  * Works out which columns stay and how wide each is, in character cells.
  * `numericNeeds[i]` is the width the widest Numeric_Value of column `i` needs, or 0.
  *
- * One gap of COLUMN_GAP cells sits between each pair of neighbouring kept columns.
+ * One gap of `gap` cells (COLUMN_GAP by default) sits between each pair of neighbouring kept columns.
  * It counts against `total`, so the widths plus the gaps sum to `total`.
  *
  * 1. Columns start at their minimum widths. The lowest-Priority column is
@@ -53,6 +53,7 @@ export function resolveColumns(
   numericNeeds: readonly number[],
   total: number,
   path: readonly PathSegment[],
+  gap: number = COLUMN_GAP,
 ): ColumnPlan {
   const notes: LayoutNote[] = [];
   let kept = columns.map((_c, i) => i);
@@ -64,10 +65,10 @@ export function resolveColumns(
   const needOf = (i: number): number => numericNeeds[i] ?? 0;
   const required = (i: number): number => Math.max(minOf(columns[i]!), needOf(i));
 
-  while (kept.length > 1 && sum(kept.map((i) => minOf(columns[i]!))) + gapsFor(kept.length) > total) {
+  while (kept.length > 1 && sum(kept.map((i) => minOf(columns[i]!))) + gapsFor(kept.length, gap) > total) {
     drop(dropCandidate(kept, columns));
   }
-  while (kept.length > 1 && sum(kept.map(required)) + gapsFor(kept.length) > total) {
+  while (kept.length > 1 && sum(kept.map(required)) + gapsFor(kept.length, gap) > total) {
     const nonNumeric = kept.filter((i) => needOf(i) === 0);
     if (nonNumeric.length === 0) break;
     drop(dropCandidate(nonNumeric, columns));
@@ -76,7 +77,7 @@ export function resolveColumns(
   if (kept.length === 0) return { kept, widths: [], notes, loneOverflow: false };
 
   const loneOverflow = kept.length === 1 && minOf(columns[kept[0]!]!) > total;
-  const available = total - gapsFor(kept.length);
+  const available = total - gapsFor(kept.length, gap);
   let widths: number[];
   if (sum(kept.map(required)) <= available) {
     widths = kept.map(required);

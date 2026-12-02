@@ -34,6 +34,13 @@ export const tableDefinition = {
       required: false,
       description: "Rows shown after the body rows.",
     },
+    {
+      name: "gap",
+      kind: { kind: "number", min: 0, max: 4, integer: true },
+      required: false,
+      default: 1,
+      description: "Empty cells between neighbouring columns. The drop cap uses 0 so the cap letter touches the word.",
+    },
     indentOption,
   ],
 } as const satisfies PartDefinition;
