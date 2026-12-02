@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, facts, git } from "./repo.js";
 
@@ -21,15 +21,13 @@ export interface FactsSnapshot {
 
 export type HistoryKind = "full" | "shallow" | "none";
 
-/** What git history this copy has: a full clone, a shallow clone, or none (a zip, or a folder in another repo). */
+/**
+ * What git history this copy has: a full clone, a shallow clone, or none (a zip, with no `.git`).
+ * Only a missing `.git` means "none". If `.git` is there and git fails, this throws, so a broken
+ * clone can never quietly skip the full-clone check.
+ */
 export function historyKind(): HistoryKind {
-  let top: string;
-  try {
-    top = git("rev-parse", "--show-toplevel").trim();
-  } catch {
-    return "none";
-  }
-  if (realpathSync(top) !== realpathSync(ROOT)) return "none";
+  if (!existsSync(join(ROOT, ".git"))) return "none";
   return git("rev-parse", "--is-shallow-repository").trim() === "true" ? "shallow" : "full";
 }
 

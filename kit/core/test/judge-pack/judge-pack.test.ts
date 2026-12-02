@@ -7,7 +7,7 @@ import { SHELVES, SHELF_MINUTES, countWords, loadStories } from "../../../../sto
 import { STORIES } from "../../../../story-library/src/data/index.js";
 import { receiptParts } from "../../../../apps/stories/src/receipt/parts.js";
 import { CURRENT_VERSION } from "../../src/version.js";
-import { ROOT, commitExists, facts, folders, names, read, readme, walk } from "./repo.js";
+import { ROOT, commitExists, facts, folders, git, names, read, readme, walk } from "./repo.js";
 import { SNAPSHOT_PATH, computeSnapshot, historyKind, readSnapshot, snapshotText, statedFacts } from "./history.js";
 
 // Full clone, shallow clone or no history (a zip). See history.ts.
@@ -320,7 +320,8 @@ describe("Property 7: Every fact has a source", () => {
 
   // Only a copy without full history may leave out the check above, and it must really lack it.
   it.runIf(HISTORY !== "full")("has no full history to check against, so the recorded git facts stand", () => {
-    expect(["shallow", "none"]).toContain(HISTORY);
+    if (HISTORY === "none") expect(existsSync(join(ROOT, ".git"))).toBe(false);
+    else expect(git("rev-parse", "--is-shallow-repository").trim()).toBe("true");
     expect(Object.keys(readSnapshot().commits).sort()).toEqual(statedFacts().cited);
   });
 
