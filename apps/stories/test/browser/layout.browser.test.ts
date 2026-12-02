@@ -72,6 +72,30 @@ describe("the Story dispenser layout (design pass)", () => {
     }, 60_000);
   }
 
+  // A reviewer's Can wait item (80 mm paper not tested), proven on screen by tools/prove: at 576 dots and 1 pixel per
+  // dot the paper was 576 px wide in a 390 px window, so the page scrolled sideways and the story was cut off.
+  it("phone: 80 mm paper at 576 dots fits the window after printing (Requirements 4.1, 3.3)", async () => {
+    const { page } = await open("phone");
+    await page.getByText("Printer settings").click();
+    await page.locator("select").nth(0).selectOption("80");
+    await page.locator("select").nth(1).selectOption("576");
+    await page.getByRole("button", { name: FIVE }).click();
+    await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
+    expect((await measureLayout(page)).sidewaysOverflow).toBe(0);
+    const paper = await page.evaluate(() => {
+      const canvases = Array.from(document.querySelectorAll('[data-testid="receipt"] canvas')).map((c) => c.getBoundingClientRect());
+      return { left: Math.min(...canvases.map((r) => r.left)), right: Math.max(...canvases.map((r) => r.right)), width: innerWidth, shapes: Array.from(document.querySelectorAll<HTMLCanvasElement>('[data-testid="receipt"] canvas')).map((c) => {
+        const r = c.getBoundingClientRect();
+        return Math.abs(r.height / r.width - c.height / c.width);
+      }) };
+    });
+    expect(paper.left).toBeGreaterThanOrEqual(0);
+    expect(paper.right).toBeLessThanOrEqual(paper.width);
+    // Shrunk, not squashed: each canvas keeps the shape of its dots.
+    for (const gap of paper.shapes) expect(gap).toBeLessThan(0.01);
+    await page.context().close();
+  }, 60_000);
+
   it("a 360 px phone has no sideways scroll after printing (Requirement 4.1)", async () => {
     const { page } = await open({ width: 360, height: 780 });
     await page.getByRole("button", { name: FIVE }).click();
