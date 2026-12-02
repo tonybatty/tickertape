@@ -4,7 +4,7 @@ import { SIZES, shotName } from "../scripts/shot-name.js";
 
 // Feature: design-pass-stories, Property 1: Picture names follow the rule. Validates: Requirements 1.3
 
-const round = fc.integer({ min: 1, max: 3 });
+const round = fc.integer({ min: 1, max: 4 });
 const size = fc.constantFrom("laptop", "phone") as fc.Arbitrary<"laptop" | "phone">;
 const view = fc.constantFrom("first", "printed") as fc.Arbitrary<"first" | "printed">;
 const stage = fc.constantFrom("before", "after") as fc.Arbitrary<"before" | "after">;
@@ -13,7 +13,7 @@ describe("design-pass-stories: shotName", () => {
   it("Property 1: names follow the rule", () => {
     fc.assert(
       fc.property(round, size, view, stage, (r, s, v, g) => {
-        expect(shotName(r, s, v, g)).toMatch(/^round[123]-(laptop|phone)-(first|printed)-(before|after)\.png$/);
+        expect(shotName(r, s, v, g)).toMatch(/^round[1234]-(laptop|phone)-(first|printed)-(before|after)\.png$/);
         expect(shotName(r, s, v, g)).toBe(`round${r}-${s}-${v}-${g}.png`);
       }),
       { numRuns: 100 },

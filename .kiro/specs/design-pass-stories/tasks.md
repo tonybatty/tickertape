@@ -28,6 +28,9 @@ Changes go in `apps/stories/` only, plus this spec and `records/`. Tests come be
 - [x] 5. Round 3: before pictures, list, fix, after pictures
   - _Requirements: 2.1, 2.2, 2.3, 6.1_
 
+- [x] 5b. Round 4: wider Machine on a laptop, Halloween page, waiting paper; before pictures, fix, after pictures
+  - _Requirements: 2.1, 2.2, 2.3, 6.1_
+
 - [x] 6. Checkpoint: run `pnpm test`
 
 - [x] 7. Write the Record `records/2026-12-02-design-pass-stories.md`
@@ -51,8 +54,9 @@ Changes go in `apps/stories/` only, plus this spec and `records/`. Tests come be
     { "id": 4, "tasks": ["3"] },
     { "id": 5, "tasks": ["4"] },
     { "id": 6, "tasks": ["5"] },
-    { "id": 7, "tasks": ["6"] },
-    { "id": 8, "tasks": ["7"] }
+    { "id": 7, "tasks": ["5b"] },
+    { "id": 8, "tasks": ["6"] },
+    { "id": 9, "tasks": ["7"] }
   ]
 }
 ```

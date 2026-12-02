@@ -26,8 +26,8 @@ function arg(name: string, fallback: string): string {
 async function main(): Promise<void> {
   const round = Number(arg("round", "1"));
   const stage = arg("stage", "before") as StageName;
-  if (!Number.isInteger(round) || round < 1 || round > 3 || (stage !== "before" && stage !== "after")) {
-    throw new Error("Use --round 1|2|3 and --stage before|after.");
+  if (!Number.isInteger(round) || round < 1 || round > 4 || (stage !== "before" && stage !== "after")) {
+    throw new Error("Use --round 1|2|3|4 and --stage before|after.");
   }
   mkdirSync(OUT, { recursive: true });
   const outDir = join(process.env["TMPDIR"] ?? "/tmp", `stories-shots-${process.pid}`);

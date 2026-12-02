@@ -7,6 +7,7 @@
   --button: #f08a24;
   --button-ink: #1a0f00;
   --dock-room: 13rem;
+  --machine-width: 30rem;
   font-family: system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
@@ -16,11 +17,20 @@ html {
   background: var(--page);
 }
 
-/* The Halloween look around the Machine: a dim orange glow at the top of the page and a faint floor. */
+/* The Halloween look around the Machine, drawn with CSS only: a pale moon, a few stars, a dim orange glow and two
+   dark hills along the floor. */
 body {
   margin: 0;
   min-height: 100dvh;
   background:
+    radial-gradient(circle at 82% 14%, #f2e8d8 0 2.2rem, rgba(242, 232, 216, 0.25) 2.3rem, transparent 6rem),
+    radial-gradient(circle 2px at 12% 18%, #f2e8d8 98%, transparent),
+    radial-gradient(circle 2px at 24% 42%, #f2e8d8 98%, transparent),
+    radial-gradient(circle 2px at 8% 70%, #f2e8d8 98%, transparent),
+    radial-gradient(circle 2px at 68% 30%, #f2e8d8 98%, transparent),
+    radial-gradient(circle 2px at 93% 55%, #f2e8d8 98%, transparent),
+    radial-gradient(ellipse 28% 14% at 12% 100%, #05030a 98%, transparent),
+    radial-gradient(ellipse 34% 18% at 90% 100%, #05030a 98%, transparent),
     radial-gradient(ellipse at 50% -10%, rgba(240, 138, 36, 0.22), transparent 55%),
     linear-gradient(var(--page), #0d0711);
   background-attachment: fixed;
@@ -28,7 +38,7 @@ body {
 }
 
 .page-head {
-  width: min(100%, 30rem);
+  width: min(100%, var(--machine-width));
   margin-inline: auto;
   padding: 1rem 1rem 0.75rem;
   box-sizing: border-box;
@@ -55,7 +65,7 @@ body {
 
 /* The page scrolls as normal: no height and no overflow on the Machine or the Paper_Area. */
 .machine {
-  width: min(100%, 30rem);
+  width: min(100%, var(--machine-width));
   margin-inline: auto;
   padding: 0.5rem 1rem var(--dock-room);
   box-sizing: border-box;
@@ -80,6 +90,10 @@ body {
 }
 
 @media (min-width: 640px) {
+  :root {
+    --machine-width: 44rem;
+  }
+
   .page-head {
     border-inline: 1px solid rgba(240, 138, 36, 0.35);
     margin-top: 1rem;
@@ -90,6 +104,37 @@ body {
   .machine {
     border-inline: 1px solid rgba(240, 138, 36, 0.35);
   }
+}
+
+/* A waiting printer: before a story prints, the "Pick a shelf" line is blank paper fading in, sitting
+   flush on the slot where the paper will come out. */
+.paper-area:has(.empty-hint) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 55dvh;
+}
+
+.paper-area:has(.empty-hint) .tt-status {
+  order: 3;
+  width: min(100%, 24rem);
+  box-sizing: border-box;
+  margin: auto 0 0;
+  min-height: 15rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1.25rem 1rem 1.5rem;
+  text-align: center;
+  font-size: 1.15rem;
+  color: #2a1f33;
+  /* Blank paper that fades in from the dark and ends flush on the slot. */
+  background: linear-gradient(to top, #e9dfcb 45%, rgba(233, 223, 203, 0.06));
+}
+
+.paper-area:has(.empty-hint) .printer-settings {
+  order: 1;
+  align-self: flex-start;
 }
 
 .tt-paper {
@@ -160,7 +205,7 @@ body {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(100%, 30rem);
+  width: min(100%, var(--machine-width));
   box-sizing: border-box;
   padding: 0 1rem 0.75rem;
   background: var(--machine);

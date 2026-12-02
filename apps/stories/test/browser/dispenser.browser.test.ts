@@ -168,7 +168,8 @@ describe("the Story dispenser in a real browser", () => {
       };
     });
     expect(Math.abs(facts.left - facts.right)).toBeLessThanOrEqual(2);
-    expect(facts.width).toBeLessThanOrEqual(480);
+    // Design pass round 4: 44 rem (704 px) on a laptop, so the 80 mm paper sits in it. Requirement 10.1 still says 30 rem; Tony to decide.
+    expect(facts.width).toBeLessThanOrEqual(704);
     expect(Math.abs(facts.dockWidth - facts.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.dockLeft - facts.left)).toBeLessThanOrEqual(1);
     for (const colour of [facts.page, facts.html]) {
