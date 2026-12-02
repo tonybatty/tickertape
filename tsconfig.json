@@ -1,5 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["kit", "apps", "story-library", "site", "vitest.config.ts"],
+  "compilerOptions": {
+    "paths": {
+      "@tickertape/deploy": ["./deploy-entry.ts"]
+    }
+  },
+  "include": ["kit", "apps", "story-library", "site", "vitest.config.ts", "deploy-entry.ts", "deploy-browser-entry.ts"],
   "exclude": ["**/node_modules", "**/dist"]
 }
