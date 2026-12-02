@@ -149,6 +149,10 @@ body {
   display: block;
   margin-left: auto !important;
   margin-right: auto;
+  /* 80 mm paper is 576 dots. Where that is wider than the window, the paper shrinks to fit and keeps its shape.
+     The kit sets the height inline, so it must be overridden here. */
+  max-width: 100%;
+  height: auto !important;
 }
 
 /* The white print area is 384 px wide. On a phone the Machine gives it the whole width. */

@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { checkArtifact } from "../../../kit/deploy/src/artifact";
-import { readFolder } from "../../../kit/deploy/scripts/files";
-import { buildArtifact, buildReleaseStories } from "../src/build-artifact";
-import { routeFakes } from "../src/fakes";
-import { servePages } from "../src/pages-server";
+import { checkArtifact } from "../../../kit/deploy/src/artifact.js";
+import { readFolder } from "../../../kit/deploy/scripts/files.js";
+import { buildArtifact, buildReleaseStories } from "../src/build-artifact.js";
+import { routeFakes } from "../src/fakes.js";
+import { servePages } from "../src/pages-server.js";
 
 // Feature: prove-apps. The Prover. It builds the site and the two apps as the publish workflow does, assembles them,
 // serves the Artifact under /tickertape/ and drives it in Chromium. Properties 1 and 3 to 7. Chromium only.

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { servePages } from "../src/pages-server";
+import { servePages } from "../src/pages-server.js";
 
 // Feature: prove-apps. Property 2: pages-like serving (Requirements 1.3 and 4.2).
 

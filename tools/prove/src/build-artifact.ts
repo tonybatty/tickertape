@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { main as assemble } from "../../../kit/deploy/scripts/assemble";
+import { main as assemble } from "../../../kit/deploy/scripts/assemble.js";
 
 const run = promisify(execFile);
 
