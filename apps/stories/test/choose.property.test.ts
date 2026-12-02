@@ -159,20 +159,51 @@ describe("choosing a story", () => {
 
   // Feature: story-dispenser, Property 8: The Offer follows the rules of the roadmap
   it("Property 8: The Offer follows the rules of the roadmap", () => {
-    const lib = fixedLibrary();
-    const out = chooseStory({ stories: lib, shelf: 1, darkTales: true, memory: emptyMemory, random: () => 0 });
-    expect(out.kind).toBe("offer");
-    if (out.kind !== "offer") return;
-    expect(out.offer.reason).toBe("no-dark");
-    expect(out.offer.title).toBe("There is no dark tale that short.");
-    expect(out.offer.choices.map((c) => [c.shelf, c.darkTales])).toEqual([
-      [3, true],
-      [1, false],
-    ]);
-    expect(offerFor(lib.filter((s) => s.shelf === 1), 1, true).choices.map((c) => [c.shelf, c.darkTales])).toEqual([[1, false]]);
+    let noDarkCases = 0;
+    fc.assert(
+      fc.property(arbLibrary, arbShelf, fc.boolean(), arbRandom, (library, shelf, darkTales, random) => {
+        const out = chooseStory({ stories: library, shelf, darkTales, memory: emptyMemory, random });
+        const onShelf = library.filter((s) => s.shelf === shelf);
+        if (out.kind === "story") {
+          expect(poolOf(library, shelf, darkTales).length).toBeGreaterThan(0);
+          return;
+        }
+        const { offer } = out;
+        if (library.length === 0) {
+          expect(offer.reason).toBe("empty-build");
+          return;
+        }
+        if (onShelf.length === 0) {
+          expect(offer.reason).toBe("empty-shelf");
+          return;
+        }
+        // The switch is on, the shelf has stories and none of them is a ghost story or a dark tale.
+        expect(darkTales).toBe(true);
+        expect(offer.reason).toBe("no-dark");
+        expect(offer.title).toBe("There is no dark tale that short.");
+        noDarkCases++;
+        const others = ([1, 3, 5] as const).filter((n) => n !== shelf && library.some((s) => s.shelf === n && dark(s)));
+        const distance = (n: number) => Math.abs(n - shelf);
+        const nearest = [...others].sort((a, b) => distance(a) - distance(b) || a - b)[0];
+        const last = offer.choices[offer.choices.length - 1]!;
+        expect([last.shelf, last.darkTales]).toEqual([shelf, false]);
+        expect(offer.choices.map((c) => [c.shelf, c.darkTales])).toEqual(
+          nearest === undefined
+            ? [[shelf, false]]
+            : [
+                [nearest, true],
+                [shelf, false],
+              ],
+        );
+      }),
+      { numRuns: 400 },
+    );
+    // The generator must reach the rule, or the property proves nothing.
+    expect(noDarkCases).toBeGreaterThan(20);
     // A Round prints its ghost stories before its dark tales.
-    const lib3 = lib.filter((s) => s.shelf === 3);
+    const lib3 = fixedLibrary().filter((s) => s.shelf === 3);
     const first = chooseStory({ stories: lib3, shelf: 3, darkTales: true, memory: emptyMemory, random: () => 0.99 });
     expect(first.kind === "story" && first.story.mark).toBe("ghost");
+    expect(offerFor(fixedLibrary().filter((s) => s.shelf === 1), 1, true).choices.map((c) => [c.shelf, c.darkTales])).toEqual([[1, false]]);
   });
 });

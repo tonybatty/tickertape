@@ -23,7 +23,7 @@ describe("Property 18: The same story prints the same dots", () => {
       fc.property(arbReceiptStory, fc.constantFrom(P384, P576), (story, printer) => {
         expect(diffBitmaps(bitmapOf(story, printer), bitmapOf(story, printer)).equal).toBe(true);
       }),
-      { numRuns: 25 },
+      { numRuns: 100 },
     );
-  });
+  }, 120_000);
 });

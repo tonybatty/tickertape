@@ -115,9 +115,17 @@ describe("the Story dispenser in a real browser", () => {
     const page = await open(main.url);
     await printing(page, FIVE);
     await done(page);
+    // The top of the receipt ends in view: at most 14 px below the window top, and not above it (at least 0).
     await expect
-      .poll(() => page.evaluate(() => document.querySelector('[data-testid="receipt"]')!.getBoundingClientRect().top), { timeout: 5_000 })
-      .toBeLessThanOrEqual(14);
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const top = document.querySelector('[data-testid="receipt"]')!.getBoundingClientRect().top;
+            return top >= 0 && top <= 14;
+          }),
+        { timeout: 5_000 },
+      )
+      .toBe(true);
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     const dock = await page.evaluate(() => {
       const r = document.querySelector('[data-testid="dock"]')!.getBoundingClientRect();

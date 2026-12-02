@@ -29,8 +29,8 @@ In `apps/stories/`:
 
 Outside `apps/stories/`:
 
-- `kit/deploy/package.json` has an `exports` field with `.` and `./browser`, and `kit/deploy/src/browser.ts` is the browser entry (no `node:fs` code). The app's Vite config aliases `@tickertape/deploy` to it. The Morning Paper's root files `deploy-entry.ts` and `deploy-browser-entry.ts` and its `tsconfig.json` and `vitest.config.ts` mappings are left in place, and `apps/brief` is untouched. Once the Morning Paper moves to the `exports` field, those two root files and the mappings can go.
-- `.github/workflows/ci.yml` has one more step: `pnpm --filter ./apps/stories exec playwright install --with-deps chromium-headless-shell`, before the Morning Paper's step and `pnpm test`. `publish.yml` is not touched. It needs the same step before its test step, or the browser tests fail there.
+- `kit/deploy` is as on master: no `exports` field and no `browser.ts`. The app's Vite config aliases `@tickertape/deploy` to the root file `deploy-browser-entry.ts`, the same file the Morning Paper uses. Node and tests (`vitest.config.ts`) and the app's `tsconfig.json` map it to `deploy-entry.ts`, as `apps/brief` does.
+- `.github/workflows/ci.yml` has one more step: `pnpm --filter ./apps/stories exec playwright install --with-deps chromium-headless-shell`, before the Morning Paper's step and `pnpm test`. `publish.yml` gets its Chromium step from master (0f8635a), merged into this branch.
 - `NOTICE` names the Story dispenser's use of `playwright`.
 
 ## Tasks and commits
@@ -54,7 +54,7 @@ Outside `apps/stories/`:
 ## What surprised us
 
 - Vite 5 bundles `vite.config.ts` and cannot load a workspace package of TypeScript source, and `--configLoader runner` does not exist in 5. The files in `apps/stories/vite/` import the kit and the story library by relative path, with a comment saying why. The code in `src/` imports by package name.
-- The root `vitest.config.ts` alias `@tickertape/deploy` is a prefix match, so `@tickertape/deploy/browser` cannot be imported under vitest. The app imports `@tickertape/deploy` and aliases it to the browser entry in its own Vite config.
+- The root `vitest.config.ts` alias `@tickertape/deploy` is a prefix match, so `@tickertape/deploy/browser` cannot be imported under vitest. The app imports `@tickertape/deploy` and aliases it to `deploy-browser-entry.ts` in its own Vite config.
 - Vitest sets `NODE_ENV` to `test`, so a build made by the tests was not a production build and did not register the worker. The build helper sets `NODE_ENV` to `production` for the length of the build.
 - `vite preview` sends `Vary: Origin`. The worker's precached files then do not match the page's module requests, and the offline test got 504. The test server sets `preview.cors` to `false`. GitHub Pages sends no such header. The worker itself is the deploy build's and was not changed.
 - The spec's receipt text test lists the stub before the credit line. Requirement 6.2 puts the credit line first, and the receipt follows the requirement.

@@ -33,12 +33,17 @@ describe("settings", () => {
 
   // Feature: story-dispenser, Property 11: Bad stored values give defaults and never throw
   it("Property 11: Bad stored values give defaults and never throw", () => {
+    const library = fixedLibrary();
     const junk = fc.oneof(
       fc.string(),
       fc.json(),
       fc.constant('{"darkTales":"yes"}'),
       fc.constant('{"version":2,"shelves":{}}'),
       fc.constant('{"version":1,"shelves":{"1":{"seen":[1,2],"last":3}}}'),
+      fc.constant('{"version":1,"shelves":{"1":{"seen":["nope","a1","a1"],"last":"zzz"},"9":{"seen":["b1"],"last":"b1"}}}'),
+      fc.constant('{"other":{"seen":["a1"],"last":"a1"}}'),
+      fc.constant("[]"),
+      fc.constant("null"),
     );
     fc.assert(
       fc.property(junk, (text) => {
@@ -47,10 +52,51 @@ describe("settings", () => {
         storage.setItem(SEEN_KEY, text);
         const settings = loadSettings(storage);
         expect(typeof settings.darkTales).toBe("boolean");
-        loadMemory(storage, fixedLibrary());
+        // Settings: only a JSON object with a boolean darkTales is taken; anything else is the default.
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          parsed = undefined;
+        }
+        const dark = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>)["darkTales"] : undefined;
+        expect(settings).toEqual({ darkTales: typeof dark === "boolean" ? dark : true });
+        // Memory: whatever comes back holds only live ids of the right shelf, no repeats, and nothing else.
+        const memory = loadMemory(storage, library);
+        expect(Object.keys(memory).sort()).toEqual(["1", "3", "5"]);
+        for (const shelf of [1, 3, 5] as const) {
+          const live = new Set(library.filter((s) => s.shelf === shelf).map((s) => s.id));
+          expect(Object.keys(memory[shelf]).sort()).toEqual(["last", "seen"]);
+          expect(new Set(memory[shelf].seen).size).toBe(memory[shelf].seen.length);
+          for (const id of memory[shelf].seen) expect(live.has(id)).toBe(true);
+          if (memory[shelf].last !== null) expect(live.has(memory[shelf].last!)).toBe(true);
+        }
+        // Text that is not a version 1 Memory gives the empty Memory exactly.
+        const root = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+        const shelves = root?.["shelves"];
+        if (root === null || root["version"] !== 1 || typeof shelves !== "object" || shelves === null || Array.isArray(shelves)) {
+          expect(memory).toEqual(emptyMemory);
+        }
       }),
       RUNS,
     );
+    // Fixed junk with known answers: bad ids are dropped, repeats are dropped, unknown shelves are ignored.
+    const mixed = new FakeStorage();
+    mixed.setItem(
+      SEEN_KEY,
+      '{"version":1,"shelves":{"1":{"seen":["nope","a1","a1",7],"last":"zzz"},"3":{"seen":"b1","last":"b2"},"9":{"seen":["b1"],"last":"b1"}}}',
+    );
+    expect(loadMemory(mixed, library)).toEqual({
+      1: { seen: ["a1"], last: null },
+      3: { seen: [], last: "b2" },
+      5: { seen: [], last: null },
+    });
+    const notJson = new FakeStorage();
+    notJson.setItem(SEEN_KEY, "{not json");
+    expect(loadMemory(notJson, library)).toEqual(emptyMemory);
+    const wrongVersion = new FakeStorage();
+    wrongVersion.setItem(SEEN_KEY, '{"version":2,"shelves":{}}');
+    expect(loadMemory(wrongVersion, library)).toEqual(emptyMemory);
     expect(loadSettings(undefined)).toEqual({ darkTales: true });
     expect(loadMemory(undefined, fixedLibrary())).toEqual(emptyMemory);
     const bad = new FakeStorage({ throwOnGet: true, throwOnSet: true });

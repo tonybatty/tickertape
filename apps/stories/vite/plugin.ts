@@ -27,7 +27,7 @@ type Env = Record<string, string | undefined>;
 const VIRTUAL = "virtual:stories";
 const RESOLVED = "\0" + VIRTUAL;
 const APP_ROOT = fileURLToPath(new URL("..", import.meta.url));
-const BROWSER_DEPLOY = fileURLToPath(new URL("../../../kit/deploy/src/browser.ts", import.meta.url));
+const BROWSER_DEPLOY = fileURLToPath(new URL("../../../deploy-browser-entry.ts", import.meta.url));
 
 const THEME = "#150d1c";
 
@@ -108,7 +108,7 @@ export function storiesConfig(o: { env: Env; outDir?: string; now?: () => Date; 
     base: settings.base,
     define: settings.define,
     resolve: {
-      // The browser entry of the deploy package has no node:fs code in it.
+      // The root browser entry of the deploy package has no node:fs code in it (the Morning Paper uses it too).
       alias: { "@tickertape/deploy": BROWSER_DEPLOY },
     },
     // The second guard of Requirement 1.9: it empties any story file that a later import brings into the bundle.
