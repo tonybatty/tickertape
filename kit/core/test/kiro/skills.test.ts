@@ -71,6 +71,77 @@ describe("Property 2: The pieces section matches the kit", () => {
   }
 });
 
+describe("Property 2b: The pieces section gives each option's kind and limits", () => {
+  // Feature: kiro-skills-hooks, Property 2: Requirement 2.1
+  const { body } = skill("compose-receipt");
+  const lines = section(body, "Pieces").split("\n");
+
+  const bulletFor = (piece: string, option: string): string => {
+    const start = lines.findIndex((line) => line === `### \`${piece}\``);
+    const rest = lines.slice(start + 1);
+    const end = rest.findIndex((line) => line.startsWith("### "));
+    const found = (end < 0 ? rest : rest.slice(0, end)).find((line) => line.startsWith(`- \`${option}\`:`));
+    if (found === undefined) throw new Error(`${piece}.${option} has no bullet`);
+    return found;
+  };
+
+  const count = (n: number) => n.toLocaleString("en-US");
+  const range = (min: number, max: number) => (min === max ? `${count(min)}` : `${count(min)} to ${count(max)}`);
+
+  for (const definition of COMPONENTS) {
+    for (const option of definition.options) {
+      it(`${definition.name}.${option.name}: kind, limits and required match`, () => {
+        const bullet = bulletFor(definition.name, option.name);
+        expect(bullet, "required").toContain(option.required ? ", required" : ", optional");
+        switch (option.kind) {
+          case "text":
+            expect(bullet).toContain(`text, ${range(option.min, option.max)} characters`);
+            break;
+          case "integer":
+            expect(bullet).toContain(`${range(option.min, option.max)}`);
+            break;
+          case "boolean":
+            expect(bullet).toContain("true or false");
+            break;
+          case "choice":
+            for (const value of option.values) expect(bullet).toContain(`\`${value}\``);
+            if (option.default !== undefined) expect(bullet).toContain(`default \`${option.default}\``);
+            break;
+          case "rows":
+            expect(bullet).toContain(`${range(option.min, option.max)} rows`);
+            for (const field of option.fields) expect(bullet).toContain(`\`${field.name}\``);
+            break;
+        }
+      });
+    }
+  }
+});
+
+describe("Property 2c: Each standard part lists exactly its options", () => {
+  // Feature: kiro-skills-hooks, Property 2: standard parts
+  const { body } = skill("compose-receipt");
+  const lines = section(body, "Standard parts").split("\n");
+
+  for (const definition of core.standardPartDefinitions) {
+    it(`${definition.name}: option bullets match the kit's options in order`, () => {
+      const start = lines.findIndex((line) => line.startsWith(`- \`${definition.name}\`:`));
+      expect(start, `${definition.name} is not listed`).toBeGreaterThanOrEqual(0);
+      const options: string[] = [];
+      for (const line of lines.slice(start + 1)) {
+        if (line.startsWith("- ")) break;
+        const match = /^ {2}- `([^`]+)`/.exec(line);
+        if (match !== null) options.push(match[1]!);
+      }
+      expect(options).toEqual(definition.options.map((option) => option.name));
+    });
+  }
+
+  it("gives the image option's four keys", () => {
+    const text = lines.join("\n");
+    for (const key of ["data", "width", "height", "byteSize"]) expect(text).toContain(`\`${key}\``);
+  });
+});
+
 describe("Property 3: Every name a skill gives exists", () => {
   // Feature: kiro-skills-hooks, Property 3: Every name a skill gives exists
   const scripts = rootScripts();

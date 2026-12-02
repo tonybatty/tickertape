@@ -110,6 +110,38 @@ describe("Property 11: The review hook is conditional and names the reviewer", (
   });
 });
 
+describe("Property 12: The review prompt counts indented sub-tasks", () => {
+  const prompt = load("review-finished-spec.json").hooks![0]!.action?.prompt ?? "";
+
+  it("says that lines starting with `- [ ]` after leading spaces count", () => {
+    expect(prompt).toContain("start with `- [ ]` after any leading spaces");
+    expect(prompt).toContain("sub-tasks");
+  });
+
+  it("describes a pattern that counts a sub-task and ignores ticked or prose lines", () => {
+    const unticked = (text: string) => text.split("\n").filter((line) => /^ *- \[ \]/.test(line)).length;
+    expect(unticked("- [ ] 1 a\n  - [ ] 1.1 b\n    - [ ] 1.2 c\n- [x] 2\n  - [x] 2.1\nplain - [ ] text")).toBe(3);
+  });
+});
+
+describe("Property 13: No hook can push, publish or deploy", () => {
+  const FORBIDDEN = ["git push", "gh workflow", "gh api", "publish", "deploy"];
+  const files = readdirSync(HOOKS_DIR).filter((file) => file.endsWith(".json"));
+
+  for (const file of files) {
+    it(`${file}: no prompt or command holds a forbidden word`, () => {
+      for (const hook of load(file).hooks ?? []) {
+        const text = `${hook.action?.command ?? ""}\n${hook.action?.prompt ?? ""}`.toLowerCase();
+        for (const word of FORBIDDEN) expect(text, `${file} holds "${word}"`).not.toContain(word);
+      }
+    });
+  }
+
+  it("checks at least the three hook files", () => {
+    expect(files.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe("Property 9: The save hook's matcher picks kit sources only", () => {
   // Feature: kiro-skills-hooks, Property 9: The save hook's matcher picks kit sources only
   const hook = load("test-kit-on-save.json").hooks![0]!;
@@ -192,6 +224,23 @@ describe("Property 10: The hook script runs one package and passes on its code",
       const run = node(["--print", ...arg], { input: JSON.stringify({ file_path: "kit/web/src/index.ts" }) });
       expect(run.status).toBe(0);
       expect(run.stdout.trim()).toBe("pnpm exec vitest run kit/web/");
+    }
+  });
+
+  it("reads the path from a tool_input object, at file_path or path", () => {
+    // The CLI payload shape is a guess until a live session shows one.
+    for (const payload of [{ tool_input: { file_path: "kit/web/src/index.ts" } }, { tool_input: { path: "kit/web/src/index.ts" } }]) {
+      const run = node(["--print"], { input: JSON.stringify(payload) });
+      expect(run.status).toBe(0);
+      expect(run.stdout.trim()).toBe("pnpm exec vitest run kit/web/");
+    }
+  });
+
+  it("gives nothing for an empty or unusable payload", () => {
+    for (const input of ["", "not json", "{}", JSON.stringify({ tool_input: { path: 3 } })]) {
+      const run = node(["--print"], { input });
+      expect(run.status).toBe(0);
+      expect(run.stdout.trim()).toBe("");
     }
   });
 

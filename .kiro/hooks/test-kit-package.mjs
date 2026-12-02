@@ -1,7 +1,7 @@
 // Runs the tests of the one kit package that a saved file belongs to.
 // Used by .kiro/hooks/test-kit-on-save.json. Kiro passes the saved path as the first argument.
 // Usage: node .kiro/hooks/test-kit-package.mjs [--print] <path>
-// --print shows the command and runs nothing. With no path, a JSON payload on stdin may hold file_path or path.
+// --print shows the command and runs nothing. With no path, a JSON payload on stdin may hold file_path or path, at the top or inside tool_input.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -27,8 +27,11 @@ export function commandFor(path) {
 function pathFromStdin() {
   try {
     const payload = JSON.parse(readFileSync(0, "utf8"));
-    const found = payload?.file_path ?? payload?.filePath ?? payload?.path;
-    return typeof found === "string" ? found : "";
+    // Top-level fields first, then the tool_input object that a tool-use payload may carry.
+    const found = [payload?.file_path, payload?.filePath, payload?.path, payload?.tool_input?.file_path, payload?.tool_input?.path].find(
+      (value) => typeof value === "string" && value !== "",
+    );
+    return found ?? "";
   } catch {
     return "";
   }

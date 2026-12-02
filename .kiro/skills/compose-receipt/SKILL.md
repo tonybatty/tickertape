@@ -74,14 +74,44 @@ Each piece has options. A text option has a length limit in characters. A docume
 
 ## Standard parts
 
-Use these for anything a piece does not cover.
+Use these for anything a piece does not cover. Every standard part except `cut` also takes `priority` and `variants`, which the kit uses when a narrow page must drop parts. Options are listed in the kit's order.
 
-- `textLine`: a line of styled text. The `text` option is a list of runs, each `{ "text": "...", "bold": false }`. A long line wraps.
-- `blankLine`: an empty row.
-- `bar`: a bar drawn from a `value`.
-- `image`: a picture, from PNG data.
-- `qrCode`: a QR code from its `data` text.
+- `textLine`: a line of styled text. A long line wraps.
+  - `text`: styled text, required. A list of runs, each `{ "text": "...", "bold": false }`.
+  - `indent`: whole number from 0, optional, default 0. Character cells to shift right.
+  - `size`: 1 or 2, optional, default 1. 2 is double size.
+- `blankLine`: an empty row. It has no options.
+- `bar`: a bar drawn from a number.
+  - `value`: number from -1,000,000,000 to 1,000,000,000, required. May be negative.
+  - `indent`: whole number from 0, optional, default 0.
+- `image`: a picture embedded as base64 data. There is no URL or file option.
+  - `image`: required. An object with exactly four keys: `data` (base64 text), `width` (whole number of dots, above 0), `height` (whole number of dots, above 0) and `byteSize` (the number of bytes `data` decodes to). `byteSize` must match the data, and width and height can be at most 4096 dots.
+  - `alignment`: `left`, `center` or `right`, optional, default `left`.
+  - `fill`: true or false, optional, default false. Stretches to the full width and wins over `widthMm`.
+  - `widthMm`: number above 0 and at most 200, optional. Width in millimetres.
+  - `indent`: whole number from 0, optional, default 0.
+- `qrCode`: a QR code from its text.
+  - `data`: text, required, not empty. Limited by UTF-8 bytes.
+  - `indent`: whole number from 0, optional, default 0.
+- `group`: a container for other parts.
+  - `children`: parts, required, at least one.
+  - `indent`: whole number from 0, optional, default 0.
+- `list`: a bulleted or numbered list.
+  - `items`: `listItem` parts, required, at least one.
+  - `markerStyle`: `numbered` or `bullet`, optional, default `bullet`.
+  - `indent`: whole number from 0, optional, default 0.
+- `listItem`: one entry of a list. It is valid only inside a list's `items`, and has no `indent`.
+  - `text`: styled text, required. The item's own line.
+  - `children`: parts, optional. Shown under the item's text.
+- `table`: cells in rows under columns. A cell is styled text, not a part.
+  - `columns`: required, at least one. Each column is an object with optional `priority` and `minWidth` (whole numbers). The number of columns is limited by the kit.
+  - `rows`: required, at least one row. Each row is a list of cells, and each cell is styled text.
+  - `headerRows`: optional. Rows shown before the body rows.
+  - `footerRows`: optional. Rows shown after the body rows.
+  - `gap`: whole number from 0 to 4, optional, default 1. Empty cells between columns.
+  - `indent`: whole number from 0, optional, default 0.
 - `cut`: the cut. Put it last.
+  - `style`: `full`, `partial` or `tear`, optional, default `full`.
 
 ## Skins and paper
 
