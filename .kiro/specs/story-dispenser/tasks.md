@@ -113,28 +113,28 @@ Run `pnpm test` from the repo root for every checkpoint. The first run after `pn
     - Open each PNG and check by eye: the masthead, the title, the byline, the drop cap, the ornaments and the stub are all there, nothing is cut off, and the quotation mark stands in front of the cap letter. If a picture is wrong, fix the receipt and write the PNG again, never the check. Then run the golden test without `UPDATE_GOLDEN`
     - _Requirements: 6.1, 6.7, 6.9, 6.10_
 
-- [ ] 8. The scroll sum and the palette
-  - [ ] 8.1 Write the tests
+- [x] 8. The scroll sum and the palette
+  - [x] 8.1 Write the tests
     - File: `apps/stories/test/settle.property.test.ts`: **Property 19: The paper scrolls to the top of the receipt**, with the unit cases: a receipt already `gap` pixels from the top of the screen gives the same scroll; a receipt 500 pixels down gives `scrollTop + 500 - gap`; a result below 0 is 0. `settleTop` takes `{ receiptTop, scrollTop, gap }` and no area. **Validates: Requirements 8.2, 8.6**
     - File: `apps/stories/test/theme.property.test.ts`: **Property 20: Every pair of colours reads**, with the unit cases `contrast("#000000", "#ffffff")` is 21 and `contrast(c, c)` is 1, and a check that the hex values read from `src/style.css` equal `PALETTE`. **Validates: Requirement 10.4**
     - _Requirements: 8.2, 8.6, 10.4_
 
-  - [ ] 8.2 Write `settle.ts` and `theme.ts`
+  - [x] 8.2 Write `settle.ts` and `theme.ts`
     - `apps/stories/src/settle.ts`: `settleTop`
     - `apps/stories/src/theme.ts`: `PALETTE` (a dark purple-black page, a slightly lighter machine, a warm off-white ink, an orange accent, a button colour and its ink), `contrast`, `TEXT_PAIRS`. Write `apps/stories/src/style.css` with the rules of the design (Machine, Paper_Area, Dock, Slot, switch, buttons, focus ring, reduced motion). The page scrolls as normal: no `overflow` and no fixed height on the Machine or the Paper_Area, and padding at the end of the Machine for the Dock (Requirement 7.8) using these hex values. Every control is at least 44 by 44 pixels. No `url(` that is not a data URI, no `@import`
     - _Requirements: 7.2, 7.3, 8.2, 9.5, 10.1 to 10.4, 10.6, 10.7_
 
-- [ ] 9. The components
-  - [ ] 9.1 Write the tests
+- [x] 9. The components
+  - [x] 9.1 Write the tests
     - File: `apps/stories/test/ui.render.property.test.ts`: render `Dock` (switch on and off), `OfferNotice` (each reason, with and without Choices, with random labels) and `FailureNotice` with `@vue/server-renderer`. **Property 22: Rendered states hold no null and no dead button. Validates: Requirements 2.1, 2.3, 3.1, 16.3**
     - File: `apps/stories/test/ui.dock.unit.test.ts`: the Dock HTML has the Slot with `aria-hidden="true"` before the switch and the buttons; the switch has `role="switch"` and `aria-checked` equal to the prop; the three buttons are in the order 1, 3, 5, have `type="button"` and no `disabled`; the hint line follows the switch value; `OfferNotice` has `role="status"` and one button for each Choice; a click handler on each button emits `shelf`, `dark` or `choose` with the right value (call the handlers with a hand-made event). **Validates: Requirements 2.1, 2.3, 3.1, 3.7, 4.3, 4.5, 15.3**
     - _Requirements: 2.1, 2.3, 3.1, 3.7, 4.3, 4.5, 15.3, 16.3_
 
-  - [ ] 9.2 Write the components
+  - [x] 9.2 Write the components
     - `apps/stories/src/ui/dock.ts`, `offer.ts`, `notice.ts` as the design says: `defineComponent` with a render function, props, emits, no template. Text comes from `text.ts` through a `text` prop
     - _Requirements: 2.1, 2.3, 3.1, 3.7, 4.3, 4.5, 7.2, 10.6, 10.7, 12.4, 15.3_
 
-- [ ] 10. Checkpoint - Ensure all tests pass
+- [x] 10. Checkpoint - Ensure all tests pass
   - Run `pnpm test`. If any test fails, fix the code, not the test. Do not go on until it passes
   - _Requirements: 18.1_
 
