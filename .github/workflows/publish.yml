@@ -29,6 +29,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The app browser tests in pnpm test need Chromium; playwright is a dependency of apps/brief.
+      - run: pnpm --filter @tickertape/app-brief exec playwright install --with-deps chromium
       - run: pnpm test
       - run: pnpm release:check
       - run: pnpm stories:check --release
