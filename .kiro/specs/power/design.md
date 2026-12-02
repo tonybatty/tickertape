@@ -39,4 +39,4 @@ Every path in `mcp.json` `args`, every `autoApprove` tool, and every skill and t
 
 ## Testing
 
-Plain example tests, since the input is a fixed folder. Requirement 1 checks the manifest fields. Requirement 2.2 reads front matter. Requirement 3.2 compares `args` with the JSON block in `kit/mcp-server/README.md`. Requirement 3.5 checks that `.kiro/settings/mcp.json` is absent or unchanged from master.
+Plain example tests, since the input is a fixed folder. Requirement 1 checks the manifest fields. Requirement 2.2 reads front matter. Requirement 3.2 compares `args` with the JSON block in `kit/mcp-server/README.md`. Requirement 3.5 is checked in two ways: at review, a diff of the branch against master shows `.kiro/settings/` unchanged; in the merged tree, a test checks that no file of the Power names `.kiro/settings`, so the Power cannot write it. (A diff against master proves nothing after the merge, and Tony adds a `tickertape` entry to that file himself for the mcp-server.)

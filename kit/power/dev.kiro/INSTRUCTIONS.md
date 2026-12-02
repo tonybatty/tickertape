@@ -20,4 +20,4 @@ The `tickertape` server has two read-only tools:
 - `check_document` checks a document and reports its length on both papers, or each error with a suggestion.
 - `preview_document` returns a PNG of the document for 58 or 80 mm paper.
 
-The server runs from the Tickertape repository root. Open that folder in Kiro.
+The server's paths start at the Tickertape repository root, so open that folder in Kiro. Kiro's docs do not say which folder a Power's server runs from; this is not yet tried in a live session.
