@@ -32,6 +32,7 @@ function pad(line: ShapedLine, width: number, numeric: boolean): ShapedChar[] {
  */
 export const layoutTable: PartLayouter = (part, metrics, ctx) => {
   const { columns, headerRows, rows, footerRows, indent } = part as TablePart;
+  const gap = (part as TablePart).gap ?? COLUMN_GAP;
   const font = ctx.profile.font;
   const { inner, x, notes: indentNotes } = applyIndent(indent, metrics, ctx);
   const total = Math.max(1, inner.columns);
@@ -44,7 +45,7 @@ export const layoutTable: PartLayouter = (part, metrics, ctx) => {
   const numericNeeds = columns.map((_c, i) =>
     Math.max(0, ...SECTIONS.flatMap((s) => sections[s].map((row) => (row[i] ? numericNeed(row[i]!, font) : 0)))),
   );
-  const plan = resolveColumns(columns, numericNeeds, total, ctx.path);
+  const plan = resolveColumns(columns, numericNeeds, total, ctx.path, gap);
   const notes: LayoutNote[] = [...indentNotes, ...plan.notes];
   const starts = plan.widths.map((_w, i) => plan.widths.slice(0, i).reduce((a, b) => a + b, 0));
 
@@ -83,8 +84,8 @@ export const layoutTable: PartLayouter = (part, metrics, ctx) => {
           const isLast = position === cells.length - 1;
           const chars = pad(cell.lines[line] ?? { chars: [], truncated: false }, plan.widths[position]!, cell.numeric);
           // The gap is a blank cell at the end of every column but the last, so Placed_Items stay edge to edge.
-          if (!isLast) chars.push(...Array.from({ length: COLUMN_GAP }, () => space));
-          items.push(...lineToRow({ chars, truncated: false }, x + (starts[position]! + COLUMN_GAP * position) * font.cellWidth, ctx).items);
+          if (!isLast) chars.push(...Array.from({ length: gap }, () => space));
+          items.push(...lineToRow({ chars, truncated: false }, x + (starts[position]! + gap * position) * font.cellWidth, ctx).items);
         });
         outRows.push({ height: font.lineHeight, items, isCut: false });
       }
