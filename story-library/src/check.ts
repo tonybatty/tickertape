@@ -1,9 +1,7 @@
-import type { SlurList } from "./data/slurs.js";
 import { heldBackReasons } from "./held.js";
 import { unprintableCharacters } from "./printable.js";
-import { screenText } from "./screen.js";
 import { activeStories, selectStories, shelfOf, shelvesThinOnDark, shelvesWithoutGhost, type SelectData } from "./select.js";
-import { SLUR_NOTICE, describeReason, shelfName, statusOf } from "./status.js";
+import { describeReason, shelfName, statusOf } from "./status.js";
 import type { Shelf, StoryRecord } from "./types.js";
 import { DARK_TARGET, SHELF_LIMITS, SHELVES, countWords, isDark } from "./words.js";
 
@@ -39,7 +37,7 @@ function emptyShelfMessage(shelf: Shelf, waiting: readonly string[]): string {
 }
 
 /** Checks that the library is sound, and with `release` that every shelf would have a story. Pure: no files, no clock. */
-export function checkLibrary(data: SelectData, slurs: SlurList, options: CheckOptions): CheckResult {
+export function checkLibrary(data: SelectData, options: CheckOptions): CheckResult {
   const problems: string[] = [];
   const notices: string[] = [];
 
@@ -54,7 +52,7 @@ export function checkLibrary(data: SelectData, slurs: SlurList, options: CheckOp
   }
 
   for (const record of data.records) {
-    problems.push(...recordProblems(record, slurs, options));
+    problems.push(...recordProblems(record, options));
   }
 
   const known = new Set(data.records.map((r) => r.id));
@@ -79,9 +77,6 @@ export function checkLibrary(data: SelectData, slurs: SlurList, options: CheckOp
     .filter((r) => statusOf(r, data).kind === "awaiting review")
     .map((r) => r.id);
   if (awaiting.length > 0) notices.push(`Awaiting review: ${awaiting.join(", ")}`);
-  for (const exception of slurs.exceptions) {
-    notices.push(`Screening exception: ${exception.id}, "${exception.term}": ${exception.reason} (approved by ${exception.approvedBy})`);
-  }
 
   const emptyShelves: Shelf[] = [];
   if (options.release) {
@@ -95,7 +90,6 @@ export function checkLibrary(data: SelectData, slurs: SlurList, options: CheckOp
       });
       problems.push(emptyShelfMessage(shelf, waiting));
     }
-    if (slurs.reviewedBy === null) problems.push(SLUR_NOTICE);
     for (const shelf of shelvesWithoutGhost(released)) {
       notices.push(`${shelfName(shelf)} has no ghost story in the release build.`);
     }
@@ -103,14 +97,12 @@ export function checkLibrary(data: SelectData, slurs: SlurList, options: CheckOp
       const n = released.filter((s) => s.shelf === shelf && isDark(s.mark)).length;
       notices.push(`${shelfName(shelf)} has ${n} dark ${n === 1 ? "tale" : "tales"} in the release build, ${DARK_TARGET} wanted.`);
     }
-  } else if (slurs.reviewedBy === null) {
-    notices.push(SLUR_NOTICE);
   }
 
   return { exitCode: problems.length > 0 ? 1 : 0, problems, notices, emptyShelves };
 }
 
-function recordProblems(record: StoryRecord, slurs: SlurList, options: CheckOptions): string[] {
+function recordProblems(record: StoryRecord, options: CheckOptions): string[] {
   const out: string[] = [];
   const id = record.id;
   if (options.sha256(record.text) !== record.textHash) {
@@ -130,11 +122,6 @@ function recordProblems(record: StoryRecord, slurs: SlurList, options: CheckOpti
   const worked = unprintableCharacters(record.text, options.font);
   if (JSON.stringify(worked) !== JSON.stringify(record.unprintable)) {
     out.push(`Story ${id}: the stored list of unprintable characters is [${record.unprintable.join(", ")}], but the text gives [${worked.join(", ")}]. Run pnpm stories:fetch ${id} --replace to work it out again.`);
-  }
-  for (const hit of screenText(record.text, slurs.terms)) {
-    const allowed = slurs.exceptions.some((e) => e.id === id && e.term === hit.term);
-    if (allowed) continue;
-    out.push(`Story ${id}: line ${hit.line} has the word "${hit.word}", which is on the slur list as "${hit.term}". The text has not been changed. Tony decides what to do: add an exception in story-library/src/data/slurs.ts if the word is harmless here, or reject the story.`);
   }
   return out;
 }

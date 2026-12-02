@@ -1,6 +1,5 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import { heldBackReasons } from "../src/held.js";
 import { activeStories, reviewIsValid } from "../src/select.js";
 import { statusOf, statusReport } from "../src/status.js";
@@ -12,7 +11,7 @@ describe("statusReport", () => {
     fc.assert(
       fc.property(dataArbitrary, (data) => {
         const active = new Set(activeStories(data.records, data.rejections).map((r) => r.id));
-        const report = statusReport(data, SLUR_LIST).split("\n");
+        const report = statusReport(data).split("\n");
         for (const record of data.records) {
           const status = statusOf(record, data);
           const rejected = data.rejections.some((r) => r.id === record.id);

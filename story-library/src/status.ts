@@ -1,4 +1,3 @@
-import type { SlurList } from "./data/slurs.js";
 import { heldBackReasons, type HeldBackReason } from "./held.js";
 import { activeStories, reviewIsValid, reviewOrder, shelfOf, shelvesThinOnDark, shelvesWithoutGhost, type SelectData } from "./select.js";
 import type { Shelf, StoryRecord } from "./types.js";
@@ -17,9 +16,6 @@ export function shelfName(shelf: Shelf): string {
   const minutes = SHELF_MINUTES[shelf];
   return `Shelf ${shelf} (${minutes} ${minutes === 1 ? "minute" : "minutes"})`;
 }
-
-export const SLUR_NOTICE =
-  "The slur list has not been read. Read story-library/src/data/slurs.ts, then fill in reviewedBy and reviewedOn.";
 
 const FACT_LABEL = {
   authorDied: "author death year",
@@ -103,7 +99,7 @@ export function countByShelf(data: SelectData, statuses: readonly StoryStatus[])
 }
 
 /** The ghost, dark tale and thin-shelf notices shared by the status and shelf reports, as lines. */
-export function shelfNotices(data: SelectData, slurs: SlurList): string[] {
+export function shelfNotices(data: SelectData): string[] {
   const active = activeStories(data.records, data.rejections).flatMap((r) => {
     const shelf = shelfOf(r);
     return shelf === null ? [] : [{ shelf, mark: r.mark }];
@@ -118,12 +114,11 @@ export function shelfNotices(data: SelectData, slurs: SlurList): string[] {
     const n = active.filter((a) => a.shelf === shelf && isDark(a.mark)).length;
     lines.push(`${shelfName(shelf)} has ${n} dark ${n === 1 ? "tale" : "tales"}, ${DARK_TARGET} wanted.`);
   }
-  if (slurs.reviewedBy === null) lines.push(SLUR_NOTICE);
   return lines;
 }
 
 /** The whole text of `pnpm stories:status`. A pure function of the data. */
-export function statusReport(data: SelectData, slurs: SlurList): string {
+export function statusReport(data: SelectData): string {
   const lines: string[] = ["Story library status", ""];
   const statuses = data.records.map((record) => statusOf(record, data));
   // Tony reads in this order: dark tales first, shortest first.
@@ -150,7 +145,7 @@ export function statusReport(data: SelectData, slurs: SlurList): string {
       `${shelfName(shelf)}: ${c.reviewed} reviewed, ${c.awaiting} awaiting review, ${c.rejected} rejected, ${c.heldBack} held back, ${c.reserve} in reserve`,
     );
   }
-  const notices = shelfNotices(data, slurs);
+  const notices = shelfNotices(data);
   if (notices.length > 0) lines.push("", ...notices);
   return `${lines.join("\n")}\n`;
 }

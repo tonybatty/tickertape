@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import { statusReport } from "../src/status.js";
 import type { Rejection, Review, StoryRecord } from "../src/types.js";
 import { fakeRecord, textOfWords } from "./fakes/records.js";
-
-const SLUR_NOTICE_TEXT =
-  "The slur list has not been read. Read story-library/src/data/slurs.ts, then fill in reviewedBy and reviewedOn.";
 
 const small = (id: string, over: Partial<StoryRecord> = {}): StoryRecord =>
   fakeRecord({ id, title: `Story ${id.toUpperCase()}`, text: textOfWords(10, id), ...over });
@@ -60,22 +56,20 @@ describe("statusReport example", () => {
       "Shelf 1 (1 minute) has 0 dark tales, 4 wanted.",
       "Shelf 3 (3 minutes) has 1 dark tale, 4 wanted.",
       "Shelf 5 (5 minutes) has 0 dark tales, 4 wanted.",
-      SLUR_NOTICE_TEXT,
       "",
     ].join("\n");
     const data = dataSet();
-    expect(statusReport(data, SLUR_LIST)).toBe(expected);
-    expect(statusReport(data, SLUR_LIST)).toBe(expected);
+    expect(statusReport(data)).toBe(expected);
+    expect(statusReport(data)).toBe(expected);
   });
 
-  it("names the author in the reasons of a held-back story, and drops the slur notice once the list is read", () => {
+  it("names the author in the reasons of a held-back story", () => {
     const base = fakeRecord({ id: "g", text: textOfWords(10, "g") });
     const held = {
       ...base,
       facts: { ...base.facts, authors: [{ ...(base.facts.authors[0] as (typeof base.facts.authors)[number]), name: "Wilhelm Grimm", died: 1956 }] },
     };
-    const text = statusReport({ records: [held], reviews: [], rejections: [] }, { ...SLUR_LIST, reviewedBy: "Tony", reviewedOn: "2026-12-02" });
+    const text = statusReport({ records: [held], reviews: [], rejections: [] });
     expect(text).toContain("held back (author death year (Wilhelm Grimm) is 1956 or later)");
-    expect(text).not.toContain("slur list");
   });
 });

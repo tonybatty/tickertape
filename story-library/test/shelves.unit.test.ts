@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import { shelfReport } from "../src/shelves.js";
-import { SLUR_NOTICE_TEXT, fakeDataSet } from "./fakes/dataset.js";
+import { fakeDataSet } from "./fakes/dataset.js";
 
 describe("shelfReport example", () => {
   it("matches the expected text exactly", () => {
@@ -48,11 +47,9 @@ describe("shelfReport example", () => {
       "  r1 (shelf 1)",
       "  r2 (shelf 1)",
       "",
-      SLUR_NOTICE_TEXT,
-      "",
     ].join("\n");
     const data = fakeDataSet();
-    expect(shelfReport(data, SLUR_LIST)).toBe(expected);
-    expect(shelfReport(data, SLUR_LIST)).toBe(expected);
+    expect(shelfReport(data)).toBe(expected);
+    expect(shelfReport(data)).toBe(expected);
   });
 });

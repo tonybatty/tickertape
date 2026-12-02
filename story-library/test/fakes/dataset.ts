@@ -37,6 +37,3 @@ export function fakeDataSet(): FakeDataSet {
     rejections: [{ id: "c", reviewer: "Tony", date: "2026-12-03", reason: "Too grim." }],
   };
 }
-
-export const SLUR_NOTICE_TEXT =
-  "The slur list has not been read. Read story-library/src/data/slurs.ts, then fill in reviewedBy and reviewedOn.";

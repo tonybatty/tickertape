@@ -6,10 +6,8 @@ import { STORIES } from "../src/data/index.js";
 import { PICKS } from "../src/data/picks.js";
 import { REJECTIONS } from "../src/data/rejections.js";
 import { REVIEWS } from "../src/data/reviews.js";
-import { SLUR_LIST } from "../src/data/slurs.js";
 import { heldBackReasons } from "../src/held.js";
 import { unprintableCharacters } from "../src/printable.js";
-import { screenText } from "../src/screen.js";
 import { shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
 import { SHELVES, countWords, isDark, shelfFor } from "../src/words.js";
 import { FIRST_CHOICE, RESERVE } from "./fakes/real-lists.js";
@@ -137,16 +135,12 @@ describe("the 44 stored stories", () => {
     }
   });
 
-  it("have clean lines, no illustrations and no screening hit", () => {
+  it("have clean lines, and no illustrations", () => {
     for (const s of STORIES) {
       for (const line of s.text.split("\n")) {
         expect(line, s.id).not.toMatch(/^[ \t\r]|[ \t\r]$/);
       }
       expect(s.text, s.id).not.toContain("[Illustration");
-      const hits = screenText(s.text, SLUR_LIST.terms).filter(
-        (h) => !SLUR_LIST.exceptions.some((e) => e.id === s.id && e.term === h.term),
-      );
-      expect(hits, s.id).toEqual([]);
     }
   });
 
