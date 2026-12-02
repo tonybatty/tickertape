@@ -275,3 +275,7 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
   ]
 }
 ```
+
+## Amendment: dark tales
+
+The tasks of this spec were built first. The follow-up tasks are in `.kiro/specs/dark-tales/tasks.md`: the mark field, the counts and reports, the 26 new stories and the ten per shelf. Tasks 1 to 20 here are not changed or unticked. Where a test of this spec names `ghost`, `ghostReason`, `SHELF_TARGET` as 4 or the 18 picks, the dark-tales build changes it to say what the dark-tales requirements say.

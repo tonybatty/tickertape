@@ -42,7 +42,7 @@ describe("the import graph of src/index.ts", () => {
   it("reaches exactly the allowed files", () => {
     const allowed = ["index.ts", "types.ts", "words.ts", "held.ts", "select.ts", "load.ts", "data/index.ts", "data/reviews.ts", "data/rejections.ts", ...storyFiles].sort();
     expect(reach().files).toEqual(allowed);
-    expect(storyFiles).toHaveLength(18);
+    expect(storyFiles).toHaveLength(44);
   });
 
   it("imports no Node module, vite or core package, and none of the Node-side files", () => {

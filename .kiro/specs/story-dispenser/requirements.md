@@ -7,8 +7,8 @@ The Story dispenser is the first app built on the kit. A visitor opens one page,
 The app lives in `apps/stories` (`@tickertape/app-stories`). It is a Vue 3 and Vite app, served at `/tickertape/stories/`. It adds almost no new machinery. The story texts come from `@tickertape/story-library`. The receipt is laid out and rendered by `@tickertape/core`, and fed out by the screen printer and the Controls of `@tickertape/web`. The addresses, build version, offline worker and manifest come from `@tickertape/deploy`. What is new here is the choosing of a story, the page around the paper, and the receipt's design.
 
 - **Three buttons.** One for each shelf: 1, 3 and 5 minutes. One tap prints one story.
-- **A ghost switch.** On by default. On means ghost stories only. The app remembers the choice.
-- **No dead buttons.** A shelf with no ghost story still answers. It says so and offers two one-tap choices.
+- **A Dark tales switch.** On by default. On shows ghost stories first, then dark tales. The app remembers the choice.
+- **No dead buttons.** A shelf with no dark tale still answers. It says so and offers two one-tap choices.
 - **No repeats.** A shelf prints every story on it once before any story comes round again. The app remembers this between visits.
 - **The machine.** One column. The receipt comes out of a slot. The slot and the buttons stay fixed at the bottom of the screen while the visitor reads.
 - **Reading comes first.** When the feed ends, the receipt tears off and settles with the top of the story in view.
@@ -16,7 +16,7 @@ The app lives in `apps/stories` (`@tickertape/app-stories`). It is a Vue 3 and V
 Conventions used in this document:
 
 - A shelf is 1, 3 or 5, as in `@tickertape/story-library`. Its minutes are `SHELF_MINUTES[shelf]`.
-- A Story is the type `Story` of `@tickertape/story-library`. Its `ghost` field is the library's decision, and the app never decides it.
+- A Story is the type `Story` of `@tickertape/story-library`. Its `mark` field (`ghost`, `dark` or `neither`) is the library's decision, and the app never decides it.
 - All screen text follows `.kiro/steering/writing-style.md`: British English, short sentences, no em dashes, no exclamation marks, buttons named for what they do, errors that say what happened and then give numbered steps, no raw error text, and never `null`, `undefined` or a blank for a missing fact.
 - Names fixed by other specs, used here and not redefined: `loadStories({ release })` and `pnpm stories:check --release` (story-library); `createScreenPrinter`, `usePrinting`, the ten Controls, `finishFeed`, `tearOff`, `reducedMotion` and `browserReducedMotion` (browser-printing); `COMPONENTS`, `componentParts`, `contextFor`, `everydaySkin` and the pieces `masthead`, `dropCap`, `ornament` and `stub` (component-library); `viteSettings`, `readBuildVersion`, `stampPage`, `storiesForBuild`, `settingsKey`, `cacheName`, `emitWorker`, `registerWorker`, `manifestFor`, `siteLink`, `appBase`, `withBase` and `isReleaseBuild` (deploy-workflow); `storyLibraryRelease` from `@tickertape/story-library/release-plugin` (story-library).
 - Fake-device and fake-storage tests prove the code. They do not prove a real printer. That is stage 7 of the roadmap.
@@ -26,15 +26,15 @@ Conventions used in this document:
 - **Dispenser**: The app in `apps/stories`.
 - **Machine**: The one-column page. A header, the Paper_Area and a fixed Dock. The page scrolls as a normal page.
 - **Paper_Area**: The part of the Machine between the header and the Dock. It sits in the normal flow of the page and scrolls with it. It holds the notice, if any, and the screen printer.
-- **Dock**: The part fixed to the bottom of the screen. It holds the Slot, the Ghost_Switch and the three Shelf_Buttons.
+- **Dock**: The part fixed to the bottom of the screen. It holds the Slot, the Dark_Switch and the three Shelf_Buttons.
 - **Slot**: The printer slot drawn at the top edge of the Dock. It is decoration and is hidden from screen readers.
 - **Shelf_Button**: One of the three buttons. It is labelled with its minutes and asks for a story from that shelf.
-- **Ghost_Switch**: The switch that limits stories to ghost stories. Its saved value is `ghostOnly`.
-- **Pool**: The stories on a shelf that the current switch allows. With `ghostOnly` true it is the ghost stories of that shelf. With it false it is every story of that shelf.
+- **Dark_Switch**: The switch that limits stories to ghost stories and dark tales. Its saved value is `darkTales`.
+- **Pool**: The stories on a shelf that the current switch allows. With `darkTales` true it is the ghost stories and dark tales of that shelf, and a Round prints its ghost stories before its dark tales. With it false it is every story of that shelf.
 - **Memory**: The record, for each shelf, of the story ids printed in the current round and the id printed last.
 - **Round**: The run of prints in which no story of a Pool comes round twice. It ends when every story of the Pool has been printed.
 - **Offer**: What a Shelf_Button gives when its Pool is empty: a plain notice and the Choices.
-- **Choice**: One tap on an Offer. It names a shelf and whether to keep the ghost limit.
+- **Choice**: One tap on an Offer. It names a shelf and whether to keep the dark limit.
 - **Receipt**: The ReceiptDocument built for one Story. It is built in `apps/stories/src/receipt/`.
 - **Reading_Text**: The text items of a laid-out Page in reading order (by `y`, then by `x`), joined, with spaces, line breaks and the invisible characters of `kit/core/src/layout/chars.ts` removed, and ASCII letters set to lower case. It is the same rule as in the component-library spec.
 - **Local_Build**: A build made with `TICKERTAPE_RELEASE` not set to `1`. It holds reviewed and awaiting-review stories.
@@ -72,35 +72,35 @@ Conventions used in this document:
 5. THE SYSTEM SHALL print the first story with no sign-in, no printer, no permission prompt and no setting changed.
 6. WHEN the build is a Local_Build and the story's `status` is `awaiting-review`, THE SYSTEM SHALL print the line `Awaiting review. This story is not in the published build.` on the Receipt, under the byline. A story with `status` `reviewed` SHALL print no such line.
 
-### Requirement 3: The ghost switch
+### Requirement 3: The Dark tales switch
 
-**User Story:** As a visitor who came for ghost stories, I want the switch on from the start, so that the first tap gives me one.
+**User Story:** As a visitor who came for dark tales, I want the switch on from the start, so that the first tap gives me one.
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL show the Ghost_Switch in the Dock, labelled `Ghost stories only`, as a button with `role="switch"` and `aria-checked` set to the current value.
-2. THE SYSTEM SHALL have the Ghost_Switch on at the first visit, when nothing has been saved, and when saved settings cannot be read.
-3. WHILE the Ghost_Switch is on, THE SYSTEM SHALL print only stories whose `ghost` field is `true`, except when the visitor takes a Choice that says otherwise (Requirement 4.3).
-4. WHILE the Ghost_Switch is off, THE SYSTEM SHALL print any story of the shelf.
-5. WHEN the visitor changes the Ghost_Switch, THE SYSTEM SHALL save the value at once under the key of Requirement 11.1, and SHALL load it at the next visit.
-6. THE SYSTEM SHALL read `ghost` from the story library and SHALL NOT decide, guess or override which stories are ghost stories.
-7. THE SYSTEM SHALL show one plain line under the switch that says what it does now: `On: every story is a ghost story.` or `Off: any story can come out.`
+1. THE SYSTEM SHALL show the Dark_Switch in the Dock, labelled `Dark tales`, as a button with `role="switch"` and `aria-checked` set to the current value.
+2. THE SYSTEM SHALL have the Dark_Switch on at the first visit, when nothing has been saved, and when saved settings cannot be read.
+3. WHILE the Dark_Switch is on, THE SYSTEM SHALL print only stories whose `mark` field is `ghost` or `dark`, and SHALL print the ghost stories of the Pool before its dark tales (Requirement 5.2), except when the visitor takes a Choice that says otherwise (Requirement 4.3).
+4. WHILE the Dark_Switch is off, THE SYSTEM SHALL print any story of the shelf.
+5. WHEN the visitor changes the Dark_Switch, THE SYSTEM SHALL save the value at once under the key of Requirement 11.1, and SHALL load it at the next visit.
+6. THE SYSTEM SHALL read `mark` from the story library and SHALL NOT decide, guess or override which stories are ghost stories or dark tales.
+7. THE SYSTEM SHALL show one plain line under the switch that says what it does now: `On: ghost stories first, then dark tales.` or `Off: any story can come out.`
 
 ### Requirement 4: No dead buttons
 
-**User Story:** As a visitor on the 1 minute shelf with the ghost switch on, I want a tap to tell me what is going on and let me carry on in one more tap, so that the button never looks broken.
+**User Story:** As a visitor on the 1 minute shelf with the Dark tales switch on, I want a tap to tell me what is going on and let me carry on in one more tap, so that the button never looks broken.
 
 #### Acceptance Criteria
 
 1. WHEN the Pool of the tapped shelf is empty, THE SYSTEM SHALL print no receipt and SHALL show an Offer in the Paper_Area.
-2. WHEN the Ghost_Switch is on and the shelf has stories but none is a ghost story, THE SYSTEM SHALL title the Offer `There is no ghost story that short.`
-3. THE SYSTEM SHALL offer, in this order and as separate buttons, up to two Choices: (a) `Print a ghost story from the {minutes} minute shelf`, for the nearest other shelf that has a ghost story; and (b) `Print any {minutes} minute story`, for any story from the tapped shelf, ghost or not. Choice (a) SHALL keep the ghost limit. Choice (b) SHALL drop it for that one print and SHALL NOT change the Ghost_Switch.
+2. WHEN the Dark_Switch is on and the shelf has stories but none is a ghost story or a dark tale, THE SYSTEM SHALL title the Offer `There is no dark tale that short.`
+3. THE SYSTEM SHALL offer, in this order and as separate buttons, up to two Choices: (a) `Print a dark tale from the {minutes} minute shelf`, for the nearest other shelf that has a ghost story or a dark tale; and (b) `Print any {minutes} minute story`, for any story from the tapped shelf, dark or not. Choice (a) SHALL keep the dark limit. Choice (b) SHALL drop it for that one print and SHALL NOT change the Dark_Switch.
 4. THE SYSTEM SHALL work out the nearest shelf as the one whose minutes are closest to the tapped shelf. WHEN two shelves are equally near, THE SYSTEM SHALL take the shorter.
 5. WHEN a visitor taps a Choice, THE SYSTEM SHALL print one story at once, with one tap, and SHALL remove the Offer.
 6. WHEN the tapped shelf has no story at all, THE SYSTEM SHALL title the Offer `This shelf has no stories in this build.` and offer one Choice: any story from the nearest shelf that has one. WHEN the whole build has no story, THE SYSTEM SHALL say `This build has no stories yet.` and offer no Choice.
 7. FOR every build that holds at least one story, every Offer SHALL hold at least one Choice, and every Choice SHALL lead to a printed story. This is the reason no button is dead.
-8. THE SYSTEM SHALL remove an Offer when a story prints, when the Ghost_Switch changes or when a Shelf_Button is tapped, and SHALL show at most one Offer at a time.
-9. WHEN the research facts of 1 December still hold (one ghost story fits any shelf, the 5 minute shelf has it, and shelves 1 and 3 have none), THE SYSTEM SHALL answer a tap on shelf 1 or shelf 3 with the Ghost_Switch on by an Offer whose first Choice is the 5 minute shelf and whose second is any story from the tapped shelf.
+8. THE SYSTEM SHALL remove an Offer when a story prints, when the Dark_Switch changes or when a Shelf_Button is tapped, and SHALL show at most one Offer at a time.
+9. WHEN a shelf of the build has stories and none is a ghost story or a dark tale (for example, a release build where Tony has reviewed only neither stories of that shelf), THE SYSTEM SHALL answer a tap on it with the Dark_Switch on by an Offer whose first Choice is the nearest shelf that has a dark tale and whose second is any story from the tapped shelf. In the Local_Build of the dark-tales library every shelf has dark tales, so a test of the real data SHALL find no Offer, and its name SHALL state that premise.
 
 ### Requirement 5: Choosing a story and not repeating
 
@@ -108,11 +108,11 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL provide the pure function `chooseStory` in `apps/stories/src/choose.ts`. It SHALL take the stories, the shelf, `ghostOnly`, the Memory and a `random` function, and SHALL return either a story with the new Memory, or an Offer.
-2. THE SYSTEM SHALL pick from the Pool, from the stories that the Memory does not list as printed in the current Round. WHEN every story of the Pool is listed, THE SYSTEM SHALL start a new Round by forgetting the Pool's ids from that shelf's Memory, and SHALL pick from the whole Pool.
+1. THE SYSTEM SHALL provide the pure function `chooseStory` in `apps/stories/src/choose.ts`. It SHALL take the stories, the shelf, `darkTales`, the Memory and a `random` function, and SHALL return either a story with the new Memory, or an Offer.
+2. THE SYSTEM SHALL pick from the Pool, from the stories that the Memory does not list as printed in the current Round. WHEN the Dark_Switch is on and the unprinted stories of the Pool include ghost stories, THE SYSTEM SHALL pick among those ghost stories only, and only when none is left SHALL it pick among the unprinted dark tales. So a Round prints the ghost stories before the dark tales. WHEN every story of the Pool is listed, THE SYSTEM SHALL start a new Round by forgetting the Pool's ids from that shelf's Memory, and SHALL pick from the whole Pool.
 3. WHEN the Pool holds more than one story and a new Round starts, THE SYSTEM SHALL NOT pick the story printed last. A visitor never gets the same story twice in a row unless the Pool holds one story.
-4. WHILE the Ghost_Switch and the build stay as they are, a shelf SHALL print no story twice until it has printed every story in its Pool. After `k` prints from a Pool of `k` stories, every story of the Pool SHALL have printed exactly once.
-5. THE SYSTEM SHALL change only the Memory of the tapped shelf, and SHALL keep the ids of that shelf's stories outside the Pool, so that switching between ghost-only and any story does not make a printed story look new.
+4. WHILE the Dark_Switch and the build stay as they are, a shelf SHALL print no story twice until it has printed every story in its Pool. After `k` prints from a Pool of `k` stories, every story of the Pool SHALL have printed exactly once.
+5. THE SYSTEM SHALL change only the Memory of the tapped shelf, and SHALL keep the ids of that shelf's stories outside the Pool, so that switching between the Dark tales switch on and off does not make a printed story look new.
 6. THE SYSTEM SHALL take `random` as an argument, a function that returns a number from 0 up to but not including 1. The code in `apps/stories/src/` SHALL call `Math.random` in one place only, `main.ts`. The same stories, shelf, switch, Memory and `random` SHALL give the same result.
 7. THE SYSTEM SHALL NOT change its inputs. It SHALL return a new Memory.
 8. THE SYSTEM SHALL save the Memory after each print and load it at the next visit (Requirement 11.2). A story that is no longer in the build, because a newer build dropped or swapped it, SHALL be dropped from the loaded Memory, and the Memory SHALL never hold an id of another shelf.
@@ -124,13 +124,13 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL build the Receipt in `apps/stories/src/receipt/`, from the pieces of `@tickertape/core`, with `componentParts(everydaySkin)`, `contextFor` and `expand`. It SHALL use the `masthead`, `dropCap`, `ornament` and `stub` pieces, and the standard parts `textLine` and `blankLine`.
-2. THE SYSTEM SHALL lay the Receipt out in this order: a `masthead` titled `Tickertape` with the tagline `A {minutes} minute story`; the story title in bold; the byline `by {author}`; the line `Translated by {translator}` when the story has a translator; the awaiting-review line when Requirement 2.6 says so; a short `ornament`; a blank line; the story; a blank line; a full `ornament`; the credit line `{editionYear} edition. Public domain.`; and a `stub` with the title `Story ticket`, the code `{words} words` and the note `{Ghost story or Story}, {minutes} min`. A `cut` part SHALL end the document.
+2. THE SYSTEM SHALL lay the Receipt out in this order: a `masthead` titled `Tickertape` with the tagline `A {minutes} minute story`; the story title in bold; the byline `by {author}`; the line `Translated by {translator}` when the story has a translator; the awaiting-review line when Requirement 2.6 says so; a short `ornament`; a blank line; the story; a blank line; a full `ornament`; the credit line `{editionYear} edition. Public domain.`; and a `stub` with the title `Story ticket`, the code `{words} words` and the note `{Ghost story, Dark tale or Story}, {minutes} min`. A `cut` part SHALL end the document.
 3. THE SYSTEM SHALL set the first paragraph of the story with the `dropCap` piece, and every later paragraph as `textLine` parts with a `blankLine` between paragraphs. The paragraphs are the story's `text` split at `\n\n`.
 4. THE SYSTEM SHALL NOT trim, edit, reorder or drop any word of a story. The Reading_Text of the laid-out Page SHALL contain the Reading_Text of the story's `text`, whole and in order, on 58 mm and 80 mm paper and at the three test widths 384, 512 and 576 dots.
 5. THE SYSTEM SHALL set no length budget. A test SHALL show that the layout report of every story in `loadStories({ release: false })`, at 58 mm and 80 mm, holds no note of the kinds `truncated`, `part-removed`, `budget-exceeded`, `unsupported-character` or `column-dropped`.
 6. WHEN the first paragraph is longer than the `text` limit of the `dropCap` piece (600 characters), THE SYSTEM SHALL give the piece the longest start of the paragraph that ends at a sentence end, or else at a word end, within the limit, and SHALL set the rest of that paragraph as a `textLine` straight after it with no blank line. Joining the two with one space SHALL give back the paragraph, and no word SHALL change.
 7. WHEN the story begins with a quotation mark or other punctuation, THE SYSTEM SHALL rely on the piece to keep it in front of the cap and to set a letter, never a quotation mark.
-8. THE SYSTEM SHALL keep every text option of a piece inside that piece's limit. The masthead title, the tagline, and the stub title, code and note are fixed forms with at most 40, 60, 24, 24 and 30 characters, and a test SHALL check the longest each can be (a 1,250 word story, `Ghost story, 5 min`). The story title, author and translator are `textLine` parts, which wrap, so no limit applies to them.
+8. THE SYSTEM SHALL keep every text option of a piece inside that piece's limit. The masthead title, the tagline, and the stub title, code and note are fixed forms with at most 40, 60, 24, 24 and 30 characters, and a test SHALL check the longest each can be (a 1,250 word story, `Ghost story, 5 min`, `Dark tale, 5 min` or `Story, 5 min`). The story title, author and translator are `textLine` parts, which wrap, so no limit applies to them.
 9. THE SYSTEM SHALL use the everyday skin for every Receipt. The Halloween look belongs to the page around the paper (Requirement 10).
 10. THE SYSTEM SHALL give the same Bitmap for the same story and profile, on every run.
 11. THE SYSTEM SHALL return a failure, never throw, when `expand` or `contextFor` refuses the document. The page SHALL then show the failure notice of Requirement 12.4 and stay usable.
@@ -142,7 +142,7 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL lay the Machine out in one column: the header, then the Paper_Area, then the Dock.
-2. THE SYSTEM SHALL fix the Dock to the bottom of the screen, so that the Slot, the Ghost_Switch and the three Shelf_Buttons stay in view while the visitor scrolls the paper, on a phone and on a laptop.
+2. THE SYSTEM SHALL fix the Dock to the bottom of the screen, so that the Slot, the Dark_Switch and the three Shelf_Buttons stay in view while the visitor scrolls the paper, on a phone and on a laptop.
 3. THE SYSTEM SHALL keep the whole of the receipt reachable: the page SHALL have enough space at its end (at least the height of the Dock and a gap) that the last row of the paper can be scrolled above the Dock and is not hidden by it.
 4. WHILE a Feed runs, THE SYSTEM SHALL keep the newest rows of the paper just above the Slot, by scrolling the page to its end as rows are drawn, so the paper looks as if it comes out of it.
 5. THE SYSTEM SHALL put the screen printer (the `ScreenPrinter` Control), the hidden text copy and the status line in the Paper_Area, and the notice or Offer above the paper. THE SYSTEM SHALL wrap the `ScreenPrinter` Control in an element of its own with `data-testid="receipt"` (Requirement 15.4).
@@ -195,10 +195,10 @@ Conventions used in this document:
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL save the Ghost_Switch under the key `settingsKey("stories", "settings")` as the JSON `{"ghostOnly":true}` or `{"ghostOnly":false}`.
+1. THE SYSTEM SHALL save the Dark_Switch under the key `settingsKey("stories", "settings")` as the JSON `{"darkTales":true}` or `{"darkTales":false}`.
 2. THE SYSTEM SHALL save the Memory under the key `settingsKey("stories", "seen")`, as JSON of the form `{"version":1,"shelves":{"1":{"seen":["id"],"last":"id"},"3":{...},"5":{...}}}` with `last` null when nothing printed.
 3. THE SYSTEM SHALL write no other key itself, and every key in `localStorage` after a visit SHALL start with `stories`. The device choice that the `PaperPicker` Control saves is kept by `@tickertape/web` under `<appName>:device`, which is `stories:device` for this app. A browser test SHALL print a story, change the paper, list every `localStorage` key and check that each starts with `stories` (Requirement 17.5). This relies on a kit change that the orchestrator makes after the browser-printing build merges, so that the device key is `<appName>:device` and no longer starts with `tickertape:`. This spec does not make that change.
-4. THE SYSTEM SHALL treat everything it reads from storage as untrusted. WHEN a value is missing, is not valid JSON, has the wrong shape or the wrong version, holds a non-boolean `ghostOnly`, or holds ids that are not strings, THE SYSTEM SHALL use the default (Ghost_Switch on, empty Memory) for that value, and SHALL NOT throw.
+4. THE SYSTEM SHALL treat everything it reads from storage as untrusted. WHEN a value is missing, is not valid JSON, has the wrong shape or the wrong version, holds a non-boolean `darkTales`, or holds ids that are not strings, THE SYSTEM SHALL use the default (Dark_Switch on, empty Memory) for that value, and SHALL NOT throw.
 5. WHEN storage is not available or a save throws, THE SYSTEM SHALL carry on with the values in memory and SHALL NOT show an error. The app works for the visit, and forgets at the end of it.
 6. THE SYSTEM SHALL use the browser's `localStorage` only through `browserStorage()` of `@tickertape/web/dom`, and only in `apps/stories/src/settings.ts` and `main.ts`.
 
@@ -285,19 +285,21 @@ Conventions used in this document:
 5. THE SYSTEM SHALL change no file of `kit/`, `story-library/` or `site/`.
 6. THE SYSTEM SHALL end the stage with a record in `records/`, as every stage does.
 
+> Amended by `.kiro/specs/dark-tales/` (Requirement 10): the ghost switch is the Dark tales switch. Saved value `darkTales`, label `Dark tales`, Pool of ghost stories and dark tales (`mark` of `ghost` or `dark`).
+
 ## Roadmap answers and where they are met
 
 | Roadmap answer | Requirement |
 | --- | --- |
-| Stage 5 table: three buttons, ghost switch, offline, build version; one click prints a ghost story on screen | 2.1, 2.2, 3, 13, 14, 17.1 |
+| Stage 5 table: three buttons, Dark tales switch, offline, build version; one click prints a dark tale on screen | 2.1, 2.2, 3, 13, 14, 17.1 |
 | Stage 5 and 6 notes: every address works under `/tickertape/`; the web address lives in one setting | 1.3, 1.4 |
 | Stage 5 and 6 notes: settings are saved under each app's own name | 11 |
 | Stage 5 and 6 notes: the build version shows in each app | 13.1, 13.2 |
-| Ghost switch is on by default; on means ghost stories only; the app saves the choice | 3.2, 3.3, 3.5 |
-| No dead buttons: a shelf with no ghost story still works, says so, offers two one-tap choices (nearest shelf with a ghost story, or any story from this shelf) | 2.3, 4.1 to 4.9 |
+| Dark tales switch is on by default; on shows ghost stories first, then dark tales; off shows every story; the app saves the choice | 3.2, 3.3, 3.5 |
+| No dead buttons: a shelf with no dark tale still works, says so, offers two one-tap choices (nearest shelf with a dark tale, or any story from this shelf) | 2.3, 4.1 to 4.9 |
 | No repeats until every story on the shelf has printed; remembered between visits | 5.2 to 5.8, 11.2 |
-| The agent decides which stories are ghost stories and records why; Tony confirms it in the review | 3.6 (the dispenser only reads `ghost`; the rest is story-library 7 and 8) |
-| The shelf report says so if any shelf has no ghost story | Met by story-library 7.4, 11.4, 12.3 and 13.6. The dispenser meets the same fact at run time in 4.9 |
+| The agent marks each story ghost, dark or neither and records why; Tony confirms it in the review | 3.6 (the dispenser only reads `mark`; the rest is story-library 7 and 8) |
+| The shelf report says so if any shelf has no ghost story or fewer than four dark tales | Met by dark-tales 5.1 to 5.3. The dispenser meets the same fact at run time in 4.9 |
 | Layout: the machine, one column, receipt from a slot, the story's own receipt is the page | 7.1, 7.4, 7.5, 7.6, 6 |
 | Reading first: the receipt tears off and settles with the top of the story in view | 8.1 to 8.4 |
 | The slot and the three buttons stay fixed at the bottom while reading | 7.2, 7.3 |

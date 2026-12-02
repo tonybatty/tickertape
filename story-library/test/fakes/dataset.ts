@@ -18,7 +18,7 @@ export function fakeDataSet(): FakeDataSet {
   const a = small("a", { order: 1 });
   const base = fakeRecord();
   const d = small("d", { order: 4, facts: { ...base.facts, editionYear: { ...base.facts.editionYear, value: 1950 } } });
-  const s3 = fakeRecord({ id: "s3", title: "Story S3", text: textOfWords(260, "s3"), ghost: true, ghostReason: "Yes. A ghost." });
+  const s3 = fakeRecord({ id: "s3", title: "Story S3", text: textOfWords(260, "s3"), mark: "ghost", markReason: "Yes. A ghost." });
   return {
     records: [
       a,
@@ -31,8 +31,8 @@ export function fakeDataSet(): FakeDataSet {
       s3,
     ],
     reviews: [
-      { id: "a", reviewer: "Tony", date: "2026-12-02", textHash: a.textHash, ghost: a.ghost, ghostReason: a.ghostReason },
-      { id: "s3", reviewer: "Tony", date: "2026-12-02", textHash: s3.textHash, ghost: false, ghostReason: s3.ghostReason },
+      { id: "a", reviewer: "Tony", date: "2026-12-02", textHash: a.textHash, mark: a.mark, markReason: a.markReason },
+      { id: "s3", reviewer: "Tony", date: "2026-12-02", textHash: s3.textHash, mark: "neither", markReason: s3.markReason },
     ],
     rejections: [{ id: "c", reviewer: "Tony", date: "2026-12-03", reason: "Too grim." }],
   };

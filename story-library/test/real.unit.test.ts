@@ -8,6 +8,8 @@ import { REVIEWS } from "../src/data/reviews.js";
 import { SLUR_LIST } from "../src/data/slurs.js";
 import { selectStories } from "../src/select.js";
 import { statusOf } from "../src/status.js";
+import { countWords, shelfFor } from "../src/words.js";
+import { FIRST_CHOICE } from "./fakes/real-lists.js";
 
 // These tests never assert how many reviews or rejections are committed, so they keep passing after Tony
 // records some. Tests of what is chosen use empty lists passed in as arguments.
@@ -16,17 +18,21 @@ const options = (release: boolean) => ({ release, font: bodyFont.characters, sha
 const EMPTY = { records: STORIES, reviews: [], rejections: [] };
 
 describe("the real library", () => {
-  it("(a) has nothing in the release build and 12 awaiting stories locally, in the order of Requirement 10.4", () => {
+  it("(a) has nothing in the release build and 30 awaiting stories locally, in the order of dark-tales Requirement 4.1", () => {
     expect(selectStories(EMPTY, { release: true })).toEqual([]);
     const local = selectStories(EMPTY, { release: false });
-    expect(local).toHaveLength(12);
+    expect(local).toHaveLength(30);
     expect(local.every((s) => s.status === "awaiting-review")).toBe(true);
-    for (const shelf of [1, 3, 5]) expect(local.filter((s) => s.shelf === shelf)).toHaveLength(4);
-    expect(local.map((s) => s.id)).toEqual([
-      "aesop-the-old-man-and-death", "aesop-the-wolf-in-sheeps-clothing", "aesop-the-ass-in-the-lions-skin", "aesop-the-dog-and-the-shadow",
-      "grimm-mr-korbes", "grimm-the-death-of-the-hen", "andersen-the-dumb-book", "chekhov-joy",
-      "poe-shadow-a-parable", "grimm-the-wolf-and-the-seven-little-goats", "chekhov-the-death-of-a-government-clerk", "andersen-a-leaf-from-the-sky",
-    ]);
+    for (const shelf of [1, 3, 5]) expect(local.filter((s) => s.shelf === shelf)).toHaveLength(10);
+    // Shelf 1, 3, 5; inside a shelf ghost, dark, neither; then first choice (all ten are first choice) by `order`.
+    const rank = { ghost: 0, dark: 1, neither: 2 } as const;
+    const expected = ([1, 3, 5] as const).flatMap((shelf) =>
+      STORIES.filter((r) => r.selection === "first" && shelfFor(countWords(r.text)) === shelf)
+        .sort((x, y) => rank[x.mark] - rank[y.mark] || x.order - y.order)
+        .map((r) => r.id),
+    );
+    expect(local.map((s) => s.id)).toEqual(expected);
+    expect(new Set(local.map((s) => s.id))).toEqual(new Set(([1, 3, 5] as const).flatMap((shelf) => FIRST_CHOICE[shelf])));
   });
 
   it("(b) fails the release check with empty reviews and names shelves 1, 3 and 5", () => {

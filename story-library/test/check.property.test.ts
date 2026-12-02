@@ -50,9 +50,9 @@ describe("checkLibrary", () => {
     const breaks: { name: string; apply: (d: ArbData, r: StoryRecord, at: number) => { data: ArbData; slurs: SlurList; names: string } }[] = [
       { name: "hash", apply: (d, r, at) => ({ data: replace(d, at, { ...r, textHash: fakeHash("another") }), slurs: read, names: r.id }) },
       { name: "too long", apply: (d, r, at) => ({ data: replace(d, at, withText(r, textOfWords(1251, "big"))), slurs: read, names: r.id }) },
-      { name: "empty ghost line", apply: (d, r, at) => ({ data: replace(d, at, { ...r, ghostReason: "" }), slurs: read, names: r.id }) },
-      { name: "two-line ghost line", apply: (d, r, at) => ({ data: replace(d, at, { ...r, ghostReason: "a\nb" }), slurs: read, names: r.id }) },
-      { name: "long ghost line", apply: (d, r, at) => ({ data: replace(d, at, { ...r, ghostReason: "x".repeat(201) }), slurs: read, names: r.id }) },
+      { name: "empty ghost line", apply: (d, r, at) => ({ data: replace(d, at, { ...r, markReason: "" }), slurs: read, names: r.id }) },
+      { name: "two-line ghost line", apply: (d, r, at) => ({ data: replace(d, at, { ...r, markReason: "a\nb" }), slurs: read, names: r.id }) },
+      { name: "long ghost line", apply: (d, r, at) => ({ data: replace(d, at, { ...r, markReason: "x".repeat(201) }), slurs: read, names: r.id }) },
       { name: "duplicate id", apply: (d, r) => ({ data: { ...d, records: [...d.records, { ...r }] }, slurs: read, names: r.id }) },
       { name: "unknown review", apply: (d) => ({ data: { ...d, reviews: [...d.reviews, unknownReview()] }, slurs: read, names: "no-such-story" }) },
       { name: "unknown rejection", apply: (d) => ({ data: { ...d, rejections: [...d.rejections, unknownRejection()] }, slurs: read, names: "no-such-story" }) },
@@ -88,7 +88,7 @@ function replace(d: ArbData, at: number, record: StoryRecord): ArbData {
   return { ...d, records: d.records.map((r, i) => (i === at ? record : r)) };
 }
 function unknownReview(): Review {
-  return { id: "no-such-story", reviewer: "Tony", date: "2026-12-02", textHash: fakeHash("x"), ghost: false, ghostReason: "No." };
+  return { id: "no-such-story", reviewer: "Tony", date: "2026-12-02", textHash: fakeHash("x"), mark: "neither", markReason: "No." };
 }
 function unknownRejection(): Rejection {
   return { id: "no-such-story", reviewer: "Tony", date: "2026-12-02", reason: "No." };

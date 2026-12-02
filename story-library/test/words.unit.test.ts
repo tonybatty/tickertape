@@ -26,7 +26,7 @@ describe("shelfFor", () => {
     expect(shelfFor(1250)).toBe(5);
     expect(shelfFor(1251)).toBeNull();
   });
-  it("has a target of four", () => {
-    expect(SHELF_TARGET).toBe(4);
+  it("has a target of ten", () => {
+    expect(SHELF_TARGET).toBe(10);
   });
 });

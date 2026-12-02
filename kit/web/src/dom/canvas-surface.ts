@@ -61,6 +61,13 @@ export function canvasSurface(
         held = { canvas, context, painted: 0 };
         tiles[index] = held;
       }
+      if (tile.height > held.canvas.height) {
+        // A Tile that grew after its first paint. Setting the height clears a real canvas, so
+        // the rows drawn before are painted again from the Bitmap below.
+        held.canvas.height = tile.height;
+        (held.canvas.style as Record<string, string>).height = `${(tile.height * scale) / ratio}px`;
+        held.painted = 0;
+      }
       const rows = Math.min(visibleRows, tile.height);
       if (rows <= held.painted) return;
       // Only the rows that are new since the last call, so a long receipt stays cheap to feed.
