@@ -58,6 +58,12 @@ export const Form = defineComponent({
             "aria-checked": p.haunt.value ? "true" : "false",
             checked: p.haunt.value,
             onChange: (e: Event) => p.setHaunt(checked(e)),
+            // A checkbox answers Space only, and Enter in a form would do nothing here. A switch answers both.
+            onKeydown: (e: KeyboardEvent) => {
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              p.setHaunt(!p.haunt.value);
+            },
           }),
           TEXT.hauntLabel,
           h("span", { class: "hint" }, p.haunt.value ? TEXT.hauntOn : TEXT.hauntOff),

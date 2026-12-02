@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tickertape gallery: every receipt piece in both looks</title>
+  </head>
+  <body>
+    <div class="page gallery">
+      <header>
+        <h1>%GL_TITLE%</h1>
+        <p class="lede">%GL_LEDE%</p>
+        <p class="back"><a href="%LINK_HOME%">%GL_BACK%</a></p>
+      </header>
+      <main>
+        <noscript><p class="message">%GL_NOSCRIPT%</p></noscript>
+        <section class="pieces"><!--PIECES--></section>
+      </main>
+      <footer>
+        <p>
+          <a href="%LINK_REPO%" rel="noopener">%FOOTER_REPO%</a>
+          <a href="%LINK_LICENCE%" rel="noopener">%FOOTER_LICENCE%</a>
+        </p>
+        <p class="build-version" data-build-version>%BUILD_VERSION%</p>
+      </footer>
+    </div>
+    <script type="module" src="../src/gallery.ts"></script>
+  </body>
+</html>

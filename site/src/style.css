@@ -293,3 +293,44 @@ textarea {
       "foot foot";
   }
 }
+
+/* The gallery: every piece in two looks, side by side where the screen is wide enough. */
+.gallery {
+  grid-template-areas: "head" "pieces" "foot";
+}
+.gallery .back {
+  margin: 0.4rem 0 0;
+}
+.pieces {
+  grid-area: pieces;
+  min-width: 0;
+}
+.piece {
+  margin-bottom: 1.5rem;
+}
+.piece h2 {
+  margin: 0 0 0.5rem;
+}
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.looks figure {
+  margin: 0;
+  max-width: 100%;
+}
+.looks figcaption {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+}
+.looks canvas {
+  display: block;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid var(--accent);
+  image-rendering: pixelated;
+}
+.draw-failed {
+  margin: 0;
+}
