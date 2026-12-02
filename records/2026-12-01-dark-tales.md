@@ -13,7 +13,7 @@ Every task is ticked. `pnpm test` (typecheck, then vitest) passed before each co
 | Before this run (master at `599b321`) | 274 | 2129 |
 | After this run | 278 | 2153 |
 
-No story has been read or reviewed. `reviews.ts` and `rejections.ts` are empty. The slur list is still unread by Tony, so `pnpm stories:check --release` still fails until he reads it and reviews a story on each shelf.
+No story has been read or reviewed. `reviews.ts` and `rejections.ts` are empty. `pnpm stories:check --release` still fails until Tony reviews a story on each shelf. (At the time of this record the build also asked for a read slur list. Tony later removed the slur screening and the word list: only stories he has reviewed go into the release build, he reads every story before it ships and leaves out any story with an offensive word, and no list is kept.)
 
 ## What was built
 
@@ -87,6 +87,6 @@ No property test failed against the library code. The existing tests that fixed 
 
 ## What Tony must do
 
-- Read the slur list in `story-library/src/data/slurs.ts` and fill in `reviewedBy` and `reviewedOn`.
+- (Removed: the slur list. Tony later removed the slur screening and the word list: only stories he has reviewed go into the release build, he reads every story before it ships and leaves out any story with an offensive word, and no list is kept.)
 - Read the stories in the order `pnpm stories:status` gives (dark tales first, shortest first), and run `pnpm stories:review <id>` or `pnpm stories:reject <id>` for each. The mark is part of the review.
 - Decide about a ghost story for the 1 minute shelf.
