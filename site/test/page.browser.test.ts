@@ -221,7 +221,8 @@ describe("in Chromium", () => {
     try {
       await wide.page.waitForSelector(PAPER, WAIT);
       const pre = (await wide.page.locator("pre").boundingBox())!;
-      const paper = (await wide.page.locator("[data-hello-paper]").boundingBox())!;
+      // The paper's column (the printer box), not the paper inside it: the code block is flush with that column.
+      const paper = (await wide.page.locator(".hello").boundingBox())!;
       const cards = await wide.page.locator(".app-card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
       expect(pre.x).toBeGreaterThanOrEqual(paper.x);
       expect(pre.x).toBeGreaterThanOrEqual(Math.max(...cards));

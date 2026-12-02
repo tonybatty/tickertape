@@ -103,6 +103,10 @@ h2 {
   border: 1px solid var(--accent);
   border-radius: 6px;
 }
+.app-card a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}
 .app-card p {
   flex: 1;
   margin: 0;
@@ -121,17 +125,42 @@ h2 {
   overflow-x: auto;
   border-top: 8px solid #000;
 }
+/* The kit sizes each canvas in pixels, so the page scales the whole paper on narrow screens. No edge is cut off. */
+@media (max-width: 440px) {
+  .printer {
+    padding: 0.5rem;
+  }
+  #hello-paper {
+    zoom: 0.8;
+  }
+}
+@media (max-width: 380px) {
+  #hello-paper {
+    zoom: 0.7;
+  }
+}
+@media (max-width: 340px) {
+  #hello-paper {
+    zoom: 0.6;
+  }
+}
 #hello-paper .tt-paper {
-  min-height: 8rem;
+  /* As tall as the finished receipt, so the code below does not jump down while the paper feeds. */
+  min-height: 19.5rem;
   cursor: pointer;
 }
 
+.code {
+  margin: 0;
+}
 .code figcaption {
   margin-bottom: 0.25rem;
   font-size: 0.9rem;
 }
 pre {
   max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 0.75rem;
   overflow-x: auto;
@@ -152,6 +181,9 @@ code {
 .use-it code {
   overflow-wrap: anywhere;
 }
+.use-it h2 {
+  margin-top: 0.75rem;
+}
 .use-it ol {
   padding-left: 1.5rem;
 }
@@ -168,6 +200,12 @@ footer a {
   margin: 0;
 }
 
+@media (max-width: 599px) {
+  .apps ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Two columns on a laptop: the text on the left, the receipt and its code on the right. */
 @media (min-width: 900px) {
   .page {
@@ -175,8 +213,8 @@ footer a {
     grid-template-areas:
       "head paper"
       "apps paper"
-      "brow code"
-      "use  use"
+      "brow paper"
+      "use  code"
       "foot foot";
     align-items: start;
   }
