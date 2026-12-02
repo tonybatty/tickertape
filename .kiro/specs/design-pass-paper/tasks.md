@@ -26,6 +26,9 @@ Files: `apps/brief/scripts/design-shots.ts`, `apps/brief/test/e2e/layout.e2e.tes
 
 - [x] 6. Checkpoint: `pnpm test`
 
+- [x] 6a. Round 4: Haunt look Shots, printed Shots that wait for the slip, the sliver above Print, Property names
+  - _Requirements: 1.1 to 1.4, 2.1, 3.1 to 3.9, 4.1_
+
 - [x] 7. Write `records/2026-12-02-design-pass-paper.md`
   - _Requirements: 2.2_
 
@@ -41,7 +44,8 @@ Files: `apps/brief/scripts/design-shots.ts`, `apps/brief/test/e2e/layout.e2e.tes
     { "id": 4, "tasks": ["4"] },
     { "id": 5, "tasks": ["5"] },
     { "id": 6, "tasks": ["6"] },
-    { "id": 7, "tasks": ["7"] }
+    { "id": 7, "tasks": ["6a"] },
+    { "id": 8, "tasks": ["7"] }
   ]
 }
 ```

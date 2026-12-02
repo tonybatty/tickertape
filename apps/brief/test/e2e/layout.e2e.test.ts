@@ -28,61 +28,83 @@ const SIZES = [
   { name: "phone", viewport: { width: 390, height: 844 }, scale: 2 },
 ] as const;
 
+type Moment = { pageWidth: number; width: number; cut: string[]; paperScroll: number; paperClient: number; printInView: boolean; printPosition: string };
+
+// One browser visit per size, measured at first load and after Print. The three properties read the same measures.
+const measured = new Map<string, Record<"first" | "printed", Moment>>();
+
+beforeAll(async () => {
+  for (const size of SIZES) {
+    const context = await browser!.newContext({ viewport: size.viewport, deviceScaleFactor: size.scale, reducedMotion: "reduce", serviceWorkers: "block" });
+    try {
+      await context.route("**/*", async (route) => {
+        const url = route.request().url();
+        const cors = { "access-control-allow-origin": "*" };
+        if (new URL(url).hostname === "127.0.0.1") await route.continue();
+        else if (url.startsWith("https://api.open-meteo.com/v1/forecast")) {
+          const date = new URL(url).searchParams.get("start_date") ?? "";
+          const body = JSON.stringify({ ...WEATHER, daily: { ...WEATHER.daily, time: [date] } });
+          await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body });
+        } else if (url.startsWith("https://api.wikimedia.org/feed/v1/")) {
+          await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: NEWS });
+        } else await route.abort();
+      });
+      const page = await context.newPage();
+      await page.goto(app!.url);
+      await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 20_000 });
+      const measure = (): Promise<Moment> =>
+        page.evaluate(() => {
+          const width = window.innerWidth;
+          const cut = [...document.querySelectorAll("input, select, button, textarea")]
+            .filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > width + 0.5)
+            .map((el) => el.tagName + ":" + (el.textContent ?? "").slice(0, 20));
+          const paper = document.querySelector<HTMLElement>('[data-testid="screen-paper"]')!;
+          const print = document.querySelector<HTMLElement>('[data-testid="print-button"] button')!.getBoundingClientRect();
+          return {
+            pageWidth: document.documentElement.scrollWidth,
+            width,
+            cut,
+            paperScroll: paper.scrollWidth,
+            paperClient: paper.clientWidth,
+            printInView: print.top >= 0 && print.bottom <= window.innerHeight && print.left >= 0 && print.right <= width,
+            printPosition: getComputedStyle(document.querySelector<HTMLElement>('[data-testid="print-bar"]')!).position,
+          };
+        });
+      const first = await measure();
+      await page.getByRole("button", { name: "Print paper" }).click();
+      await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+      measured.set(size.name, { first, printed: await measure() });
+    } finally {
+      await context.close();
+    }
+  }
+}, 180_000);
+
+const MOMENTS = ["first", "printed"] as const;
+
 for (const size of SIZES) {
   describe(`The layout on a ${size.name}`, () => {
-    it("has no sideways overflow, shows Print and shows the whole paper, at first load and after Print", async () => {
-      const context = await browser!.newContext({ viewport: size.viewport, deviceScaleFactor: size.scale, reducedMotion: "reduce", serviceWorkers: "block" });
-      try {
-        await context.route("**/*", async (route) => {
-          const url = route.request().url();
-          const cors = { "access-control-allow-origin": "*" };
-          if (new URL(url).hostname === "127.0.0.1") await route.continue();
-          else if (url.startsWith("https://api.open-meteo.com/v1/forecast")) {
-            const date = new URL(url).searchParams.get("start_date") ?? "";
-            const body = JSON.stringify({ ...WEATHER, daily: { ...WEATHER.daily, time: [date] } });
-            await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body });
-          } else if (url.startsWith("https://api.wikimedia.org/feed/v1/")) {
-            await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: NEWS });
-          } else await route.abort();
-        });
-        const page = await context.newPage();
-        await page.goto(app!.url);
-        await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 20_000 });
-
-        const measure = () =>
-          page.evaluate(() => {
-            const width = window.innerWidth;
-            const cut = [...document.querySelectorAll("input, select, button, textarea")]
-              .filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > width + 0.5)
-              .map((el) => el.tagName + ":" + (el.textContent ?? "").slice(0, 20));
-            const paper = document.querySelector<HTMLElement>('[data-testid="screen-paper"]')!;
-            const print = document.querySelector<HTMLElement>('[data-testid="print-button"] button')!.getBoundingClientRect();
-            return {
-              pageWidth: document.documentElement.scrollWidth,
-              width,
-              cut,
-              paperScroll: paper.scrollWidth,
-              paperClient: paper.clientWidth,
-              printInView: print.top >= 0 && print.bottom <= window.innerHeight && print.left >= 0 && print.right <= width,
-              printPosition: getComputedStyle(document.querySelector<HTMLElement>('[data-testid="print-bar"]')!).position,
-            };
-          });
-
-        for (const moment of ["first", "printed"] as const) {
-          if (moment === "printed") {
-            await page.getByRole("button", { name: "Print paper" }).click();
-            await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
-          }
-          const m = await measure();
-          expect(m.pageWidth, `${size.name} ${moment}: page scroll width`).toBeLessThanOrEqual(m.width);
-          expect(m.cut, `${size.name} ${moment}: controls past the edge`).toEqual([]);
-          expect(m.paperScroll, `${size.name} ${moment}: the paper is cut`).toBeLessThanOrEqual(m.paperClient);
-          expect(m.printInView, `${size.name} ${moment}: Print in view`).toBe(true);
-          if (size.name === "phone") expect(m.printPosition).toBe("fixed");
-        }
-      } finally {
-        await context.close();
+    it("Property 1: Nothing overflows sideways", () => {
+      for (const moment of MOMENTS) {
+        const m = measured.get(size.name)![moment];
+        expect(m.pageWidth, `${size.name} ${moment}: page scroll width`).toBeLessThanOrEqual(m.width);
+        expect(m.cut, `${size.name} ${moment}: controls past the edge`).toEqual([]);
       }
-    }, 90_000);
+    });
+
+    it("Property 2: Print is in view", () => {
+      for (const moment of MOMENTS) {
+        const m = measured.get(size.name)![moment];
+        expect(m.printInView, `${size.name} ${moment}: Print in view`).toBe(true);
+        if (size.name === "phone") expect(m.printPosition).toBe("fixed");
+      }
+    });
+
+    it("Property 3: The paper is whole", () => {
+      for (const moment of MOMENTS) {
+        const m = measured.get(size.name)![moment];
+        expect(m.paperScroll, `${size.name} ${moment}: the paper is cut`).toBeLessThanOrEqual(m.paperClient);
+      }
+    });
   });
 }

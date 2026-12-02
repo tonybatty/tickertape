@@ -238,8 +238,19 @@ a:focus-visible {
     box-sizing: border-box;
     padding: 0.75rem 1rem;
     background: var(--desk);
-    border-top: 1px solid var(--line);
     z-index: 10;
+  }
+  /* A cover above the bar, in the desk colour, so the top edge of the machine below the form never shows
+     as a thin dark sliver over the bar. The bar's top line sits on the cover. */
+  .print-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.75rem;
+    height: 0.75rem;
+    background: var(--desk);
+    border-top: 1px solid var(--line);
   }
   .print-bar button {
     width: 100%;

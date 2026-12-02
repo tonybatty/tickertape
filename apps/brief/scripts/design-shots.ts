@@ -4,7 +4,8 @@
 // Run: node --import ./kit/core/scripts/register.mjs apps/brief/scripts/design-shots.ts <round> <before|after> [outDir]
 // The laptop is taken at 1 pixel per CSS pixel and the phone at 2, as a real phone has.
 // DESIGN_SHOTS_FULL=1 takes the whole page instead of the first screen (for looking, into a scratch folder).
-// Pictures: <outDir>/round<N>-<laptop|phone>-<first|printed>-<before|after>.png (default records/design-pass/paper).
+// Pictures: <outDir>/round<N>-[haunt-]<laptop|phone>-<first|printed>-<before|after>.png (default records/design-pass/paper).
+// Each size is shot in the normal look and with the Daily Haunt switch on (the release build starts with it on).
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -58,15 +59,27 @@ try {
         await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: NEWS });
       } else await route.abort();
     });
-    const page = await context.newPage();
-    await page.goto(url);
-    await page.waitForTimeout(1200);
-    const shot = (kind: "first" | "printed") =>
-      page.screenshot({ path: join(outDir, `round${roundArg}-${size.name}-${kind}-${phase}.png`), fullPage: process.env.DESIGN_SHOTS_FULL === "1" });
-    await shot("first");
-    await page.locator('[data-testid="print-button"] button').click();
-    await page.waitForTimeout(6000);
-    await shot("printed");
+    for (const look of ["normal", "haunt"] as const) {
+      const page = await context.newPage();
+      await page.goto(url);
+      await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 20_000 });
+      // The switch is set to the look being shot: in the release build it starts on.
+      const haunt = page.getByRole("switch", { name: /Daily Haunt/ });
+      await haunt.setChecked(look === "haunt");
+      await page.waitForTimeout(1200);
+      const prefix = look === "haunt" ? "haunt-" : "";
+      const shot = (kind: "first" | "printed") =>
+        page.screenshot({ path: join(outDir, `round${roundArg}-${prefix}${size.name}-${kind}-${phase}.png`), fullPage: process.env.DESIGN_SHOTS_FULL === "1" });
+      await shot("first");
+      await page.locator('[data-testid="print-button"] button').click();
+      // The print has finished when the slip says done. Then the paper is scrolled into view.
+      await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+      await page.locator('[data-testid="screen-paper"]').scrollIntoViewIfNeeded();
+      await page.locator('[data-testid="screen-paper"]').evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.waitForTimeout(500);
+      await shot("printed");
+      await page.close();
+    }
     await context.close();
   }
 } finally {

@@ -44,10 +44,20 @@ Changed: below 1100 px the paper box has no height limit, so the page scrolls an
 
 After: `round3-*-after`. The last look found nothing overlapping, cut off or unstyled at either size.
 
+## Round 4
+
+Review items 2, 3, 4 and 6 were fixed. Item 5 is not changed.
+
+- **Daily Haunt look (item 2).** The release build starts with the Daily Haunt on, and it had never been photographed. The Shots script now shoots both looks at both sizes, first load and printed: `round4-haunt-<laptop|phone>-<first|printed>-<before|after>.png`. All eight were looked at. The dark desk, the lighter machine, the orange Print button and the form controls read well, the text is not hard to read, and nothing overlaps or is cut. The only fault was the sliver (item 4), which showed in the Haunt look too. No Haunt-only change was needed.
+- **Printed shots (item 3).** The script now waits until the slip says done, then scrolls the paper to the top of the screen, before the printed shot. `round4-<laptop|phone>-printed-<before|after>.png` (and the Haunt ones) show the printed paper. The round 1 to 3 printed shots did not.
+- **Sliver (item 4).** A thin dark strip of the machine showed above the fixed Print bar on a phone. In `apps/brief/src/ui/machine.css` the bar now has a cover in the desk colour just above it, carrying the bar's top line. `round4-phone-first-after.png` and `round4-haunt-phone-first-after.png` show it gone.
+- **Test names (item 6).** `apps/brief/test/e2e/layout.e2e.test.ts` now has the tests `Property 1: Nothing overflows sideways`, `Property 2: Print is in view` and `Property 3: The paper is whole`, for each size. The checks are the same.
+- **Item 5 (no paper on a phone's first screen).** Not changed. It is Tony's decision. The roadmap puts the paper below the form. See "Left for Tony".
+
 ## Left for Tony
 
 - On a phone the first screen shows the form and Print, not the paper: the paper is below the form, as the roadmap says. If a judge on a phone should see a paper at once, the paper could come first on a phone. That is a layout decision, so it was not changed.
 - A phone at 1 device pixel (not a real phone) cannot show an 80 mm paper at 1 pixel per dot in 390 px, so the paper scrolls sideways inside its box there. At 2 pixels or more it fits. A 58 mm paper (384 dots) would fit at 1 pixel.
 - The dispenser's own phone layout was not checked in this pass.
-- A thin dark sliver of the machine shows above the fixed Print bar on a phone.
-- The Daily Haunt look (switch on) was not photographed. Its colours are variables and the new styles use them, but it was not looked at.
+- (Fixed in round 4.) The thin dark sliver above the fixed Print bar on a phone.
+- (Done in round 4.) The Daily Haunt look was photographed and looked at.
