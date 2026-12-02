@@ -70,7 +70,7 @@ This spec never records a Review or a Rejection, never edits a text, and never u
 
 - [x] 7. Final checkpoint
   - Check that `story-library/src/data/stories/` holds 44 files, `picks.ts` holds 44 picks, and `reviews.ts` and `rejections.ts` are empty lists
-  - Run `pnpm test`, `pnpm stories:check`, `pnpm stories:status` and `pnpm stories:shelves`, and read them. `pnpm stories:check --release` is expected to fail until Tony reads the slur list and reviews stories
+  - Run `pnpm test`, `pnpm stories:check`, `pnpm stories:status` and `pnpm stories:shelves`, and read them. `pnpm stories:check --release` is expected to fail until Tony reviews stories
   - If any test fails or a file is missing, stop and say why. Do not ask the user for input
 
 ## Notes
@@ -78,7 +78,7 @@ This spec never records a Review or a Rejection, never edits a text, and never u
 - Every test task is required. Nothing is optional
 - Never edit `.kiro/steering/roadmap.md` or `.kiro/steering/unattended.md`, or a requirements or design file of `receipt-document`
 - Never run `pnpm stories:review` or `pnpm stories:reject`
-- Never trim or edit a story text, and never change the slur list to make a story pass
+- Never trim or edit a story text, and there is no slur list and no screening: Tony reads every story and leaves out any story with an offensive word
 
 ## Task Dependency Graph
 

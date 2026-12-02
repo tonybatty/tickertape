@@ -4,7 +4,7 @@
 
 The story library holds the stories that the Story dispenser and the Morning Paper print. It is the workspace package `@tickertape/story-library`, in `story-library/` at the repository root. It is not an app (`.kiro/steering/structure.md`).
 
-It holds each story's exact text as data, with the facts that show the story is in the public domain and a source for each fact. A story is never trimmed or edited. A text is screened against a slur list that is kept as data, and any hit fails the build. Tony reads every story, and the library records who read it, when, and a hash of the exact text. A story that Tony has not read does not ship. Tony can also reject a story with a reason. Rejected stories stay in the data.
+It holds each story's exact text as data, with the facts that show the story is in the public domain and a source for each fact. A story is never trimmed or edited. Only stories Tony has reviewed go into the release build. Tony reads every story before it ships and leaves out any story with an offensive word. There is no word list and no automatic screening. Tony reads every story, and the library records who read it, when, and a hash of the exact text. A story that Tony has not read does not ship. Tony can also reject a story with a reason. Rejected stories stay in the data.
 
 Apps never fetch story text when they run. They import it at build time. The texts come into the repository once, from Project Gutenberg, by a script that finds each story with exact marker lines. The result is committed as data, and a test checks that the stored hash matches the stored text.
 
@@ -35,7 +35,6 @@ Conventions used in this document:
 - **Active**: a story that is not rejected, not Held_Back, and either first choice or a reserve that has moved up (Requirement 10).
 - **Status**: `reviewed`, `awaiting review`, `rejected`, `reserve` or `held back`. The order of these is in Requirement 11.
 - **Local_Build**: a build for development or for Tony to read the stories. **Release_Build**: the build that is published.
-- **Slur_List**: the data file of words that fail the build (Requirement 6).
 
 ## Requirements
 
@@ -49,7 +48,7 @@ Conventions used in this document:
 2. THE SYSTEM SHALL export `loadStories(options: { release: boolean }): Story[]` from `story-library/src/index.ts`.
 3. THE SYSTEM SHALL define `Story` with exactly ten fields. Nine are fixed, with the types given: `id: string`, `title: string`, `author: string`, `translator: string | null`, `shelf: 1 | 3 | 5`, `ghost: boolean`, `ghostReason: string`, `text: string` and `status: "reviewed" | "awaiting-review"`. The tenth is `editionYear: number`, because receipts credit the edition year (`.kiro/steering/roadmap.md`, Stage 4). THE SYSTEM SHALL NOT add another field to `Story`.
 4. THE SYSTEM SHALL also export the types `Story`, `Shelf` and `LoadOptions`, the constants `SHELVES` (`[1, 3, 5]`), `SHELF_LIMITS` (`{ 1: 250, 3: 750, 5: 1250 }`), `SHELF_MINUTES` (`{ 1: 1, 3: 3, 5: 5 }`) and `SHELF_TARGET` (4), and the functions `countWords` and `shelfFor` (Requirement 3), `selectStories` (Requirement 14.8) and `shelvesWithoutGhost` (Requirement 7.3). THE SYSTEM SHALL export nothing else from `src/index.ts`.
-5. THE SYSTEM SHALL keep the modules that `src/index.ts` imports free of `node:` imports, of `@tickertape/core`, of the Slur_List and of any network call, so that an app can bundle it for a browser.
+5. THE SYSTEM SHALL keep the modules that `src/index.ts` imports free of `node:` imports, of `@tickertape/core` and of any network call, so that an app can bundle it for a browser.
 6. THE SYSTEM SHALL NOT change the Text, or any other field, of a story in `loadStories`. WHEN `loadStories` is called twice with the same options, THE SYSTEM SHALL return equal results, and the caller changing a returned object SHALL NOT change the next result.
 
 ### Requirement 2: How the texts get into the repository
@@ -106,19 +105,19 @@ Conventions used in this document:
 4. THE SYSTEM SHALL NOT replace, remove or substitute any character of a Text to make it printable.
 5. FOR the 18 picks, THE SYSTEM SHALL find no unprintable character. The research found none.
 
-### Requirement 6: The slur list and screening
+### Requirement 6: Only reviewed stories ship (the slur screening was removed)
 
-**User Story:** As Tony, I want every text screened against a list of slurs that I have read, with any hit failing the build and the text left alone, so that a story I never read cannot slip a word past me.
+**User Story:** As Tony, I want only the stories I have read to go into the release build, so that a story I never read cannot ship.
 
 #### Acceptance Criteria
 
-1. THE SYSTEM SHALL keep the Slur_List as data in `story-library/src/data/slurs.ts`: `terms` (lower-case words), `reviewedBy` and `reviewedOn` (both `null` until Tony has read the list), and `exceptions`, a list of `{ id, term, reason, approvedBy }`. THE SYSTEM SHALL start with a list that the agent proposes, and SHALL leave `reviewedBy` and `reviewedOn` as `null`.
-2. THE SYSTEM SHALL provide `screenText(text, terms)`. It returns every hit as `{ term, line, word }`, where `line` counts from 1 over the lines of the Text split on `\n`. A hit is a whole word that equals a term, ignoring case, after the curly apostrophes `’` and `‘` are read as `'`, and where `_`, `-`, `—` and `–` and white space and punctuation all end a word.
-3. THE SYSTEM SHALL return no hit for a term that sits inside a longer word.
-4. THE SYSTEM SHALL NOT change the text it screens.
-5. WHEN any story has a hit that is not in `exceptions`, THE SYSTEM SHALL fail `pnpm stories:check` and `pnpm test`, name the story, the term and the line, and say that the text has not been changed and Tony decides what to do. A hit that is in `exceptions` SHALL pass, and SHALL be listed in the output of `stories:check`.
-6. THE SYSTEM SHALL keep the Slur_List out of every module that `src/index.ts` imports (Requirement 1.5).
-7. WHEN `reviewedBy` is `null`, THE SYSTEM SHALL print a notice in `stories:status`, `stories:shelves` and `stories:check` that the slur list has not been read, and SHALL fail `pnpm stories:check --release` with a message that says so and tells Tony to read `story-library/src/data/slurs.ts` and fill in `reviewedBy` and `reviewedOn`.
+1. THE SYSTEM SHALL put only reviewed stories into the release build (Requirements 8 and 14). Tony reads every story before it ships and leaves out any story with an offensive word. There is no word list and no automatic screening.
+2. Removed: the `screenText` function. Tony decided that the repository holds no list of offensive words, so nothing is screened by machine.
+3. Removed: the whole-word rule. It belonged to `screenText`.
+4. Removed: the rule that the screen does not change the text. Stories are still never changed (Requirement 1.6).
+5. Removed: the failing build on a screening hit, and the exceptions list. Tony's reading replaces them.
+6. Removed: the rule that keeps the Slur_List out of the bundle. There is no list.
+7. Removed: the notice and the release failure for an unread list. The release build fails only for the reasons in Requirement 13.
 
 ### Requirement 7: Ghost stories and their reasons
 
@@ -205,10 +204,10 @@ Conventions used in this document:
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL provide `pnpm stories:check`, wired to `story-library/scripts/check.ts`. It SHALL work with no terminal, make no change, and exit with code 0 when the library is sound and 1 when it is not.
-2. THE SYSTEM SHALL call the library sound only when: ids are unique; every stored Text_Hash equals the SHA-256 of its stored Text; every Text is at most 1,250 words; every ghost line is valid (Requirement 7.2); there is no screening hit outside `exceptions` (Requirement 6.5); every Review and Rejection names a story that exists; and the stored unprintable list of every story equals the list worked out again. WHEN any of these fails, THE SYSTEM SHALL print one message for each failure that names the story and what to do, and exit with code 1.
+2. THE SYSTEM SHALL call the library sound only when: ids are unique; every stored Text_Hash equals the SHA-256 of its stored Text; every Text is at most 1,250 words; every ghost line is valid (Requirement 7.2); every Review and Rejection names a story that exists; and the stored unprintable list of every story equals the list worked out again. WHEN any of these fails, THE SYSTEM SHALL print one message for each failure that names the story and what to do, and exit with code 1.
 3. THE SYSTEM SHALL list Held_Back stories and awaiting stories as notices, and they SHALL NOT make the exit code 1 on their own.
 4. WHEN `--release` is given, THE SYSTEM SHALL also work out the stories that `loadStories({ release: true })` would return, and for each shelf in 1, 3 and 5 that would have no story, THE SYSTEM SHALL print a message that names the shelf and its length, such as `Shelf 3 (3 minutes) would be empty in the release build.`, followed by numbered steps that name the Active stories awaiting review on that shelf. THE SYSTEM SHALL then exit with code 1. THE SYSTEM SHALL name every empty shelf, not only the first.
-5. WHEN `--release` is given, THE SYSTEM SHALL fail with exit code 1 if the Slur_List has not been read (Requirement 6.7). It SHALL print that failure after the shelf messages.
+5. Removed: the failure for an unread slur list. The release check asks for no signed list (Requirement 6).
 6. WHEN `--release` is given and a shelf has no ghost story among its Release_Build stories, THE SYSTEM SHALL print a notice that names the shelf. THE SYSTEM SHALL NOT fail for this, because the apps handle it (`.kiro/steering/roadmap.md`, Stage 5).
 7. THE SYSTEM SHALL write the shelf messages so that the publish workflow can show them as they are, with no extra text.
 8. THE SYSTEM SHALL run the sound-library checks of 13.2 in `pnpm test` as well, so a build that runs `pnpm test` fails on them.
@@ -286,7 +285,7 @@ Every answer Tony gave for this stage is in `.kiro/steering/roadmap.md`, under "
 | Public domain: author and translator both died before 1956, edition before 1931 | 4.3, 4.4 |
 | Each fact has a source | 4.1, 4.2, 4.3 |
 | Stories are never trimmed or edited | 2.5, 2.7, 5.4, 1.6 |
-| Screened against a slur list kept as data, and any hit fails the build | 6.1, 6.2, 6.5 |
+| Only reviewed stories go into the release build; Tony reads every story and leaves out any story with an offensive word; no word list, no automatic screening | 6.1 |
 | Tony reads every story, and the library records who and when | 8.3, 8.4 |
 | A story missing any of these does not ship, and the build says which | 4.4, 5.3, 8.8, 13.2, 13.4 |
 | Editions: Crane (Grimm), Dulcken (Andersen), Garnett (Chekhov), Townsend (Aesop), Raven Edition (Poe) | 2.2 |

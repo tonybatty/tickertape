@@ -6,7 +6,7 @@ All code goes in `story-library/` (TypeScript): the public part in `story-librar
 
 It reads `bodyFont` from `@tickertape/core` (in `kit/core/src/raster/fonts/faces.ts`, exported through `kit/core/src/raster/index.ts`). It adds no kit function. It uses the facts, markers, ids and ghost lines from `docs/research/story-candidates.md`, which was written with this spec.
 
-Order of work: the package, then the pure parts one at a time (words, text, facts and printable characters, screening, selection, stores, the status report, the shelf report, the check, the review command, the reject command, the fetch command), then the 18 stories and their data, the release filter, the public exports, the stage record and the final check.
+Order of work: the package, then the pure parts one at a time (words, text, facts and printable characters, selection, stores, the status report, the shelf report, the check, the review command, the reject command, the fetch command), then the 18 stories and their data, the release filter, the public exports, the stage record and the final check.
 
 Tests use vitest and fast-check, with at least 100 runs per property and a `// Feature: story-library, Property N: ...` tag on each. A test that is named after its property says so in its name. Keep generated texts short, at most 60 words, so 100 runs stay fast.
 
@@ -71,17 +71,9 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - Create `story-library/src/printable.ts` with `unprintableCharacters`, and `story-library/src/held.ts` with `HeldBackReason` and `heldBackReasons`, as in the design. Neither imports `node:` or `@tickertape/core`: the font is an argument
     - _Requirements: 4.3, 4.4, 5.1, 5.2, 5.3, 5.4_
 
-- [x] 5. Screening
-  - [x] 5.1 Write the tests
-    - File: `story-library/test/screen.property.test.ts`: for random lines of ordinary words, and a random term (lower-case letters, two to eight long) put into the text as a whole word, in random case, with any of space, `_`, `-`, `—`, `–`, a comma, a full stop or a quote around it, `screenText` returns a hit with the right `line` and `term`; with the term set inside a longer word of letters, no hit is returned; and the text is equal before and after. A curly apostrophe in the text is read as a straight one. **Property 15: Screening finds whole words and changes nothing. Validates: Requirements 6.2, 6.3, 6.4**
-    - File: `story-library/test/screen.unit.test.ts`: a fake term `zzorp` matches `Zzorp`, `_zzorp_` and `zzorp—and`; does not match `zzorps` or `azzorp`; a list entry `zzorp's` matches `zzorp’s`; the `line` of a hit on the third line is 3
-    - File: `story-library/test/slurs.unit.test.ts`: `SLUR_LIST` has `terms` that are all lower case with no duplicates, a `reviewedBy` of `null` and a `reviewedOn` of `null`, and an empty `exceptions`
-    - _Requirements: 6.1, 6.2, 6.3, 6.4_
-
-  - [x] 5.2 Write `screen.ts` and the starting slur list
-    - Create `story-library/src/screen.ts` with `Hit` and `screenText`, as in the design
-    - Create `story-library/src/data/slurs.ts` with `SLUR_LIST`. The file starts with a comment that tells Tony what to do: read the terms, add or remove any, then fill in `reviewedBy` and `reviewedOn`. Propose the starting terms: lower-case English words in common use as slurs, with their plurals and possessives as separate entries. Do not copy the list anywhere else, and do not put it in a test name, a commit message or a record. Leave `reviewedBy` and `reviewedOn` as `null`
-    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.6_
+- [x] 5. Screening (removed)
+  - Removed by Tony's decision: only stories Tony has reviewed go into the release build, Tony reads every story and leaves out any story with an offensive word, and there is no word list and no automatic screening. The number stays so that the other tasks keep theirs.
+    - _Requirements: 6.1_
 
 - [x] 6. Choosing the stories
   - [x] 6.1 Write the tests
@@ -99,7 +91,7 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
     - _Requirements: 1.2, 1.6, 7.3, 8.8, 9.5, 10.1, 10.2, 10.3, 10.4, 14.1 to 14.8_
 
 - [x] 7. Checkpoint - Ensure all tests pass
-  - Check that `story-library/src/` holds `types.ts`, `words.ts`, `text.ts`, `printable.ts`, `held.ts`, `screen.ts`, `select.ts`, `load.ts`, `store.ts` and `data/slurs.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts`
+  - Check that `story-library/src/` holds `types.ts`, `words.ts`, `text.ts`, `printable.ts`, `held.ts`, `select.ts`, `load.ts`, `store.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts`
   - Run `pnpm test`. If any test fails, or a file is missing, stop and say why, naming the failing tests or the missing item. Do not ask the user for input
 
 - [x] 8. Writing the review and rejection files
@@ -115,7 +107,7 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 - [x] 9. The status report
   - [x] 9.1 Write the tests
     - File: `story-library/test/status.property.test.ts`: for random data, `statusReport` lists each story once; a rejected story is `rejected` whatever else is true; a held-back story that is not rejected is `held back`; a reserve that is not Active and not rejected and not held back is `reserve`; a story with a valid Review is `reviewed`; every other is `awaiting review`; a lapsed Review says why. **Property 12: Every story has exactly one status, in the order given. Validates: Requirements 11.2, 11.3**
-    - File: `story-library/test/status.unit.test.ts`: the status report over a small fake data set (built with `fakeRecord`) matches the expected text exactly, including the shelf counts, `Shelf 1 (1 minute) has no ghost story.`, the line about the unread slur list, and the reasons of a held-back story (the Fact and, for an author, the name); the report is equal on two calls
+    - File: `story-library/test/status.unit.test.ts`: the status report over a small fake data set (built with `fakeRecord`) matches the expected text exactly, including the shelf counts, `Shelf 1 (1 minute) has no ghost story.`, and the reasons of a held-back story (the Fact and, for an author, the name); the report is equal on two calls
     - _Requirements: 6.7, 7.4, 11.1 to 11.5, 4.4_
 
   - [x] 9.2 Write the status report
@@ -136,8 +128,8 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 - [x] 11. The check
   - [x] 11.1 Write the tests
     - File: `story-library/test/check.property.test.ts`: for random data, the shelves named in the `--release` messages of `checkLibrary` are exactly the shelves for which `selectStories(..., { release: true })` is empty, no non-empty shelf is named, and the exit code is 1 when any is named. **Property 13: The check names every empty shelf. Validates: Requirements 13.4, 13.7**
-    - Same file: for sound random data and one break out of: a stored hash that is not the hash of the text, a Text over 1,250 words, a `ghostReason` that is empty or has a line break or is over 200 characters, a duplicate id, a Review for an unknown id, a Rejection for an unknown id, a wrong stored unprintable list, a screening hit outside the exceptions, `checkLibrary` gives exit code 1 and a problem that names the story (or the file for an unknown id); held-back and awaiting stories alone give exit code 0 with notices. **Property 14: The check fails for each broken rule and says which. Validates: Requirements 13.2, 13.3, 3.4, 7.2**
-    - File: `story-library/test/check.unit.test.ts`: the check text over a small fake data set matches the expected text exactly, including the empty-shelf message of the design with its two numbered steps and the step for a shelf with nothing awaiting review; `checkLibrary` with `release` true and `reviewedBy` null fails with the message of Requirement 6.7, and with `release` false gives only notices; a screening hit that is in `exceptions` passes and is listed; with a fake data set that has an empty shelf and an unread slur list, the shelf messages come before the slur message; the text is equal on two calls
+    - Same file: for sound random data and one break out of: a stored hash that is not the hash of the text, a Text over 1,250 words, a `ghostReason` that is empty or has a line break or is over 200 characters, a duplicate id, a Review for an unknown id, a Rejection for an unknown id, a wrong stored unprintable list, `checkLibrary` gives exit code 1 and a problem that names the story (or the file for an unknown id); held-back and awaiting stories alone give exit code 0 with notices. **Property 14: The check fails for each broken rule and says which. Validates: Requirements 13.2, 13.3, 3.4, 7.2**
+    - File: `story-library/test/check.unit.test.ts`: the check text over a small fake data set matches the expected text exactly, including the empty-shelf message of the design with its two numbered steps and the step for a shelf with nothing awaiting review; the text is equal on two calls
     - _Requirements: 3.4, 6.5, 6.7, 7.2, 13.1 to 13.8_
 
   - [x] 11.2 Write the check
@@ -182,8 +174,8 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 - [x] 15. The 18 stories
   - [x] 15.1 Write the tests
     - File: `story-library/test/picks.unit.test.ts`: `PICKS` has 18 entries with the ids, selections and `order` of Requirement 17.1 and 17.2, and no `chekhov-fat-and-thin`; every pick has a non-empty `ghostReason` of at most 200 characters with no line break; exactly one pick, `poe-shadow-a-parable`, has `ghost` true; every pick passes `heldBackReasons` once its text is stored; each pick's start marker, end marker, ebook number and first URL equal the entry of the same id in `docs/research/story-candidates.markers.json` (`start`, `end`, `ebook`, `urlRead`; the JSON key `occ` is the pick's `occurrence`, so the test maps `occ` to `occurrence` before it compares); each Grimm pick has the two author Facts `Jacob Grimm` (1863) and `Wilhelm Grimm` (1859); each Aesop pick has one `ancient` author Fact with `died` `null`; the Poe and Chekhov edition Facts have an `https://` `sourceUrl` that appears in `docs/research/story-candidates.md`
-    - File: `story-library/test/stories.unit.test.ts`: `STORIES` has 18 records in the order of Requirement 17; every file in `story-library/src/data/stories/` is in `STORIES` and every pick has a file; every record's non-text fields equal its pick; the SHA-256 of `text` equals `textHash` and a copy with one letter changed does not; the unprintable list worked out again with `bodyFont.characters` equals `unprintable` and is empty; `shelfFor(countWords(text))` and the word count equal the `words` and `shelf` of the research table (parse `docs/research/story-candidates.md`: the "Picks" table); no text has a line that begins or ends with a space, a tab or a carriage return; no text contains `[Illustration`; `screenText` with `SLUR_LIST.terms` gives no hit outside the exceptions; `shelvesWithoutGhost` of the 18 is `[1, 3]`
-    - File: `story-library/test/real.unit.test.ts`: these tests must keep passing after Tony records reviews and rejections, so they never read the committed `REVIEWS` or `REJECTIONS` for an exact result. (a) `selectStories({ records: STORIES, reviews: [], rejections: [] }, { release: true })` is empty, and with `{ release: false }` it has 12 stories, four on each shelf, all `awaiting-review`, in the order of Requirement 10.4. (b) `checkLibrary({ records: STORIES, reviews: [], rejections: [] }, SLUR_LIST, { release: true, ... })` exits 1 and names shelves 1, 3 and 5. (c) `checkLibrary` over the committed `STORIES`, `REVIEWS` and `REJECTIONS` with `SLUR_LIST` and `release: false` exits 0 (Requirement 13.8). (d) for the committed data, the release result is a subset of the local result with equal fields, and every story in the release result has `status` `reviewed`. Do not assert how many reviews or rejections there are
+    - File: `story-library/test/stories.unit.test.ts`: `STORIES` has 18 records in the order of Requirement 17; every file in `story-library/src/data/stories/` is in `STORIES` and every pick has a file; every record's non-text fields equal its pick; the SHA-256 of `text` equals `textHash` and a copy with one letter changed does not; the unprintable list worked out again with `bodyFont.characters` equals `unprintable` and is empty; `shelfFor(countWords(text))` and the word count equal the `words` and `shelf` of the research table (parse `docs/research/story-candidates.md`: the "Picks" table); no text has a line that begins or ends with a space, a tab or a carriage return; no text contains `[Illustration`; `shelvesWithoutGhost` of the 18 is `[1, 3]`
+    - File: `story-library/test/real.unit.test.ts`: these tests must keep passing after Tony records reviews and rejections, so they never read the committed `REVIEWS` or `REJECTIONS` for an exact result. (a) `selectStories({ records: STORIES, reviews: [], rejections: [] }, { release: true })` is empty, and with `{ release: false }` it has 12 stories, four on each shelf, all `awaiting-review`, in the order of Requirement 10.4. (b) `checkLibrary({ records: STORIES, reviews: [], rejections: [] }, { release: true, ... })` exits 1 and names shelves 1, 3 and 5. (c) `checkLibrary` over the committed `STORIES`, `REVIEWS` and `REJECTIONS` with `release: false` exits 0 (Requirement 13.8). (d) for the committed data, the release result is a subset of the local result with equal fields, and every story in the release result has `status` `reviewed`. Do not assert how many reviews or rejections there are
     - _Requirements: 2.2, 2.8, 3.5, 4.1, 4.3, 5.2, 5.5, 6.5, 7.1, 7.2, 7.4, 13.8, 14.1, 14.2, 17.1 to 17.6_
 
   - [x] 15.2 Write the picks
@@ -216,7 +208,7 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 - [x] 18. The public exports
   - [x] 18.1 Write the tests
     - File: `story-library/test/index.unit.test.ts`: `src/index.ts` exports `loadStories`, `selectStories`, `countWords`, `shelfFor`, `shelvesWithoutGhost`, `SHELVES`, `SHELF_LIMITS`, `SHELF_MINUTES`, `SHELF_TARGET` and the types `Story`, `Shelf` and `LoadOptions` (check types with a small file that uses them), and nothing else; `loadStories` is a function of one argument
-    - File: `story-library/test/imports.unit.test.ts`: follow the import list of `story-library/src/index.ts` through every file it reaches (read each file and take its `import` and `export ... from` specifiers); the set of files is exactly `index.ts`, `types.ts`, `words.ts`, `held.ts`, `select.ts`, `load.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts` and the 18 story files; none imports a `node:` module, `vite`, `@tickertape/core`, `screen.ts`, `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts`, `commands/`, `scripts/` or `data/slurs.ts`
+    - File: `story-library/test/imports.unit.test.ts`: follow the import list of `story-library/src/index.ts` through every file it reaches (read each file and take its `import` and `export ... from` specifiers); the set of files is exactly `index.ts`, `types.ts`, `words.ts`, `held.ts`, `select.ts`, `load.ts`, `data/index.ts`, `data/reviews.ts`, `data/rejections.ts` and the 18 story files; none imports a `node:` module, `vite`, `@tickertape/core`, `printable.ts`, `store.ts`, `status.ts`, `shelves.ts`, `check.ts`, `commands/`, or `scripts/`
     - File: `story-library/test/source-scan.unit.test.ts`: no file under `story-library/src/` mentions `fetch(`, `Math.random`, `Date.now`, `new Date`, `node:http`, `node:https` or `node:net`; and no file under `story-library/src/` imports a `node:` module
     - _Requirements: 1.2, 1.4, 1.5, 6.6, 15.2, 15.3_
 
@@ -226,11 +218,11 @@ Tasks that share a wave never edit the same file. Each fake lives in its own fil
 
 - [x] 19. Write the stage record
   - [x] 19.1 Add the record
-    - File: `records/<date>-story-library.md`, with the date the build ends, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each stage's property tests caught, what surprised us, anything cut and why, and the shelf and ghost counts as printed by `pnpm stories:shelves` (copy the output). State where any story differs from `docs/research/story-candidates.md`. State only what was measured, and label anything else as an estimate. Say plainly that no story has been read or reviewed, and that the slur list has not been read
+    - File: `records/<date>-story-library.md`, with the date the build ends, in the shape of `records/2026-12-01-raster-encoding.md`: result, test counts before and after, what was built, the task and commit table, what each stage's property tests caught, what surprised us, anything cut and why, and the shelf and ghost counts as printed by `pnpm stories:shelves` (copy the output). State where any story differs from `docs/research/story-candidates.md`. State only what was measured, and label anything else as an estimate. Say plainly that no story has been read or reviewed. Say that there is no slur list and no screening
     - _Requirements: 16.1, 16.2_
 
 - [x] 20. Final checkpoint - Ensure all tests pass
-  - Check that these exist: `story-library/src/index.ts`, `story-library/src/data/picks.ts`, 18 files in `story-library/src/data/stories/`, `story-library/src/data/slurs.ts`, `story-library/scripts/fetch.ts`, `review.ts`, `reject.ts`, `status.ts`, `shelves.ts`, `check.ts` and `release-plugin.ts`, and the record in `records/`
+  - Check that these exist: `story-library/src/index.ts`, `story-library/src/data/picks.ts`, 18 files in `story-library/src/data/stories/`, `story-library/scripts/fetch.ts`, `review.ts`, `reject.ts`, `status.ts`, `shelves.ts`, `check.ts` and `release-plugin.ts`, and the record in `records/`
   - Run `pnpm test`, then `pnpm stories:status`, `pnpm stories:shelves`, `pnpm stories:check` and `pnpm stories:check --release`, and check the exit codes as in task 17. Check that `git status --short` lists no file in `story-library/.cache/` and no file outside `story-library/`, `records/`, the root `package.json`, `pnpm-lock.yaml`, `.gitignore` and `kit/core/package.json`
   - If any test fails, a command fails, or a file is missing, stop and say why, naming it. Do not ask the user for input
 

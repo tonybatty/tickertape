@@ -123,7 +123,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL add each picked new story to `story-library/src/data/picks.ts` with its markers, facts, sources, Mark and Mark_Reason, and SHALL store its record in `story-library/src/data/stories/<id>.ts` with the exact Text, the Text_Hash, the markers, the Facts and the list of unprintable characters, by running `pnpm stories:fetch`.
 2. THE SYSTEM SHALL store each Text exactly as the extraction gives it. No story is trimmed, shortened or edited. A story over 1,250 words is left out.
-3. THE SYSTEM SHALL find no unprintable character and no screening hit in any picked story. WHEN there is one, THE SYSTEM SHALL leave the story out and say so in the research. The slur list is not changed to make a story pass.
+3. THE SYSTEM SHALL find no unprintable character in any picked story. WHEN there is one, THE SYSTEM SHALL leave the story out and say so in the research. There is no screening for offensive words: Tony reads every story before it ships and leaves out any story with one.
 4. THE SYSTEM SHALL list every new story in `story-library/src/data/index.ts` in the order of Requirement 9.
 5. THE SYSTEM SHALL keep the saved Gutenberg files for `pnpm stories:fetch` under `story-library/.cache/gutenberg/`, named by ebook number, as the first research did. That folder is not committed. Tests SHALL NOT read it or the network. They SHALL read the committed records and the committed research.
 
@@ -185,7 +185,7 @@ Every answer Tony gave for this change is in `.kiro/steering/roadmap.md`, under 
 | Add Bierce, "Present at a Hanging and Other Ghost Stories" and "Can Such Things Be?"; Hearn, "Kwaidan"; Saki, "The Open Window" | 6.1, 7.1, 8.1 |
 | All written in English, so no translator | 6.2 |
 | Each author and edition checked against the public domain rule, from a source; anything that fails is left out | 6.1, 6.3, 6.4, 7.6 |
-| Screened the same way as the others | 8.3 |
+| Checked for unprintable characters the same way as the others (the word screening was removed by Tony's decision) | 8.3 |
 | Counted the same way and added to the candidates | 7.1, 7.4 |
 | Goal: at least three ghost stories on every shelf, with reserves; if the 1 minute shelf has none, Tony is told, with the shortest found | 3.4, 5.1, 5.5, 7.5, 9.4, 12.1 |
 | No poems for now | 7.2 |
@@ -201,4 +201,4 @@ Every answer Tony gave for this change is in `.kiro/steering/roadmap.md`, under 
 | No dead buttons: with the switch on and no dark tale on the shelf, the button still works, says so, and offers the nearest shelf or any story from this shelf | 10.3 |
 | No repeats: a shelf does not print a story twice until all have printed | 10.4 |
 | The follow-up also updates the dispenser spec from the ghost switch to the Dark tales switch | 10.2 |
-| Stories are never trimmed or edited; slur screen; unreviewed until Tony reads | 8.2, 8.3, 9.7 |
+| Stories are never trimmed or edited; unreviewed until Tony reads | 8.2, 8.3, 9.7 |
