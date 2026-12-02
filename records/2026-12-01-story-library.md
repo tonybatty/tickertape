@@ -32,16 +32,16 @@ Outside `story-library/`: six `stories:*` scripts in the root `package.json`, on
 | Task | Commit | Tests after |
 | --- | --- | --- |
 | 1 Package | `756f350` | 1582 |
-| 2 to 5 Words, text, facts, printable characters, screening (later removed) | `585530f` | 1624 |
-| 6 to 8 Choosing, loading, file writers (7 is a checkpoint) | `6274670` | 1649 |
-| 9, 10 Status and shelf reports | `1d20e26` | 1653 |
-| 11 Check | `66462f7` | 1661 |
-| 12 Review command | `55f74fe` | 1670 |
-| 13 Reject command | `96cf8c7` | 1677 |
-| 14 Fetch command | `9997270` | 1685 |
-| 15 The 18 stories | `b0ca49a` | 1703 |
-| 16, 17 Release filter, checkpoint | `afe2156` | 1708 |
-| 18 Public exports | `cf0ab62` | 1717 |
+| 2 to 5 Words, text, facts, printable characters, screening (later removed) | `3b70c97` | 1624 |
+| 6 to 8 Choosing, loading, file writers (7 is a checkpoint) | `63225e1` | 1649 |
+| 9, 10 Status and shelf reports | `3543dbf` | 1653 |
+| 11 Check | `234deac` | 1661 |
+| 12 Review command | `a9b3373` | 1670 |
+| 13 Reject command | `7e0280f` | 1677 |
+| 14 Fetch command | `9e4fff8` | 1685 |
+| 15 The 18 stories | `38adc1b` | 1703 |
+| 16, 17 Release filter, checkpoint | `dc1daa5` | 1708 |
+| 18 Public exports | `1bc993c` | 1717 |
 | 19, 20 Record, final checkpoint | this commit | 1717 |
 
 All 22 properties in the design have a property test, tagged `// Feature: story-library, Property N`, at 100 runs.

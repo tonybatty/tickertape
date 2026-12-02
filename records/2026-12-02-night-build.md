@@ -6,7 +6,7 @@ The morning record of the unattended night build. Facts only. The orchestrator's
 
 - Every roadmap build stage is merged into `master`: 2, 3, 3b, 4, 4b (Dark tales), 5, 6, 8 and 9. Nothing is stuck. Stage 7, the first real print, is Tony's on Wednesday evening.
 - Every item on Tony's finish-early list is merged: 0 design pass, 1 prove the apps, 2 first print prep, 3 Kiro features (two skills, two hooks, the `mcp-server`, the Power), 4 judge pack, 4b playground, 5 polish.
-- `master` is at `72c161c` and pushed. Final checks on `master`: `pnpm test` passed with 426 test files and 2862 tests; `pnpm prove` passed 20 tests; `pnpm --filter @tickertape/site build`, `pnpm --filter @tickertape/app-stories build` and `pnpm --filter @tickertape/app-brief build` all built.
+- `master` is at `e5b6564` and pushed. Final checks on `master`: `pnpm test` passed with 426 test files and 2862 tests; `pnpm prove` passed 20 tests; `pnpm --filter @tickertape/site build`, `pnpm --filter @tickertape/app-stories build` and `pnpm --filter @tickertape/app-brief build` all built.
 - 29 merges and 220 commits since `9c19992`. Nothing was published or deployed. No workflow was run. The repository is still private.
 
 ## How to run each app on this machine
@@ -48,7 +48,7 @@ Sources: `records/2026-12-02-prove-apps.md`, `records/2026-12-02-judge-pack.md`,
 
 - **Ghost stories.** With Bierce, Hearn and Saki added there are 44 stories and 30 first choice. First choice per shelf, ghost/dark/neither: 1 minute 0/6/4; 3 minutes 3/4/3; 5 minutes 5/1/4. The 1-minute shelf has no ghost story: nothing by Bierce, Hearn or Saki is under 250 words. The shortest ghost stories are Hearn's "Jiu-Roku-Zakura" (478 words), Bierce's "A Cold Greeting" (617) and "Present at a Hanging" (703), all on the 3-minute shelf. Source: `records/` for the story library and Dark tales.
 - **The Daily Haunt's story.** The Daily Haunt picks a one-minute ghost story only, and there is none, so its story part is always left out, including in the judge build.
-- **Drop cap.** The gap after the cap letter is fixed (`58089c2`), but the cap is the body font at body size with a hanging indent, so it does not read as a drop cap. The kit's double-size text could make a larger cap. Not changed.
+- **Drop cap.** The gap after the cap letter is fixed (`443f608`), but the cap is the body font at body size with a hanging indent, so it does not read as a drop cap. The kit's double-size text could make a larger cap. Not changed.
 - **Halloween tick mark.** In the Halloween look a done tick-list item prints as `X`, so the site's hello receipt shows "X A document in", which can read as "failed".
 - **Morning Paper on a phone.** The first screen shows the form and Print, not the paper, because the roadmap puts the paper below the form. This misses "a first-time visitor sees a finished paper at once" on a phone.
 - **Morning Paper fetches.** Weather and news are fetched when the page opens and when the place changes, as well as on Print, so a first visit shows a finished paper.
@@ -67,8 +67,8 @@ Sources: `records/2026-12-02-prove-apps.md`, `records/2026-12-02-judge-pack.md`,
 
 - The Morning Paper would have failed `pnpm deploy:check`, stopping a publish (relative manifest and icon paths, no site link in the page). Its service worker never installed (a file listed twice), so it did not work offline. Found by `pnpm prove`.
 - The Story dispenser's 80 mm paper scrolled 186 px sideways on a phone. Found by `pnpm prove`.
-- The screen printer's canvas never grew with the paper, so a long receipt showed only its first rows (`62af22b`).
-- The drop cap printed a gap after the cap letter (`58089c2`).
+- The screen printer's canvas never grew with the paper, so a long receipt showed only its first rows (`c95bc28`).
+- The drop cap printed a gap after the cap letter (`443f608`).
 - The device setting was saved as `tickertape:<app>:device`, breaking the rule that every key starts with the app name (`54a855e`).
 - Enter did not flip the Daily Haunt switch (polish).
 - A "Reading first" browser test had passed while the story's top was 2,464 px above the screen.

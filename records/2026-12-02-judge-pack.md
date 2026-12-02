@@ -1,7 +1,7 @@
 # Run record: judge pack
 
 Date: 2 December 2026, overnight
-Branch: `feature/judge-pack`, from `master` at `6aa8458`, with `master` merged in again after `prove/apps` merged. Not merged into `master`.
+Branch: `feature/judge-pack`, from `master` at `0cbe1c8`, with `master` merged in again after `prove/apps` merged. Not merged into `master`.
 Spec: `.kiro/specs/judge-pack/`
 
 ## Result
@@ -24,7 +24,7 @@ Every number in the README is a claim compared with the repository: stories in t
 
 - Story picture replaced by a real stored story, with a test that `story.json` equals what `receiptParts` builds and that the picture equals the preview.
 - Property 1 also fails on a number word from one to ten that no claim covers. The README was reworded where it used one.
-- Property 7 checks the opening paragraph against git (total commits and commits for each day at `6aa8458`, first commit), the property tag counts at that commit, and the counts of specs, steering files, hooks and skills. Every fact that cites only the night plan now ends with `[unchecked: from the orchestrator's night plan]`, and a test requires that mark on exactly those facts.
+- Property 7 checks the opening paragraph against git (total commits and commits for each day at `0cbe1c8`, first commit), the property tag counts at that commit, and the counts of specs, steering files, hooks and skills. Every fact that cites only the night plan now ends with `[unchecked: from the orchestrator's night plan]`, and a test requires that mark on exactly those facts.
 - `kit/core/test/judge-pack/repo.ts` added, with the repository helpers the tests use.
 - `docs/research/morning-paper-feeds.md` no longer says "from Tony's computer".
 

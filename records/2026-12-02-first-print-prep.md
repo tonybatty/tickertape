@@ -1,12 +1,12 @@
 # Run record: first print prep
 
 Date: 2 December 2026, overnight
-Branch: `prep/first-print`, from `master` at `4791fc8`. Not merged into `master`.
+Branch: `prep/first-print`, from `master` at `e2cce13`. Not merged into `master`.
 Spec: `.kiro/specs/printer-check/`
 
 ## Result
 
-Research note, printer check page, checklist and spec are done. `pnpm test` on `master` at `4791fc8` gave 400 files and 2571 tests. On this branch it gave 405 files and 2602 tests, all passing. `pnpm check:build` was not run on its own. The same build runs inside `kit/web/test/check.build.test.ts`. Nothing here has run on the real printer.
+Research note, printer check page, checklist and spec are done. `pnpm test` on `master` at `e2cce13` gave 400 files and 2571 tests. On this branch it gave 405 files and 2602 tests, all passing. `pnpm check:build` was not run on its own. The same build runs inside `kit/web/test/check.build.test.ts`. Nothing here has run on the real printer.
 
 ## What was built
 

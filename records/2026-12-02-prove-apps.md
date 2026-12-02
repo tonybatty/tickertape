@@ -84,5 +84,5 @@ The proof alone: `pnpm prove` (about 4 minutes).
 ## Test runs
 
 - `pnpm test` before the spec commit: 400 files, 2571 tests passed.
-- `pnpm test` before the first build commit (c668956): 402 files, 2602 tests passed.
-- `pnpm test` before the 80 mm commit (03da283): 402 files, 2603 tests passed.
+- `pnpm test` before the first build commit (8ae9c53): 402 files, 2602 tests passed.
+- `pnpm test` before the 80 mm commit (3c3a0e2): 402 files, 2603 tests passed.

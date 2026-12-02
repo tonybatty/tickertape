@@ -1,7 +1,7 @@
 # Run record: mcp-server
 
 Date: 2 December 2026, overnight
-Branch: `feature/mcp-server`, from `master` at `2519f69`. Not merged into `master`.
+Branch: `feature/mcp-server`, from `master` at `36dfb8a`. Not merged into `master`.
 Spec: `.kiro/specs/mcp-server/`
 
 ## Result

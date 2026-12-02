@@ -30,20 +30,20 @@ In `apps/stories/`:
 Outside `apps/stories/`:
 
 - `kit/deploy` is as on master: no `exports` field and no `browser.ts`. The app's Vite config aliases `@tickertape/deploy` to the root file `deploy-browser-entry.ts`, the same file the Morning Paper uses. Node and tests (`vitest.config.ts`) and the app's `tsconfig.json` map it to `deploy-entry.ts`, as `apps/brief` does.
-- `.github/workflows/ci.yml` has one more step: `pnpm --filter ./apps/stories exec playwright install --with-deps chromium-headless-shell`, before the Morning Paper's step and `pnpm test`. `publish.yml` gets its Chromium step from master (0f8635a), merged into this branch.
+- `.github/workflows/ci.yml` has one more step: `pnpm --filter ./apps/stories exec playwright install --with-deps chromium-headless-shell`, before the Morning Paper's step and `pnpm test`. `publish.yml` gets its Chromium step from master (2cfebc6), merged into this branch.
 - `NOTICE` names the Story dispenser's use of `playwright`.
 
 ## Tasks and commits
 
 | Task | Commit |
 | --- | --- |
-| 1 Package, CI step, deploy exports | `b69ac15` |
-| Merge of master (Morning Paper) | `6df1a06` |
-| 2 to 5 Shelves, text, choosing, queue, settings | `0984557` |
-| 6 and 7 Receipt helpers, receipt, golden images | `9ec0951` |
-| 8 and 9 Scroll sum, palette, style, components | `66144fa` |
-| 11 Plugin, config, clock, icons | `194e78b` |
-| 12 to 14 Root component, browser glue, browser and build tests | `d0b3b85` |
+| 1 Package, CI step, deploy exports | `6b49317` |
+| Merge of master (Morning Paper) | `654ab98` |
+| 2 to 5 Shelves, text, choosing, queue, settings | `2a94c9f` |
+| 6 and 7 Receipt helpers, receipt, golden images | `e0db10a` |
+| 8 and 9 Scroll sum, palette, style, components | `987412e` |
+| 11 Plugin, config, clock, icons | `1b11756` |
+| 12 to 14 Root component, browser glue, browser and build tests | `a32cf17` |
 | 15 and 16 Record, final check | the commit that holds this file |
 
 ## What the property tests caught

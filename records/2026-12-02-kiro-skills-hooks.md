@@ -1,7 +1,7 @@
 # Run record: Kiro skills and agent hooks
 
 Date: 2 December 2026, overnight
-Branch: `feature/kiro-skills-hooks`, from `master` at `2519f69`. Not merged into `master`.
+Branch: `feature/kiro-skills-hooks`, from `master` at `36dfb8a`. Not merged into `master`.
 Spec: `.kiro/specs/kiro-skills-hooks/`
 
 ## Result

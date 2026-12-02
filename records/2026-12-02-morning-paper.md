@@ -1,12 +1,12 @@
 # Run record: morning-paper
 
 Date: 1 to 2 December 2026, overnight
-Branch: `feature/morning-paper`, from `master` at `599b321`, with `master` merged again at `c5b16d3` (stage 3b). Not merged into `master`.
+Branch: `feature/morning-paper`, from `master` at `a0918d1`, with `master` merged again at `1cbb4a9` (stage 3b). Not merged into `master`.
 Spec: `.kiro/specs/morning-paper/`
 
 ## Result
 
-All 31 tasks are ticked. `pnpm test` passed after every slice. Before this run, `master` at `599b321` had 275 test files and 2132 tests. At the final checkpoint, with stage 3b merged in, `pnpm test` passed with 347 files and 2339 tests. Task 29.2 found nothing to fix. `pnpm --filter @tickertape/app-brief build` passed at every checkpoint.
+All 31 tasks are ticked. `pnpm test` passed after every slice. Before this run, `master` at `a0918d1` had 275 test files and 2132 tests. At the final checkpoint, with stage 3b merged in, `pnpm test` passed with 347 files and 2339 tests. Task 29.2 found nothing to fix. `pnpm --filter @tickertape/app-brief build` passed at every checkpoint.
 
 ## What was built
 
@@ -23,19 +23,19 @@ All 31 tasks are ticked. `pnpm test` passed after every slice. Before this run, 
 
 | Task | Commit |
 | --- | --- |
-| 1 to 10, slice 1 | `386343e`, `7df3679` |
-| 11 to 14, slice 2 | `35c214c` |
-| 15, feed check | `7d6e28f` |
-| 16 to 18, slice 3 | `05c3b42` |
-| 19 to 22, slice 4 | `dc80f76` |
-| Merge of `master` (stage 3b), and the fixes it needed | `54769bf`, `6d80dee` |
-| 23 to 25, slice 5 | `c29e702` |
-| 26 to 28, slice 6 | `a1e315e` |
-| 29 to 31 | the commits after `a1e315e` |
+| 1 to 10, slice 1 | `846ed5f`, `3f82055` |
+| 11 to 14, slice 2 | `635256d` |
+| 15, feed check | `9284bc8` |
+| 16 to 18, slice 3 | `4758929` |
+| 19 to 22, slice 4 | `b6e5f2a` |
+| Merge of `master` (stage 3b), and the fixes it needed | `b60b3af`, `2f3205e` |
+| 23 to 25, slice 5 | `41a6a80` |
+| 26 to 28, slice 6 | `29e855a` |
+| 29 to 31 | the commits after `29e855a` |
 
 ## Things Tony should know
 
-1. **Stubs: Big_Stub, with the fallback kept.** The run started on `master` without stage 3b, so the Fallback_Stub and the line of `- ` characters were built and tested first. Stage 3b was merged in after slice 4. `detectCapabilities` then found the big stub and the tear cut, so the paper uses them with no change to the paper code. The fallback is still tested with all capabilities forced off. The probe first missed the tear cut: the kit names a placed cut's style `cutStyle`, not `style`. That was fixed in `6d80dee`.
+1. **Stubs: Big_Stub, with the fallback kept.** The run started on `master` without stage 3b, so the Fallback_Stub and the line of `- ` characters were built and tested first. Stage 3b was merged in after slice 4. `detectCapabilities` then found the big stub and the tear cut, so the paper uses them with no change to the paper code. The fallback is still tested with all capabilities forced off. The probe first missed the tear cut: the kit names a placed cut's style `cutStyle`, not `style`. That was fixed in `2f3205e`.
 2. **A tear line above the top stub.** Following your stage 3b review note, a tear sits above every to-do stub, the top one included, and none after the last. Requirement 6.5, Property 7 and the task text now say `n` tear lines for `n` stubs.
 3. **`@tickertape/deploy` and `@tickertape/story-library` were both on the branch** and are used. `kit/deploy/package.json` has no `exports`, and its index also exports `emitWorker`, which needs `node:fs`. So two small files at the root map the name: `deploy-entry.ts` for Node, Vitest and TypeScript, and `deploy-browser-entry.ts` for the app's browser build. They go when `kit/deploy` gets proper entries. The service worker and the manifest are built.
 4. **News check verdict: usable.** Both feeds answered 200 with `access-control-allow-origin: *` and no key. Wikipedia's text is CC BY-SA 4.0. The paper prints the credit and says the headlines are shortened. The licence address is in `NOTICE`, not on the paper.

@@ -10,7 +10,7 @@ Every task is ticked. `pnpm test` (typecheck, then vitest) passed before each co
 
 | | Test files | Tests |
 | --- | --- | --- |
-| Before this run (master at `599b321`) | 274 | 2129 |
+| Before this run (master at `a0918d1`) | 274 | 2129 |
 | After this run | 278 | 2153 |
 
 No story has been read or reviewed. `reviews.ts` and `rejections.ts` are empty. `pnpm stories:check --release` still fails until Tony reviews a story on each shelf. (At the time of this record the build also asked for a read slur list. Tony later removed the slur screening and the word list: only stories he has reviewed go into the release build, he reads every story before it ships and leaves out any story with an offensive word, and no list is kept.)
@@ -29,9 +29,9 @@ No story has been read or reviewed. `reviews.ts` and `rejections.ts` are empty. 
 
 | Task | Commit |
 | --- | --- |
-| 1 Spec, and the amended specs | `96cb9c0` |
-| 2 Research | `6a5ad46` |
-| 3 to 5 Mark field, counts and reports, the new data | `62e8ccf` |
+| 1 Spec, and the amended specs | `16d6e2d` |
+| 2 Research | `f723c1d` |
+| 3 to 5 Mark field, counts and reports, the new data | `604e0a7` |
 | 6, 7 Record, final checkpoint | this commit |
 
 ## Public domain check
