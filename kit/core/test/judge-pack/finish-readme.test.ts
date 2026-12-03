@@ -83,7 +83,7 @@ describe("Property 5: The site pages are linked", () => {
 
   it("links both from the site footer and from nowhere else in the home page", () => {
     const html = read("site/index.html");
-    const footer = /<footer>[\s\S]*<\/footer>/.exec(html)![0];
+    const footer = /<footer[^>]*>[\s\S]*<\/footer>/.exec(html)![0];
     expect(footer).toContain("%LINK_PLAYGROUND%");
     expect(footer).toContain("%LINK_GALLERY%");
     expect(html.replace(footer, "")).not.toMatch(/LINK_PLAYGROUND|LINK_GALLERY/);
