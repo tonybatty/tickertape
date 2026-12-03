@@ -16,6 +16,7 @@ import {
   type Transport,
   type WebDeviceProfile,
 } from "../src/index.js";
+import { stepShares } from "../src/index.js";
 import { createMemorySurface, type MemorySurface } from "./memory-surface.js";
 
 // Shared helpers for the Screen_Printer tests.
@@ -127,7 +128,10 @@ export async function printDocument(o: {
     onState: (s) => void stateLog.push(s),
     onReady: (r) => {
       ready = r;
-      if (o.totalRows === true) printer.setTotalRows(r.bitmap.height);
+      if (o.totalRows === true) {
+        printer.setTotalRows(r.bitmap.height);
+        printer.setBlackShares(stepShares(r.bitmap));
+      }
     },
   });
   if (ready === undefined) throw new Error("The job never got ready.");

@@ -408,6 +408,11 @@ a:focus-visible {
   overflow: auto;
 }
 
+/* The window of the press while a job prints (press-slot): exactly the frame, so the frame has nothing to scroll. */
+.machine-paper .tt-screen-printer.tt-press {
+  --tt-window-h: max(20rem, calc(100vh - 19rem));
+}
+
 /* Where the paper has not come out yet. The line sits on the slot, under the iron head. */
 .machine-waiting {
   margin: 0;

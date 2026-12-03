@@ -23,6 +23,10 @@
   /* The thermal paper, and the margin between its edge and the receipt. */
   --paper: #f4efe2;
   --margin: 0.75rem;
+  /* The window while a job prints (press-slot): its height, the printer body at its foot and the lip that is the slot. A page sets --tt-window-h. */
+  --tt-window-h: min(420px, 70vh);
+  --tt-body-h: 67px;
+  --tt-lip: 6px;
 
   position: relative;
   /* A stacking context of its own, so the iron head never rises over a page's fixed bar. */
@@ -135,23 +139,91 @@
   margin-top: 0.75rem;
 }
 
+/* The window (press-slot): while a job prints and through the cut, the press is a fixed window. The body at its foot has the
+   slot for its top edge. The paper sits behind the body and moves only up: the bottom of the newest row is on the slot.
+   --tt-feed is set by the Surface at each paint. */
+.tt-screen-printer.tt-press[data-window="on"] {
+  display: block;
+  height: var(--tt-window-h);
+  padding: 0;
+  overflow: hidden;
+}
+
+.tt-screen-printer.tt-press[data-window="on"]::before {
+  top: auto;
+  bottom: 0;
+  height: var(--tt-body-h);
+  box-sizing: border-box;
+  border-radius: 0.2rem 0.2rem 0 0;
+  border-top: var(--tt-lip) solid var(--iron-dark);
+  border-bottom: 0;
+  box-shadow: 0 -0.2rem 0.4rem rgba(0, 0, 0, 0.35);
+}
+
+.tt-screen-printer.tt-press[data-window="on"] .tt-press-lamp {
+  top: auto;
+  bottom: 20px;
+}
+
+.tt-screen-printer.tt-press[data-window="on"] > .tt-paper {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: var(--margin);
+  right: var(--margin);
+  transform: translateY(calc(var(--tt-window-h) - var(--tt-body-h) - var(--tt-feed, 0px)));
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* The paper rises out of the press like a proof lifted off the bed, each time a job starts. */
-  .tt-screen-printer.tt-press[data-lamp="printing"] > .tt-paper {
-    animation: tt-proof-rise 0.6s ease-out;
+  /* The cut (press-slot): in the first 220 ms a dashed knife line sweeps the paper at the slot, speeding up. */
+  .tt-screen-printer.tt-press[data-window="on"][data-cut="on"]::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: var(--margin);
+    top: calc(var(--tt-window-h) - var(--tt-body-h) - 3px);
+    width: 0;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--room-ink) 0 6px, transparent 6px 10px);
+    animation: tt-knife 220ms ease-in forwards;
+  }
+
+  /* Then the paper jolts once as the blade lets go. Straight moves: linear, no easing. */
+  .tt-screen-printer.tt-press[data-window="on"][data-cut="on"] > .tt-paper {
+    animation: tt-jolt 900ms linear both;
+  }
+
+  @keyframes tt-knife {
+    from {
+      width: 0;
+    }
+    to {
+      width: calc(100% - 2 * var(--margin));
+    }
+  }
+
+  @keyframes tt-jolt {
+    0%,
+    25% {
+      translate: 0 0;
+    }
+    31% {
+      translate: 2px -6px;
+    }
+    40% {
+      translate: -1px 3px;
+    }
+    50% {
+      translate: 0 -1px;
+    }
+    62%,
+    100% {
+      translate: 0 0;
+    }
   }
 
   .tt-press-lamp[data-lamp="printing"]::before {
     animation: tt-bulb-glow 0.9s ease-in-out infinite alternate;
-  }
-
-  @keyframes tt-proof-rise {
-    from {
-      transform: translateY(1.1rem);
-    }
-    to {
-      transform: translateY(0);
-    }
   }
 
   @keyframes tt-bulb-glow {

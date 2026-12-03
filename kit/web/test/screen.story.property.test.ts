@@ -97,9 +97,11 @@ describe("Property 31: A 1,250 word story feeds in a few seconds", () => {
           const dotsPerSecond = profile.web.feedDotsPerSecond;
           (measured[profile.name] ??= []).push({ rows: height, seconds, seed });
           expect(height, `story seed ${seed} rendered ${height} rows, over ${MAX_ROWS}`).toBeLessThanOrEqual(MAX_ROWS);
-          const speed = Math.max(dotsPerSecond, height / PRESS_FEED_LONGEST_SECONDS);
-          expect(Math.abs(seconds - height / speed)).toBeLessThanOrEqual(16 / speed);
-          expect(seconds).toBeLessThanOrEqual(PRESS_FEED_LONGEST_SECONDS + 16 / speed);
+          // Changed in press-slot (Requirement 2.4): the longest feed is exact. A story takes at most PRESS_FEED_LONGEST_SECONDS
+          // (before: within one 16-row step of it), and at least its plain time when that fits.
+          expect(seconds).toBeLessThanOrEqual(PRESS_FEED_LONGEST_SECONDS + 1e-6);
+          if (height / dotsPerSecond <= PRESS_FEED_LONGEST_SECONDS) expect(seconds).toBeGreaterThanOrEqual(height / dotsPerSecond - 1e-6);
+          else expect(seconds).toBeCloseTo(PRESS_FEED_LONGEST_SECONDS, 6);
         }),
         { numRuns: 100 },
       );

@@ -1,5 +1,6 @@
 import type { Bitmap, CutMark, ReceiptDocument } from "@tickertape/core";
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
+import { CUT_MS, stepShares } from "../feed-step.js";
 import { initialJob, type JobState } from "../job.js";
 import { withPrintWidth, type WebDeviceProfile } from "../profile.js";
 import { runJob } from "../run-job.js";
@@ -57,6 +58,10 @@ export interface Printing {
   printNow(): Promise<JobState>;
   /** True when printNow could not use a real printer, so the page says so. */
   fallbackNote: Ref<boolean>;
+  /** True while a job prints on the screen and through its cut: the press shows as a window (press-slot). Never for reduced motion, a real printer or a failed job. */
+  windowing: Ref<boolean>;
+  /** True for the 900 ms cut that ends a successful screen job. */
+  cutting: Ref<boolean>;
   connect(): Promise<JobState>;
   connectAny(): Promise<JobState>;
   tearOff(): boolean;
@@ -78,6 +83,10 @@ export function usePrinting(o: UsePrintingOptions): Printing {
   const afterCancel = ref(false);
   const slipTorn = ref(false);
   const fallbackNote = ref(false);
+  const windowing = ref(false);
+  const cutting = ref(false);
+  /** Counts the jobs, so the end of an old cut does not close the window of a new job. */
+  let jobs = 0;
   const canPrint = computed(() => detectSupport(o.env).canPrint);
 
   let screen: ScreenPrinter | undefined;
@@ -93,6 +102,20 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       profile: profile.value,
       transport,
       onState: (state) => {
+        // Set before the job state, so a page that watches the job sees the cut already running.
+        if (transport === screen && windowing.value) {
+          if (state.kind === "done") {
+            cutting.value = true;
+            const mine = jobs;
+            void o.clock.sleep(CUT_MS).then(() => {
+              if (mine !== jobs) return;
+              cutting.value = false;
+              windowing.value = false;
+            });
+          } else if (state.kind !== "drawing" && state.kind !== "sending") {
+            windowing.value = false;
+          }
+        }
         job.value = state;
       },
       onReady: (ready) => {
@@ -102,19 +125,28 @@ export function usePrinting(o: UsePrintingOptions): Printing {
           screen.setCutMarks(ready.cuts);
           // The final height goes to the screen too, so the paper is made at that height and a long receipt feeds within the longest feed.
           screen.setTotalRows(ready.bitmap.height);
+          screen.setBlackShares(stepShares(ready.bitmap));
         }
       },
     });
   }
 
+  const reduced = (): boolean => {
+    try {
+      return o.reducedMotion?.() === true;
+    } catch {
+      return false;
+    }
+  };
+
   function printOnScreen(): Promise<JobState> {
     slipTorn.value = false;
-    screen = createScreenPrinter({
-      surface: o.surface(),
-      profile: profile.value,
-      clock: o.clock,
-      ...(o.reducedMotion !== undefined ? { reducedMotion: o.reducedMotion } : {}),
-    });
+    jobs += 1;
+    cutting.value = false;
+    // Asked once per job, so the window and the printer agree.
+    const still = reduced();
+    windowing.value = !still;
+    screen = createScreenPrinter({ surface: o.surface(), profile: profile.value, clock: o.clock, reducedMotion: () => still });
     return run(screen);
   }
 
@@ -162,6 +194,8 @@ export function usePrinting(o: UsePrintingOptions): Printing {
 
     printNow,
     fallbackNote,
+    windowing,
+    cutting,
     print: () => (usb === null ? printOnScreen() : run(usb)),
     connect: () => connectWith(false),
     connectAny: () => connectWith(true),

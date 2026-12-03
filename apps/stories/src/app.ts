@@ -32,7 +32,7 @@ export interface StoriesAppOptions {
   /** Makes the Surface the screen printer draws on from the element the ScreenPrinter Control gives. */
   makeSurface?: (element: unknown) => Surface;
   /** Called after each tile is drawn, so the page can follow the feed. */
-  scrollToEnd?: () => void;
+  clearDock?: () => void;
   /** Moves the page to `top`. */
   scrollTo?: (top: number, behavior: "auto" | "smooth") => void;
   /** The top of the receipt on the screen, and the page's current scroll. */
@@ -61,13 +61,13 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
       let current: Surface | undefined;
 
       // The screen printer is made at each print, so it draws on whatever Surface the page holds then.
-      // Each drawn tile also scrolls the page to its end, so the newest rows sit just above the Slot.
+      // The page does not follow the paper. When the window shows, it scrolls once so the whole press is above the dock.
       const surface: Surface = {
-        begin: (info) => current?.begin(info),
-        paintTile: (index, tile, rows) => {
-          current?.paintTile(index, tile, rows);
-          options.scrollToEnd?.();
+        begin: (info) => {
+          current?.begin(info);
+          void nextTick().then(() => options.clearDock?.());
         },
+        paintTile: (index, tile, rows) => current?.paintTile(index, tile, rows),
         detach: () => current?.detach(),
         clear: () => current?.clear(),
         trim: (count) => current?.trim(count),
@@ -159,6 +159,19 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         options.scrollTo?.(top, options.reducedMotion() ? "auto" : "smooth");
       }
 
+      /** Settles at once, or when the window of the press has closed after the cut. */
+      function settleAfterCut(): void {
+        if (!printing.windowing.value) {
+          void nextTick().then(settle);
+          return;
+        }
+        const stop = watch(printing.windowing, (on) => {
+          if (on) return;
+          stop();
+          void nextTick().then(settle);
+        });
+      }
+
       let wasBusy = false;
       watch(
         () => printing.job.value.kind,
@@ -167,8 +180,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
           if (kind === "done") {
             // Tear the receipt off, then put the top of the story in view. Nothing scrolls again after this.
             printing.tearOff();
-            // The cover leaves the page when the job ends, which moves the receipt up. Settle after the page has redrawn.
-            void nextTick().then(settle);
+            // The cover leaves the page when the job ends, which moves the receipt up. Settle after the cut, once the press is back in its layout.
+            settleAfterCut();
           }
           if (wasBusy && !busy) {
             cover.value = null;
@@ -211,6 +224,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
                 surfaceReady: false,
                 plainText: p.plainText.value === "" || onReceipt.value === null ? p.plainText.value : `${readerTextOf(onReceipt.value)}\n${p.plainText.value}`,
                 job: p.job.value,
+                window: p.windowing.value,
+                cut: p.cutting.value,
                 paper: {
                   widthDots: p.profile.value.printer.printHeadWidth,
                   paperMm: p.profile.value.web.paperMm,

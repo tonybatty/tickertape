@@ -11,8 +11,7 @@ import { toEscposProfile, type OpenResult, type SendResult, type Transport } fro
 // and every row it shows is read back from those bytes by the real ESC/POS decoder, so a stalled
 // or failed job stops the paper by construction.
 
-/** Rows shown in one step of the feed. */
-const STEP_ROWS = 16;
+import { STEP_ROWS, planFeed, stepShares } from "./feed-step.js";
 
 export interface ScreenPrinter extends Transport {
   readonly id: "screen";
@@ -27,6 +26,8 @@ export interface ScreenPrinter extends Transport {
   setCutMarks(marks: readonly CutMark[]): void;
   /** The final height of the paper in dots, from `runJob`. Given to the Surface at `open()`, and it caps the feed at the longest feed. Kept until the next call. */
   setTotalRows(rows: number): void;
+  /** The share of black dots of each 32-row step of the final receipt, from `stepShares`. It makes the longest feed exact. Kept until the next call. */
+  setBlackShares(shares: readonly number[]): void;
   /** The marks the paper has fed to and that are not torn, in order, with rows as the paper shows them now. */
   tearPoints(): readonly CutMark[];
   /** Tears off the stub below tear point `index`. Works only when the paper has stopped. */
@@ -57,6 +58,7 @@ export function createScreenPrinter(o: {
   let paper: Bitmap | null = null;
   let marks: readonly CutMark[] = [];
   let totalRows: number | undefined;
+  let blackShares: readonly number[] | undefined;
   /** Rows taken out by torn stubs, in the rows of `paper`: [from, to). They never overlap. */
   let removed: [number, number][] = [];
 
@@ -152,6 +154,15 @@ export function createScreenPrinter(o: {
           // A long receipt feeds faster, so it takes at most the longest feed.
           const base = profile.web.feedDotsPerSecond;
           const dotsPerSecond = totalRows !== undefined ? Math.max(base, totalRows / PRESS_FEED_LONGEST_SECONDS) : base;
+          // shortcut: without setBlackShares the plan sees only the rows decoded so far, so the longest feed is not exact. runJob callers always give the shares.
+          const rows = Math.max(totalRows ?? 0, target);
+          const shares = blackShares ?? stepShares(bitmap);
+          const plan = planFeed({
+            shares: Array.from({ length: Math.ceil(rows / STEP_ROWS) }, (_, i) => shares[i] ?? 0),
+            rows,
+            dotsPerSecond,
+            ...(totalRows !== undefined ? { longestMs: PRESS_FEED_LONGEST_SECONDS * 1000 } : {}),
+          });
           feeding = shown < target;
           while (shown < target) {
             if (skipping) {
@@ -159,16 +170,18 @@ export function createScreenPrinter(o: {
               shown = target;
               break;
             }
-            const rows = Math.min(STEP_ROWS, target - shown);
-            const ms = dotsPerSecond > 0 ? (rows / dotsPerSecond) * 1000 : 0;
+            const step = Math.floor(shown / STEP_ROWS);
+            const end = Math.min((step + 1) * STEP_ROWS, target);
+            const stepRows = Math.min(STEP_ROWS, rows - step * STEP_ROWS);
+            const ms = dotsPerSecond > 0 ? (plan[step] ?? 0) * ((end - shown) / stepRows) : 0;
             await Promise.race([clock.sleep(ms), skipped]);
             if (skipping) {
               paint(bitmap, shown, target);
               shown = target;
               break;
             }
-            paint(bitmap, shown, shown + rows);
-            shown += rows;
+            paint(bitmap, shown, end);
+            shown = end;
           }
           feeding = false;
         }
@@ -204,6 +217,10 @@ export function createScreenPrinter(o: {
 
     setTotalRows(rows: number): void {
       totalRows = Number.isFinite(rows) && rows > 0 ? Math.floor(rows) : undefined;
+    },
+
+    setBlackShares(shares: readonly number[]): void {
+      blackShares = [...shares];
     },
 
     tearPoints(): readonly CutMark[] {

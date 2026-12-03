@@ -8,6 +8,7 @@ import {
   PRESS_FEED_LONGEST_SECONDS,
   createScreenPrinter,
   runJob,
+  stepShares,
 } from "../src/index.js";
 import { createFakeClock } from "./fake-clock.js";
 import { createMemorySurface } from "./memory-surface.js";
@@ -36,6 +37,7 @@ async function print(lines: number, o: { reduced?: boolean; profile?: typeof MUN
     onReady: (ready) => {
       rows = ready.bitmap.height;
       printer.setTotalRows(rows);
+      printer.setBlackShares(stepShares(ready.bitmap));
     },
   });
   return { rows, seconds: clock.totalMs() / 1000, surface, sleeps: clock.sleeps };
@@ -53,21 +55,23 @@ describe("Property 1: One feed speed", () => {
     expect(seconds).toBeLessThanOrEqual(10);
   });
 
-  test("a receipt of about 2,800 rows takes 6 to 10 seconds on the clock", async () => {
+  // Changed in press-slot (Requirement 2): steps are 32 rows and slow down on black, so the time is at least the plain time
+  // (rows / speed) and, for this text receipt, a little over it. Before: within one 16-row step of the plain time.
+  test("a receipt of about 2,800 rows takes 7 to 10 seconds on the clock, longer than the plain time", async () => {
     const printed = await print(100);
     expect(printed.rows).toBeGreaterThan(2000);
-    const expected = printed.rows / PRESS_FEED_DOTS_PER_SECOND;
-    expect(Math.abs(printed.seconds - expected)).toBeLessThanOrEqual(16 / PRESS_FEED_DOTS_PER_SECOND);
+    const plain = printed.rows / PRESS_FEED_DOTS_PER_SECOND;
+    expect(printed.seconds).toBeGreaterThan(plain);
+    expect(printed.seconds).toBeLessThanOrEqual(10);
   });
 });
 
 describe("Property 2: The longest feed", () => {
-  test("a very long receipt takes at most the longest feed plus one step", async () => {
+  // Changed in press-slot (Requirement 2.4): the longest feed is exact, not "plus one step". The extra time of black steps is taken from blank steps.
+  test("a very long receipt takes exactly the longest feed", async () => {
     const printed = await print(900);
     expect(printed.rows / PRESS_FEED_DOTS_PER_SECOND).toBeGreaterThan(PRESS_FEED_LONGEST_SECONDS);
-    const step = 16 / (printed.rows / PRESS_FEED_LONGEST_SECONDS);
-    expect(printed.seconds).toBeLessThanOrEqual(PRESS_FEED_LONGEST_SECONDS + step);
-    expect(printed.seconds).toBeGreaterThan(PRESS_FEED_LONGEST_SECONDS - 1);
+    expect(printed.seconds).toBeCloseTo(PRESS_FEED_LONGEST_SECONDS, 6);
   });
 });
 

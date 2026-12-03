@@ -20,6 +20,7 @@ export { readerLines } from "./reader-text.js";
 export { saveBytes, saveFileName, savePng } from "./save.js";
 export type { Downloader, SaveResult } from "./save.js";
 export type { Clock, Surface } from "./surface.js";
+export { BLACK_SLOWDOWN, CUT_MS, MIN_STEP_MS, STEP_ROWS, planFeed, stepShares, stepWait } from "./feed-step.js";
 export { createScreenPrinter } from "./screen-printer.js";
 export type { ScreenPrinter } from "./screen-printer.js";
 export { removeRows, stubAtRow, tapRow } from "./stubs.js";

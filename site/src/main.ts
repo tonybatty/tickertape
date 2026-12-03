@@ -56,6 +56,8 @@ if (mount !== null) {
           h(ScreenPrinter, {
             plainText: printing.plainText.value,
             job: printing.job.value,
+            window: printing.windowing.value,
+            cut: printing.cutting.value,
             onSurface: (element: unknown) => {
               current = canvasSurface(element as SurfaceContainer);
             },

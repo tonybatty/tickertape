@@ -23,16 +23,6 @@ const surface: Surface = {
 /** The Frame the paper moves inside. On a phone it does not scroll, so these calls change nothing there. */
 const frame = (): HTMLElement | null => document.querySelector<HTMLElement>(".machine-paper");
 
-/** While the paper feeds, keeps the newest row at the foot of the Frame, so each section passes through the window (press-feeding, Requirement 2.2). */
-function follow(bottomPx: number): void {
-  if (paper.slip.value !== "printing" || browserReducedMotion()) return;
-  const box = frame();
-  const sheet = box?.querySelector(".tt-paper");
-  if (box === null || box === undefined || sheet === null || sheet === undefined) return;
-  const top = sheet.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-  box.scrollTop = Math.max(0, top + bottomPx - box.clientHeight + 24);
-}
-
 const stories = loadPaperStories(selectStories);
 
 const paper = usePaper({
@@ -55,7 +45,7 @@ createApp({
       paper,
       siteHref: siteHref(),
       onSurface: (element: unknown) => {
-        current = canvasSurface(element as SurfaceContainer, document, window.devicePixelRatio, follow);
+        current = canvasSurface(element as SurfaceContainer);
         void paper.preview();
       },
     }),
@@ -65,9 +55,16 @@ createApp({
 const printNowOnce = createPrintNow();
 void printNowOnce({ address: window.location, history: window.history, run: () => paper.printNow() });
 
-// When the paper has fed, the Frame comes to rest at the top, where the name plate is (Requirement 2.3).
-watch(paper.slip, (state) => {
-  if (state === "done") frame()?.scrollTo({ top: 0, behavior: browserReducedMotion() ? "auto" : "smooth" });
+// While the window shows, the frame stays still at its top. When the cut is over and the press is back in its layout,
+// the Frame comes to rest at the top, where the name plate is (Requirement 2.3).
+watch(paper.printing.windowing, (on) => {
+  if (on) frame()?.scrollTo({ top: 0, behavior: "auto" });
 });
+watch(
+  () => paper.slip.value === "done" && !paper.printing.windowing.value,
+  (rest) => {
+    if (rest) frame()?.scrollTo({ top: 0, behavior: browserReducedMotion() ? "auto" : "smooth" });
+  },
+);
 
 void registerPaperWorker(navigator as never);

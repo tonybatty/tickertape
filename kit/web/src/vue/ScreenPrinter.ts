@@ -47,6 +47,10 @@ export const ScreenPrinter = defineComponent({
     job: { type: Object as PropType<JobState | null>, default: null },
     /** The Daily Haunt: the room around the press goes dark and the press stays lit. */
     haunt: { type: Boolean, default: false },
+    /** The press is a fixed window while a job prints and through the cut (press-slot). The tear buttons wait until it ends. */
+    window: { type: Boolean, default: false },
+    /** The 900 ms cut: the knife and the jolt. */
+    cut: { type: Boolean, default: false },
     pressText: { type: Object as PropType<PressText>, default: () => PRESS_TEXT },
   },
   // `surface` carries the element that holds the Tiles. The page gives it to the DOM entry.
@@ -81,11 +85,11 @@ export const ScreenPrinter = defineComponent({
     };
     return () => {
       void stubsTorn.value;
-      const points = props.slipTorn ? [] : (props.printer?.tearPoints() ?? []);
+      const points = props.slipTorn || props.window ? [] : (props.printer?.tearPoints() ?? []);
       const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
-      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp }, [
+      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.window ? { "data-window": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
           "div",
@@ -100,7 +104,7 @@ export const ScreenPrinter = defineComponent({
             fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
           ),
         ),
-        ...(props.surfaceReady
+        ...(props.surfaceReady && !props.window
           ? [
               props.slipTorn
                 ? h("button", { type: "button", disabled: true }, (props.stubText ?? STUB_TEXT).slipTornButton)

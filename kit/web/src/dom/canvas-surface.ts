@@ -21,6 +21,8 @@ export interface SurfaceContainer {
   removeChild(child: never): unknown;
   setAttribute(name: string, value: string): void;
   removeAttribute(name: string): void;
+  /** When present, the surface sets `--tt-feed` on it: the bottom of the newest row (press-slot). */
+  style?: { setProperty(name: string, value: string): void };
 }
 export interface CanvasDocument {
   createElement(tag: "canvas"): CanvasLike;
@@ -87,12 +89,12 @@ export function canvasSurface(
       fresh.data.set(bitmapToRgba(tile, rows).subarray(held.painted * row));
       held.context.putImageData(fresh as never, 0, held.painted);
       held.painted = rows;
-      if (onFeed !== undefined) {
-        // The bottom of the newest row: the Tiles above it are whole, and this one is painted to `rows`.
-        let top = 0;
-        for (let i = 0; i < index; i++) top += (tiles[i]?.canvas.height ?? 0) * scale / ratio;
-        onFeed(top + (rows * scale) / ratio);
-      }
+      // The bottom of the newest row: the Tiles above it are whole, and this one is painted to `rows`.
+      let top = 0;
+      for (let i = 0; i < index; i++) top += (tiles[i]?.canvas.height ?? 0) * scale / ratio;
+      const bottom = top + (rows * scale) / ratio;
+      container.style?.setProperty("--tt-feed", `${bottom}px`);
+      onFeed?.(bottom);
     },
 
     detach(): void {
@@ -103,6 +105,7 @@ export function canvasSurface(
       for (const held of tiles) if (held !== undefined) container.removeChild(held.canvas as never);
       tiles.length = 0;
       container.removeAttribute("data-torn");
+      container.style?.setProperty("--tt-feed", "0px");
     },
 
     trim(count): void {

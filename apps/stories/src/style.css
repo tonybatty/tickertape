@@ -493,3 +493,8 @@ a:focus-visible {
     padding-top: 0.5rem;
   }
 }
+
+/* The window of the press while a job prints (press-slot): 512 px, or 70% of the screen if that is smaller. */
+.paper-area .tt-screen-printer.tt-press {
+  --tt-window-h: min(512px, 70vh);
+}
