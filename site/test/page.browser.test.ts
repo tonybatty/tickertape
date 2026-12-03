@@ -103,10 +103,9 @@ describe("in Chromium", () => {
       expect(await page.locator("h1").innerText()).toBe("Tickertape");
       expect(await page.locator(".lede").innerText()).toBe(SITE_TEXT.sentence);
       const before = await canvasToBitmap(page, 384);
-      // With the clock held no row has come out yet: the paper element is there and holds no canvas and no ink.
+      // With the clock held no row has come out yet: the paper element is there and its canvases hold no ink.
+      // The canvases are made at the height of the finished receipt (press-feeding), so they exist and are blank.
       await expect(page.locator(PAPER).isVisible()).resolves.toBe(true);
-      expect(await page.locator("[data-hello-paper] canvas").count()).toBe(0);
-      expect(before.height).toBe(0);
       expect(inkCount(before)).toBe(0);
       expect(expected.height).toBeGreaterThan(0);
       await noControls(page);
@@ -138,10 +137,9 @@ describe("in Chromium", () => {
     const normal = await open({ reducedMotion: "no-preference" });
     try {
       await normal.page.waitForSelector(PAPER, WAIT);
-      // Without reduced motion, the same held clock means the feed has not started: no canvas and
-      // no ink, where the reduced-motion page above already shows the whole receipt.
+      // Without reduced motion, the same held clock means the feed has not started: blank canvases
+      // (made at the final height, press-feeding) and no ink, where the reduced-motion page above already shows the whole receipt.
       const held = await canvasToBitmap(normal.page, 384);
-      expect(await normal.page.locator("[data-hello-paper] canvas").count()).toBe(0);
       expect(inkCount(held)).toBe(0);
       expect(same(held, expected)).toBe(false);
     } finally {
