@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The judges mostly watch the demo video, filmed at 1920 by 1080 (phones at 390 wide). Five layout faults show on it: news headlines that rival the name plate, cream strips beside the Daily Haunt, a Story dispenser that is a small card in empty space, an empty black bar over its buttons, and a Daily Haunt switch that does not read as a switch. Source: `.worktrees/POLISH-REQUEST.md`, Group 3. The press feeding from the last round (`press-feeding`) does not change.
+The judges mostly watch the demo video, filmed at 1920 by 1080 (phones at 390 wide). Five layout faults show on it: news headlines that rival the name plate, cream strips beside the Daily Haunt, a Story dispenser that is a small card in empty space, an empty black bar over its buttons, and a Daily Haunt switch that does not read as a switch. Source: `records/2026-12-03-polish.md`, Group 3. The press feeding from the last round (`press-feeding`) does not change.
 
 ## Glossary
 

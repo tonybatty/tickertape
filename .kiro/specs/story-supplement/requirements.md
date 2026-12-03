@@ -4,7 +4,7 @@
 
 The story receipt becomes a page of a literary supplement. It has a small supplement name plate in blackletter, a section label in small capitals between two thin rules, the story's picture as a plate nearly the width of the paper with a caption naming artist and year, then the title, the author, the reading time, a large first letter and, at the end, a small ornament. The reading text is set in an old style serif.
 
-This is Job 4, part 4c, of night 2 (`.worktrees/NIGHT2-REQUEST.md`, `.worktrees/NIGHT2-BRIEF-ADDENDUM.md`). It uses the type and engraving kit of part 4a (`kit/core/docs/type-and-engraving.md`). It does not touch the Morning Paper receipt (part 4b), the Daily Haunt, or the look of any page (job 7). The story picture parts come from the story-pictures spec and are unchanged.
+This is Job 4, part 4c, of night 2 (`records/2026-12-03-night-build-2.md`). It uses the type and engraving kit of part 4a (`kit/core/docs/type-and-engraving.md`). It does not touch the Morning Paper receipt (part 4b), the Daily Haunt, or the look of any page (job 7). The story picture parts come from the story-pictures spec and are unchanged.
 
 ## Glossary
 

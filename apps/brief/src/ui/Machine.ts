@@ -6,8 +6,8 @@ import type { PaperState } from "./usePaper.js";
 import { KIT_TEXT, TEXT } from "./text.js";
 
 // The Machine: a slot, the paper coming out of it, and the kit's Controls (Decision 8).
-// The Story dispenser has no page yet (apps/stories/src holds only .gitkeep), so there was nothing to copy.
-// The class names start with `machine` so the dispenser can take the same CSS when it is built.
+// The Story dispenser (apps/stories/src) has its own page and its own `machine` styles in style.css, so the two
+// pages share class names, not code.
 
 export const Machine = defineComponent({
   name: "Machine",

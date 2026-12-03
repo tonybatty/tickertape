@@ -4,7 +4,7 @@
 
 On 80 mm paper, the story text of the Morning Paper and of the story receipt is set in two columns, like a newspaper. The text is balanced as a whole: both columns end at about the same height, a column breaks only between lines, and a heading spans both columns. On 58 mm paper the text stays one column.
 
-This is Job 8 of night 2 (`.worktrees/NIGHT2-REQUEST.md`, `.worktrees/NIGHT2-BRIEF-ADDENDUM.md`). It changes only how story lines are placed. It does not change a story's text or label, the pictures, the faces or the page look.
+This is Job 8 of night 2 (`records/2026-12-03-night-build-2.md`). It changes only how story lines are placed. It does not change a story's text or label, the pictures, the faces or the page look.
 
 Two columns are on only when they pass the checks in Requirement 6. If any check fails, the one-column default stays and the code stays on the branch behind an off switch (Requirement 5).
 

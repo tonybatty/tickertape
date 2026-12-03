@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Round 3, Part 3 of `.worktrees/NIGHT3-REQUEST.md`. This step adds two sections to the Morning Paper: a riddle with yesterday's answer under it (both editions) and a tarot card of the day (Daily Haunt only). The words come from `apps/brief/src/receipt/extras/riddles.ts` and `cards.ts` (spec `riddle-card-data`). The project writes none of them. The only words written here are the section labels, the credit line and "For amusement only."
+Round 3, Part 3 of `records/2026-12-03-round-3-extras.md`. This step adds two sections to the Morning Paper: a riddle with yesterday's answer under it (both editions) and a tarot card of the day (Daily Haunt only). The words come from `apps/brief/src/receipt/extras/riddles.ts` and `cards.ts` (spec `riddle-card-data`). The project writes none of them. The only words written here are the section labels, the credit line and "For amusement only."
 
 The third addition, a "Did you know" line, is **not built**. The request says the Wikipedia feed the paper already downloads carries a "Did you know" list. It does not. The featured feed (`/feed/v1/wikipedia/en/featured/<y>/<m>/<d>`) returns `tfa`, `mostread`, `image`, `onthisday` and, on most days, `news`. It has no `dyk` field, and the saved test copy `apps/brief/test/fixtures/wikipedia-featured-2026-12-01.json` has the keys `news` and `onthisday` only. A section that reads a field that never exists would never print. Tony decides the source (see the record).
 

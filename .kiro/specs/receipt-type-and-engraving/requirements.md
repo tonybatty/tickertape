@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The new Morning Paper and the Daily Haunt need real typefaces and pictures made of printed lines. This spec adds both to the kit and nothing more. It is part 4a of Job 4 of night 2 (`.worktrees/NIGHT2-REQUEST.md`). Parts 4b (the Morning Paper) and 4c (the story receipt) use it later and are not touched here.
+The new Morning Paper and the Daily Haunt need real typefaces and pictures made of printed lines. This spec adds both to the kit and nothing more. It is part 4a of Job 4 of night 2 (`records/2026-12-03-night-build-2.md`). Parts 4b (the Morning Paper) and 4c (the story receipt) use it later and are not touched here.
 
 The roadmap file has no answers for this stage, so the source of the requirements is Job 4 of Tony's night 2 request. The table at the end lists each answer and the requirement that meets it.
 

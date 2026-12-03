@@ -2,6 +2,12 @@
   "name": "tickertape",
   "version": "0.0.0",
   "private": true,
+  "description": "Tickertape: a kit that prints receipts and small papers on thermal printers from the browser, with a Morning Paper, a Story dispenser and a site.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tonybatty/tickertape"
+  },
+  "homepage": "https://tonybatty.github.io/tickertape/",
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@12.6.0",

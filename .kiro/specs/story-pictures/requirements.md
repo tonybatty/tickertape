@@ -4,7 +4,7 @@
 
 Each story can carry its own picture. The picture is an old engraving, lithograph, print or photograph that is in the public domain. It prints as black dots made of lines, at 80 mm and at 58 mm, inside the ink limit. A story with no picture prints as it does today.
 
-This is Job 5 of night 2 (`.worktrees/NIGHT2-REQUEST.md`, `.worktrees/NIGHT2-PICTURES.md`). Job 4 will restyle the story receipt later and job 7 will restyle the Story dispenser page. This spec keeps both changes small.
+This is Job 5 of night 2 (`records/2026-12-03-night-build-2.md`, `records/2026-12-03-story-pictures.md`). Job 4 will restyle the story receipt later and job 7 will restyle the Story dispenser page. This spec keeps both changes small.
 
 ## Glossary
 
@@ -26,7 +26,7 @@ This is Job 5 of night 2 (`.worktrees/NIGHT2-REQUEST.md`, `.worktrees/NIGHT2-PIC
 1. THE story library SHALL define a `PictureRecord` with these fields: `id` (the story's id), `fileUrl`, `sourceUrl`, `artist`, `artistDied`, `firstPublished`, `publication`, `publicDomain` and `tier`.
 2. THE `tier` SHALL be `"A"` (drawn for this tale in the same book), `"B"` (drawn for this tale in another book) or `"C"` (a period picture of the subject).
 3. WHERE a picture has other credited people, such as an engraver, THE record SHALL list each with a name and a year of death in `alsoCredited`.
-4. THE file `story-library/src/data/pictures.ts` SHALL hold one record for each of the 19 pictures in `.worktrees/NIGHT2-PICTURES.md`, with the values given there.
+4. THE file `story-library/src/data/pictures.ts` SHALL hold one record for each of the 19 pictures in `records/2026-12-03-story-pictures.md`, with the values given there.
 
 ### Requirement 2: The rule
 

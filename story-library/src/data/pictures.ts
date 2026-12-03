@@ -1,4 +1,4 @@
-// The pictures of the stories. Facts from Tony (`.worktrees/NIGHT2-PICTURES.md`), one record per story.
+// The pictures of the stories. Facts from Tony (`records/2026-12-03-story-pictures.md`), one record per story.
 // Written by hand. Every picture must pass `pictureProblems` in `../pictures.ts`: the artist died before 1956 and it came out before 1931.
 // The Internet Archive file links are IIIF crops of one page. Use them as given.
 

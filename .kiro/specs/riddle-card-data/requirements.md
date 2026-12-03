@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Round 3, Part 3 of `.worktrees/NIGHT3-REQUEST.md` adds a riddle and a tarot card to the Morning Paper. This spec covers the data step only: 30 riddles and 22 card meanings, copied from public domain books, with their sources. The paper code that prints them is a later step and is not in this spec.
+Round 3, Part 3 of `records/2026-12-03-round-3-data.md` adds a riddle and a tarot card to the Morning Paper. This spec covers the data step only: 30 riddles and 22 card meanings, copied from public domain books, with their sources. The paper code that prints them is a later step and is not in this spec.
 
 Tony's hard rule: the project never writes a riddle, an answer or a card meaning. Everything is copied from the book text.
 

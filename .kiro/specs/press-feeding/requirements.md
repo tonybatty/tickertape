@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The judges mostly watch the demo video, filmed at 1920 by 1080 (phones at 390 wide). Today each press can show a finished paper at once, the feed is too fast to see (2,400 dots a second), the Morning Paper page does not follow its paper, the site's receipt frame leaves empty space, and the Story dispenser page moves while the slip prints. This spec makes the press wait, then feed at the pace of a receipt printer, and keeps the page still. Source: `.worktrees/POLISH-REQUEST.md`, Group 2.
+The judges mostly watch the demo video, filmed at 1920 by 1080 (phones at 390 wide). Today each press can show a finished paper at once, the feed is too fast to see (2,400 dots a second), the Morning Paper page does not follow its paper, the site's receipt frame leaves empty space, and the Story dispenser page moves while the slip prints. This spec makes the press wait, then feed at the pace of a receipt printer, and keeps the page still. Source: `records/2026-12-03-polish.md`, Group 2.
 
 ## Glossary
 
