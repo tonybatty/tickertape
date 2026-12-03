@@ -76,7 +76,7 @@ export interface Fit {
 }
 
 export type PaperResult =
-  | { ok: true; document: ReceiptDocument; page: Page; fits: Fit[]; lengthCm: number; overBudget: number | null }
+  | { ok: true; document: ReceiptDocument; page: Page; fits: Fit[]; lengthCm: number; overBudget: number | null; text: string; qr: string | null }
   | { ok: false; field: string; message: string };
 
 export interface Capabilities {

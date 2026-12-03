@@ -1,4 +1,4 @@
-import { PROFILE_80MM, createBitmap, fillRect, pngDriver, validateDeviceProfile, type Bitmap, type ImageData } from "@tickertape/core";
+import { PROFILE_80MM, blit, createBitmap, fillRect, pngDriver, typeBitmap, validateDeviceProfile, type Bitmap, type ImageData } from "@tickertape/core";
 import { DIGIT_HEIGHT, DIGIT_PATTERNS, DIGIT_WIDTH } from "./digits.js";
 import type { Grid, SudokuPuzzle } from "./sudoku.js";
 
@@ -48,7 +48,10 @@ function drawDigit(b: Bitmap, digit: number, x: number, y: number, scale: number
   });
 }
 
-function drawGrid(grid: Grid, g: GridGeometry, scale: number): Bitmap {
+/** Yesterday's answers are 11 to 12 dots tall, below the 12 dot line where the fine headline face breaks up, so they use the sturdy face. */
+const SOLUTION_DIGIT_SIZE = 14;
+
+function drawGrid(grid: Grid, g: GridGeometry, scale: number, sturdy = false): Bitmap {
   const b = createBitmap(g.size, g.size);
   drawLines(b, g);
   const w = DIGIT_WIDTH * scale;
@@ -56,6 +59,13 @@ function drawGrid(grid: Grid, g: GridGeometry, scale: number): Bitmap {
   for (let i = 0; i < 81; i++) {
     const v = grid[i]!;
     if (v === 0) continue;
+    if (sturdy) {
+      const made = typeBitmap("headline-sturdy", String(v), { size: SOLUTION_DIGIT_SIZE });
+      if (made.ok) {
+        blit(b, made.bitmap, g.starts[i % 9]! + Math.floor((g.cell - made.bitmap.width) / 2), g.starts[Math.floor(i / 9)]! + Math.floor((g.cell - made.bitmap.height) / 2));
+        continue;
+      }
+    }
     const x = g.starts[i % 9]! + Math.floor((g.cell - w) / 2);
     const y = g.starts[Math.floor(i / 9)]! + Math.floor((g.cell - h) / 2);
     drawDigit(b, v, x, y, scale);
@@ -74,7 +84,7 @@ export function drawSudoku(puzzle: SudokuPuzzle, contentWidth: number): { bitmap
 export const SOLUTION_GEOMETRY = geometry(18, 1, 2);
 
 export function drawSolution(solution: Grid, _contentWidth: number): { bitmap: Bitmap; geometry: GridGeometry } {
-  return { bitmap: drawGrid(solution, SOLUTION_GEOMETRY, 2), geometry: SOLUTION_GEOMETRY };
+  return { bitmap: drawGrid(solution, SOLUTION_GEOMETRY, 2, true), geometry: SOLUTION_GEOMETRY };
 }
 
 const DEVICE = (() => {
