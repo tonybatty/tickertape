@@ -95,7 +95,7 @@ for (const [name, viewport] of [
     }, 60_000);
 
     it("prints the Daily Haunt with the switch on and the Morning Paper with it off", async () => {
-      // The library has no one-minute ghost story, so with the switch on the story is left out.
+      // The Haunt changes the look only, so the story is the same with the switch on or off.
       const { context, page } = await open(viewport, { weather: true, news: true });
       try {
         const readText = async () => (await page.locator('[data-testid="screen-paper"] .tt-reader-text').innerText()).toLowerCase();
@@ -189,7 +189,7 @@ for (const [name, viewport] of [
         expect(flat).toContain("Yesterday'sanswer");
         // The real library: the page's own choice for today in London (this is not a release build).
         const library = loadPaperStories((load) => load({ release: false }));
-        const story = pickStory(dateInZone(Date.now(), "Europe/London"), library, { ghostOnly: false });
+        const story = pickStory(dateInZone(Date.now(), "Europe/London"), library);
         expect(story).not.toBeNull();
         expect(flat).toContain(story!.title.replace(/\s+/g, ""));
         if (name === "laptop") {

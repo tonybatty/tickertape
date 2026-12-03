@@ -221,10 +221,10 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
         expect(r.ok).toBe(true);
         if (!r.ok) return;
         const text = squash(r.page.plainText);
-        const story = pickStory(input.date, input.stories, { ghostOnly: input.haunt });
+        const story = pickStory(input.date, input.stories);
         const fit = r.fits.find((f) => f.part === "story")!;
         if (story === null) {
-          expect(fit).toEqual({ part: "story", state: "left-out", reason: input.haunt ? "No one-minute ghost story." : "No one-minute story in this build." });
+          expect(fit).toEqual({ part: "story", state: "left-out", reason: "No one-minute story in this build." });
           return;
         }
         if (fit.state === "left-out") {

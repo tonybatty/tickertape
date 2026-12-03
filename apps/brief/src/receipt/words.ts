@@ -21,7 +21,6 @@ export const WORDS = {
   exampleTodoTwo: "Buy milk",
   noData: "No data for today.",
   onlyHaunt: "Only in the Daily Haunt.",
-  noGhostStory: "No one-minute ghost story.",
   noStory: "No one-minute story in this build.",
   nothingTyped: "Nothing typed.",
   overBudget: "Over the length budget.",
@@ -41,7 +40,6 @@ export const WORDS = {
 export const REASONS = {
   noData: WORDS.noData,
   onlyHaunt: WORDS.onlyHaunt,
-  noGhostStory: WORDS.noGhostStory,
   noStory: WORDS.noStory,
   nothingTyped: WORDS.nothingTyped,
   overBudget: WORDS.overBudget,

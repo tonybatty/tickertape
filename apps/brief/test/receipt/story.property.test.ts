@@ -21,20 +21,14 @@ const listArb = fc.uniqueArray(storyArb, { selector: (s) => s.id, maxLength: 10 
 const dateArb = fc.integer({ min: 0, max: 30000 }).map((n) => addDays("2000-01-01", n));
 
 describe("Property 17: The story is chosen by the date and never trimmed", () => {
-  it("is stable, takes only shelf 1 (and ghosts when asked), and gives null for none", () => {
+  it("is stable, takes only shelf 1, and gives null for none", () => {
     fc.assert(
-      fc.property(listArb, dateArb, fc.boolean(), (stories, date, ghostOnly) => {
-        const a = pickStory(date, stories, { ghostOnly });
-        expect(pickStory(date, [...stories].reverse(), { ghostOnly })).toEqual(a);
-        const eligible = stories.filter((s) => s.shelf === 1 && (!ghostOnly || s.mark === "ghost"));
+      fc.property(listArb, dateArb, (stories, date) => {
+        const a = pickStory(date, stories);
+        expect(pickStory(date, [...stories].reverse())).toEqual(a);
+        const eligible = stories.filter((s) => s.shelf === 1);
         if (eligible.length === 0) expect(a).toBeNull();
-        else {
-          expect(a!.shelf).toBe(1);
-          if (ghostOnly) {
-            expect(a!.mark).toBe("ghost");
-            expect(a!.mark).not.toBe("dark");
-          }
-        }
+        else expect(a!.shelf).toBe(1);
       }),
       { numRuns: 100 },
     );
@@ -46,7 +40,7 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
         const stories = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, title: "t", author: "a", translator: null, shelf: 1 as const, mark: "neither" as const, markReason: "", text: "x", status: "reviewed" as const, editionYear: 1900 }));
         const counts = new Map<string, number>();
         for (let d = 0; d < 14; d++) {
-          const s = pickStory(addDays(start, d), stories, { ghostOnly: false })!;
+          const s = pickStory(addDays(start, d), stories)!;
           counts.set(s.id, (counts.get(s.id) ?? 0) + 1);
         }
         expect([...counts.values()]).toEqual(Array(7).fill(2));

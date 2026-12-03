@@ -9,7 +9,7 @@ import type { PaperResult, SectionId } from "../../src/receipt/types.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { inputArb } from "../support.js";
 
-const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "storyStub", "note", "todos"];
+const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "story", "storyStub", "note", "todos"];
 
 /** The words of each top-level Section, by id, read from the document's text runs. */
 function words(r: PaperResult): Map<string, string> {
@@ -56,9 +56,8 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
         expect(on.page.plainText.toLowerCase()).toContain("the dark hours");
         expect(on.page.plainText).toMatch(/nights? until|Tonight is/);
         expect(on.fits.find((f) => f.part === "moon")!.state).toBe("full");
-        if (!input.stories.some((s) => s.shelf === 1 && s.mark === "ghost")) {
-          expect(on.fits.find((f) => f.part === "story")).toEqual({ part: "story", state: "left-out", reason: "No one-minute ghost story." });
-        }
+        // The Haunt never changes which story is chosen, or whether it fits.
+        expect(on.fits.find((f) => f.part === "story")).toEqual(off.fits.find((f) => f.part === "story"));
       }),
       { numRuns: 100 },
     );
