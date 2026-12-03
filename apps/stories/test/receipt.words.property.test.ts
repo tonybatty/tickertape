@@ -3,10 +3,11 @@ import { loadStories } from "@tickertape/story-library";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { buildReceipt } from "../src/receipt/index.js";
+import { drawable, setSupplement } from "../src/receipt/supplement.js";
 import type { ShownStory } from "../src/story.js";
 import { P384, P576, WIDTHS } from "./helpers/profiles.js";
 import { arbReceiptStory } from "./helpers/receipt-arbitraries.js";
-import { cleanText, readingText } from "./helpers/reading-text.js";
+import { cleanText } from "./helpers/reading-text.js";
 import type { PrinterProfile } from "@tickertape/core";
 
 const KINDS = ["truncated", "part-removed", "budget-exceeded", "unsupported-character", "column-dropped"];
@@ -19,6 +20,10 @@ function laidOut(story: ShownStory, printer: PrinterProfile) {
   return laid.page;
 }
 
+// The story is set as dots, so the words are checked in the lines that were drawn (spec story-supplement, Requirement 4.2).
+const setWords = (story: ShownStory, printer: PrinterProfile): string =>
+  cleanText(setSupplement(story, { width: Math.min(printer.printHeadWidth, printer.paperWidth), columns: 32 }).lines.join(""));
+
 const library = (): ShownStory[] => loadStories({ release: false }).map((s) => ({ ...s, words: 1 }));
 
 describe("the receipt keeps every word", () => {
@@ -27,7 +32,8 @@ describe("the receipt keeps every word", () => {
     fc.assert(
       fc.property(arbReceiptStory, fc.constantFrom(...WIDTHS), (story, printer) => {
         const page = laidOut(story, printer);
-        expect(readingText(page)).toContain(cleanText(story.text));
+        expect(page.placedItems.length).toBeGreaterThan(0);
+        expect(setWords(story, printer)).toContain(cleanText(story.text));
       }),
       { numRuns: 100 },
     );
@@ -36,7 +42,8 @@ describe("the receipt keeps every word", () => {
   it("Property 13: every story of the local library at 58 mm and 80 mm", () => {
     for (const story of library()) {
       for (const printer of [P384, P576]) {
-        expect(readingText(laidOut(story, printer)), `${story.id} at ${printer.paperWidth}`).toContain(cleanText(story.text));
+        // A macron the face lacks is drawn as its plain letter (Requirement 3.6).
+        expect(setWords(story, printer), `${story.id} at ${printer.paperWidth}`).toContain(cleanText(drawable("serif", story.text.replace(/\s+/g, " "))));
       }
     }
   });

@@ -85,9 +85,9 @@ This is Job 4, part 4c, of night 2 (`.worktrees/NIGHT2-REQUEST.md`, `.worktrees/
 
 #### Acceptance criteria
 
-1. WHEN the paper is 80 mm, THE body SHALL be broken into pages. The first page holds the head of the receipt and at least six body lines. Every later page holds 21 body lines (21 lines at 26 dots is 546 dots, about 7 cm), except the last, which holds the rest.
+1. WHEN the paper is 80 mm, THE body SHALL be broken into pages. The first page holds the head of the receipt and at least six body lines. Every later page holds at most 546 dots of body (21 lines at 26 dots, about 7 cm), counting the 13 dot gaps between paragraphs, except the last, which holds the rest. A line, a gap and the first letter block are never split.
 2. BETWEEN two pages THE receipt SHALL carry a running head: a gap of 16 dots, a thin rule, a line with the title at the left and "Page <n>" at the right in small capitals, and a thin rule. The running head SHALL be part of the picture dots.
-3. WHEN the title is too wide for the running head at 20 dots, THE running head SHALL show the page number only, centred.
+3. WHEN the title is too wide for the running head at 23 dots, THE running head SHALL show the page number only, centred.
 4. WHEN the paper is 58 mm or the 512 dot setting, THE body SHALL be one flow with no running head.
 
 ### Requirement 7: The end

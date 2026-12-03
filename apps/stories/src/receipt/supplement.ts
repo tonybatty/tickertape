@@ -38,6 +38,7 @@ const FIRST_PAGE_MIN = 6 * LINE_PITCH;
 const FIRST_PAGE_DOTS = 560;
 const CAP_SIZE = 100;
 const CAP_LINES = 3;
+const RUNNING_HEAD_SIZE = 23;
 
 /** Every serif size the module sets, so a test can check each against the 12 dot rule (`STURDY_BELOW_DOTS`). */
 export const SET_TEXT: readonly { name: string; face: TypeFaceId; size: number; smallCaps?: boolean }[] = [
@@ -46,7 +47,7 @@ export const SET_TEXT: readonly { name: string; face: TypeFaceId; size: number; 
   { name: "author", face: "serif-italic", size: 22 },
   { name: "notice", face: "serif-italic", size: 20 },
   { name: "body", face: "serif", size: BODY_SIZE },
-  { name: "running head", face: "serif", size: 20, smallCaps: true },
+  { name: "running head", face: "serif", size: RUNNING_HEAD_SIZE, smallCaps: true },
   { name: "first letter", face: "serif", size: CAP_SIZE },
 ];
 
@@ -227,12 +228,17 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
       }
       return;
     }
-    const letter = capBitmap(story, cap);
-    const indent = letter.bitmap.width + 8;
+    // Marks before the letter (an opening quote) are set at body size beside it, so the large letter is one letter.
+    const letterChars = Array.from(cap);
+    const marks = letterChars.slice(0, -1).join("");
+    const marksWidth = marks === "" ? 0 : Math.ceil(widthOf("serif", marks, bodyOptions)) + 2;
+    const letter = capBitmap(story, letterChars[letterChars.length - 1]!);
+    const indent = marksWidth + letter.bitmap.width + 8;
     const rest = flat.slice(cap.length).trim();
     const set = wrap("serif", wordsOf(rest), bodyOptions, (i) => (i < CAP_LINES ? width - indent : width));
     const block = createBitmap(width, CAP_LINES * LINE_PITCH);
-    blit(block, letter.bitmap, 0, 19 + (CAP_LINES - 1) * LINE_PITCH - letter.baseline);
+    if (marks !== "") drawType(block, "serif", 0, 19, marks, bodyOptions);
+    blit(block, letter.bitmap, marksWidth, 19 + (CAP_LINES - 1) * LINE_PITCH - letter.baseline);
     set.slice(0, CAP_LINES).forEach((line, i) => blit(block, lineRow(line, indent), 0, i * LINE_PITCH));
     body.push({ rows: [block], height: block.height });
     set.forEach((line, i) => {
@@ -247,7 +253,7 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
   const title = drawable("serif", story.title);
   const runningHead = (page: number): Bitmap => {
     const label = `Page ${page}`;
-    const options = { size: 20, smallCaps: true, tracking: 1 };
+    const options = { size: RUNNING_HEAD_SIZE, smallCaps: true, tracking: 1 };
     const row = createBitmap(width, 52);
     fillRect(row, 0, 16, width, 1, true);
     fillRect(row, 0, 44, width, 1, true);

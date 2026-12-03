@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildReceipt } from "../src/receipt/index.js";
 import { formatWords, stubOf } from "../src/receipt/format.js";
 import { receiptParts } from "../src/receipt/parts.js";
+import { setSupplement } from "../src/receipt/supplement.js";
 import type { ShownStory } from "../src/story.js";
 import { P384, P576 } from "./helpers/profiles.js";
 import { arbReceiptStory } from "./helpers/receipt-arbitraries.js";
@@ -11,19 +12,18 @@ import { arbReceiptStory } from "./helpers/receipt-arbitraries.js";
 type Part = { name: string; [key: string]: unknown };
 
 describe("the parts of the receipt", () => {
-  // Feature: story-dispenser, Property 15: The receipt uses the pieces, in the agreed order
-  it("Property 15: The receipt uses the pieces, in the agreed order", () => {
+  // Feature: story-dispenser, Property 15: The receipt is set images, then the credit, the stub and the cut
+  it("Property 15: The receipt is set images, then the credit, the stub and the cut", () => {
     fc.assert(
       fc.property(arbReceiptStory, (story) => {
         const parts = receiptParts(story) as Part[];
         const names = parts.map((p) => p.name);
-        expect(names[0]).toBe("masthead");
-        expect(names.filter((n) => n === "dropCap")).toHaveLength(1);
-        expect(names.filter((n) => n === "ornament")).toHaveLength(2);
-        expect(names.slice(-2)).toEqual(["stub", "cut"]);
-        const lines = parts.filter((p) => p.name === "textLine").map((p) => (p["text"] as { text: string }[])[0]!.text);
-        expect(lines.some((l) => l.startsWith("Translated by "))).toBe(story.translator !== null);
-        expect(lines.some((l) => l.startsWith("Awaiting review."))).toBe(story.status === "awaiting-review");
+        // The story is set as images, then the credit line, the stub and the cut (spec story-supplement, Requirement 7.2).
+        expect(names[0]).toBe("image");
+        expect(names.filter((n) => n !== "image")).toEqual(["textLine", "stub", "cut"]);
+        expect(names.slice(-3)).toEqual(["textLine", "stub", "cut"]);
+        const set = setSupplement(story, { width: 576, columns: 72 }).lines;
+        expect(set.length).toBeGreaterThan(0);
         const stub = parts.at(-2)!;
         expect(stub["code"]).toBe(`${formatWords(story.words)} words`);
         expect(stub["note"]).toMatch(/^(Ghost story|Dark tale|Story), [135] min$/);

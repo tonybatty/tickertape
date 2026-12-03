@@ -30,14 +30,14 @@ ShownStory (text already cleaned) + paper {width, columns}
 | Title | headline | fitted, 56 down to 30 |
 | Author lines | serif-italic | 22 |
 | Body | serif | 20, 26 dots line pitch |
-| Running head | serif small capitals | 20 |
+| Running head | serif small capitals | 23 (20 gives a cap height of 11, found by Property 6) |
 | First letter | serif | 100 |
 
 The cap height of the serif is about 0.68 of the size, so 20 gives 13, 18 gives 12 and small capitals at 24 give 13 (24 times 0.8 times 0.68 is 13). These are checked by a test, not by eye.
 
 ## Pages
 
-On 80 mm paper, `PAGE_LINES = 21`. The first page holds `max(6, floor((560 - headHeight) / 26))` body lines; the picture alone is taller than 560 dots, so with a picture it holds 6. A paragraph gap counts as half a line. The canvases are joined with no gap except where a running head is drawn.
+On 80 mm paper, a page holds at most `PAGE_DOTS` (546) dots of body, gaps included. The first page holds `max(156, 560 - headHeight)` dots of body; the picture alone is taller than 560 dots, so with a picture it holds 6 lines. Units that never split are a line, a gap and the first letter block. A gap at the top of a page is dropped.
 
 ## Correctness properties
 

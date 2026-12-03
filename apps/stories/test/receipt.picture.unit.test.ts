@@ -3,7 +3,8 @@ import { cleanForPrint, loadStories } from "@tickertape/story-library";
 import { createSSRApp, h } from "vue";
 import { describe, expect, it } from "vitest";
 import { buildReceipt } from "../src/receipt/index.js";
-import { pictureParts, receiptParts } from "../src/receipt/parts.js";
+import { receiptParts } from "../src/receipt/parts.js";
+import { setSupplement } from "../src/receipt/supplement.js";
 import type { ShownStory } from "../src/story.js";
 import { Cover } from "../src/ui/cover.js";
 import { storyPicture } from "../../../story-library/scripts/picture-assets.js";
@@ -17,37 +18,35 @@ const plain: ShownStory = { ...base, words: 60 };
 const picture = storyPicture(base.id)!;
 const withPicture: ShownStory = { ...plain, picture };
 
+type ImagePart = { name: string; image: { data: string; width: number }; alignment: string };
+const platesIn = (story: ShownStory, paper: { width: number; columns: number }): ImagePart[] =>
+  (setSupplement(story, paper).parts as ImagePart[]).filter((p) => p.image.data === picture.wide.data || p.image.data === picture.narrow.data);
+
 describe("the picture on the story receipt", () => {
   // Feature: story-pictures, Property 5: A story with no picture prints as before
-  it("Property 5: a story with no picture has no image part and no extra part", () => {
-    const names = (receiptParts(plain) as Part[]).map((p) => p.name);
-    expect(names).not.toContain("image");
-    expect(pictureParts(plain, { width: 576, columns: 72 })).toEqual([]);
-    expect(names.slice(0, 2)).toEqual(["masthead", "textLine"]);
+  it("Property 5: a story with no picture has no plate and no stand-in", () => {
+    expect(platesIn(plain, { width: 576, columns: 72 })).toEqual([]);
+    expect(platesIn(plain, { width: 384, columns: 48 })).toEqual([]);
+    const parts = receiptParts(plain) as Part[];
+    expect(parts.slice(-3).map((p) => p.name)).toEqual(["textLine", "stub", "cut"]);
   });
 
-  // Feature: story-pictures, Property 6: The plate sits after the masthead, with its caption
-  it("Property 6: the plate comes after the masthead, then the caption, then a blank line, then the title", () => {
+  // Feature: story-pictures, Property 6: The plate sits after the head, before the title, and is centred
+  // Feature: story-supplement, Property 4: Pictures, or none
+  it("Property 6: the head comes first, then the plate, then the caption and the title", () => {
     const parts = receiptParts(withPicture, { width: 576, columns: 72 }) as Part[];
-    expect(parts.slice(0, 5).map((p) => p.name)).toEqual(["masthead", "image", "textLine", "blankLine", "textLine"]);
-    expect((parts[2]!["text"] as { text: string }[])[0]!.text).toBe("Harrison Weir, 1867");
-    expect((parts[4]!["text"] as { text: string }[])[0]!.text).toBe(plain.title);
-    expect(parts[1]!["alignment"]).toBe("center");
+    expect(parts[0]!.name).toBe("image");
+    expect(parts[1]).toMatchObject({ name: "image", alignment: "center", image: { data: picture.wide.data } });
+    expect(parts[2]!.name).toBe("image");
+    expect(setSupplement(withPicture, { width: 576, columns: 72 }).lines).toEqual(setSupplement(plain, { width: 576, columns: 72 }).lines);
   });
 
   // Feature: story-pictures, Property 7: The plate fits the paper
   it("Property 7: a 576 dot head gets the 80 mm plate and a narrower head the 58 mm plate, and both build", () => {
-    expect(pictureParts(withPicture, { width: 576, columns: 72 })[0]).toMatchObject({ image: { width: 544 } });
-    expect(pictureParts(withPicture, { width: 512, columns: 64 })[0]).toMatchObject({ image: { width: 352 } });
-    expect(pictureParts(withPicture, { width: 384, columns: 48 })[0]).toMatchObject({ image: { width: 352 } });
+    expect(platesIn(withPicture, { width: 576, columns: 72 })).toMatchObject([{ image: { width: 544 } }]);
+    expect(platesIn(withPicture, { width: 512, columns: 64 })).toMatchObject([{ image: { width: 352 } }]);
+    expect(platesIn(withPicture, { width: 384, columns: 48 })).toMatchObject([{ image: { width: 352 } }]);
     for (const printer of [P384, P512, P576]) expect(buildReceipt(withPicture, printer).ok).toBe(true);
-  });
-
-  it("changes no word of the story, its title or its byline", () => {
-    const text = (story: ShownStory): string[] =>
-      (receiptParts(story) as Part[]).filter((p) => p.name === "textLine" || p.name === "dropCap").map((p) => JSON.stringify(p));
-    const picturePart = JSON.stringify((receiptParts(withPicture) as Part[]).find((p) => p.name === "textLine"));
-    expect(text(withPicture).filter((t) => t !== picturePart)).toEqual(text(plain));
   });
 });
 
