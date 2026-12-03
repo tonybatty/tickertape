@@ -1,3 +1,6 @@
+import { PLAIN, createBitmap, drawText, getDot } from "@tickertape/core";
+// The kit does not export its face data, so the test reads the glyph from the source file the renderer reads.
+import { bodyFace } from "../../kit/core/src/raster/fonts/faces";
 import { GENERIC_58MM, paperFromBytes, toEscposProfile } from "@tickertape/web";
 import { describe, expect, test } from "vitest";
 import { makeHello } from "../src/hello-receipt";
@@ -55,6 +58,26 @@ describe("the hello receipt at 384 dots", () => {
     for (let n = 0; n <= lastInked; n++) {
       const part = { width: hello.bitmap.width, height: n, data: hello.bitmap.data.slice(0, n * stride) };
       expect(part).not.toEqual(hello.bitmap);
+    }
+  });
+
+  test("the three ticks are drawn as the skin's tick glyph, dot for dot", () => {
+    // The Halloween skin's done mark is U+2713. The kit draws it from its body font, so the reference is that glyph drawn alone.
+    const ticks = hello.page.placedItems.filter((item) => item.kind === "text" && item.text === "\u2713");
+    expect(ticks).toHaveLength(3);
+    for (const tick of ticks) {
+      const reference = createBitmap(tick.width, tick.height);
+      const drawn = drawText(reference, bodyFace, 0, 0, "\u2713", { ...PLAIN, bold: tick.bold === true });
+      expect(drawn.ok).toBe(true);
+      let ink = 0;
+      for (let y = 0; y < tick.height; y++) {
+        for (let x = 0; x < tick.width; x++) {
+          const dot = getDot(hello.bitmap, tick.x + x, tick.y + y);
+          expect(dot, `dot ${x},${y} of the tick at row ${tick.y}`).toBe(getDot(reference, x, y));
+          ink += dot;
+        }
+      }
+      expect(ink, "a tick has ink").toBeGreaterThan(5);
     }
   });
 });

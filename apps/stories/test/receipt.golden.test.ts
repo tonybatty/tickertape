@@ -55,7 +55,14 @@ describe("the receipt of a fixed story", () => {
       expect(found, `${needle} is missing or out of order`).toBeGreaterThanOrEqual(at);
       at = found;
     }
-    // The head and the story are set as dots (spec story-supplement), so the words are checked in `receipt.words`.
+    // The head and the story are set as dots (spec story-supplement), so their words are read from the text field of the set pages.
+    const set = setSupplement(FIXED, { width: 576, columns: 72 }).text.join(" ").replace(/\s+/g, " ");
+    let from = 0;
+    for (const needle of ["Tickertape", "The Lantern in the Shop", "by Ada Example", "Translated by Tom Translator", "Awaiting review", "A 5 minute read"]) {
+      const found = set.indexOf(needle, from);
+      expect(found, `${needle} is missing or out of order`).toBeGreaterThanOrEqual(from);
+      from = found;
+    }
     expect(setSupplement(FIXED, { width: 384, columns: 32 }).lines.join(" ")).toContain("lantern shook as if a hand had touched it");
   });
 });

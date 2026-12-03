@@ -243,6 +243,26 @@ export function imprint(input: PaperInput, env: BroadsheetEnv): { children: AnyP
   return { children };
 }
 
+/** Cap height of the serif is about 0.68 of its size, so 19 dots gives 12 or more: the old style face holds up (STURDY_BELOW_DOTS). */
+const STORY_SIZE = 19;
+const STORY_LINE = 24;
+
+/**
+ * One paragraph of the story set in the old style serif, as pictures of at most 16 lines each. A paragraph with a
+ * character the serif cannot draw stays kit text, so no word is changed.
+ */
+export function storyParagraph(env: BroadsheetEnv, paragraph: string): AnyPart[] {
+  const d = env.dress;
+  if (!typeSupports("serif", paragraph)) return [{ name: "textLine", text: [{ text: paragraph, bold: false }] }];
+  const lines = wrapLines("serif", paragraph, d.width, { size: STORY_SIZE });
+  const out: AnyPart[] = [];
+  for (let at = 0; at < lines.length; at += 16) {
+    const chunk = lines.slice(at, at + 16);
+    out.push(pic(env, setBlock("serif", chunk, d.width, { size: STORY_SIZE, line: STORY_LINE }), chunk.join(" ")));
+  }
+  return out;
+}
+
 /** The note, as an italic paragraph. Haunt: an epitaph in a frame. Text the face cannot draw stays kit text. */
 export function note(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;

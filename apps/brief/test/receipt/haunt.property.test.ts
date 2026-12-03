@@ -1,13 +1,16 @@
 // Feature: morning-paper, Property 20: The Daily Haunt changes only what it should
-import { PROFILE_58MM } from "@tickertape/core";
+import { PROFILE_58MM, PROFILE_80MM } from "@tickertape/core";
 import { readFileSync, readdirSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import type { PaperResult, SectionId } from "../../src/receipt/types.js";
+import { pickStory, storyLines } from "../../src/receipt/story.js";
+import { WORDS } from "../../src/receipt/words.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { inputArb } from "../support.js";
+import { FAKE_STORIES } from "../fakes/stories.js";
+import { baseInput, inputArb } from "../support.js";
 
 const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "story", "storyStub", "note"];
 
@@ -37,6 +40,16 @@ function words(r: PaperResult): Map<string, string> {
   return out;
 }
 
+/** The whole story section of a paper's text: from its heading to the end of its credit line, white space made single. */
+function storySection(text: string): string {
+  const flat = text.replace(/\s+/g, " ");
+  const from = flat.indexOf(WORDS.storyHeading);
+  const credit = flat.indexOf("Public domain.", from);
+  expect(from, "the story heading").toBeGreaterThanOrEqual(0);
+  expect(credit, "the story credit").toBeGreaterThan(from);
+  return flat.slice(from, credit + "Public domain.".length);
+}
+
 describe("Property 20: The Daily Haunt changes only what it should", () => {
   it("keeps the other Sections' words and changes the title, the sky, the moon, the countdown and the story rule", () => {
     fc.assert(
@@ -53,11 +66,10 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
           expect(off.text.toLowerCase()).toContain(todo.toLowerCase());
           expect(on.text.toLowerCase()).toContain(todo.toLowerCase());
         }
-        // The same story, word for word, in both.
-        const story = (t: string): string => t.slice(t.toLowerCase().indexOf("a minute").valueOf());
-        if (off.fits.find((f) => f.part === "story")!.state !== "left-out") {
-          expect(story(on.text.replace(/\s+/g, " ")).slice(0, 40)).toBe(story(off.text.replace(/\s+/g, " ")).slice(0, 40));
-        }
+        // The same story, word for word, in both. A story is left out only when no one-minute story is stored.
+        const left = off.fits.find((f) => f.part === "story")!.state === "left-out";
+        expect(left).toBe(!input.stories.some((st) => st.shelf === 1));
+        if (!left) expect(storySection(on.text)).toBe(storySection(off.text));
         expect(off.text).not.toContain("The Dark Hours");
         expect(off.text).not.toMatch(/nights? until|Tonight is/);
         expect(off.fits.find((f) => f.part === "moon")).toEqual({ part: "moon", state: "left-out", reason: "Only in the Daily Haunt." });
@@ -71,6 +83,24 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
       }),
       { numRuns: 100 },
     );
+  });
+
+  it("sets the same whole story in the Haunt and the everyday paper on fixed dates, at both widths", () => {
+    const dates = ["2026-10-31", "2026-11-01", "2026-12-01", "2026-12-24", "2027-01-15", "2027-03-02", "2027-06-21", "2027-09-09"] as const;
+    for (const date of dates) {
+      for (const profile of [PROFILE_58MM, PROFILE_80MM]) {
+        const input = baseInput({ date, stories: FAKE_STORIES, budgetCm: 500 });
+        const off = buildPaper({ ...input, haunt: false }, profile, realKit, CAPS_NONE);
+        const on = buildPaper({ ...input, haunt: true }, profile, realKit, CAPS_NONE);
+        if (!off.ok || !on.ok) throw new Error(`${date}: the paper did not build`);
+        const picked = pickStory(date, FAKE_STORIES)!;
+        const section = storySection(off.text);
+        expect(storySection(on.text), date).toBe(section);
+        // Every paragraph of the chosen story is in it, whole.
+        for (const paragraph of storyLines(picked).paragraphs) expect(section, date).toContain(paragraph);
+        expect(section, date).toContain(picked.title);
+      }
+    }
   });
 
   it("never tests a skin's id in the app", () => {

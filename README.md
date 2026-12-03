@@ -18,7 +18,7 @@ Video: (add link)
 
 **The kit** is in `kit/`. `kit/core` turns a receipt document into dots. It has ten pieces to build receipts from, such as a masthead, a tick list and a drop cap, and an everyday look and a Halloween look. `kit/web` prints from the browser and draws the screen printer. `kit/deploy` holds the pieces that publish the site. `kit/mcp-server` and `kit/power` give Kiro tools to check and preview a receipt. The kit is not published as a package. You use it from a copy of this repository.
 
-**The Story dispenser** is in `apps/stories`. You press a button and a short story comes out as a receipt, sized to read in one minute, three minutes or five minutes. It has three shelves, each with its own length. The local build holds 30 first-choice stories, and 44 stories are stored. Each is public domain text, kept whole. It starts with Dark tales on, so ghost and dark stories come first. Turn the switch off and any story can come out.
+**The Story dispenser** is in `apps/stories`. You press a button and a short story comes out as a receipt, sized to read in one minute, three minutes or five minutes. It has three shelves, each with its own length. The local build holds 30 first-choice stories, and 44 stories are stored. Each is public domain text, kept whole. It starts with Dark tales on, so dark tales come first. Turn the switch off and any story can come out.
 
 **The Morning Paper** is in `apps/brief`. It prints a small paper for your day: the weather, the news, your to-dos, a sudoku and a short story. Its Halloween edition is the Daily Haunt. The published paper starts with the Daily Haunt on (a local build starts with it off, and a saved choice wins). The Haunt changes how the paper looks, and nothing else: the story of the day is the same with it on or off.
 
@@ -34,7 +34,7 @@ These pictures are the real output of the kit at 58 mm. Each is a committed pict
 
 ![A real story receipt, The Dog and the Shadow by Aesop, set as a page of a literary supplement, with a drop cap and a stub](docs/images/story-58mm.png)
 
-*A stored story, The Dog and the Shadow by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. It says awaiting review, because no story has been reviewed yet.*
+*A stored story, The Dog and the Shadow by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. It says awaiting review, because this story has not been reviewed yet.*
 
 ![The kit's ten pieces in the everyday look](docs/images/gallery-everyday-58mm.png)
 

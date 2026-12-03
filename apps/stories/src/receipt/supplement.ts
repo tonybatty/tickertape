@@ -182,6 +182,10 @@ export interface Supplement {
   parts: unknown[];
   /** Every body line as drawn. The first line starts with the first letter. */
   lines: string[];
+  /** Every line of words in the set pages, in order: the head, the title, the credits, the reading time, then the body. */
+  text: string[];
+  /** The large first letter, with any marks before it, or null when the story has none. */
+  dropCap: string | null;
   pages: number;
 }
 
@@ -190,24 +194,36 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
   const wide = paper.width >= 576;
   const width = wide ? 544 : 352;
   const items: (Bitmap | { part: unknown })[] = [];
+  const text: string[] = [];
   const add = (...rows: Bitmap[]): void => void items.push(...rows);
 
   // Head: name plate, label between rules.
   const plateSize = fitTypeSize("blackletter", "Tickertape Supplement", width - 20, { max: 40, min: 20 }) ?? 20;
   const plate = typeBitmap("blackletter", "Tickertape Supplement", { size: plateSize });
   if (plate.ok) {
+    text.push("Tickertape Supplement");
     const row = createBitmap(width, plate.bitmap.height + 14);
     blit(row, plate.bitmap, Math.floor((width - plate.bitmap.width) / 2), 8);
     add(row);
   }
+  text.push(labelOf(story));
   add(ruleRow(width), textRow(width, 34, 25, "serif", drawable("serif", labelOf(story)), { size: 24, smallCaps: true, tracking: 2 }, "center"), ruleRow(width), blank(width, 12));
   const headHeight = items.reduce((sum, i) => sum + ("height" in i ? i.height : 0), 0);
 
   items.push(...plateItems(story, width, wide));
+  text.push(story.title);
   add(blank(width, 14), ...titleRows(width, story.title), blank(width, 6));
+  text.push(`by ${story.author}`);
   add(...centred(width, "serif-italic", `by ${story.author}`, { size: 22 }, 30, 21));
-  if (story.translator !== null) add(...centred(width, "serif-italic", `Translated by ${story.translator}`, { size: 22 }, 30, 21));
-  if (story.status === "awaiting-review") add(...centred(width, "serif-italic", SCREEN_TEXT.awaitingReview, { size: 20 }, 28, 20));
+  if (story.translator !== null) {
+    text.push(`Translated by ${story.translator}`);
+    add(...centred(width, "serif-italic", `Translated by ${story.translator}`, { size: 22 }, 30, 21));
+  }
+  if (story.status === "awaiting-review") {
+    text.push(SCREEN_TEXT.awaitingReview);
+    add(...centred(width, "serif-italic", SCREEN_TEXT.awaitingReview, { size: 20 }, 28, 20));
+  }
+  text.push(readingTimeOf(story));
   add(blank(width, 6), textRow(width, 34, 25, "serif", readingTimeOf(story), { size: 24, smallCaps: true, tracking: 2 }, "center"), ruleRow(width), blank(width, 14));
 
   // Body.
@@ -316,7 +332,7 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
     height += item.height;
   }
   flush();
-  return { parts, lines, pages };
+  return { parts, lines, text: [...text, ...lines], dropCap: paragraphs.length > 0 ? capOf(drawable("serif", paragraphs[0]!)) : null, pages };
 }
 
 /**

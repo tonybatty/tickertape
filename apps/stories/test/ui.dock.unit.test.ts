@@ -35,7 +35,7 @@ describe("the Dock", () => {
     expect(text.indexOf("Print a 1 minute story")).toBeLessThan(text.indexOf("Print a 3 minute story"));
     expect(text.indexOf("Print a 3 minute story")).toBeLessThan(text.indexOf("Print a 5 minute story"));
     expect(text.match(/type="button"/g)).toHaveLength(4);
-    expect(text).toContain("On: ghost stories first, then dark tales.");
+    expect(text).toContain("On: dark tales first.");
     const off = await renderToString(createSSRApp({ render: () => h(Dock as never, { darkTales: false }) }));
     expect(off).toContain("Off: any story can come out.");
     expect(off).toContain('aria-checked="false"');

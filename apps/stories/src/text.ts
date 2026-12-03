@@ -8,7 +8,7 @@ export const SCREEN_TEXT = {
   emptyHint: "Pick how long you have. A story comes out of the slot.",
   shelfButton: "Print a {minutes} minute story",
   darkLabel: "Dark tales",
-  darkOn: "On: ghost stories first, then dark tales.",
+  darkOn: "On: dark tales first.",
   darkOff: "Off: any story can come out.",
   offerNoDark: "There is no dark tale that short.",
   offerEmptyShelf: "This shelf has no stories in this build.",

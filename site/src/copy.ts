@@ -4,7 +4,7 @@
 export const SITE_TEXT = {
   sentence: "Tickertape is a kit that prints from a web page to thermal receipt printers.",
   storiesName: "Story dispenser",
-  storiesLine: "Press a button and a short story comes out as a receipt, sized to read in 1, 3 or 5 minutes. It starts with Dark tales on, so ghost and dark stories come first.",
+  storiesLine: "Press a button and a short story comes out as a receipt, sized to read in 1, 3 or 5 minutes. It starts with Dark tales on, so dark tales come first.",
   storiesLink: "Open the Story dispenser",
   paperName: "Morning Paper",
   paperLineTemplate: "A small paper to print each morning, with %LIST%. It starts with the Daily Haunt look on.",
