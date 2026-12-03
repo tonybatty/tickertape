@@ -1,3 +1,4 @@
+import { FrameHeader } from "@tickertape/web/vue";
 import { defineComponent, h, type PropType } from "vue";
 import { FitsPanel } from "./FitsPanel.js";
 import { Form } from "./Form.js";
@@ -16,13 +17,17 @@ export const App = defineComponent({
   setup(props) {
     return () => {
       const p = props.paper;
+      // The other pages sit beside the site, so their links are the site link plus the app folder, joined here at run time.
+      const links = { site: props.siteHref, stories: `${props.siteHref}stories/`, paper: `${props.siteHref}paper/` };
       return h("div", { class: ["desk", p.haunt.value ? "haunt" : ""] }, [
+        h(FrameHeader, { current: "paper", links }),
+        h("main", { class: "tt-content desk-page" }, [
         h("header", { class: "desk-head" }, [
-          h("h1", p.haunt.value ? TEXT.hauntPageTitle : TEXT.pageTitle),
+          h("h1", { class: "tt-name tt-name--title" }, p.haunt.value ? TEXT.hauntPageTitle : TEXT.pageTitle),
           h("p", { class: "intro" }, TEXT.intro),
           h("p", { class: "paper-for" }, fill(TEXT.paperFor, { place: p.place.value.name })),
         ]),
-        h("main", { class: "desk-main" }, [
+        h("div", { class: "desk-main" }, [
           h("div", { class: "desk-form" }, [
             h(Form, { paper: p }),
             p.buildFailed.value
@@ -36,7 +41,7 @@ export const App = defineComponent({
           ]),
           h("div", { class: "desk-fits" }, [h(FitsPanel, { paper: p.paper.value, budgetCm: p.budgetCm.value })]),
         ]),
-        h("footer", { class: "desk-foot" }, [h("a", { href: props.siteHref }, TEXT.siteLink)]),
+        ]),
       ]);
     };
   },

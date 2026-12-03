@@ -61,8 +61,8 @@ describe("the built app", () => {
     const js = (await Promise.all((await allFiles(out)).filter((f) => f.endsWith(".js") && basename(f) !== "sw.js").map((f) => readFile(f, "utf8")))).join("\n");
     const href = siteLink();
     expect(href.length).toBeGreaterThan(0);
-    // The link is drawn by the app's script, so it is in the bundle, with the text the Desk shows.
-    expect(html + js).toContain("More from Tickertape");
+    // The link is the Tickertape name in the shared header, drawn by the app's script (machine-paper: no "More from Tickertape" link on the page).
+    expect(js).toContain("tt-brand");
     expect(js).toContain(JSON.stringify(href).slice(1, -1));
   });
 

@@ -43,7 +43,6 @@ export const TEXT = {
   overBudget: "It is {over} cm over, because the parts that always print need that much paper.",
   buildFailed: "The paper could not be made from these settings, so the last good paper is shown.",
   buildFailedSteps: ["Check the to-dos and the note.", "Choose another place or paper length.", "Then press Print paper again."],
-  siteLink: "More from Tickertape",
   machineLabel: "The printer",
   waiting: "The press is waiting. Press Print paper, and the paper comes out here.",
   partNames: {

@@ -1,111 +1,69 @@
-/* The Desk and the Machine. Colours are variables so the Daily Haunt changes only them.
-   The Machine copies the Story dispenser's look (apps/stories/src/style.css): the same dark machine colour,
-   the same accent, the same slot and the same white paper. The values are copied, not imported. */
-:root {
-  --desk: #ebe4d2;
-  --ink: #1d1b17;
-  --machine: #f4efe2;
-  --machine-edge: #1d1b17;
-  --slot: #1d1b17;
-  --accent: #8c2a1a;
-  --accent-ink: #fff;
-  --machine-accent: #d3b27a;
-  --field: #f9f6ed;
-  --line: #1d1b17;
-  --bar-height: 5.5rem;
-  font-family: var(--np-font-text, Georgia, serif);
-  font-size: 1.1rem;
-  color: var(--ink);
-  background: var(--desk);
+/* The Morning Paper page (machine-paper spec, round 6). Colours, type and spacing come from the --tt-* tokens in
+   newspaper.css; the look (light, or dark while the Daily Haunt is on) is set as data-look on the root by main.ts.
+   The printer itself is drawn by the kit's press.css. This file lays out the page around it. */
+html {
+  background-color: var(--tt-desk, #d8d3ca);
 }
-
-/* The Daily Haunt turns the desk dark. */
-.desk.haunt {
-  --desk: #1a1520;
-  --ink: #efe6d8;
-  --machine: #261d30;
-  --machine-edge: #efe6d8;
-  --accent: #f0a070;
-  --accent-ink: #1a0f00;
-  --machine-accent: #d3b27a;
-  --field: #261d30;
-  --line: #efe6d8;
-}
-
-/* The Daily Haunt's dark fills the whole window. The desk is only as wide as the page, so the page itself takes the
-   colour while the haunt desk is shown, at any width. Spec polish-layout. */
 html:has(.desk.haunt) {
-  --desk: #1a1520;
   color-scheme: dark;
-}
-
-html,
-body,
-body.np-page {
-  background: var(--desk);
 }
 
 body {
   margin: 0;
+  --bar-height: 92px;
 }
 
 .desk {
-  background: var(--desk);
-  color: var(--ink);
-  min-height: 100vh;
-  padding: 1rem 1rem calc(var(--bar-height) + 1rem);
-  box-sizing: border-box;
-  max-width: 90rem;
-  margin-inline: auto;
+  color: var(--tt-text);
+  font-family: var(--tt-font-sans);
 }
 
-.desk-head h1 {
-  margin: 0 0 0.25rem;
-  font-family: var(--np-font-plate);
-  font-weight: 700;
-  font-size: clamp(2.4rem, 11vw, 4.5rem);
-  line-height: 1.05;
-  text-align: center;
+.desk-page {
+  padding-bottom: var(--tt-space-6);
 }
 
 .desk-head {
-  border-bottom: 3px double var(--line);
-  margin-bottom: 1rem;
+  text-align: center;
+  padding: var(--tt-space-3) 0 var(--tt-space-4);
 }
 
-.intro {
-  margin: 0 0 0.5rem;
-  max-width: 50rem;
+.desk-head .intro {
+  margin: var(--tt-space-2) auto 0;
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tt-text-2);
 }
 
-.paper-for {
-  margin: 0 0 1rem;
-  font-weight: 600;
+.desk-head .paper-for {
+  margin: var(--tt-space-1) 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tt-text-2);
 }
 
-/* One column on a phone: the form, the paper below it, then the Fits list. Each cell may shrink (minmax 0),
-   so a wide control cannot push the page sideways. */
+/* One column on a phone: the form, the paper below it, then the Fits list. Each cell may shrink (minmax 0). */
 .desk-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: var(--tt-space-4);
 }
-
 .desk-form,
 .desk-machine,
 .desk-fits {
   min-width: 0;
 }
 
+/* A laptop: a 400 px form column, a 48 px gap, the printer on the right, in view while the form scrolls. */
 @media (min-width: 1100px) {
   .desk-main {
-    grid-template-columns: minmax(20rem, 1fr) 43rem;
+    grid-template-columns: 400px minmax(0, 1fr);
     grid-template-areas:
       "form machine"
       "fits machine";
     align-items: start;
-    column-gap: 2rem;
-    row-gap: 0;
+    column-gap: var(--tt-space-6);
+    row-gap: var(--tt-space-4);
   }
   .desk-form {
     grid-area: form;
@@ -113,87 +71,77 @@ body {
   .desk-machine {
     grid-area: machine;
     position: sticky;
-    top: 1rem;
+    top: var(--tt-space-2);
   }
   .desk-fits {
     grid-area: fits;
   }
 }
 
-/* The form reads like an order to the composing room: a headed slip, one order to a ruled line. */
+/* The order card. */
 .paper-form {
-  padding: 0.5rem 1rem 0.75rem;
-  background: var(--machine);
-  border: 1px solid var(--line);
+  box-sizing: border-box;
+  padding: var(--tt-space-3);
+  border-radius: 20px;
+  border: 0;
+  background: linear-gradient(var(--tt-enamel), var(--tt-enamel-low));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .order-head {
   margin: 0;
-  padding: 0.15rem 0;
-  border-top: 3px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  font-family: var(--np-font-head);
-  font-weight: 400;
-  font-size: 1.6rem;
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-transform: uppercase;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
 }
 
 .order-intro {
-  margin: 0.4rem 0 0.75rem;
-  font-style: italic;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--tt-text-2);
 }
 
-.paper-form > .field,
-.paper-form > .todos {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px dotted var(--line);
+.form-part {
+  display: block;
+  margin: 0;
+  padding: var(--tt-space-2) 0 0;
+  border: 0;
+  min-width: 0;
 }
-
-.field {
-  margin: 0.75rem 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
+.form-part + .form-part,
+.message + .form-part {
+  margin-top: var(--tt-space-2);
+  border-top: 1px solid var(--tt-hairline);
+}
+.order-intro + .form-part {
+  margin-top: var(--tt-space-2);
+  border-top: 1px solid var(--tt-hairline);
 }
 
 .field > label,
 .todos legend {
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  font-weight: 700;
-}
-
-.hint {
-  margin: 0;
-  font-size: 0.9rem;
-  opacity: 0.8;
-}
-
-.todos {
-  border: 0;
-  border-bottom: 1px dotted var(--line);
-  padding: 0.5rem 0 0.75rem;
-  margin: 0.75rem 0;
-  min-width: 0;
-}
-
-.todos legend {
+  display: block;
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 0 0.25rem;
+  color: var(--tt-text-2);
 }
 
+.row,
 .todo-row {
   display: flex;
-  gap: 0.5rem;
-  margin: 0.4rem 0;
+  gap: var(--tt-space-1);
+  align-items: center;
 }
-
+.row select,
 .todo-row input {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+}
+.todo-row {
+  margin: 0 0 var(--tt-space-1);
 }
 
 .visually-hidden {
@@ -213,154 +161,158 @@ textarea {
   color: inherit;
 }
 
+/* Fields: 40 px, 10 px radius, field colour, hairline border, a faint inner shadow, 15 px text. */
 input[type="text"],
 select,
 textarea {
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 0;
-  padding: 0.5rem 0.6rem;
-  min-height: 44px;
   box-sizing: border-box;
+  height: 40px;
   max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--tt-hairline);
+  border-radius: 10px;
+  background: var(--tt-field);
+  color: var(--tt-text);
+  font-size: 15px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
 }
-
 select {
   min-width: 0;
 }
-
-textarea {
+.field > select {
   width: 100%;
-  max-width: 30rem;
+}
+textarea {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 80px;
+  padding: 8px 12px;
+  line-height: 1.4;
+  resize: vertical;
 }
 
-.field textarea {
-  flex: 1 1 100%;
+/* To-dos: a quiet Remove, and a full-width dashed Add. */
+.todos {
+  padding-bottom: 0;
 }
-
-button {
-  background: var(--machine-accent);
-  color: #1d1b17;
-  border: 2px solid #1d1b17;
-  border-radius: 0.2rem;
-  box-shadow: 0 0.25rem 0 #7a5a2e;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0.4rem 0.9rem;
-  margin-bottom: 0.25rem;
-  font-weight: 700;
+.remove {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--tt-space-1);
+  border: 0;
+  background: none;
+  color: var(--tt-text-2);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
-button:active {
-  transform: translateY(0.2rem);
-  box-shadow: 0 0.05rem 0 #7a5a2e;
+.remove:hover {
+  color: var(--tt-warn);
+}
+.add-todo {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  border: 1px dashed var(--tt-text-2);
+  border-radius: 10px;
+  background: none;
+  color: var(--tt-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.add-todo:hover {
+  color: var(--tt-text);
+  border-color: var(--tt-text);
 }
 
+/* The Daily Haunt row: the label on the left, the brass lever on the right. The state is the lever, with no word. */
 .haunt-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   min-height: 44px;
-  gap: 1rem;
-  font-size: 1.3rem;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
-
-/* The Daily Haunt switch: a big track with a knob and the words ON and OFF in it, readable from across a room.
-   The control is still the checkbox with role=switch, so Space and Enter work and a screen reader says on or off.
-   Light look, off: white words on a dark track. Haunt look, on: dark words on the orange track. */
 .haunt-switch input {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
   flex: none;
-  width: 8rem;
-  height: 3.75rem;
+  width: 48px;
+  height: 26px;
   margin: 0;
-  box-sizing: border-box;
-  border: 4px solid var(--ink);
-  border-radius: 2rem;
-  background: #4a443a;
-  color: #fff;
+  border-radius: 13px;
+  background: var(--tt-slot-off);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.35);
   cursor: pointer;
-  transition: background-color 0.15s;
 }
-
-.haunt-switch input::before {
-  content: 'OFF';
-  position: absolute;
-  inset: 0 1.1rem 0 auto;
-  display: flex;
-  align-items: center;
-  font: 700 1.5rem/1 var(--np-font-head, sans-serif);
-  letter-spacing: 0.08em;
-}
-
 .haunt-switch input::after {
-  content: '';
+  content: "";
   position: absolute;
-  top: 50%;
-  left: 0.3rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-top: -1.25rem;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: #fff;
-  border: 3px solid #1d1b17;
-  box-sizing: border-box;
-  transition: transform 0.15s;
+  background: radial-gradient(circle at 35% 30%, var(--tt-brass-hi), var(--tt-brass) 60%, var(--tt-brass-edge));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
-
 .haunt-switch input:checked {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--tt-slot-on);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 8px var(--tt-slot-glow);
 }
-
-.haunt-switch input:checked::before {
-  content: 'ON';
-  inset: 0 auto 0 1.3rem;
-}
-
 .haunt-switch input:checked::after {
-  transform: translateX(4.2rem);
+  transform: translateX(22px);
+}
+.cut-between {
+  display: flex;
+  gap: var(--tt-space-1);
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
 }
 
-.haunt-switch input:focus-visible {
-  outline: 4px solid var(--ink);
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .haunt-switch input,
-  .haunt-switch input::after {
-    transition: none;
-  }
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
+/* The Print bar: the page's one primary key. On a phone it is fixed to the foot on a blurred strip of the desk colour. */
 .print-bar {
-  padding: 0.75rem 0;
   position: sticky;
   bottom: 0;
-  background: var(--desk);
+  z-index: 10;
+  padding: var(--tt-space-2) 0;
+  background: color-mix(in srgb, var(--tt-desk) 80%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
-
-.print-bar button {
-  background: var(--machine-accent);
-  color: #1d1b17;
-  padding: 0.75rem 1.5rem;
-  font-family: var(--np-font-head);
-  font-weight: 400;
-  font-size: 1.5rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  min-height: 52px;
-  margin-bottom: 0;
+.print-button {
+  display: block;
+}
+.print-bar .tt-print {
+  box-sizing: border-box;
+  width: 100%;
+  height: 60px;
+  padding: 0 var(--tt-space-3);
+  border: 0;
+  border-radius: 14px;
+  background: var(--tt-key);
+  color: var(--tt-key-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 0 var(--tt-key-edge);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.print-bar .tt-print:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.print-bar .tt-print:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 var(--tt-key-edge);
+}
+.print-bar .tt-print:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 @media (max-width: 1099px) {
@@ -369,152 +321,165 @@ a:focus-visible {
     left: 0;
     right: 0;
     bottom: 0;
-    height: var(--bar-height);
     box-sizing: border-box;
-    padding: 0.75rem 1rem;
-    background: var(--desk);
-    z-index: 10;
+    padding: var(--tt-space-2) var(--tt-margin);
   }
-  /* A cover above the bar, in the desk colour, so the top edge of the machine below the form never shows
-     as a thin dark sliver over the bar. The bar's top line sits on the cover. */
-  .print-bar::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -0.75rem;
-    height: 0.75rem;
-    background: var(--desk);
-    border-top: 1px solid var(--line);
-  }
-  .print-bar button {
-    width: 100%;
+  .desk-page {
+    padding-bottom: var(--bar-height);
   }
 }
 
-/* The Machine: the dispenser's machine colour around the kit's press (press.css), which draws the slot and the paper. */
+/* The printer column. No card around it: the printer stands on the desk. */
 .machine-body {
-  background: var(--machine);
-  border: 1px solid var(--line);
-  padding: 0 0.5rem 1rem;
-  overflow: hidden;
+  padding: 0;
 }
 
 .machine-paper {
   margin: 0;
-  /* The frame is sized to the window, so the whole of it is in view at the top of the page and the paper moves
-     inside it (press-feeding, Requirement 2.1). 19rem is the page head, the machine's padding and its border. */
-  max-height: max(20rem, calc(100vh - 19rem));
+  /* The frame fits the window while it is in view, so it holds the press window while a job prints. 200 px is the
+     status row and the sticky offset. */
+  --paper-h: max(320px, calc(100vh - 200px));
+  max-height: var(--paper-h);
   overflow: auto;
 }
-
-/* The window of the press while a job prints (press-slot): exactly the frame, so the frame has nothing to scroll. */
 .machine-paper .tt-screen-printer.tt-press {
-  --tt-window-h: max(20rem, calc(100vh - 19rem));
+  --tt-window-h: var(--paper-h);
 }
 
-/* Where the paper has not come out yet. The line sits on the slot, under the iron head. */
+/* Where the paper has not come out yet. */
 .machine-waiting {
-  margin: 0;
-  padding: 3rem 1.5rem;
+  margin: var(--tt-space-1) 0 0;
+  padding: 0 var(--tt-space-2);
   text-align: center;
-  font-style: italic;
-  font-size: 1.15rem;
-  /* The ink of each look: dark on the everyday machine, light on the dark Daily Haunt machine. */
-  color: var(--ink);
+  font-size: 15px;
+  color: var(--tt-text-2);
 }
 
-.machine-paper .tt-paper {
-  min-height: 4rem;
-  margin-inline: auto;
-}
-
-/* The kit sizes each canvas to a whole number of screen pixels per dot (at least 1) and keeps its own left
-   margin. Do not shrink the canvas to the column: a fractional size blurs the dots. A paper wider than a narrow
-   column scrolls inside .machine-paper instead. */
+/* The kit gives each canvas an inline margin-left for the blank edge of the paper and none on the right. Centre it
+   (spec fix-centre-paper). The canvas is not shrunk, so the dots stay sharp. */
 .machine-paper .tt-paper canvas {
   display: block;
   image-rendering: pixelated;
-  /* The kit gives each canvas an inline margin-left for the blank edge of the paper and none on the right, so the
-     receipt sat right of centre. Centre it, as the Story dispenser and the site do (spec fix-centre-paper). */
   margin-left: 0 !important;
   margin-right: 0;
 }
-
-/* Centred by the paper, not by auto margins: on a phone the 80 mm print is a few pixels wider than the paper's inner
-   box, and auto margins would then push it all to the right. Centred, it reaches into both margins equally. */
 .machine-paper .tt-paper {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+/* The status line and the paper lists: one quiet centred row under the printer. */
 .machine-controls {
-  margin-top: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--machine);
-  border: 1px solid var(--line);
-  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tt-space-1) var(--tt-space-2);
+  margin-top: var(--tt-space-2);
+  font-size: 14px;
+  color: var(--tt-text-2);
+  text-align: center;
 }
-
 .machine-controls p {
-  margin: 0.4rem 0;
+  margin: 0;
 }
-
-.machine-paper .tt-paper button {
-  background: var(--machine-accent);
-  color: #1d1b17;
-  font-weight: 700;
+.machine-controls .tt-paper-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tt-space-1) var(--tt-space-2);
 }
-
+.machine-controls .tt-paper-picker p {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.machine-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tt-space-1);
+}
 .machine-controls select {
-  background: var(--field);
-  color: var(--ink);
-  border-color: var(--line);
+  height: 32px;
+  font-size: 14px;
+  padding: 0 8px;
+}
+.machine-controls button,
+.machine-paper .tt-paper button,
+.tt-tear-stub {
+  min-height: 40px;
+  padding: 0 var(--tt-space-2);
+  border: 1px solid var(--tt-hairline);
+  border-radius: 10px;
+  background: var(--tt-field);
+  color: var(--tt-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tt-browser-note {
+  margin: 0 0 var(--tt-space-2);
+  padding: var(--tt-space-1) var(--tt-space-2);
+  border-left: 3px solid var(--tt-warn);
+  border-radius: 10px;
+  background: var(--tt-field);
+  font-size: 14px;
 }
 
 .message {
-  border-left: 4px solid var(--accent);
-  padding: 0.25rem 0.75rem;
-  margin: 0.75rem 0;
+  margin: var(--tt-space-2) 0 0;
+  padding: var(--tt-space-1) var(--tt-space-2);
+  border-left: 3px solid var(--tt-warn);
+  border-radius: 10px;
+  background: var(--tt-field);
+  font-size: 14px;
+}
+.message p,
+.message ol {
+  margin: 4px 0;
+}
+.desk-form > .message {
+  margin-top: var(--tt-space-2);
 }
 
+/* What fits on the paper. */
+.fits {
+  font-size: 14px;
+  color: var(--tt-text-2);
+}
 .fits h2 {
-  margin: 0 0 0.5rem;
-  font-family: var(--np-font-head);
-  font-weight: 400;
-  font-size: 1.5rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  margin: 0 0 var(--tt-space-1);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-text);
 }
-
 .fits ul {
   margin: 0;
-  padding-left: 1.2rem;
+  padding-left: 1.2em;
 }
-
 .fits li {
-  margin: 0.15rem 0;
+  margin: 2px 0;
+}
+.fits p {
+  margin: var(--tt-space-1) 0 0;
 }
 
-.desk-foot {
-  margin-top: 1.5rem;
-}
-
-.desk-foot a {
-  color: var(--accent);
-}
-
+/* The footer carries the build stamp. A local build has no commit, so the stamp is empty and shows nothing. */
 .build-version {
-  font-size: 0.8rem;
-  opacity: 0.7;
-  padding: 0 1rem calc(var(--bar-height) + 0.5rem);
   margin: 0;
 }
-
-/* A local build has no commit, so the stamp is empty and shows nothing. */
 .build-version:empty {
   display: none;
+}
+body > .tt-footer {
+  padding-bottom: calc(var(--tt-space-3) + var(--bar-height));
+}
+@media (min-width: 1100px) {
+  body > .tt-footer {
+    padding-bottom: var(--tt-space-3);
+  }
 }
 
 /* On a phone the page scrolls, not the paper box: the whole paper is read by scrolling the page. */
@@ -523,15 +488,22 @@ a:focus-visible {
     max-height: none;
     overflow: visible;
   }
-}
-
-.machine-controls select {
-  margin: 0.25rem 1rem 0.25rem 0.25rem;
+  .machine-paper .tt-screen-printer.tt-press {
+    --tt-window-h: max(320px, calc(100vh - var(--bar-height) - 96px));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  button {
-    transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  .print-bar .tt-print,
+  .add-todo,
+  .remove {
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .haunt-switch input {
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .haunt-switch input::after {
+    transition: transform 150ms ease-out;
   }
 }
 
