@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { inputArb, squash } from "../support.js";
+import { count, inputArb, squash } from "../support.js";
 
 describe("Property 18: The budget cuts in Tony's order and keeps what must stay", () => {
   it("keeps protected Sections, removes nothing within budget and reports the overrun", () => {
@@ -25,10 +25,18 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
         // The riddle and the tarot card go before onThisDay (spec paper-extras), so they do not count here.
         const older = removed.filter((part) => part !== "riddle" && part !== "tarot");
         if (older.length > 0 && input.news?.data.onThisDay) expect(removed).toContain("onThisDay");
-        if (removed.includes("onThisDay")) expect(text).not.toContain(squash(input.news!.data.onThisDay!.text));
+        if (removed.includes("onThisDay")) {
+          // A short text can sit inside other words ("er." in "december."), so compare with the paper built without it.
+          const news = input.news!;
+          const without = buildPaper({ ...input, news: { ...news, data: { ...news.data, onThisDay: null } }, budgetCm: 10000 }, PROFILE_58MM, realKit, CAPS_NONE);
+          const needle = squash(news.data.onThisDay!.text);
+          expect(without.ok).toBe(true);
+          if (without.ok) expect(count(text, needle)).toBeLessThanOrEqual(count(squash(without.text), needle));
+        }
         if (input.note.trim() !== "") expect(text).toContain(squash(input.note.trim()));
         const unreduced = buildPaper({ ...input, budgetCm: 10000 }, PROFILE_58MM, realKit, CAPS_NONE);
-        if (unreduced.ok && unreduced.lengthCm <= budgetCm) {
+        // Exact millimetres, as the builder measures: lengthCm is rounded to 0.1 cm and can read as fitting when it does not.
+        if (unreduced.ok && unreduced.page.totalLengthMm <= budgetCm * 10) {
           expect(r.fits.every((f) => f.reason !== "Over the length budget.")).toBe(true);
         }
         if (r.lengthCm <= budgetCm) expect(r.overBudget).toBeNull();
