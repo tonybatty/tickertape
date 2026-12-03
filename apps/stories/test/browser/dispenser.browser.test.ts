@@ -24,7 +24,7 @@ async function serve(app: BuiltApp): Promise<{ app: BuiltApp; url: string; close
 
 beforeAll(async () => {
   browser = await launchChromium();
-  main = await serve(await buildApp({}));
+  main = await serve(await buildApp({ TICKERTAPE_COMMIT: "3f9a2c1" + "0".repeat(33), TICKERTAPE_COMMIT_DATE: "2026-12-03" }));
   // A library with no dark tale on shelf 1, for the Offer.
   const library = [
     makeStory({ id: "o1", shelf: 1, mark: "neither", title: "Plain One" }),
@@ -225,7 +225,7 @@ describe("the Story dispenser in a real browser", () => {
 
   it("Version and way home (Requirements 13.1, 13.3)", async () => {
     const page = await open(main.url);
-    expect(await page.locator("[data-build-version]").innerText()).toMatch(/^Build (local|[0-9a-f]{7}), \d{1,2} [A-Z][a-z]+ \d{4}$/);
+    expect(await page.locator("[data-build-version]").innerText()).toBe("Build 3f9a2c1, 3 December 2026");
     expect(await page.getByRole("link", { name: "Back to Tickertape" }).getAttribute("href")).toBe(siteLink());
     await page.context().close();
   }, 60_000);

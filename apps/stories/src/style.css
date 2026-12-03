@@ -51,6 +51,11 @@ body {
   font-size: 0.85rem;
 }
 
+/* A local build has no commit, so the stamp is empty and shows nothing. */
+.build-version:empty {
+  display: none;
+}
+
 .page-head a {
   color: var(--accent);
 }
@@ -103,16 +108,18 @@ body {
 .paper-area:has(.empty-hint) {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-height: 55dvh;
+  /* Stretch, not centre: centring shrinks the press to its content width and leaves the READY lamp hanging off it. */
+  align-items: stretch;
 }
 
 .paper-area:has(.empty-hint) .tt-status {
   order: 3;
+  align-self: center;
   width: min(100%, 24rem);
   box-sizing: border-box;
-  margin: auto 0 0;
-  min-height: 15rem;
+  /* Short enough that on a 768 px laptop screen the line ends above the fixed dock, not behind it. */
+  margin: 0;
+  min-height: 10rem;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -155,6 +162,14 @@ body {
 
   .machine > .paper-area > :not([data-testid="receipt"]) {
     margin-inline: 1rem;
+  }
+}
+
+/* On a phone the three keys wrap to three lines, so the fixed dock is about 18rem tall. The room under the Machine
+   must be taller than that, or the "Pick a shelf" line at the bottom of the page sits behind the dock. */
+@media (max-width: 480px) {
+  :root {
+    --dock-room: 19.5rem;
   }
 }
 

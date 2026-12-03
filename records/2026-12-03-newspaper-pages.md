@@ -37,3 +37,19 @@ Spec: `.kiro/specs/newspaper-pages/`. Branch `night2/job7`, from master 3d49f53.
 - The press paper on a phone narrower than 408 px is smoothed, as in job 6.
 - The Daily Haunt look of the Morning Paper was not photographed.
 - On a laptop the Morning Paper paper still scrolls inside its box at max height. Only the phone was asked to lose the window.
+
+## Fix 7 (night 2, branch `night2/fix7`, from master 1f351f3)
+
+Fixes from the review of merge 9.
+
+- **Story dispenser, empty press.** `.paper-area:has(.empty-hint)` centred its children, which shrank the press to its content width and left the READY lamp hanging off it. It now stretches them. The "Pick a shelf" box keeps its own width with `align-self: center`.
+- **"Pick a shelf" line behind the dock.** On a phone the three keys wrap to three lines and the fixed dock is about 18 rem tall, but the room under the Machine was 15 rem. `--dock-room` is 19.5 rem at 480 px and narrower. At laptop width the box was pushed to the bottom of a 55 dvh area, under the dock. The area has no minimum height now and the box is 10 rem, so the line ends above the dock at 768 px high.
+- **"Build local" is gone.** `formatVersion` in `kit/deploy/src/version.ts` returns an empty text for a build with no commit. The `.build-version` slot is then empty and `:empty` hides it (site, Story dispenser, Morning Paper, and `kit/deploy/src/page-shell.ts`). A build with a commit (a deployed build) still shows `Build 3f9a2c1, 3 December 2026`.
+- **Tests.** Nothing was deleted. The tests that required the line now build with a commit id: `apps/brief/test/build-output.unit.test.ts`, `apps/stories/test/build.property.test.ts` (also checks the local build is empty), `apps/stories/test/browser/dispenser.browser.test.ts`, `kit/deploy/test/version.unit.test.ts`, `kit/deploy/test/release.property.test.ts`.
+- **Release defaults (job 1.3).** New tests build a release build with a commit and open it fresh: `apps/brief/test/e2e/release.e2e.test.ts` (Daily Haunt on, dark desk, stamp shown) and `apps/stories/test/browser/release.browser.test.ts` (Dark tales on, stamp shown).
+- **"Awaiting review" (item 5).** No change. The receipt line shows only on local builds, which include unreviewed stories. A release build leaves those stories out.
+- **Pictures.** `records/images/night2/fix7/`, made by `site/scripts/page-shots.ts` (before = master 1f351f3, after = this branch). The script now also takes the Morning Paper with the Daily Haunt on (`brief-haunt-<laptop|phone>-<first|printed>-<before|after>.png`). Local builds open with the Haunt off, so the script turns it on first. The release default is covered by the test above, not by the picture.
+
+Tests: `pnpm test`, 443 files passed, 3101 tests passed, 1 skipped.
+
+Not checked: real phones and Safari. The pictures are local builds, not a deployed one.

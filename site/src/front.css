@@ -63,6 +63,9 @@ footer a {
 .build-version {
   margin: 0;
 }
+.build-version:empty {
+  display: none;
+}
 
 .lede {
   margin: 0.5rem 0 0;

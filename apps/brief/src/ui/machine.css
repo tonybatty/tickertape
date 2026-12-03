@@ -405,6 +405,11 @@ a:focus-visible {
   margin: 0;
 }
 
+/* A local build has no commit, so the stamp is empty and shows nothing. */
+.build-version:empty {
+  display: none;
+}
+
 /* On a phone the page scrolls, not the paper box: the whole paper is read by scrolling the page. */
 @media (max-width: 1099px) {
   .machine-paper {
