@@ -69,7 +69,8 @@ describe("paper-saying section", () => {
 
   // Feature: paper-saying, Property 5: The saying is cut first
   it("is the first section the budget removes", () => {
-    expect(CUT_ORDER.slice(0, 3)).toEqual(["saying", "tarot", "riddle"]);
+    // Spec paper-calm: On this day goes before the saying.
+    expect(CUT_ORDER.slice(0, 4)).toEqual(["onThisDay", "saying", "tarot", "riddle"]);
     const full = buildPaper(input({ haunt: false }), PROFILE_58MM, realKit, CAPS_NONE);
     expect(full.ok).toBe(true);
     if (!full.ok) return;
@@ -79,7 +80,7 @@ describe("paper-saying section", () => {
       if (!r.ok) continue;
       const removed = r.fits.filter((f) => f.reason === "Over the length budget.").map((f) => f.part);
       if (removed.includes("riddle")) expect(removed, `budget ${cm}`).toContain("saying");
-      if (removed.some((p) => !["saying", "tarot", "riddle"].includes(p))) expect(removed, `budget ${cm}`).toContain("riddle");
+      if (removed.some((p) => !["onThisDay", "saying", "tarot", "riddle"].includes(p))) expect(removed, `budget ${cm}`).toContain("riddle");
     }
   }, 120_000);
 

@@ -46,5 +46,5 @@ export function moonPhase(date: DateKey): Moon {
 
 export function moonLines(date: DateKey): string[] {
   const moon = moonPhase(date);
-  return [`${moon.phase}, ${moon.litPercent} percent lit.`, "Worked out on this device from the date."];
+  return [`${moon.phase}, ${moon.litPercent} percent lit.`];
 }

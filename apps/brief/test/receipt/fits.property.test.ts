@@ -17,7 +17,7 @@ const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   weather: (i) => (i.weather === null ? null : "Weather data by Open-Meteo.com"),
   news: (i) => (i.news === null ? null : "News from Wikipedia"),
   onThisDay: (i) => (i.news?.data.onThisDay ? `On this day in ${i.news.data.onThisDay.year}:` : null),
-  sky: () => "Worked out on this device",
+  sky: (i) => (i.haunt ? "The Dark Hours" : "The Sky"),
   moon: () => "percent lit",
   tarot: (i) => (i.haunt ? "For amusement only." : null),
   riddle: (i) => riddleFor(i.date).text.split("\n")[0] ?? null,

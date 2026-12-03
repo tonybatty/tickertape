@@ -106,7 +106,8 @@ export function skyLines(input: { date: DateKey; place: Pick<Place, "lat" | "lon
   } else {
     lines.push(sun.kind === "polar-day" ? WORDS.polarDay : WORDS.polarNight);
   }
-  lines.push(WORDS.skyLabel);
+  // The Dark Hours (Haunt) carry no "worked out" line; the everyday Sky keeps it (spec paper-calm).
+  if (!haunt) lines.push(WORDS.skyLabel);
   if (haunt) {
     const dark = darkHours(date, place.lat, place.lon);
     if (dark.kind === "night") {

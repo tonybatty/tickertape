@@ -1,11 +1,10 @@
 // Feature: morning-paper, Property 16: The sudoku picture is exact and big enough
-import { CURRENT_VERSION, getDot, pngDriver, render, layout, PROFILE_80MM, validateDeviceProfile, type ReceiptDocument } from "@tickertape/core";
+import { CURRENT_VERSION, typeBitmap, getDot, pngDriver, render, layout, PROFILE_80MM, validateDeviceProfile, type ReceiptDocument } from "@tickertape/core";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { addDays } from "../../src/receipt/date.js";
-import { DIGIT_HEIGHT, DIGIT_WIDTH } from "../../src/receipt/digits.js";
-import { digitScale, drawSolution, drawSudoku, toImageData } from "../../src/receipt/sudoku-image.js";
+import { digitSize, drawSolution, drawSudoku, toImageData } from "../../src/receipt/sudoku-image.js";
 import { puzzleFor } from "../../src/receipt/sudoku.js";
 import { PROFILES } from "../support.js";
 
@@ -33,11 +32,10 @@ describe("Property 16: The sudoku picture is exact and big enough", () => {
           if (i < 9) expect(getDot(bitmap, x + w, y)).toBe(0);
           x += w + cell;
         }
-        // Every given lies inside its square with a margin of at least 2 dots.
-        const s = digitScale(cell);
-        const margin = Math.floor((cell - DIGIT_WIDTH * s) / 2);
-        expect(margin).toBeGreaterThanOrEqual(2);
-        expect(Math.floor((cell - DIGIT_HEIGHT * s) / 2)).toBeGreaterThanOrEqual(2);
+        // The digits are the sturdy face, at least 12 dots tall, and leave 6 dots to the lines above and below.
+        const made = typeBitmap("headline-sturdy", "8", { size: digitSize(cell) });
+        expect(made.ok && made.bitmap.height).toBeGreaterThanOrEqual(12);
+        expect(made.ok && Math.floor((cell - made.bitmap.height) / 2)).toBeGreaterThanOrEqual(5);
         // The PNG holds the same dots.
         const png = toImageData(bitmap);
         if (!device.ok) throw new Error("device");

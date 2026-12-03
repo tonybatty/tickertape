@@ -20,7 +20,7 @@ Tickertape is for people who own a thermal receipt printer and want a small dail
 
 Kiro Crew ran the unattended night builds. Builders worked from the specs in `.kiro/specs`, under the rules in `.kiro/steering`, and a custom reviewer agent in `.kiro/agents/reviewer.md` reviewed each piece of work before it merged. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
 
-**Where the news and weather come from.** The Morning Paper's news comes from Wikimedia's featured feed. Wikimedia is retiring that feed gradually between July 2026 and June 2027, as the [Wikifeeds API page](https://www.mediawiki.org/wiki/Wikifeeds_API) says of its start. The weather comes from Open-Meteo's free service, which is for non-commercial use. This is a personal, non-commercial entry. The paper still prints if either is missing. If a fetch fails, the paper uses the copy saved earlier the same day, and with no copy it leaves that part out. The default paper length is 35 cm.
+**Where the news and weather come from.** The Morning Paper's news comes from Wikimedia's featured feed. Wikimedia is retiring that feed gradually between July 2026 and June 2027, as the [Wikifeeds API page](https://www.mediawiki.org/wiki/Wikifeeds_API) says of its start. The weather comes from Open-Meteo's free service, which is for non-commercial use. This is a personal, non-commercial entry. The paper still prints if either is missing. If a fetch fails, the paper uses the copy saved earlier the same day, and with no copy it leaves that part out. The default paper length is 45 cm.
 
 ## What is in it
 

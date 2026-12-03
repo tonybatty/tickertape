@@ -88,5 +88,7 @@ export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, 
     .filter((t) => t !== "")
     .join("\n");
   const qr = final.page.placedItems.some((i) => i.kind === "qr") ? input.storiesAddress : sheet.qr.data;
-  return { ok: true, document, page: final.page, fits: fitsFor(ids, absent, decisions, notes), lengthCm, overBudget, text, qr };
+  // Rows of pictures with no words: engravings, the sudoku grids and blank spacers. The spacing test skips them as art.
+  const art = final.page.placedItems.flatMap((i) => (i.kind === "image" && i.image !== undefined && (sheet.words.get(i.image.data) ?? "") === "" ? [{ y: i.y, height: i.height }] : []));
+  return { ok: true, document, page: final.page, fits: fitsFor(ids, absent, decisions, notes), lengthCm, overBudget, text, qr, art };
 }
