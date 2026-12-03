@@ -88,7 +88,7 @@ export function parseNews(json: unknown): { ok: true; day: NewsDay } | { ok: fal
     if (Array.isArray(otd)) {
       for (const item of otd) {
         const o = item as Record<string, unknown> | null;
-        const text = typeof o?.["text"] === "string" ? plainText(o["text"]) : "";
+        const text = typeof o?.["text"] === "string" ? stripCaptionWords(plainText(o["text"])) : "";
         const year = o?.["year"];
         if (text.length > 0 && typeof year === "number" && Number.isInteger(year)) {
           onThisDay = { year, text };
