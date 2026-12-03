@@ -21,7 +21,7 @@ describe("usePaper", () => {
     timers.runAll();
     await flush();
     expect(paper.previewCount.value).toBe(before + 1);
-    expect(paper.paper.value?.ok && paper.paper.value.page.plainText.includes("Water the plants")).toBe(true);
+    expect(paper.paper.value?.ok && paper.paper.value.text.includes("Water the plants")).toBe(true);
   });
 
   it("rebuilds once for many keystrokes", async () => {
@@ -110,13 +110,13 @@ describe("usePaper fetching", () => {
     await paper.opened;
     const state = await paper.print();
     expect(state.kind).toBe("done");
-    expect(paper.paper.value?.ok && paper.paper.value.page.plainText.includes("Weather in")).toBe(false);
+    expect(paper.paper.value?.ok && paper.paper.value.text.includes("Weather in")).toBe(false);
   });
 
   it("puts the weather on the paper when the fetch works", async () => {
     const { paper } = fakePage({ fetcher: fakeFetcher(() => ({ kind: "good", json: londonFixture })) });
     await paper.opened;
     await paper.print();
-    expect(paper.paper.value?.ok && paper.paper.value.page.plainText.includes("Weather in London")).toBe(true);
+    expect(paper.paper.value?.ok && paper.paper.value.text.includes("Weather in London")).toBe(true);
   });
 });

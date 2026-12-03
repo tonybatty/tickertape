@@ -30,9 +30,9 @@ describe("buildPaper", () => {
       const r = buildPaper(input(), profile, realKit, caps);
       expect(r.ok).toBe(true);
       if (r.ok) {
-        expect(r.page.plainText).toContain("The Morning Paper");
-        expect(r.page.plainText).toContain("Tuesday 1 December 2026");
-        expect(r.page.plainText).toContain("London");
+        expect(r.text).toContain("The Morning Paper");
+        expect(r.text).toContain("Tuesday 1 December 2026");
+        expect(r.text).toContain("London");
       }
     }
   });
@@ -48,7 +48,7 @@ describe("buildPaper", () => {
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.overBudget).toBeGreaterThan(0);
-      expect(r.page.plainText).toContain("Buy milk");
+      expect(r.text).toContain("Buy milk");
     }
   });
 });

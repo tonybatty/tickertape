@@ -32,7 +32,7 @@ describe("Property 19: The Fits tell the truth", () => {
         const r = buildPaper({ ...input, budgetCm }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         for (const fit of r.fits) {
           const m = marker[fit.part]?.(input);
           const present = m === null || m === undefined ? false : text.includes(squash(m));

@@ -19,7 +19,7 @@ describe("to-do stubs", () => {
     for (const todo of [long.slice(0, 60), word]) {
       const r = buildPaper(baseInput({ todos: [todo] }), PROFILE_58MM, realKit, CAPS_NONE);
       expect(r.ok).toBe(true);
-      if (r.ok) expect(squash(r.page.plainText)).toContain(squash(todo));
+      if (r.ok) expect(squash(r.text)).toContain(squash(todo));
     }
   });
 

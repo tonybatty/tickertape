@@ -10,7 +10,7 @@ import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { addDays, dateInWords } from "../../src/receipt/date.js";
-import { drawSolution, toImageData } from "../../src/receipt/sudoku-image.js";
+import { drawSolution, drawSudoku, toImageData } from "../../src/receipt/sudoku-image.js";
 import { puzzleFor } from "../../src/receipt/sudoku.js";
 import { pickStory } from "../../src/receipt/story.js";
 import { PROFILES, allParts, inputArb, squash } from "../support.js";
@@ -37,7 +37,7 @@ describe("Property 2: The Sections come in Tony's order", () => {
         const r = buildPaper({ ...input, budgetCm: 90 }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         const title = text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper"));
         expect(title).toBeGreaterThanOrEqual(0);
         const sky = text.indexOf(squash("Worked out on this device"));
@@ -58,8 +58,8 @@ describe("Property 3: Every paper names its place and date", () => {
         const r = buildPaper(input, profile, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        expect(squash(r.page.plainText)).toContain(squash(input.place.name));
-        expect(squash(r.page.plainText)).toContain(squash(dateInWords(input.date)));
+        expect(squash(r.text)).toContain(squash(input.place.name));
+        expect(squash(r.text)).toContain(squash(dateInWords(input.date)));
       }),
       RUNS,
     );
@@ -73,10 +73,10 @@ describe("Property 10: The QR code appears only when the address is set", () => 
         const r = buildPaper({ ...input, budgetCm: 90 }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const qrs = r.page.placedItems.filter((i) => i.kind === "qr");
-        expect(qrs.length > 0).toBe(input.storiesAddress !== null);
-        if (input.storiesAddress !== null) expect(qrs[0]!.data).toBe(input.storiesAddress);
-        expect(squash(r.page.plainText)).toContain(squash("Another story?"));
+        // The code is drawn as dots beside the imprint line, so it is an image, not a `qr` item. `qr` names the address it holds.
+        expect(r.qr).toBe(input.storiesAddress);
+        expect(r.page.placedItems.some((i) => i.kind === "qr")).toBe(false);
+        expect(squash(r.text)).toContain(squash("Another story?"));
       }),
       RUNS,
     );
@@ -122,7 +122,7 @@ describe("Property 2: The Sections come in Tony's order (weather)", () => {
         const r = buildPaper({ ...input, budgetCm: 1 }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         const fit = r.fits.find((f) => f.part === "weather")!;
         if (input.weather === null) {
           expect(text).not.toContain(squash("Weather in"));
@@ -148,7 +148,7 @@ describe("Property 2: The Sections come in Tony's order (news)", () => {
         const r = buildPaper({ ...input, budgetCm: 200 }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         const news = r.fits.find((f) => f.part === "news")!;
         const otd = r.fits.find((f) => f.part === "onThisDay")!;
         if (input.news === null) {
@@ -178,14 +178,17 @@ describe("Property 2: The Sections come in Tony's order (sudoku)", () => {
         const r = buildPaper({ ...input, budgetCm: 300 }, profile, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
+        // The back page: the sudoku follows the imprint line and the note, and the to-dos come after it.
         const at = text.indexOf(squash("Sudoku"));
+        expect(at).toBeGreaterThan(text.indexOf(squash("Another story?")));
         expect(at).toBeGreaterThan(text.indexOf(squash("Worked out on this device")));
-        expect(at).toBeLessThan(text.indexOf(squash("Another story?")));
+        for (const todo of input.todos) expect(text.lastIndexOf(squash(todo))).toBeGreaterThan(at);
         expect(text).toContain(squash("Yesterday's answer"));
         const images = r.page.placedItems.filter((i) => i.kind === "image");
         const pictures = new Set(images.map((i) => i.image!.data));
-        expect(pictures.size).toBe(2);
+        const today = toImageData(drawSudoku(puzzleFor(input.date), profile.printer.paperWidth - 24).bitmap);
+        expect(pictures.has(today.data)).toBe(true);
         const answer = toImageData(drawSolution(puzzleFor(addDays(input.date, -1)).solution, profile.printer.paperWidth).bitmap);
         expect(pictures.has(answer.data)).toBe(true);
         expect(r.fits.find((f) => f.part === "sudoku")?.state).toBe("full");
@@ -204,7 +207,7 @@ describe("Property 2: The Sections come in Tony's order (sudoku)", () => {
         const otd = r.fits.find((f) => f.part === "onThisDay")!;
         if (fit.state === "shortened") {
           expect(fit.reason).toBe("Yesterday's answer left out to save paper.");
-          expect(squash(r.page.plainText)).not.toContain(squash("Yesterday's answer"));
+          expect(squash(r.text)).not.toContain(squash("Yesterday's answer"));
         }
         if (fit.state === "left-out" && input.news?.data.onThisDay) expect(otd.state).toBe("left-out");
       }),
@@ -220,7 +223,7 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
         const r = buildPaper({ ...input, budgetCm }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         const story = pickStory(input.date, input.stories);
         const fit = r.fits.find((f) => f.part === "story")!;
         if (story === null) {
@@ -235,7 +238,8 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
           return;
         }
         expect(text).toContain(squash(story.text));
-        expect(text.indexOf(squash(story.text))).toBeGreaterThan(text.indexOf(squash("Yesterday's answer")) === -1 ? text.indexOf(squash("Sudoku")) : text.indexOf(squash("Yesterday's answer")));
+        // The story sits on the front page, after the sky and before the imprint line.
+        expect(text.indexOf(squash(story.text))).toBeGreaterThan(text.indexOf(squash("Worked out on this device")));
         expect(text.indexOf(squash(story.text))).toBeLessThan(text.indexOf(squash("Another story?")));
         expect(text).toContain(squash(`From an edition of ${story.editionYear}. Public domain.`));
       }),

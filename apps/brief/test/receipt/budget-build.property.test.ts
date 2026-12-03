@@ -14,7 +14,7 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
         const r = buildPaper({ ...input, budgetCm }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         expect(text).toContain(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper"));
         expect(text).toContain(squash("Another story?"));
         for (const todo of input.todos) expect(text).toContain(squash(todo));
