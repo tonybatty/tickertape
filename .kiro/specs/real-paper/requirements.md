@@ -44,7 +44,7 @@ On Tony's MUNBYN 80 mm printer the knife sits about 15 mm above the print head. 
 **User story:** A visitor reads the riddle on a real printer. Every letter is solid black dots, never faint or broken grey.
 
 1. THE type drawing SHALL turn each dot on or off with one coverage threshold and no dither, no error spreading and no ordered pattern.
-2. FOR text below `SMALL_TYPE_EM` dots em height, THE type drawing SHALL use the threshold `SMALL_TYPE_COVERAGE` (0.35) when the caller does not give one, so hairlines of a thin face do not drop out. Larger type keeps 0.5.
+2. FOR text below `SMALL_TYPE_EM` dots em height, THE type drawing SHALL use the threshold `SMALL_TYPE_COVERAGE` (0.35) for the serif faces when the caller does not give one, so hairlines of a thin face do not drop out. Larger type keeps 0.5.
 3. FOR every Text part, THE bitmap SHALL equal its own re-thresholding: drawing the same text again with the same options SHALL give the same dots, and every dot SHALL be 0 or 1.
 4. Pictures and engravings SHALL keep their dithers and line screens.
 

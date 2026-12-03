@@ -12,7 +12,7 @@ const document = {
 async function sent(profile: typeof MUNBYN_ITPP047): Promise<number[]> {
   const chunks: Uint8Array[] = [];
   const transport: Transport = {
-    id: "fake",
+    id: "usb",
     open: async () => ({ ok: true }),
     send: async (chunk) => {
       chunks.push(chunk);
