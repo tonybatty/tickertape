@@ -107,6 +107,77 @@
   box-shadow: 0 0 6px var(--tt-printing, #ffad42);
 }
 
+/* The sound plate (printer-sound spec): on the left of the body where the lamp is on the right, the lamp's type. Pressing it
+   switches SOUND OFF and SOUND ON. On it takes the amber busy colour. It is a button, so it keeps a visible focus ring. */
+.tt-press-sound {
+  position: absolute;
+  z-index: 3;
+  top: 2px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  /* A 44 px hit area; the plate you see is the content box (background-clip), 24 px tall. */
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tt-text, #23211d) 8%, transparent);
+  background-clip: content-box;
+  color: var(--tt-text-2, #5b554b);
+  font: 600 11px/1.2 var(--tt-font-sans, system-ui, sans-serif);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  /* A page may style every button as a block with a thick edge. The plate is a lamp-like plate, so it resets that. */
+  box-shadow: none;
+  transform: none;
+}
+
+.tt-press-sound:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.tt-press-sound::before {
+  content: "";
+  margin-left: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tt-text, #23211d) 30%, transparent);
+}
+
+.tt-press-sound::after {
+  content: "";
+  width: 2px;
+}
+
+.tt-press-sound[data-sound="on"] {
+  background: color-mix(in srgb, var(--tt-printing, #ffad42) 28%, transparent);
+  background-clip: content-box;
+  color: var(--tt-text, #23211d);
+}
+
+.tt-press-sound[data-sound="on"]::before {
+  background: var(--tt-printing, #ffad42);
+  box-shadow: 0 0 6px var(--tt-printing, #ffad42);
+}
+
+.tt-press-sound:focus-visible {
+  outline: 2px solid var(--tt-focus, var(--tt-text, #23211d));
+  outline-offset: 2px;
+}
+
+/* The plate is not a tear button: the rule for the buttons under the paper must not move it. */
+.tt-screen-printer.tt-press > button.tt-press-sound {
+  align-self: auto;
+  margin-top: 0;
+}
+
 /* The fixed band above the slot (window only). */
 .tt-press-band {
   display: none;
@@ -165,6 +236,11 @@
 .tt-screen-printer.tt-press[data-window="on"] .tt-press-lamp {
   top: auto;
   bottom: 20px;
+}
+
+.tt-screen-printer.tt-press[data-window="on"] .tt-press-sound {
+  top: auto;
+  bottom: 6px;
 }
 
 .tt-screen-printer.tt-press[data-window="on"] > .tt-paper {

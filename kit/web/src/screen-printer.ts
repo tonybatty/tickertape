@@ -40,6 +40,8 @@ export function createScreenPrinter(o: {
   clock: Clock;
   /** Read at each `open()`. Absent means false. */
   reducedMotion?: () => boolean;
+  /** Called right before the wait of each feed step: the step's share of black dots and its wait in ms. Changes no byte, row or result. */
+  onStep?: (blackShare: number, waitMs: number) => void;
 }): ScreenPrinter {
   const { surface, profile, clock } = o;
   let device: NormalizedDeviceProfile | undefined;
@@ -174,6 +176,11 @@ export function createScreenPrinter(o: {
             const end = Math.min((step + 1) * STEP_ROWS, target);
             const stepRows = Math.min(STEP_ROWS, rows - step * STEP_ROWS);
             const ms = dotsPerSecond > 0 ? (plan[step] ?? 0) * ((end - shown) / stepRows) : 0;
+            try {
+              o.onStep?.(shares[step] ?? 0, ms);
+            } catch {
+              // A listener that throws does not stop the paper.
+            }
             await Promise.race([clock.sleep(ms), skipped]);
             if (skipping) {
               paint(bitmap, shown, target);

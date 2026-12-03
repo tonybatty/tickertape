@@ -37,7 +37,8 @@ const sample = (page: Page) =>
       bottom: box.bottom,
       dockTop: dock.top,
       innerHeight,
-      tearButtons: press.querySelectorAll("button").length,
+      // The sound plate (printer-sound spec) stays in the window; it is not a tear button.
+      tearButtons: press.querySelectorAll("button:not(.tt-press-sound)").length,
     };
   });
 
