@@ -8,6 +8,8 @@ export const TEXT = {
   hauntPageTitle: "The Daily Haunt",
   intro:
     "A small paper for your day, with the weather, the news, the sun, a sudoku, a story and your to-dos, printed on a receipt printer or on this screen.",
+  orderHeading: "Order to the composing room",
+  orderIntro: "Compositor: set the paper to these orders, then press Print paper.",
   paperFor: "Today's paper is for {place}.",
   printPaper: "Print paper",
   printingPaper: "Printing",

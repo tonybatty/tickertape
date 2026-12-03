@@ -1,0 +1,218 @@
+/* The front page of the site (newspaper-pages spec). The tokens, fonts and parts come from @tickertape/web/newspaper.css.
+   The playground and the gallery keep style.css and are not touched. */
+
+* {
+  box-sizing: border-box;
+}
+
+.page {
+  display: grid;
+  gap: 0.75rem 2rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "paper" "apps" "brow" "code" "use" "foot";
+}
+
+main {
+  display: contents;
+}
+header,
+.apps,
+.browser-line,
+.hello,
+.code,
+.use-it,
+footer {
+  min-width: 0;
+}
+header {
+  grid-area: head;
+}
+.apps {
+  grid-area: apps;
+}
+.browser-line {
+  grid-area: brow;
+  margin: 0;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--np-rule);
+  border-bottom: 1px solid var(--np-rule);
+  font-style: italic;
+}
+.hello {
+  grid-area: paper;
+}
+.code {
+  grid-area: code;
+  margin: 0;
+}
+.use-it {
+  grid-area: use;
+}
+footer {
+  grid-area: foot;
+  border-top: 3px double var(--np-rule);
+  padding-top: 0.5rem;
+  font-size: 0.95rem;
+}
+footer a {
+  margin-right: 1rem;
+}
+.build-version {
+  margin: 0;
+}
+
+.lede {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+}
+.who-for {
+  font-size: 1.2rem;
+}
+.lead-body {
+  margin: 0.4rem 0 0;
+}
+
+/* The two apps: columns of a paper, with a rule between them, not boxes. */
+.apps ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 3px double var(--np-rule);
+}
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 1rem 0.6rem 0;
+}
+.app-card + .app-card {
+  padding: 0.6rem 0 0.6rem 1rem;
+  border-left: 1px solid var(--np-rule);
+}
+.app-card h2,
+.use-it h2 {
+  margin: 0;
+  font-family: var(--np-font-head);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.app-card p {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.app-card a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  font-weight: 700;
+}
+
+/* The press: the kit's press.css draws the room. The page only sizes it and keeps the paper inside it. */
+.printer {
+  min-width: 0;
+}
+#hello-paper {
+  max-width: 100%;
+}
+@media (max-width: 440px) {
+  /* The kit draws each dot as a square with nearest-neighbour sampling (inline, hence !important). At a fractional zoom
+     that drops rows and columns of dots and breaks the letters, so a shrunk paper is smoothed instead. */
+  #hello-paper canvas {
+    image-rendering: auto !important;
+  }
+  #hello-paper {
+    zoom: 0.8;
+  }
+}
+@media (max-width: 380px) {
+  #hello-paper {
+    zoom: 0.7;
+  }
+}
+@media (max-width: 340px) {
+  #hello-paper {
+    zoom: 0.6;
+  }
+}
+#hello-paper .tt-paper canvas {
+  max-width: 100%;
+  height: auto !important;
+  margin-left: auto !important;
+  margin-right: auto;
+}
+#hello-paper .tt-paper {
+  /* As tall as the finished receipt, so the code below does not jump down while the paper feeds. */
+  min-height: 19.5rem;
+  cursor: pointer;
+}
+
+.code figcaption {
+  margin-bottom: 0.25rem;
+  font-size: 0.95rem;
+  font-style: italic;
+}
+pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--np-sheet);
+  border: 1px solid var(--np-rule);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.use-it code {
+  overflow-wrap: anywhere;
+}
+.use-it {
+  border-top: 3px double var(--np-rule);
+  padding-top: 0.5rem;
+}
+.use-it ol {
+  padding-left: 1.5rem;
+}
+.use-it li {
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 599px) {
+  .apps ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-card,
+  .app-card + .app-card {
+    padding: 0.6rem 0;
+  }
+  .app-card + .app-card {
+    border-left: 0;
+    border-top: 1px solid var(--np-rule);
+  }
+}
+
+/* Two columns on a laptop: the text on the left, the press and its code on the right. */
+@media (min-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 28.75rem;
+    grid-template-areas:
+      "head paper"
+      "apps paper"
+      "brow paper"
+      "use  code"
+      "foot foot";
+    align-items: start;
+  }
+}

@@ -5,6 +5,7 @@ import { createApp } from "vue";
 import { createStoriesApp } from "./app.js";
 import { timerClock } from "./clock.js";
 import "@tickertape/web/press.css";
+import "@tickertape/web/newspaper.css";
 import "./style.css";
 
 // The browser glue. Every decision is in a plain function. This file holds the real storage (localStorage, through

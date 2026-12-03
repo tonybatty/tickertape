@@ -30,7 +30,7 @@ const RESOLVED = "\0" + VIRTUAL;
 const APP_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BROWSER_DEPLOY = fileURLToPath(new URL("../../../deploy-browser-entry.ts", import.meta.url));
 
-const THEME = "#150d1c";
+const THEME = "#ebe4d2";
 
 function unwrap<T>(result: { ok: true; value: T } | { ok: false; field?: string; message: string }): T {
   if (!result.ok) throw new Error(result.message);

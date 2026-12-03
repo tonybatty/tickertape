@@ -2,31 +2,34 @@
    The Machine copies the Story dispenser's look (apps/stories/src/style.css): the same dark machine colour,
    the same accent, the same slot and the same white paper. The values are copied, not imported. */
 :root {
-  --desk: #f4efe6;
-  --ink: #1d1b18;
-  --machine: #241632;
-  --machine-edge: #47433d;
-  --slot: #150d1c;
-  --accent: #b5452b;
+  --desk: #ebe4d2;
+  --ink: #1d1b17;
+  --machine: #f4efe2;
+  --machine-edge: #1d1b17;
+  --slot: #1d1b17;
+  --accent: #8c2a1a;
   --accent-ink: #fff;
-  --machine-accent: #f08a24;
-  --field: #fff;
-  --line: #b9b0a2;
-  --bar-height: 4.5rem;
-  font-family: system-ui, sans-serif;
+  --machine-accent: #d3b27a;
+  --field: #f9f6ed;
+  --line: #1d1b17;
+  --bar-height: 5.5rem;
+  font-family: var(--np-font-text, Georgia, serif);
+  font-size: 1.1rem;
   color: var(--ink);
   background: var(--desk);
 }
 
+/* The Daily Haunt turns the desk dark. */
 .desk.haunt {
   --desk: #1a1520;
   --ink: #efe6d8;
-  --machine: #3a2f45;
-  --machine-edge: #5b4a6b;
-  --accent: #e07a1f;
+  --machine: #261d30;
+  --machine-edge: #efe6d8;
+  --accent: #f0a070;
   --accent-ink: #1a0f00;
+  --machine-accent: #d3b27a;
   --field: #261d30;
-  --line: #5b4a6b;
+  --line: #efe6d8;
 }
 
 html {
@@ -49,6 +52,16 @@ body {
 
 .desk-head h1 {
   margin: 0 0 0.25rem;
+  font-family: var(--np-font-plate);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 11vw, 4.5rem);
+  line-height: 1.05;
+  text-align: center;
+}
+
+.desk-head {
+  border-bottom: 3px double var(--line);
+  margin-bottom: 1rem;
 }
 
 .intro {
@@ -98,6 +111,37 @@ body {
   }
 }
 
+/* The form reads like an order to the composing room: a headed slip, one order to a ruled line. */
+.paper-form {
+  padding: 0.5rem 1rem 0.75rem;
+  background: var(--machine);
+  border: 1px solid var(--line);
+}
+
+.order-head {
+  margin: 0;
+  padding: 0.15rem 0;
+  border-top: 3px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--np-font-head);
+  font-weight: 400;
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.order-intro {
+  margin: 0.4rem 0 0.75rem;
+  font-style: italic;
+}
+
+.paper-form > .field,
+.paper-form > .todos {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dotted var(--line);
+}
+
 .field {
   margin: 0.75rem 0;
   display: flex;
@@ -106,8 +150,11 @@ body {
   align-items: center;
 }
 
-.field > label {
-  font-weight: 600;
+.field > label,
+.todos legend {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 700;
 }
 
 .hint {
@@ -117,9 +164,9 @@ body {
 }
 
 .todos {
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem 0.75rem;
+  border: 0;
+  border-bottom: 1px dotted var(--line);
+  padding: 0.5rem 0 0.75rem;
   margin: 0.75rem 0;
   min-width: 0;
 }
@@ -162,7 +209,7 @@ select,
 textarea {
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border-radius: 0;
   padding: 0.5rem 0.6rem;
   min-height: 44px;
   box-sizing: border-box;
@@ -183,13 +230,21 @@ textarea {
 }
 
 button {
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  background: var(--machine-accent);
+  color: #1d1b17;
+  border: 2px solid #1d1b17;
+  border-radius: 0.2rem;
+  box-shadow: 0 0.25rem 0 #7a5a2e;
   min-height: 44px;
   min-width: 44px;
   padding: 0.4rem 0.9rem;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
   cursor: pointer;
+}
+button:active {
+  transform: translateY(0.2rem);
+  box-shadow: 0 0.05rem 0 #7a5a2e;
 }
 
 .haunt-switch {
@@ -207,8 +262,8 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .print-bar {
@@ -219,13 +274,16 @@ a:focus-visible {
 }
 
 .print-bar button {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 0;
-  border-radius: 0.4rem;
+  background: var(--machine-accent);
+  color: #1d1b17;
   padding: 0.75rem 1.5rem;
-  font-weight: 600;
-  min-height: 48px;
+  font-family: var(--np-font-head);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 52px;
+  margin-bottom: 0;
 }
 
 @media (max-width: 1099px) {
@@ -260,7 +318,7 @@ a:focus-visible {
 /* The Machine: the dispenser's machine colour around the kit's press (press.css), which draws the slot and the paper. */
 .machine-body {
   background: var(--machine);
-  border-radius: 0.75rem;
+  border: 1px solid var(--line);
   padding: 0 0.5rem 1rem;
   overflow: hidden;
 }
@@ -288,27 +346,24 @@ a:focus-visible {
   margin-top: 0.5rem;
   padding: 0.75rem 1rem;
   background: var(--machine);
-  border-radius: 0.75rem;
-  color: #f2e8d8;
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .machine-controls p {
   margin: 0.4rem 0;
 }
 
-.machine-controls button,
 .machine-paper .tt-paper button {
   background: var(--machine-accent);
-  color: #1a0f00;
-  border: 0;
-  border-radius: 0.5rem;
-  font-weight: 600;
+  color: #1d1b17;
+  font-weight: 700;
 }
 
 .machine-controls select {
-  background: #150d1c;
-  color: #f2e8d8;
-  border-color: #5b4a6b;
+  background: var(--field);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 .message {
@@ -319,7 +374,11 @@ a:focus-visible {
 
 .fits h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.15rem;
+  font-family: var(--np-font-head);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .fits ul {
@@ -350,11 +409,26 @@ a:focus-visible {
 @media (max-width: 1099px) {
   .machine-paper {
     max-height: none;
-    overflow-x: auto;
-    overflow-y: visible;
+    overflow: visible;
   }
 }
 
 .machine-controls select {
   margin: 0.25rem 1rem 0.25rem 0.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

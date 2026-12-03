@@ -1,14 +1,15 @@
-/* The Halloween look and the Machine. Plain CSS: no image, no font and no style is fetched from the network. */
+/* The newspaper look and the Machine. The fonts and tokens come from @tickertape/web/newspaper.css, served with the page.
+   Plain CSS: nothing is fetched from another host. */
 :root {
-  --page: #150d1c;
-  --machine: #241632;
-  --ink: #f2e8d8;
-  --accent: #f08a24;
-  --button: #f08a24;
-  --button-ink: #1a0f00;
-  --dock-room: 13rem;
+  --page: #ebe4d2;
+  --machine: #f4efe2;
+  --ink: #1d1b17;
+  --accent: #8c2a1a;
+  --button: #d3b27a;
+  --button-ink: #1d1b17;
+  --dock-room: 15rem;
   --machine-width: 30rem;
-  font-family: system-ui, sans-serif;
+  font-family: var(--np-font-text, Georgia, serif);
   color: var(--ink);
   background: var(--page);
 }
@@ -22,19 +23,10 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 82% 14%, #f2e8d8 0 2.2rem, rgba(242, 232, 216, 0.25) 2.3rem, transparent 6rem),
-    radial-gradient(circle 2px at 12% 18%, #f2e8d8 98%, transparent),
-    radial-gradient(circle 2px at 24% 42%, #f2e8d8 98%, transparent),
-    radial-gradient(circle 2px at 8% 70%, #f2e8d8 98%, transparent),
-    radial-gradient(circle 2px at 68% 30%, #f2e8d8 98%, transparent),
-    radial-gradient(circle 2px at 93% 55%, #f2e8d8 98%, transparent),
-    radial-gradient(ellipse 28% 14% at 12% 100%, #05030a 98%, transparent),
-    radial-gradient(ellipse 34% 18% at 90% 100%, #05030a 98%, transparent),
-    radial-gradient(ellipse at 50% -10%, rgba(240, 138, 36, 0.22), transparent 55%),
-    linear-gradient(var(--page), #0d0711);
-  background-attachment: fixed;
+  background: var(--page);
   color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1.45;
 }
 
 .page-head {
@@ -48,7 +40,7 @@ body {
 
 .page-head h1 {
   margin: 0 0 0.25rem;
-  color: var(--accent);
+  font-size: clamp(2.4rem, 11vw, 3.6rem);
 }
 
 .page-head p {
@@ -95,14 +87,14 @@ body {
   }
 
   .page-head {
-    border-inline: 1px solid rgba(240, 138, 36, 0.35);
+    border-inline: 1px solid var(--ink);
     margin-top: 1rem;
-    border-top: 1px solid rgba(240, 138, 36, 0.35);
+    border-top: 1px solid var(--ink);
     border-radius: 0.75rem 0.75rem 0 0;
   }
 
   .machine {
-    border-inline: 1px solid rgba(240, 138, 36, 0.35);
+    border-inline: 1px solid var(--ink);
   }
 }
 
@@ -127,9 +119,9 @@ body {
   padding: 1.25rem 1rem 1.5rem;
   text-align: center;
   font-size: 1.15rem;
-  color: #2a1f33;
+  color: #2a251d;
   /* Blank paper that fades in from the dark and ends flush on the slot. */
-  background: linear-gradient(to top, #e9dfcb 45%, rgba(233, 223, 203, 0.06));
+  background: linear-gradient(to top, #e4dcc7 45%, rgba(228, 220, 199, 0.06));
 }
 
 .paper-area:has(.empty-hint) .printer-settings {
@@ -140,7 +132,7 @@ body {
 .tt-paper {
   width: 100%;
   margin-inline: auto;
-  filter: drop-shadow(0 0 0.5rem rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 0 0.4rem rgba(0, 0, 0, 0.25));
 }
 
 /* The kit gives each canvas an inline margin-left for the blank edge of the 58 mm paper (40 dots), which pushes the
@@ -220,7 +212,7 @@ body {
 .slot {
   height: 0.9rem;
   margin: 0.5rem 0 0.6rem;
-  background: #0b0610;
+  background: #1d1b17;
   border: 2px solid #000;
   border-radius: 0.45rem;
   box-shadow: inset 0 0.3rem 0.4rem rgba(0, 0, 0, 0.8);
@@ -263,10 +255,10 @@ body {
 .shelves {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
 }
 
-.shelf-button,
 .choice-button,
 .tt-connect button,
 .tt-paper button {
@@ -274,11 +266,22 @@ body {
   min-width: 44px;
   background: var(--button);
   color: var(--button-ink);
-  border: 0;
-  border-radius: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.2rem;
   padding: 0.5rem;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The three shelf buttons are blocks of wood type (np-key in newspaper.css): a thick edge that goes when pressed. */
+.shelf-button {
+  padding: 0.6rem 0.4rem;
+  font-size: 1.35rem;
+  min-height: 4.5rem;
+}
+.shelf-button:active {
+  background-color: #c4a066;
 }
 
 button:focus-visible,
@@ -286,7 +289,12 @@ summary:focus-visible,
 select:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+/* Keys sit on a shaded edge, so the focus ring is offset past it. */
+.shelf-button:focus-visible {
+  outline-offset: 5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -299,10 +307,13 @@ a:focus-visible {
   }
 }
 
-/* The cover: the picture and title of the story that is printing. Job 7 restyles it. */
+/* The cover: the picture and title of the story that is printing, like a plate in a paper with its caption. */
 .cover {
   margin: 0 0 1rem;
   text-align: center;
+  padding: 0.5rem;
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
 }
 
 .cover-picture {
@@ -316,5 +327,9 @@ a:focus-visible {
 
 .cover-title {
   margin-top: 0.5rem;
-  font-weight: bold;
+  font-family: var(--np-font-head);
+  font-size: 1.8rem;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }

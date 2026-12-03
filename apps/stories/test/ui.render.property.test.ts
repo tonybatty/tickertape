@@ -21,7 +21,7 @@ describe("rendered states", () => {
     for (const darkTales of [true, false]) {
       const text = await html(Dock, { darkTales });
       clean(text);
-      expect(text.match(/class="shelf-button"/g)).toHaveLength(3);
+      expect(text.match(/class="shelf-button np-key"/g)).toHaveLength(3);
       expect(text).not.toContain("disabled");
       expect(text.match(/role="switch"/g)).toHaveLength(1);
       expect(text).toContain(`aria-checked="${darkTales}"`);

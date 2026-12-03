@@ -120,6 +120,10 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
         const step = (i: number): string => REPO_STEPS[i]?.text ?? "";
         const filled = fillPage(html, {
           "%SENTENCE%": SITE_TEXT.sentence,
+          "%DATE_EDITION%": SITE_TEXT.dateEdition,
+          "%DATE_FALLBACK%": SITE_TEXT.dateFallback,
+          "%DATE_PRICE%": SITE_TEXT.datePrice,
+          "%LEAD_BODY%": SITE_TEXT.leadBody,
           "%STORIES_NAME%": SITE_TEXT.storiesName,
           "%STORIES_LINE%": SITE_TEXT.storiesLine,
           "%STORIES_LINK%": SITE_TEXT.storiesLink,

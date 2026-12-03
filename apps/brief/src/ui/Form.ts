@@ -15,6 +15,8 @@ export const Form = defineComponent({
       const p = props.paper;
       const place = p.place.value;
       return h("form", { class: "paper-form", onSubmit: (e: Event) => e.preventDefault() }, [
+        h("h2", { class: "order-head" }, TEXT.orderHeading),
+        h("p", { class: "order-intro" }, TEXT.orderIntro),
         h("div", { class: "field" }, [
           h("label", { for: "paper-place" }, TEXT.placeLabel),
           h(
