@@ -12,7 +12,6 @@ import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { addDays, dateInWords } from "../../src/receipt/date.js";
 import { drawSolution, drawSudoku, toImageData } from "../../src/receipt/sudoku-image.js";
 import { puzzleFor } from "../../src/receipt/sudoku.js";
-import { pickStory } from "../../src/receipt/story.js";
 import { PROFILES, allParts, inputArb, squash } from "../support.js";
 
 const RUNS = { numRuns: 100 };
@@ -216,34 +215,19 @@ describe("Property 2: The Sections come in Tony's order (sudoku)", () => {
   });
 });
 
-describe("Property 17: The story is chosen by the date and never trimmed", () => {
-  it("prints the story whole after the sudoku, credited, or says why it is not there", () => {
+describe("Property 17: There is no story in the paper (spec paper-choices)", () => {
+  it("prints no story in either edition and keeps the QR code stub", () => {
     fc.assert(
       fc.property(inputArb, fc.integer({ min: 1, max: 300 }), (input, budgetCm) => {
         const r = buildPaper({ ...input, budgetCm }, PROFILE_58MM, realKit, CAPS_NONE);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.text);
-        const story = pickStory(input.date, input.stories);
-        const fit = r.fits.find((f) => f.part === "story")!;
-        if (story === null) {
-          expect(fit).toEqual({ part: "story", state: "left-out", reason: "No one-minute story in this build." });
-          return;
-        }
-        if (fit.state === "left-out") {
-          expect(fit.reason).toBe("Over the length budget.");
-          // When it goes, all of it goes, and it goes after On this day.
-          for (const p of story.text.split(/\n\s*\n/)) expect(text).not.toContain(squash(p));
-          if (input.news?.data.onThisDay) expect(r.fits.find((f) => f.part === "onThisDay")!.state).toBe("left-out");
-          return;
-        }
-        expect(text).toContain(squash(story.text));
-        // The story sits on the front page, after the sky and before the imprint line.
-        expect(text.indexOf(squash(story.text))).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky")));
-        expect(text.indexOf(squash(story.text))).toBeLessThan(text.indexOf(squash("Another story?")));
-        expect(text).toContain(squash(`From an edition of ${story.editionYear}. Public domain.`));
+        expect(r.fits.some((f) => (f.part as string) === "story")).toBe(false);
+        expect(squash(r.text)).not.toContain(squash("A minute's reading"));
+        expect(squash(r.text)).not.toContain(squash("Public domain."));
+        expect(squash(r.text)).toContain(squash("Another story?"));
       }),
-      { numRuns: 100 },
+      { numRuns: 50 },
     );
   });
 });

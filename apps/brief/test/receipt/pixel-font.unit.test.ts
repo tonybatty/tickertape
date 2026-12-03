@@ -8,14 +8,12 @@ import { buildPaper } from "../../src/receipt/build.js";
 import { detectCapabilities } from "../../src/receipt/capabilities.js";
 import { parseNews } from "../../src/receipt/news.js";
 import { parseWeather } from "../../src/receipt/weather.js";
-import { loadPaperStories } from "../../src/stories.js";
 import { NOW_MS, baseInput, squash, todoTextArb } from "../support.js";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 const weather = parseWeather(fixture("open-meteo-london-2026-12-01.json"), "2026-12-01");
 const news = parseNews(fixture("wikipedia-featured-2026-12-01.json"));
 if (!weather.ok || !news.ok) throw new Error("The sample data did not parse.");
-const stories = loadPaperStories((load) => load({ release: false }));
 
 const sample = (haunt: boolean, todos = ["Phone the dentist", "Buy milk"]) =>
   baseInput({
@@ -25,7 +23,6 @@ const sample = (haunt: boolean, todos = ["Phone the dentist", "Buy milk"]) =>
     note: "Be kind, the post is late.",
     weather: { data: weather.day, fetchedAtMs: NOW_MS },
     news: { data: news.day, fetchedAtMs: NOW_MS },
-    stories: [...stories],
     storiesAddress: "https://tonybatty.github.io/tickertape/stories/",
   });
 
@@ -46,7 +43,7 @@ describe("no pixel font in the Morning Paper", () => {
         expect(paper.lengthCm).toBeLessThanOrEqual(45);
         const drawn = render(paper.page, profile.printer);
         expect(drawn.ok && inkReport(drawn.bitmap).withinLimit).toBe(true);
-        for (const words of ["The Sick Kite", "by Aesop", "translated by George Fyler Townsend", "From an edition of 1867", "Tuesday 1 December 2026", "Yesterday's answer"]) {
+        for (const words of ["Tuesday 1 December 2026", "Yesterday's answer", "Another story?", "Headlines are chosen to be gentle."]) {
           expect(squash(paper.text), words).toContain(squash(words));
         }
       });

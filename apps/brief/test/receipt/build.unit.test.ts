@@ -14,7 +14,6 @@ const input = (over: Partial<PaperInput> = {}): PaperInput => ({
   note: "",
   weather: null,
   news: null,
-  stories: [],
   storiesAddress: null,
   budgetCm: 60,
   partialCut: false,

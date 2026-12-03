@@ -10,7 +10,6 @@ import { parseNews } from "../../src/receipt/news.js";
 import { CUT_ORDER } from "../../src/receipt/sections.js";
 import { parseWeather } from "../../src/receipt/weather.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 import { NOW_MS, baseInput } from "../support.js";
 
 const read = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
@@ -26,7 +25,6 @@ const input = (date: string, haunt: boolean) =>
     note: "Be kind, the post is late.",
     weather: { data: weather.day, fetchedAtMs: NOW_MS },
     news: { data: news.day, fetchedAtMs: NOW_MS },
-    stories: FAKE_STORIES,
     budgetCm: 35,
   });
 const state = (r: ReturnType<typeof buildPaper>, part: string) => (r.ok ? r.fits.find((f) => f.part === part)?.state : undefined);

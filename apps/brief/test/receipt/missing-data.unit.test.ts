@@ -18,7 +18,6 @@ const input: PaperInput = {
   note: "",
   weather: null,
   news: null,
-  stories: [],
   storiesAddress: null,
   budgetCm: DEFAULT_BUDGET_CM,
   partialCut: false,

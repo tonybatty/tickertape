@@ -97,7 +97,7 @@ describe("the built app", () => {
     for (const file of await allFiles(src)) {
       const text = await readFile(file, "utf8");
       for (const m of text.matchAll(/saveSetting\([^,]+,\s*"(\w+)"/g)) {
-        expect(["place", "todos", "note", "haunt", "partialCut", "budget", "weather", "news"]).toContain(m[1]);
+        expect(["place", "todos", "note", "haunt", "partialCut", "budget", "weather", "news", "sections"]).toContain(m[1]);
       }
       expect(/localStorage\.setItem/.test(text), file).toBe(false);
     }

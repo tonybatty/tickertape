@@ -58,7 +58,6 @@ export function fakePage(over: Partial<PaperDeps> & { storage?: FakeStorage; geo
     },
     nowMs: () => FIXED_NOW,
     release: false,
-    stories: () => [],
     storiesAddress: null,
     reducedMotion: () => true,
     schedule: timers.schedule,

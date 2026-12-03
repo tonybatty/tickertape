@@ -12,7 +12,6 @@ import { detectCapabilities } from "../../src/receipt/capabilities.js";
 import { parseNews } from "../../src/receipt/news.js";
 import { WORDS } from "../../src/receipt/words.js";
 import { parseWeather } from "../../src/receipt/weather.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 import { baseInput, NOW_MS } from "../support.js";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
@@ -74,7 +73,6 @@ describe("news headlines under the name plate", () => {
           budgetCm: 35,
           weather: { data: weather.day, fetchedAtMs: NOW_MS },
           news: { data: news.day, fetchedAtMs: NOW_MS },
-          stories: [...FAKE_STORIES],
         });
         const r = buildPaper(input, profile, realKit, detectCapabilities(realKit, profile));
         if (!r.ok) throw new Error(r.message);

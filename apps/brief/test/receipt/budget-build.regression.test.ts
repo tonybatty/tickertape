@@ -5,7 +5,6 @@ import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { cityById } from "../../src/receipt/cities.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 import { baseInput, count, NOW_MS, squash } from "../support.js";
 
 const build = (input: ReturnType<typeof baseInput>, budgetCm: number) => {
@@ -24,7 +23,6 @@ describe("Property 18 regressions", () => {
       note: "qfi",
       weather: { data: { code: 3, highC: 33, lowC: -5, rainPercent: 12, windKmh: 83 }, fetchedAtMs: NOW_MS - 11400000 },
       news: { data: { headlines: ["Ftk exqhx bcublag sikihymqmo."], onThisDay: { year: 1688, text: "Idqgus lymggkxgov qtofkgko pjwsintbqw hxy." } }, fetchedAtMs: NOW_MS },
-      stories: [FAKE_STORIES.find((s) => s.id === "old-mill")!],
       storiesAddress: "https://example.org/tickertape/stories/",
     });
     const unreduced = build(input, 10000);

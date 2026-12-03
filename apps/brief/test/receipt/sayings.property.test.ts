@@ -8,11 +8,10 @@ import { SAYINGS } from "../../src/receipt/extras/sayings.js";
 import { CUT_ORDER } from "../../src/receipt/sections.js";
 import type { PaperInput } from "../../src/receipt/types.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 import { baseInput, squash } from "../support.js";
 
 const START = dayNumber("2026-12-01");
-const input = (over: Partial<PaperInput>): PaperInput => ({ ...baseInput(), stories: FAKE_STORIES, budgetCm: 200, ...over });
+const input = (over: Partial<PaperInput>): PaperInput => ({ ...baseInput(), budgetCm: 200, ...over });
 const words = (text: string): string[] => text.toLowerCase().match(/[a-z]+/g) ?? [];
 
 describe("paper-saying data and picks", () => {

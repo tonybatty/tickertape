@@ -11,7 +11,6 @@ import { CITIES } from "../../apps/brief/src/receipt/cities.js";
 import { parseNews } from "../../apps/brief/src/receipt/news.js";
 import { parseWeather } from "../../apps/brief/src/receipt/weather.js";
 import type { PaperInput } from "../../apps/brief/src/receipt/types.js";
-import { loadPaperStories } from "../../apps/brief/src/stories.js";
 import { storiesAddress } from "../../apps/brief/src/site.js";
 import { startApp as startBrief } from "../../apps/brief/test/e2e/harness.js";
 import { buildApp as buildStories } from "../../apps/stories/test/helpers/build.js";
@@ -62,11 +61,10 @@ describe.skipIf(MODE === undefined)("Group 3 pictures", () => {
     const weather = parseWeather(JSON.parse(fixture("open-meteo-london-2026-12-01.json")), DATE);
     const news = parseNews(JSON.parse(NEWS));
     if (!weather.ok || !news.ok) throw new Error("The sample data did not parse.");
-    const stories = loadPaperStories((load) => load({ release: false }));
     for (const haunt of [false, true]) {
       const input: PaperInput = {
         date: DATE, place: CITIES[0]!, haunt, todos: ["Phone the dentist", "Buy milk"], note: "Be kind, the post is late.",
-        weather: { data: weather.day, fetchedAtMs: NOW }, news: { data: news.day, fetchedAtMs: NOW }, stories,
+        weather: { data: weather.day, fetchedAtMs: NOW }, news: { data: news.day, fetchedAtMs: NOW },
         storiesAddress: storiesAddress(), budgetCm: 35, partialCut: false, nowMs: NOW,
       };
       for (const [name, profile] of [["80mm", PROFILE_80MM], ["58mm", PROFILE_58MM]] as const) {

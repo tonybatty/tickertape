@@ -36,9 +36,10 @@ for (const p of PICTURES) {
 }
 out.push("");
 
-out.push("Riddles, tarot card meanings and sayings (public domain books)", "--------------------------------------------------------------");
-out.push("Every text is copied word for word. None is written by the project. Page and link for each item are in", "apps/brief/src/receipt/extras/.", "");
-for (const [k, list] of group(RIDDLES, (r) => `${r.book}, ${r.year}`)) out.push(`Riddles (${list.length}): ${k}.`, `  e.g. ${list[0]!.link}`, "");
+out.push("Riddles (traditional or written for the project)", "------------------------------------------------");
+out.push(`${RIDDLES.length} short riddles in apps/brief/src/receipt/extras/riddles.ts, each marked traditional (common oral tradition) or new (written for the project). None is copied from a modern book or website.`, "");
+out.push("Tarot card meanings and sayings (public domain books)", "-----------------------------------------------------");
+out.push("Card meanings and sayings are copied word for word. None is written by the project. Page and link for each item are in", "apps/brief/src/receipt/extras/.", "");
 for (const [k, list] of group(CARDS, (c) => `${c.book} by ${c.author}, ${c.year}`)) out.push(`Card meanings (${list.length}): ${k}.`, `  e.g. ${list[0]!.link}`, "");
 for (const [k, list] of group(SAYINGS, (c) => `${c.book}, ed. ${c.editor}, ${c.year}`)) out.push(`Sayings (${list.length}) from Poor Richard's Almanacks 1733 to 1758: ${k}.`, `  e.g. ${list[0]!.link}`, "");
 
