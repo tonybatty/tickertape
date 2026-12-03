@@ -20,7 +20,7 @@ Word for word. Allowed changes: a hyphen at a line end is joined, the space befo
 
 ## Correctness properties
 
-1. Counts: 30 riddles and 22 cards. Checks 1.1, 2.1.
+1. Counts: 25 riddles and 22 cards. Checks 1.1, 2.1.
 2. Every record names its source: book, edition, year below 1931, page, link. Checks 1.4, 2.4.
 3. Riddle and answer are present and short. Checks 1.2, 1.3.
 4. A shortened meaning is an in-order subsequence of its full passage and has at most 25 words. Checks 2.2, 2.3. A second test shows the check fails for an added or reordered word.

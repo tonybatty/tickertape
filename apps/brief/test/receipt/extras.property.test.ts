@@ -5,7 +5,7 @@ import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { addDays, dayNumber, fromDayNumber } from "../../src/receipt/date.js";
 import { CARDS } from "../../src/receipt/extras/cards.js";
-import { cardFor, riddleFor } from "../../src/receipt/extras/picks.js";
+import { cardFor, isAbridged, riddleFor } from "../../src/receipt/extras/picks.js";
 import { RIDDLES } from "../../src/receipt/extras/riddles.js";
 import { CUT_ORDER } from "../../src/receipt/sections.js";
 import type { PaperInput } from "../../src/receipt/types.js";
@@ -26,19 +26,19 @@ describe("paper-extras picks", () => {
         expect(riddleFor(date)).toBe(riddleFor(date));
         expect(RIDDLES).toContain(riddleFor(date));
         expect(CARDS).toContain(cardFor(date));
-        expect(riddleFor(addDays(date, -1))).toBe(RIDDLES[(dayNumber(date) - 1 + 30 * 1000) % 30]);
+        expect(riddleFor(addDays(date, -1))).toBe(RIDDLES[(dayNumber(date) - 1 + 25 * 1000) % 25]);
       }),
       { numRuns: 200 },
     );
   });
 
   // Feature: paper-extras, Property 1: Every riddle and card is reachable
-  it("reaches all 30 riddles in 30 days and all 22 cards in 22 days", () => {
-    const riddles = new Set(Array.from({ length: 30 }, (_, i) => riddleFor(fromDayNumber(START + i)).id));
+  it("reaches all 25 riddles in 25 days and all 22 cards in 22 days", () => {
+    const riddles = new Set(Array.from({ length: 25 }, (_, i) => riddleFor(fromDayNumber(START + i)).id));
     const cards = new Set(Array.from({ length: 22 }, (_, i) => cardFor(fromDayNumber(START + i)).id));
-    expect(riddles.size).toBe(30);
+    expect(riddles.size).toBe(25);
     expect(cards.size).toBe(22);
-    expect(riddleFor("1969-12-31")).toBe(RIDDLES[29]);
+    expect(riddleFor("1969-12-31")).toBe(RIDDLES[24]);
   });
 });
 
@@ -81,8 +81,25 @@ describe("paper-extras sections", () => {
       const text = squash(r.text);
       expect(text, card.id).toContain(squash(card.name.toUpperCase()));
       expect(text, card.id).toContain(words(card.shortened));
-      expect(text, card.id).toContain(squash("For amusement only."));
+      expect(text, card.id).toContain(squash("From A. E. Waite's Pictorial Key to the Tarot, 1910. For amusement only."));
+      // "Abridged." is printed exactly when the meaning has fewer words than the full passage.
+      expect(text.includes(squash("For amusement only. Abridged.")), card.id).toBe(isAbridged(card));
     }
+  });
+
+  // Feature: paper-extras, Property 4: The three readings Tony asked back are whole
+  it("keeps the first readings of the Star, the Hermit and the Magician", () => {
+    const by = (n: number): string => CARDS.find((c) => c.number === n)!.shortened;
+    expect(by(17)).toBe("Loss, theft, privation, abandonment.");
+    expect(by(9)).toContain("treason");
+    expect(by(1)).toContain("sickness, pain, loss, disaster");
+  });
+
+  // Feature: paper-extras, Property 4: isAbridged compares word counts
+  it("calls a meaning abridged when it has fewer words than the passage", () => {
+    const card = CARDS[0]!;
+    expect(isAbridged(card)).toBe(true);
+    expect(isAbridged({ ...card, shortened: card.fullPassage })).toBe(false);
   });
 
   // Feature: paper-extras, Property 5: The paper stays within 35 cm and the ink limit
@@ -104,7 +121,7 @@ describe("paper-extras sections", () => {
 
   // Feature: paper-extras, Property 6: The Extras are cut first and change nothing else
   it("cuts the tarot, then the riddle, before any other section", () => {
-    expect(CUT_ORDER.slice(0, 3)).toEqual(["tarot", "riddle", "onThisDay"]);
+    expect(CUT_ORDER.slice(0, 4)).toEqual(["saying", "tarot", "riddle", "onThisDay"]);
     const full = buildPaper(input({ haunt: true }), PROFILE_58MM, realKit, CAPS_NONE);
     expect(full.ok).toBe(true);
     if (!full.ok) return;
@@ -114,7 +131,7 @@ describe("paper-extras sections", () => {
       expect(r.ok).toBe(true);
       if (!r.ok) continue;
       const removed = r.fits.filter((f) => f.reason === "Over the length budget.").map((f) => f.part);
-      const old = removed.filter((p) => p !== "riddle" && p !== "tarot");
+      const old = removed.filter((p) => p !== "riddle" && p !== "tarot" && p !== "saying");
       if (old.length > 0) {
         expect(removed.includes("riddle") && removed.includes("tarot"), `budget ${cm}`).toBe(true);
       }

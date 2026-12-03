@@ -74,7 +74,7 @@ describe("the Morning Paper story in two columns", () => {
         const one = paperAt(PROFILE_80MM, haunt, date, false);
         const two = paperAt(PROFILE_80MM, haunt, date, true);
         expect(two.lengthCm, `${date} ${haunt}`).toBeLessThanOrEqual(35);
-        const cut = (r: typeof one, extras: boolean): string[] => r.fits.filter((f) => f.state !== "full" && (f.part === "riddle" || f.part === "tarot") === extras).map((f) => f.part);
+        const cut = (r: typeof one, extras: boolean): string[] => r.fits.filter((f) => f.state !== "full" && (f.part === "riddle" || f.part === "tarot" || f.part === "saying") === extras).map((f) => f.part);
         expect(cut(two, false)).toEqual(cut(one, false));
         // The riddle and tarot go first (spec paper-extras), and two columns are shorter, so they may stay where one column cut them.
         for (const part of cut(two, true)) expect(cut(one, true)).toContain(part);

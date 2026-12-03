@@ -2,9 +2,11 @@
 
 For Tony to read before anything ships. Nothing here was written by the project. Every riddle, answer and meaning is copied from a public domain book. The data is in `apps/brief/src/receipt/extras/riddles.ts` and `cards.ts`.
 
+Tony removed riddles 11, 14, 15, 17 and 22 of the first list, and the rest were renumbered 1 to 25.
+
 Copy rules: text is word for word. A hyphen at a line end is joined, the space before a question mark is closed, and verse lines are shown with `/` between lines. Three OCR faults were fixed after checking the page image, and each is marked under its riddle. Where a riddle book prints an author's name after a riddle, it is left out.
 
-## 30 riddles
+## 25 riddles
 
 ### riddle-01
 
@@ -24,9 +26,9 @@ I fill the mouth, but not with meat, / For they that chew me cannot eat; / And t
 
 **Answer:** Bit.
 
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
+- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).
 - Printed page: 43. Answer on page: 59 (number not printed on that page)
-- Text checked against: page image of a second copy of this edition
+- Text checked against: page image
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n60
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n76
 
@@ -36,9 +38,9 @@ It's a wonder you ask for—yet who would suppose / That the more you take from 
 
 **Answer:** A hole.
 
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
+- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).
 - Printed page: 45. Answer on page: 59 (number not printed on that page)
-- Text checked against: page image of a second copy of this edition
+- Text checked against: page image
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n62
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n76
 
@@ -48,9 +50,9 @@ Cut down, yet saved with much ado and pain; / Scattered, dispersed, yet gathered
 
 **Answer:** Hay.
 
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
+- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).
 - Printed page: 45. Answer on page: 59 (number not printed on that page)
-- Text checked against: page image of a second copy of this edition
+- Text checked against: page image
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n62
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n76
 
@@ -60,9 +62,9 @@ Enough for one, too much for two, and nothing at all for three.
 
 **Answer:** A secret.
 
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
+- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).
 - Printed page: 46. Answer on page: 59 (number not printed on that page)
-- Text checked against: page image of a second copy of this edition
+- Text checked against: page image
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n63
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n76
 
@@ -72,9 +74,9 @@ Formed long ago, yet made to-day, / And most employed while others sleep; / What
 
 **Answer:** Bed.
 
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
+- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).
 - Printed page: 49. Answer on page: 59 (number not printed on that page)
-- Text checked against: page image of a second copy of this edition
+- Text checked against: page image
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n66
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n76
 
@@ -128,18 +130,6 @@ Where is happiness always to be found?
 
 ### riddle-11
 
-What accompanied Sir Edward Parry to the North Pole and yet never went there; stopped there altogether, but came back again?
-
-**Answer:** His chronometer.
-
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
-- Printed page: 69. Answer on page: 108
-- Text checked against: OCR text
-- Link: https://archive.org/details/charadesenigmasr00cant/page/n86
-- Answer link: https://archive.org/details/charadesenigmasr00cant/page/n125
-
-### riddle-12
-
 You eat me, you drink me; describe me, who can: / I'm sometimes a woman, and sometimes a man.
 
 **Answer:** A toast.
@@ -150,7 +140,7 @@ You eat me, you drink me; describe me, who can: / I'm sometimes a woman, and som
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n71
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n77
 
-### riddle-13
+### riddle-12
 
 Which is best, — a little fat pig, or a fat little pig?
 
@@ -162,31 +152,7 @@ Which is best, — a little fat pig, or a fat little pig?
 - Link: https://archive.org/details/charadesenigmasr00cant/page/n86
 - Answer link: https://archive.org/details/charadesenigmasr00cant/page/n125
 
-### riddle-14
-
-When is love deformed?
-
-**Answer:** When it is all on one side.
-
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
-- Printed page: 71. Answer on page: 109
-- Text checked against: OCR text
-- Link: https://archive.org/details/charadesenigmasr00cant/page/n88
-- Answer link: https://archive.org/details/charadesenigmasr00cant/page/n126
-
-### riddle-15
-
-What is better than presence of mind in a railway accident?
-
-**Answer:** Absence of body.
-
-- Book: Charades, Enigmas, and Riddles, collected by a Cantab, 1862. Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.
-- Printed page: 71. Answer on page: 110
-- Text checked against: OCR text
-- Link: https://archive.org/details/charadesenigmasr00cant/page/n88
-- Answer link: https://archive.org/details/charadesenigmasr00cant/page/n127
-
-### riddle-16
+### riddle-13
 
 Why does a cat look on first one side and then another when she enters a room?
 
@@ -198,19 +164,7 @@ Why does a cat look on first one side and then another when she enters a room?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n17
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n17
 
-### riddle-17
-
-What is the difference between an old penny and a new dime?
-
-**Answer:** Nine cents.
-
-- Book: Conundrums, Riddles and Puzzles, 1903. Dean Rivers. Philadelphia: The Penn Publishing Company, 1903. Internet Archive scan conundrumsriddle00rive.
-- Printed page: 14. Answer on page: 14
-- Text checked against: OCR text
-- Link: https://archive.org/details/conundrumsriddle00rive/page/n17
-- Answer link: https://archive.org/details/conundrumsriddle00rive/page/n17
-
-### riddle-18
+### riddle-14
 
 What is the first thing a man sets in his garden?
 
@@ -222,7 +176,7 @@ What is the first thing a man sets in his garden?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n18
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n18
 
-### riddle-19
+### riddle-15
 
 Who were the first astronomers?
 
@@ -234,7 +188,7 @@ Who were the first astronomers?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n18
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n18
 
-### riddle-20
+### riddle-16
 
 What is the longest word in the English language?
 
@@ -246,7 +200,7 @@ What is the longest word in the English language?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n30
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n30
 
-### riddle-21
+### riddle-17
 
 Why is a stick of candy like a race-horse?
 
@@ -258,19 +212,7 @@ Why is a stick of candy like a race-horse?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n30
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n30
 
-### riddle-22
-
-Why cannot a deaf man be legally convicted?
-
-**Answer:** Because it is unlawful to condemn a man without a hearing.
-
-- Book: Conundrums, Riddles and Puzzles, 1903. Dean Rivers. Philadelphia: The Penn Publishing Company, 1903. Internet Archive scan conundrumsriddle00rive.
-- Printed page: 28. Answer on page: 28
-- Text checked against: OCR text
-- Link: https://archive.org/details/conundrumsriddle00rive/page/n31
-- Answer link: https://archive.org/details/conundrumsriddle00rive/page/n31
-
-### riddle-23
+### riddle-18
 
 What is that which you can keep after giving to some one else?
 
@@ -282,7 +224,7 @@ What is that which you can keep after giving to some one else?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n31
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n31
 
-### riddle-24
+### riddle-19
 
 What is the largest room in the world?
 
@@ -294,7 +236,7 @@ What is the largest room in the world?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n32
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n32
 
-### riddle-25
+### riddle-20
 
 What are they which, though always drunk, are never intoxicated?
 
@@ -306,7 +248,7 @@ What are they which, though always drunk, are never intoxicated?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n33
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n33
 
-### riddle-26
+### riddle-21
 
 Why is a crow the bravest bird in the world?
 
@@ -318,7 +260,7 @@ Why is a crow the bravest bird in the world?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n33
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n33
 
-### riddle-27
+### riddle-22
 
 What is that which we often return, but never borrow?
 
@@ -330,7 +272,7 @@ What is that which we often return, but never borrow?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n36
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n36
 
-### riddle-28
+### riddle-23
 
 What table has no legs to stand upon?
 
@@ -342,7 +284,7 @@ What table has no legs to stand upon?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n36
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n36
 
-### riddle-29
+### riddle-24
 
 Why is a dog biting his tail like a good manager?
 
@@ -354,7 +296,7 @@ Why is a dog biting his tail like a good manager?
 - Link: https://archive.org/details/conundrumsriddle00rive/page/n37
 - Answer link: https://archive.org/details/conundrumsriddle00rive/page/n37
 
-### riddle-30
+### riddle-25
 
 Why is a watch-dog larger by night than by day?
 
@@ -368,7 +310,9 @@ Why is a watch-dog larger by night than by day?
 
 ## 22 cards
 
-Each card: the shortened meaning first, then the full copied passage. The shortened meaning only cuts sentences or clauses from the passage. The meanings are in Part III, section 3 of the book, not Part II: Part II describes the pictures and has no divinatory meanings.
+Each card: the shortened meaning first, then the full copied passage. The shortened meaning only cuts words from the passage, and the paper prints "Abridged." when it does. The meanings are in Part III, section 3 of the book, not Part II.
+
+Checked against the scan page images (pages 283 and 286): the High Priestess has "mystery" twice in the book ("Secrets, mystery" and "mystery, wisdom, science"), the Star has a comma before "Reversed:", and the Last Judgment reads "total loss though lawsuit". These are the book's own words and are left as they are.
 
 ### 0. The Fool
 
@@ -382,7 +326,7 @@ Each card: the shortened meaning first, then the full copied passage. The shorte
 
 ### 1. The Magician
 
-**Shortened:** Skill, diplomacy, address, subtlety; self-confidence, will.
+**Shortened:** Skill, diplomacy, address, subtlety; sickness, pain, loss, disaster, snares of enemies; self-confidence, will.
 
 **Full passage:** Skill, diplomacy, address, subtlety; sickness, pain, loss, disaster, snares of enemies; self-confidence, will; the Querent, if male. Reversed: Physician, Magus, mental disease, disgrace, disquiet.
 
@@ -462,7 +406,7 @@ Each card: the shortened meaning first, then the full copied passage. The shorte
 
 ### 9. The Hermit
 
-**Shortened:** Prudence, circumspection.
+**Shortened:** Prudence, circumspection; also and especially treason, dissimulation, roguery, corruption.
 
 **Full passage:** Prudence, circumspection; also and especially treason, dissimulation, roguery, corruption. Reversed: Concealment, disguise, policy, fear, unreasoned caution.
 
@@ -542,7 +486,7 @@ Each card: the shortened meaning first, then the full copied passage. The shorte
 
 ### 17. The Star
 
-**Shortened:** Another reading says—hope and bright prospects.
+**Shortened:** Loss, theft, privation, abandonment.
 
 **Full passage:** Loss, theft, privation, abandonment; another reading says—hope and bright prospects, Reversed: Arrogance, haughtiness, impotence.
 

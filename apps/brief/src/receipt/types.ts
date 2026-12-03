@@ -48,6 +48,7 @@ export type SectionId =
   | "sudoku"
   | "story"
   | "riddle"
+  | "saying"
   | "storyStub"
   | "note"
   | "todos";

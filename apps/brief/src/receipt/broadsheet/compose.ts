@@ -17,7 +17,7 @@ import { countdownLine } from "../countdown.js";
 import { ageOf } from "../data.js";
 import { addDays, dateInWords, dayOfYear } from "../date.js";
 import { newsLines, onThisDayLine, stripCaptionWords } from "../news.js";
-import { cardFor, riddleFor } from "../extras/picks.js";
+import { cardFor, isAbridged, riddleFor, sayingFor } from "../extras/picks.js";
 import { moonLines } from "../moon.js";
 import { skyLines } from "../sun.js";
 import type { PaperInput } from "../types.js";
@@ -440,6 +440,12 @@ export function tarot(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
     label(env, WORDS.tarotHeading),
     headLine(env, card.name, 22),
     ...copiedText(env, card.shortened),
-    storyCredit(env, `${WORDS.amusementOnly} From ${card.book}, ${card.author}, ${card.year}.`),
+    storyCredit(env, isAbridged(card) ? `${WORDS.tarotCredit} ${WORDS.abridged}` : WORDS.tarotCredit),
   ];
+}
+
+/** The saying of the day for the Morning Paper, with its almanac year under it. Spec paper-saying. */
+export function saying(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
+  const s = sayingFor(input.date);
+  return [label(env, WORDS.sayingHeading), ...copiedText(env, s.text), storyCredit(env, `Poor Richard, ${s.almanacYear}`)];
 }

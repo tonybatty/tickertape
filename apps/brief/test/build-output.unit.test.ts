@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cacheName, siteLink } from "@tickertape/deploy";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -55,9 +55,10 @@ describe("the built app", () => {
     expect(cacheName(app, "shell", commit)).toBe(`paper-shell-${commit}`);
   });
 
+  // The worker is matched by its whole name: a bundle hash can end in "sw" too ("index-BcK3gisw.js" did).
   it("links back to the site with siteLink()", async () => {
     const html = await readFile(join(out, "index.html"), "utf8");
-    const js = (await Promise.all((await allFiles(out)).filter((f) => f.endsWith(".js") && !f.endsWith("sw.js")).map((f) => readFile(f, "utf8")))).join("\n");
+    const js = (await Promise.all((await allFiles(out)).filter((f) => f.endsWith(".js") && basename(f) !== "sw.js").map((f) => readFile(f, "utf8")))).join("\n");
     const href = siteLink();
     expect(href.length).toBeGreaterThan(0);
     // The link is drawn by the app's script, so it is in the bundle, with the text the Desk shows.
@@ -85,7 +86,7 @@ describe("the built app", () => {
 
   it("does not name the other app's path except for the QR address", async () => {
     for (const file of await allFiles(out)) {
-      if (!/\.(html|js|css|webmanifest)$/.test(file) || file.endsWith("sw.js")) continue;
+      if (!/\.(html|js|css|webmanifest)$/.test(file) || basename(file) === "sw.js") continue;
       const text = await readFile(file, "utf8");
       expect(text.includes("/tickertape/stories/"), file).toBe(false);
     }

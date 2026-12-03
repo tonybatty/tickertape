@@ -18,11 +18,11 @@ Tony's hard rule: the project never writes a riddle, an answer or a card meaning
 
 ### Requirement 1: Riddles
 
-**User story:** As Tony, I want 30 riddles that read well alone on a small receipt, copied from old books, so that I can approve them before they print.
+**User story:** As Tony, I want 25 riddles that read well alone on a small receipt, copied from old books, so that I can approve them before they print.
 
 #### Acceptance criteria
 
-1. THE data SHALL hold exactly 30 riddle records with unique ids.
+1. THE data SHALL hold exactly 25 riddle records with unique ids.
 2. EACH riddle record SHALL have a non-empty riddle text and a non-empty answer, both copied from the book.
 3. EACH riddle text SHALL be at most four lines and at most 35 words.
 4. EACH riddle record SHALL name its book, year (before 1931), edition and publisher, printed page, answer page and a link to the page in the Internet Archive.
@@ -46,8 +46,8 @@ Tony's hard rule: the project never writes a riddle, an answer or a card meaning
 
 #### Acceptance criteria
 
-1. THE reading file SHALL list all 30 riddles with answers, and all 22 cards with the shortened meaning and the full passage, each with book, page and link.
-2. THE reading file SHALL say which fixes were made to the copied text (spacing, joined hyphens, three OCR faults).
+1. THE reading file SHALL list all 25 riddles with answers, and all 22 cards with the shortened meaning and the full passage, each with book, page and link.
+2. THE reading file SHALL say which fixes were made to the copied text (spacing, joined hyphens, three OCR faults, the abridged mark).
 
 ### Requirement 4: Scope
 
@@ -60,7 +60,7 @@ Tony's hard rule: the project never writes a riddle, an answer or a card meaning
 
 | Round 3 request | Requirement |
 | --- | --- |
-| 30 riddles, picked from public domain books, copied word for word | 1.1, 1.2, 1.3 |
+| 25 riddles (30 first, five removed by Tony), picked from public domain books, copied word for word | 1.1, 1.2, 1.3 |
 | Book, year, edition, page and link for each | 1.4, 2.4 |
 | OCR fixes recorded | 1.5 |
 | Nothing offensive, no picture needed | 1.6 |

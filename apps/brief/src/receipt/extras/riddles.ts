@@ -21,7 +21,7 @@ export interface RiddleRecord {
   /** Scan leaf (1-based) of the riddle in the Internet Archive item. */
   scanLeaf: number;
   /** What the text was checked against: the page image, or the OCR text of the scan. */
-  textCheck: "page image" | "page image of a second copy of this edition" | "OCR text";
+  textCheck: "page image" | "OCR text";
   /** Set only when OCR damage was fixed. */
   ocrFix?: string;
 }
@@ -35,7 +35,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 42,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "59 (number not printed on that page)",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n59",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n76",
@@ -49,14 +49,14 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "answer": "Bit.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
+    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).",
     "page": 43,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "59 (number not printed on that page)",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n60",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n76",
     "scanLeaf": 61,
-    "textCheck": "page image of a second copy of this edition"
+    "textCheck": "page image"
   },
   {
     "id": "riddle-03",
@@ -64,14 +64,14 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "answer": "A hole.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
+    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).",
     "page": 45,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "59 (number not printed on that page)",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n62",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n76",
     "scanLeaf": 63,
-    "textCheck": "page image of a second copy of this edition"
+    "textCheck": "page image"
   },
   {
     "id": "riddle-04",
@@ -79,14 +79,14 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "answer": "Hay.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
+    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).",
     "page": 45,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "59 (number not printed on that page)",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n62",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n76",
     "scanLeaf": 63,
-    "textCheck": "page image of a second copy of this edition"
+    "textCheck": "page image"
   },
   {
     "id": "riddle-05",
@@ -94,14 +94,14 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "answer": "A secret.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
+    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).",
     "page": 46,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "59 (number not printed on that page)",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n63",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n76",
     "scanLeaf": 64,
-    "textCheck": "page image of a second copy of this edition"
+    "textCheck": "page image"
   },
   {
     "id": "riddle-06",
@@ -109,14 +109,14 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "answer": "Bed.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
+    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant. Pages 43, 45, 46 and 49 are the same in the 1869 printing (archive.org charadesenigmas00chargoog).",
     "page": 49,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "59 (number not printed on that page)",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n66",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n76",
     "scanLeaf": 67,
-    "textCheck": "page image of a second copy of this edition"
+    "textCheck": "page image"
   },
   {
     "id": "riddle-07",
@@ -126,7 +126,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 66,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "106",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n83",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n123",
@@ -141,7 +141,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 67,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "106",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n84",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n123",
@@ -156,7 +156,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 67,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "107",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n84",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n124",
@@ -171,7 +171,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 68,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "107",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n85",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n124",
@@ -180,28 +180,13 @@ export const RIDDLES: readonly RiddleRecord[] = [
   },
   {
     "id": "riddle-11",
-    "text": "What accompanied Sir Edward Parry to the North Pole and yet never went there; stopped there altogether, but came back again?",
-    "answer": "His chronometer.",
-    "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
-    "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
-    "page": 69,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
-    "answerPage": "108",
-    "link": "https://archive.org/details/charadesenigmasr00cant/page/n86",
-    "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n125",
-    "scanLeaf": 87,
-    "textCheck": "OCR text"
-  },
-  {
-    "id": "riddle-12",
     "text": "You eat me, you drink me; describe me, who can:\nI'm sometimes a woman, and sometimes a man.",
     "answer": "A toast.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 54,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "60",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n71",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n77",
@@ -209,14 +194,14 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "page image"
   },
   {
-    "id": "riddle-13",
+    "id": "riddle-12",
     "text": "Which is best, — a little fat pig, or a fat little pig?",
     "answer": "A fat little pig.",
     "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
     "year": 1862,
     "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
     "page": 69,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
+    "pageKind": "printed page number, read from the page image of the 1862 printing (the cited copy)",
     "answerPage": "108",
     "link": "https://archive.org/details/charadesenigmasr00cant/page/n86",
     "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n125",
@@ -224,37 +209,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-14",
-    "text": "When is love deformed?",
-    "answer": "When it is all on one side.",
-    "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
-    "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
-    "page": 71,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
-    "answerPage": "109",
-    "link": "https://archive.org/details/charadesenigmasr00cant/page/n88",
-    "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n126",
-    "scanLeaf": 89,
-    "textCheck": "OCR text"
-  },
-  {
-    "id": "riddle-15",
-    "text": "What is better than presence of mind in a railway accident?",
-    "answer": "Absence of body.",
-    "book": "Charades, Enigmas, and Riddles, collected by a Cantab",
-    "year": 1862,
-    "edition": "Fourth edition. London: Bell and Daldy, Fleet Street, 1862 (from the title page). Internet Archive scan charadesenigmasr00cant.",
-    "page": 71,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
-    "answerPage": "110",
-    "link": "https://archive.org/details/charadesenigmasr00cant/page/n88",
-    "answerLink": "https://archive.org/details/charadesenigmasr00cant/page/n127",
-    "scanLeaf": 89,
-    "textCheck": "OCR text"
-  },
-  {
-    "id": "riddle-16",
+    "id": "riddle-13",
     "text": "Why does a cat look on first one side and then another when she enters a room?",
     "answer": "Because she can't look on both sides at the same time.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -269,22 +224,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-17",
-    "text": "What is the difference between an old penny and a new dime?",
-    "answer": "Nine cents.",
-    "book": "Conundrums, Riddles and Puzzles",
-    "year": 1903,
-    "edition": "Dean Rivers. Philadelphia: The Penn Publishing Company, 1903. Internet Archive scan conundrumsriddle00rive.",
-    "page": 14,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
-    "answerPage": "14",
-    "link": "https://archive.org/details/conundrumsriddle00rive/page/n17",
-    "answerLink": "https://archive.org/details/conundrumsriddle00rive/page/n17",
-    "scanLeaf": 18,
-    "textCheck": "OCR text"
-  },
-  {
-    "id": "riddle-18",
+    "id": "riddle-14",
     "text": "What is the first thing a man sets in his garden?",
     "answer": "His foot.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -299,7 +239,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-19",
+    "id": "riddle-15",
     "text": "Who were the first astronomers?",
     "answer": "The stars, because they have studded the heavens ever since the creation.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -314,7 +254,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-20",
+    "id": "riddle-16",
     "text": "What is the longest word in the English language?",
     "answer": "Smiles, because there is a mile between the first and last letter.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -329,7 +269,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "page image"
   },
   {
-    "id": "riddle-21",
+    "id": "riddle-17",
     "text": "Why is a stick of candy like a race-horse?",
     "answer": "Because the more you lick it the faster it goes.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -345,22 +285,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "ocrFix": "OCR read \"Wh}^\" for \"Why\"; page image 27 shows \"Why\"."
   },
   {
-    "id": "riddle-22",
-    "text": "Why cannot a deaf man be legally convicted?",
-    "answer": "Because it is unlawful to condemn a man without a hearing.",
-    "book": "Conundrums, Riddles and Puzzles",
-    "year": 1903,
-    "edition": "Dean Rivers. Philadelphia: The Penn Publishing Company, 1903. Internet Archive scan conundrumsriddle00rive.",
-    "page": 28,
-    "pageKind": "printed page number (read from the page image or the OCR header)",
-    "answerPage": "28",
-    "link": "https://archive.org/details/conundrumsriddle00rive/page/n31",
-    "answerLink": "https://archive.org/details/conundrumsriddle00rive/page/n31",
-    "scanLeaf": 32,
-    "textCheck": "OCR text"
-  },
-  {
-    "id": "riddle-23",
+    "id": "riddle-18",
     "text": "What is that which you can keep after giving to some one else?",
     "answer": "Your word.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -375,7 +300,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-24",
+    "id": "riddle-19",
     "text": "What is the largest room in the world?",
     "answer": "The room for improvement.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -391,7 +316,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "ocrFix": "OCR read \"Tlie\"; page image 29 shows \"The\"."
   },
   {
-    "id": "riddle-25",
+    "id": "riddle-20",
     "text": "What are they which, though always drunk, are never intoxicated?",
     "answer": "Toasts.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -406,7 +331,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-26",
+    "id": "riddle-21",
     "text": "Why is a crow the bravest bird in the world?",
     "answer": "Because it never shows the white feather.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -421,7 +346,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-27",
+    "id": "riddle-22",
     "text": "What is that which we often return, but never borrow?",
     "answer": "Thanks.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -436,7 +361,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-28",
+    "id": "riddle-23",
     "text": "What table has no legs to stand upon?",
     "answer": "The multiplication table.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -451,7 +376,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-29",
+    "id": "riddle-24",
     "text": "Why is a dog biting his tail like a good manager?",
     "answer": "Because he makes both ends meet.",
     "book": "Conundrums, Riddles and Puzzles",
@@ -466,7 +391,7 @@ export const RIDDLES: readonly RiddleRecord[] = [
     "textCheck": "OCR text"
   },
   {
-    "id": "riddle-30",
+    "id": "riddle-25",
     "text": "Why is a watch-dog larger by night than by day?",
     "answer": "Because at night he is let out, and in the day he is taken in.",
     "book": "Conundrums, Riddles and Puzzles",

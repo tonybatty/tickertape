@@ -55,6 +55,7 @@ export const TEXT = {
     moon: "The moon",
     tarot: "Card of the day",
     riddle: "Riddle",
+    saying: "Saying of the day",
     sudoku: "Sudoku",
     story: "Story",
     storyStub: "Story stub",

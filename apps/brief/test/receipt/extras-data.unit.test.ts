@@ -18,8 +18,8 @@ function isSubsequence(short: string[], full: string[]): boolean {
 
 describe("riddle and card data", () => {
   // Feature: riddle-card-data, Property 1: counts
-  it("has 30 riddles and 22 cards", () => {
-    expect(RIDDLES).toHaveLength(30);
+  it("has 25 riddles and 22 cards", () => {
+    expect(RIDDLES).toHaveLength(25);
     expect(CARDS).toHaveLength(22);
   });
 
@@ -72,7 +72,7 @@ describe("riddle and card data", () => {
   it("has no duplicate ids, riddle texts or card numbers", () => {
     const ids = [...RIDDLES, ...CARDS].map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(new Set(RIDDLES.map((r) => r.text)).size).toBe(30);
+    expect(new Set(RIDDLES.map((r) => r.text)).size).toBe(25);
     expect(CARDS.map((c) => c.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 22 }, (_, i) => i));
   });
 });

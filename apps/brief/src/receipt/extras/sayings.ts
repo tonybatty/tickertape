@@ -1,0 +1,450 @@
+// Data only. Every saying is copied word for word from Paul Leicester Ford's 1889 reprint of the sayings in
+// Poor Richard's Almanacks for 1733 to 1758. None is written by the project. Reading copy: docs/sayings.md.
+
+export interface SayingRecord {
+  id: string;
+  /** The saying, word for word. */
+  text: string;
+  /** The almanac it was printed in, 1733 to 1758. */
+  almanacYear: number;
+  book: string;
+  editor: string;
+  /** Year of the book that was read, not of the almanac. */
+  year: number;
+  edition: string;
+  /** Printed page of the book. */
+  page: number;
+  pageKind: string;
+  link: string;
+  /** Scan leaf (1-based) in the Internet Archive item. */
+  scanLeaf: number;
+  /** What the text was checked against: the page image, or the OCR text of the scan. */
+  textCheck: "page image" | "OCR text";
+  /** Set only when the copy changed the book's spacing or a line-end hyphen. */
+  copyFix?: string;
+}
+
+export const SAYINGS: readonly SayingRecord[] = [
+  {
+    "id": "saying-01",
+    "text": "Men and melons are hard to know.",
+    "almanacYear": 1733,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 30,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n45",
+    "scanLeaf": 46,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-02",
+    "text": "No man e'er was glorious, who was not laborious.",
+    "almanacYear": 1734,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 38,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n53",
+    "scanLeaf": 54,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-03",
+    "text": "He that cannot obey, cannot command.",
+    "almanacYear": 1734,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 41,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n56",
+    "scanLeaf": 57,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-04",
+    "text": "An egg to-day is better than a hen to morrow.",
+    "almanacYear": 1734,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 42,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n57",
+    "scanLeaf": 58,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-05",
+    "text": "If you would be reveng'd of your enemy, govern yourself.",
+    "almanacYear": 1734,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 42,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n57",
+    "scanLeaf": 58,
+    "textCheck": "OCR text",
+    "copyFix": "Book line break \"your- self\" joined."
+  },
+  {
+    "id": "saying-06",
+    "text": "The good pay-master is lord of another man's purse.",
+    "almanacYear": 1736,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 60,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n75",
+    "scanLeaf": 76,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-07",
+    "text": "Wealth is not his that has it, but his that enjoys it.",
+    "almanacYear": 1736,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 61,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n76",
+    "scanLeaf": 77,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-08",
+    "text": "None preaches better than the ant, and she says nothing.",
+    "almanacYear": 1736,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 63,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n78",
+    "scanLeaf": 79,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-09",
+    "text": "The rotten apple spoils his companion.",
+    "almanacYear": 1736,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 63,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n78",
+    "scanLeaf": 79,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-10",
+    "text": "He that lives well is learned enough.",
+    "almanacYear": 1736,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 64,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n79",
+    "scanLeaf": 80,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-11",
+    "text": "If you desire many things, many things will seem but a few.",
+    "almanacYear": 1736,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 65,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n80",
+    "scanLeaf": 81,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-12",
+    "text": "The master-piece of man, is to live to the purpose.",
+    "almanacYear": 1737,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 71,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n86",
+    "scanLeaf": 87,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-13",
+    "text": "Well done is better than well said.",
+    "almanacYear": 1737,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 73,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n88",
+    "scanLeaf": 89,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-14",
+    "text": "If you have time, don't wait for time.",
+    "almanacYear": 1737,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 75,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n90",
+    "scanLeaf": 91,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-15",
+    "text": "Wish not so much to live long, as to live well.",
+    "almanacYear": 1738,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 85,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n100",
+    "scanLeaf": 101,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-16",
+    "text": "Read much, but not too many books.",
+    "almanacYear": 1738,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 82,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n97",
+    "scanLeaf": 98,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-17",
+    "text": "If thou hast wit and learning, add to it wisdom and modesty.",
+    "almanacYear": 1738,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 83,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n98",
+    "scanLeaf": 99,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-18",
+    "text": "Hear no ill of a friend, nor speak any of an enemy.",
+    "almanacYear": 1739,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 93,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n108",
+    "scanLeaf": 109,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-19",
+    "text": "If thou injurest conscience, it will have its revenge on thee.",
+    "almanacYear": 1739,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 93,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n108",
+    "scanLeaf": 109,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-20",
+    "text": "Fear to do ill, and you need fear nought else.",
+    "almanacYear": 1740,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 108,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n123",
+    "scanLeaf": 124,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-21",
+    "text": "Employ thy time well, if thou meanest to gain leisure.",
+    "almanacYear": 1740,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 110,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n125",
+    "scanLeaf": 126,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-22",
+    "text": "Be always ashamed to catch thyself idle.",
+    "almanacYear": 1741,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 113,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n128",
+    "scanLeaf": 129,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-23",
+    "text": "Industry pays Debts, Despair encreases them.",
+    "almanacYear": 1742,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 126,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n141",
+    "scanLeaf": 142,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-24",
+    "text": "He who multiplies Riches multiplies Cares.",
+    "almanacYear": 1744,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 149,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n164",
+    "scanLeaf": 165,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-25",
+    "text": "A light purse is a heavy curse.",
+    "almanacYear": 1745,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 154,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n169",
+    "scanLeaf": 170,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-26",
+    "text": "He that resolves to mend hereafter, resolves not to mend now.",
+    "almanacYear": 1745,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 158,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n173",
+    "scanLeaf": 174,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-27",
+    "text": "A good Example is the best Sermon.",
+    "almanacYear": 1747,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 171,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n186",
+    "scanLeaf": 187,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-28",
+    "text": "Write Injuries in Dust, Benefits in Marble.",
+    "almanacYear": 1747,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 172,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n187",
+    "scanLeaf": 188,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-29",
+    "text": "Lost time is never found again.",
+    "almanacYear": 1748,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 181,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n196",
+    "scanLeaf": 197,
+    "textCheck": "OCR text"
+  },
+  {
+    "id": "saying-30",
+    "text": "Content makes poor men rich; Discontent makes rich Men poor.",
+    "almanacYear": 1749,
+    "book": "The Prefaces, Proverbs, and Poems of Benjamin Franklin, originally printed in Poor Richard's Almanacs for 1733 to 1758",
+    "editor": "Paul Leicester Ford",
+    "year": 1889,
+    "edition": "Brooklyn, N.Y.: Historical Printing Club, 1889 (Internet Archive prefacesproverbs00fran)",
+    "page": 188,
+    "pageKind": "printed page number, from the running head of the scan page (scan leaf minus 16)",
+    "link": "https://archive.org/details/prefacesproverbs00fran/page/n203",
+    "scanLeaf": 204,
+    "textCheck": "page image",
+    "copyFix": "Space before the semicolon closed (scan: \"rich ; Discontent\")."
+  }
+];

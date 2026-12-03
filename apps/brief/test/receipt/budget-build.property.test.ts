@@ -23,7 +23,7 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
         // onThisDay is the first the budget removes: when anything was removed, it was removed first.
         const removed = r.fits.filter((f) => f.reason === "Over the length budget.").map((f) => f.part);
         // The riddle and the tarot card go before onThisDay (spec paper-extras), so they do not count here.
-        const older = removed.filter((part) => part !== "riddle" && part !== "tarot");
+        const older = removed.filter((part) => part !== "riddle" && part !== "tarot" && part !== "saying");
         if (older.length > 0 && input.news?.data.onThisDay) expect(removed).toContain("onThisDay");
         if (removed.includes("onThisDay")) {
           // A short text can sit inside other words ("er." in "december."), so compare with the paper built without it.

@@ -35,7 +35,10 @@ export const WORDS = {
   yesterdayAnswer: "Yesterday's answer",
   riddleHeading: "A riddle",
   tarotHeading: "Card of the day",
-  amusementOnly: "For amusement only.",
+  tarotCredit: "From A. E. Waite's Pictorial Key to the Tarot, 1910. For amusement only.",
+  abridged: "Abridged.",
+  sayingHeading: "Saying of the day",
+  onlyEveryday: "Only in the Morning Paper.",
   newsCredit: "News from Wikipedia, CC BY-SA 4.0. Headlines are shortened.",
 } as const;
 

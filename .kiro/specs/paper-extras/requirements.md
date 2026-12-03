@@ -21,7 +21,7 @@ The third addition, a "Did you know" line, is **not built**. The request says th
 #### Acceptance criteria
 
 1. THE Riddle section SHALL print in both editions, at both paper widths.
-2. THE riddle printed for a date SHALL be `RIDDLES[dayNumber(date) mod 30]`, so everyone gets the same riddle on the same day, and every one of the 30 riddles comes up once in 30 days.
+2. THE riddle printed for a date SHALL be `RIDDLES[dayNumber(date) mod 25]`, so everyone gets the same riddle on the same day, and every one of the 25 riddles comes up once in 25 days.
 3. THE section SHALL print the riddle text word for word from the record, a label, and under it the answer of the riddle picked for the previous date, headed with the words of the sudoku's yesterday heading.
 4. THE section SHALL print a credit line naming the book and year of the riddle.
 5. IF the serif cannot draw a character of the text, THEN the text SHALL print as kit text, so no word changes.
@@ -34,7 +34,7 @@ The third addition, a "Did you know" line, is **not built**. The request says th
 
 1. THE Tarot section SHALL print in the Daily Haunt only. IN the Morning Paper it SHALL be left out, with the reason "Only in the Daily Haunt."
 2. THE card printed for a date SHALL be `CARDS[dayNumber(date) mod 22]`, and every one of the 22 cards comes up once in 22 days.
-3. THE section SHALL print the card's name, its shortened meaning word for word from the record, a credit line naming the book, author and year, and the line "For amusement only."
+3. THE section SHALL print the card's name, its shortened meaning word for word from the record, and one line under it: "From A. E. Waite's Pictorial Key to the Tarot, 1910. For amusement only." WHERE the meaning is shortened (its words are fewer than the full passage), THE line SHALL end with "Abridged."
 
 ### Requirement 3: Length and look
 
