@@ -35,6 +35,14 @@ async function open(size: SizeName | { width: number; height: number }): Promise
 const FIVE = "Print a 5 minute story";
 
 describe("the Story dispenser layout (design pass)", () => {
+  it("laptop: the machine keeps its wide column, wider than a phone's (fix-keep-wide)", async () => {
+    const { page } = await open("laptop");
+    await page.getByRole("button", { name: FIVE }).waitFor();
+    const width = await page.locator(".machine").evaluate((el) => el.getBoundingClientRect().width);
+    expect(width).toBeGreaterThanOrEqual(640);
+    await page.context().close();
+  }, 60_000);
+
   for (const size of ["laptop", "phone"] as const) {
     it(`${size}: first load fits, buttons are 44 px, Dock clears the heading (Requirements 4.1, 4.2, 4.3, 4.5)`, async () => {
       const { page, blocked } = await open(size);
