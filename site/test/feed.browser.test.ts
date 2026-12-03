@@ -58,7 +58,7 @@ describe("the hello receipt feeds", () => {
           const canvases = [...document.querySelectorAll(".tt-press .tt-paper canvas")].map((c) => c.getBoundingClientRect());
           const bottom = Math.max(...canvases.map((r) => r.bottom));
           const code = document.querySelector(".code")!.getBoundingClientRect();
-          const beside = code.left < press.right && code.right > press.left;
+          const beside = innerWidth >= 900; // the two-column layout
           return { gap: press.bottom - bottom, below: beside ? code.top - press.bottom : 0, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
         });
         expect(facts.gap).toBeLessThanOrEqual(48);
