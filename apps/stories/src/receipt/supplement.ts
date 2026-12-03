@@ -1,11 +1,16 @@
 import {
+  TWO_COLUMNS_ON,
   blit,
+  columnPages,
+  columnWidth,
+  columnsFit,
   createBitmap,
   drawType,
   engraveLettering,
   engraveOrnament,
   fillRect,
   fitTypeSize,
+  joinColumns,
   measureType,
   pictureOf,
   typeBitmap,
@@ -23,6 +28,8 @@ import { paragraphsOf } from "./paragraphs.js";
 export interface PaperSize {
   width: number;
   columns: number;
+  /** Two text columns on 80 mm paper. Defaults to `TWO_COLUMNS_ON`. 58 mm paper always has one. */
+  twoColumns?: boolean | undefined;
 }
 
 export const BODY_SIZE = 20;
@@ -193,6 +200,9 @@ export interface Supplement {
 export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
   const wide = paper.width >= 576;
   const width = wide ? 544 : 352;
+  // Two columns only on 80 mm paper, and only when a column holds enough characters (spec two-columns).
+  const twoColumns = wide && (paper.twoColumns ?? TWO_COLUMNS_ON) && columnsFit("serif", BODY_SIZE, width);
+  const bodyWidth = twoColumns ? columnWidth(width) : width;
   const items: (Bitmap | { part: unknown })[] = [];
   const text: string[] = [];
   const add = (...rows: Bitmap[]): void => void items.push(...rows);
@@ -228,17 +238,17 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
 
   // Body.
   const paragraphs = paragraphsOf(story.text);
-  const body: { rows: Bitmap[]; height: number }[] = []; // units that never split: a line, a gap, the first letter block
+  const body: { rows: Bitmap[]; height: number; gap?: boolean }[] = []; // units that never split: a line, a gap, the first letter block
   const lines: string[] = [];
   const bodyOptions = { size: BODY_SIZE };
-  const lineRow = (text: string, x = 0): Bitmap => textRow(width, LINE_PITCH, 19, "serif", text, bodyOptions, "left", x);
+  const lineRow = (text: string, x = 0): Bitmap => textRow(bodyWidth, LINE_PITCH, 19, "serif", text, bodyOptions, "left", x);
 
   paragraphs.forEach((paragraph, index) => {
-    if (index > 0) body.push({ rows: [blank(width, PARAGRAPH_GAP)], height: PARAGRAPH_GAP });
+    if (index > 0) body.push({ rows: [blank(bodyWidth, PARAGRAPH_GAP)], height: PARAGRAPH_GAP, gap: true });
     const flat = drawable("serif", paragraph);
     const cap = index === 0 ? capOf(flat) : null;
     if (cap === null) {
-      for (const line of wrap("serif", wordsOf(flat), bodyOptions, () => width)) {
+      for (const line of wrap("serif", wordsOf(flat), bodyOptions, () => bodyWidth)) {
         lines.push(line);
         body.push({ rows: [lineRow(line)], height: LINE_PITCH });
       }
@@ -251,8 +261,8 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
     const letter = capBitmap(story, letterChars[letterChars.length - 1]!);
     const indent = marksWidth + letter.bitmap.width + 8;
     const rest = flat.slice(cap.length).trim();
-    const set = wrap("serif", wordsOf(rest), bodyOptions, (i) => (i < CAP_LINES ? width - indent : width));
-    const block = createBitmap(width, CAP_LINES * LINE_PITCH);
+    const set = wrap("serif", wordsOf(rest), bodyOptions, (i) => (i < CAP_LINES ? bodyWidth - indent : bodyWidth));
+    const block = createBitmap(bodyWidth, CAP_LINES * LINE_PITCH);
     if (marks !== "") drawType(block, "serif", 0, 19, marks, bodyOptions);
     blit(block, letter.bitmap, marksWidth, 19 + (CAP_LINES - 1) * LINE_PITCH - letter.baseline);
     set.slice(0, CAP_LINES).forEach((line, i) => blit(block, lineRow(line, indent), 0, i * LINE_PITCH));
@@ -282,20 +292,40 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
     }
     return row;
   };
-  let budget = wide ? Math.max(FIRST_PAGE_MIN, FIRST_PAGE_DOTS - headHeight) : Number.POSITIVE_INFINITY;
-  let used = 0;
-  for (const unit of body) {
-    const isGap = unit.height === PARAGRAPH_GAP;
-    if (used + unit.height > budget && used > 0) {
-      pages += 1;
-      add(runningHead(pages));
-      used = 0;
-      budget = PAGE_DOTS;
-      if (isGap) continue;
+  const firstBudget = wide ? Math.max(FIRST_PAGE_MIN, FIRST_PAGE_DOTS - headHeight) : Number.POSITIVE_INFINITY;
+  if (twoColumns) {
+    // Each page holds two columns, balanced as a whole. A page is as deep as a one column page, plus up to one line.
+    const stackRows = (units: { rows: Bitmap[]; height: number }[]): Bitmap => {
+      const column = createBitmap(bodyWidth, Math.max(1, units.reduce((sum, u) => sum + u.height, 0)));
+      let y = 0;
+      for (const unit of units) for (const row of unit.rows) {
+        blit(column, row, 0, y);
+        y += row.height;
+      }
+      return column;
+    };
+    const set = columnPages(body, (page) => 2 * (page === 0 ? firstBudget : PAGE_DOTS) - LINE_PITCH);
+    set.forEach((page, index) => {
+      if (index > 0) add(runningHead(index + 1));
+      add(joinColumns(stackRows(page.left), stackRows(page.right), width));
+    });
+    pages = Math.max(1, set.length);
+  } else {
+    let budget = firstBudget;
+    let used = 0;
+    for (const unit of body) {
+      const isGap = unit.height === PARAGRAPH_GAP;
+      if (used + unit.height > budget && used > 0) {
+        pages += 1;
+        add(runningHead(pages));
+        used = 0;
+        budget = PAGE_DOTS;
+        if (isGap) continue;
+      }
+      if (isGap && used === 0) continue;
+      add(...unit.rows);
+      used += unit.height;
     }
-    if (isGap && used === 0) continue;
-    add(...unit.rows);
-    used += unit.height;
   }
 
   // End: ornament.

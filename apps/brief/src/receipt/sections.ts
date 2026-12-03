@@ -5,7 +5,7 @@ import { puzzleFor } from "./sudoku.js";
 import { pickStory, storyLines } from "./story.js";
 import { drawSolution, drawSudoku, toImageData } from "./sudoku-image.js";
 import { todosChildren } from "./todos.js";
-import { coffinStub, imprint, label, storyParagraph, masthead, moon, news, note, onThisDay, sky, weather, type BroadsheetEnv } from "./broadsheet/compose.js";
+import { coffinStub, imprint, label, storyColumns, storyParagraph, masthead, moon, news, note, onThisDay, sky, weather, type BroadsheetEnv } from "./broadsheet/compose.js";
 import type { Capabilities, PaperInput, SectionId } from "./types.js";
 import { WORDS } from "./words.js";
 
@@ -79,11 +79,13 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
     const story = pickStory(input.date, input.stories);
     if (story === null) return { absent: WORDS.noStory };
     const { head, paragraphs, credit } = storyLines(story);
-    const body: AnyPart[] = [];
-    paragraphs.forEach((p, i) => {
-      if (i > 0) body.push({ name: "blankLine" });
-      body.push(...storyParagraph(env.sheet, p));
-    });
+    const body: AnyPart[] = storyColumns(env.sheet, paragraphs, input.twoColumns) ?? [];
+    if (body.length === 0) {
+      paragraphs.forEach((p, i) => {
+        if (i > 0) body.push({ name: "blankLine" });
+        body.push(...storyParagraph(env.sheet, p));
+      });
+    }
     return { children: [label(env.sheet, WORDS.storyHeading), text(head[0]!, true), ...head.slice(1).map((l) => text(l)), { name: "blankLine" }, ...body, text(credit)] };
   },
   note: (input, env) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: note(input, env.sheet) }),

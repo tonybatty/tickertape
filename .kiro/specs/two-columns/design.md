@@ -69,7 +69,7 @@ _Validates: Requirements 1.5, 7.1_
 
 ### Property 5: Column height difference
 
-For any story set in two columns, the two columns of a page differ in height by less than one line pitch plus one paragraph gap.
+For any story set in two columns, the two columns of a page differ in height by at most one line pitch plus one paragraph gap.
 
 _Validates: Requirement 1.3_
 

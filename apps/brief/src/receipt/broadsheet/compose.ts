@@ -1,4 +1,17 @@
-import { blit, createBitmap, engraveCoffinBox, pictureOf, typeSupports, type Bitmap, type DeviceProfile } from "@tickertape/core";
+import {
+  TWO_COLUMNS_ON,
+  blit,
+  columnPages,
+  columnWidth,
+  columnsFit,
+  createBitmap,
+  engraveCoffinBox,
+  joinColumns,
+  pictureOf,
+  typeSupports,
+  type Bitmap,
+  type DeviceProfile,
+} from "@tickertape/core";
 import { countdownLine } from "../countdown.js";
 import { ageOf } from "../data.js";
 import { dateInWords, dayOfYear } from "../date.js";
@@ -261,6 +274,52 @@ export function storyParagraph(env: BroadsheetEnv, paragraph: string): AnyPart[]
     out.push(pic(env, setBlock("serif", chunk, d.width, { size: STORY_SIZE, line: STORY_LINE }), chunk.join(" ")));
   }
   return out;
+}
+
+/** The space between two paragraphs of the story in two columns. */
+const COLUMN_GAP = 12;
+/** 80 mm paper has a content width of 552 dots; 72 mm paper (512) has 488 and stays one column, like 58 mm. */
+const TWO_COLUMN_MIN_WIDTH = 544;
+/** A picture of the story in two columns holds at most this many lines in each column. */
+const COLUMN_PICTURE_LINES = 16;
+
+/**
+ * The whole story in two columns, balanced as a whole, as pictures of at most 16 lines a column. Returns null when the
+ * story stays one column: the paper is narrow, the switch is off, a column would hold under 28 characters, or the serif
+ * cannot draw a paragraph (so that no word is changed). Spec two-columns.
+ */
+export function storyColumns(env: BroadsheetEnv, paragraphs: readonly string[], twoColumns: boolean = TWO_COLUMNS_ON): AnyPart[] | null {
+  const d = env.dress;
+  if (!twoColumns || d.width < TWO_COLUMN_MIN_WIDTH || !columnsFit("serif", STORY_SIZE, d.width)) return null;
+  if (paragraphs.some((p) => !typeSupports("serif", p))) return null;
+  const colW = columnWidth(d.width);
+  type Unit = { height: number; gap?: boolean; line?: string };
+  const units: Unit[] = [];
+  paragraphs.forEach((paragraph, i) => {
+    if (i > 0) units.push({ height: COLUMN_GAP, gap: true });
+    for (const line of wrapLines("serif", paragraph, colW, { size: STORY_SIZE })) units.push({ height: STORY_LINE, line });
+  });
+  const column = (list: readonly Unit[]): Bitmap => {
+    const parts: Bitmap[] = [];
+    let run: string[] = [];
+    const flush = (): void => {
+      if (run.length > 0) parts.push(setBlock("serif", run, colW, { size: STORY_SIZE, line: STORY_LINE }));
+      run = [];
+    };
+    for (const u of list) {
+      if (u.line !== undefined) run.push(u.line);
+      else {
+        flush();
+        parts.push(space(colW, u.height));
+      }
+    }
+    flush();
+    return stack(parts, colW, 0, "left");
+  };
+  return columnPages(units, () => 2 * COLUMN_PICTURE_LINES * STORY_LINE).map((page) => {
+    const words = [...page.left, ...page.right].flatMap((u) => (u.line === undefined ? [] : [u.line])).join(" ");
+    return pic(env, joinColumns(column(page.left), column(page.right), d.width), words);
+  });
 }
 
 /** The note, as an italic paragraph. Haunt: an epitaph in a frame. Text the face cannot draw stays kit text. */

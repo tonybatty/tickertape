@@ -1,6 +1,7 @@
 // Draws the Morning Paper and the Daily Haunt at 80 mm and 58 mm as PNG files, and prints their length and ink.
 // Fixed inputs: London, 2026-12-01, the sample weather and news in test/fixtures, the real story library, the two example to-dos.
 // Run: node --import ./kit/core/scripts/register.mjs apps/brief/scripts/paper-pictures.ts <outDir> <tag>
+// A third argument `columns` sets the story in two columns at 80 mm (spec two-columns).
 // Writes <outDir>/<tag>-<paper|haunt>-<80mm|58mm>.png and prints one JSON line per picture.
 import { PROFILE_58MM, PROFILE_80MM, inkReport, pngDriver, render, validateDeviceProfile } from "@tickertape/core";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,8 +17,8 @@ import type { PaperInput } from "../src/receipt/types.js";
 import { loadPaperStories } from "../src/stories.js";
 import { storiesAddress } from "../src/site.js";
 
-const [outArg, tag] = process.argv.slice(2);
-if (outArg === undefined || tag === undefined) throw new Error("Usage: paper-pictures.ts <outDir> <tag>");
+const [outArg, tag, columns] = process.argv.slice(2);
+if (outArg === undefined || tag === undefined) throw new Error("Usage: paper-pictures.ts <outDir> <tag> [columns]");
 const outDir = resolve(outArg);
 mkdirSync(outDir, { recursive: true });
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -43,6 +44,7 @@ for (const haunt of [false, true]) {
     budgetCm: 35,
     partialCut: false,
     nowMs: NOW,
+    ...(columns === "columns" ? { twoColumns: true } : {}),
   };
   for (const [name, profile] of [["80mm", PROFILE_80MM], ["58mm", PROFILE_58MM]] as const) {
     const caps = detectCapabilities(realKit, profile);

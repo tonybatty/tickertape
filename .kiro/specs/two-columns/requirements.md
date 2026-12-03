@@ -28,7 +28,7 @@ Two columns are on only when they pass the checks in Requirement 6. If any check
 
 1. WHEN the paper is 80 mm and the switch is on, THE story text of the Morning Paper SHALL be set in two columns of equal width, with the gutter between them.
 2. WHEN the paper is 80 mm and the switch is on, THE body of a story receipt SHALL be set in two columns of equal width, with the gutter between them.
-3. THE two columns of one page SHALL be placed at a balanced split, so that their heights differ by less than one line pitch plus one paragraph gap.
+3. THE two columns of one page SHALL be placed at a balanced split, so that their heights differ by at most one line pitch plus one paragraph gap.
 4. A column SHALL break only between two units. No line is cut and no word is cut across columns, except a word wider than a column, which is cut as it is cut in one column.
 5. THE text SHALL read in order: every unit of the left column, then every unit of the right column, then the next page. The words and their order are the story's words and order.
 6. THE text SHALL have no justification and no stretched spaces, so no line has a wide gap.
