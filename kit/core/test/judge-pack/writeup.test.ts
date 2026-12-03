@@ -195,10 +195,11 @@ describe("Property 6: The README opens with how Kiro built this", () => {
 describe("Property 7: The site says who it is for", () => {
   // Feature: writeup-readme, Property 7: The site says who it is for
   it("ends the first-screen sentence with the same sentence", () => {
-    expect(SITE_TEXT.sentence.endsWith(WHO_FOR)).toBe(true);
+    // The sentence sits in its own first-screen slot under the lead headline (newspaper-pages spec).
     const html = read("site/index.html");
     const slot = /data-slot="who-for"[^>]*>([^<]*)</.exec(html);
-    if (slot !== null) expect(slot[1]!.trim()).toBe(WHO_FOR);
+    expect(slot).not.toBeNull();
+    expect(slot![1]!.trim()).toBe(WHO_FOR);
   });
 });
 

@@ -52,7 +52,7 @@ describe("the front page", () => {
         }, size.height);
         expect(facts.sideways).toBeLessThanOrEqual(0);
         expect(facts.slots).toBe(1);
-        expect(facts.slotText).toBe("Tickertape turns a thermal receipt printer into a small daily paper and a story dispenser.");
+        expect(facts.slotText).toBe("Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.");
         expect(facts.slotTop).toBeLessThan(size.height);
         expect(facts.firstScreenLinks.filter((href) => /playground|gallery/.test(href))).toEqual([]);
         expect(facts.plate).toContain("Tickertape Blackletter");
