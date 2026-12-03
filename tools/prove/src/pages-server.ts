@@ -12,10 +12,10 @@ const TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".woff2": "font/woff2",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".ttf": "font/ttf",
-  ".woff2": "font/woff2",
 };
 
 export async function servePages(root: string, base: string): Promise<{ origin: string; close(): Promise<void> }> {

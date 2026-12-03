@@ -61,9 +61,9 @@ describe("the built app", () => {
     const js = (await Promise.all((await allFiles(out)).filter((f) => f.endsWith(".js") && basename(f) !== "sw.js").map((f) => readFile(f, "utf8")))).join("\n");
     const href = siteLink();
     expect(href.length).toBeGreaterThan(0);
-    // The link is the Tickertape name in the shared header, drawn by the app's script (machine-paper: no "More from Tickertape" link on the page).
-    expect(js).toContain("tt-brand");
-    expect(js).toContain(JSON.stringify(href).slice(1, -1));
+    // The link is the Tickertape name in the shared header, which is in the page's own HTML (no-flash spec, requirement 2.1).
+    expect(html).toContain(`<a class="tt-brand" href="${href}">`);
+    expect(js).not.toContain("tt-brand");
   });
 
   // Found by tools/prove: Cache.addAll refuses a list that names one file twice, so the worker never installed and
@@ -88,6 +88,8 @@ describe("the built app", () => {
     for (const file of await allFiles(out)) {
       if (!/\.(html|js|css|webmanifest)$/.test(file) || basename(file) === "sw.js") continue;
       const text = await readFile(file, "utf8");
+      // index.html holds the shared header, whose nav links to the other pages (no-flash spec, requirement 2.1).
+      if (basename(file) === "index.html") continue;
       expect(text.includes("/tickertape/stories/"), file).toBe(false);
     }
   });

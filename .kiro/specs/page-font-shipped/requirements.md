@@ -12,6 +12,8 @@ The page frame's sans is `Inter, system-ui, ...` with nothing downloaded (machin
 4. THE stylesheet SHALL still hold no external address, and every `url()` SHALL be a local font file.
 5. "the hello receipt feeds" SHALL pass at 1920 by 1080 and 1366 by 768 on GitHub's Linux runner with its 56 px limit unchanged.
 
+6. (Merged with round 7 group D, font-loading spec.) THE page sans SHALL keep `font-display: block` while the other web faces use `optional`, and each page head SHALL preload it after the Grenze file. It is shipped as WOFF2 only, since Inter's release has no static TTF and the receipts do not use it. `kit/web/test/fonts.unit.test.ts` checks this.
+
 ## Unchanged behaviour
 
 - The 56 px limit and every other check in `site/test/feed.browser.test.ts` stay as they are.

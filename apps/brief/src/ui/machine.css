@@ -22,9 +22,10 @@ body {
   padding-bottom: var(--tt-space-6);
 }
 
+/* The head (name and intro) is in index.html so it is in the first paint; the paper-for line stays in the app. */
 .desk-head {
   text-align: center;
-  padding: var(--tt-space-3) 0 var(--tt-space-4);
+  padding: var(--tt-space-3) 0 0;
 }
 
 .desk-head .intro {
@@ -35,8 +36,10 @@ body {
   color: var(--tt-text-2);
 }
 
-.desk-head .paper-for {
+.paper-for {
   margin: var(--tt-space-1) 0 0;
+  padding-bottom: var(--tt-space-4);
+  text-align: center;
   font-size: 14px;
   font-weight: 500;
   color: var(--tt-text-2);

@@ -10,14 +10,22 @@
    Every colour is a custom property so a test can read it. Motion lives only in the last block, behind
    prefers-reduced-motion: no-preference. */
 
+/* Fonts (font-loading spec). WOFF2 from this package, converted from the .ttf beside them by kit/web/scripts/make-woff2.mjs.
+   font-display: optional holds the text for about 100 ms and then keeps the fallback for that page view, so a face never
+   swaps in after the text shows. The pages preload the Grenze file, so it is normally there for the first paint.
+   Each fallback is a local serif scaled to the web font's box (size-adjust and the three overrides), so if it shows,
+   nothing moves. The numbers come from the .ttf (hhea ascent, descent, gap over units per em, divided by size-adjust)
+   and from the width of "Tickertape Story dispenser Morning Paper" in Chromium; a unit test recomputes them.
+   shortcut: measured against Times New Roman on macOS; other system serifs differ a little. Measure per platform if it shows. */
 @font-face {
   font-family: "Tickertape Blackletter";
-  src: url("./fonts/unifraktur-cook/UnifrakturCook-Bold.ttf") format("truetype");
+  src: url("./fonts/unifraktur-cook/UnifrakturCook-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
-/* page-font-shipped spec: block, so the first layout after the font loads is the same on a Mac and on Linux. */
+/* page-font-shipped spec: the page sans is block, not optional, so every machine lays the page out in Inter; the pages
+   preload it at the top of the head so the block is short. */
 @font-face {
   font-family: "Tickertape Sans";
   src: url("./fonts/inter/InterVariable.woff2") format("woff2");
@@ -27,10 +35,28 @@
 }
 @font-face {
   font-family: "Tickertape Grenze";
-  src: url("./fonts/grenze-gotisch/GrenzeGotisch-Variable.ttf") format("truetype");
+  src: url("./fonts/grenze-gotisch/GrenzeGotisch-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Tickertape Blackletter Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("Times New Roman");
+  font-weight: 700;
+  size-adjust: 89%;
+  ascent-override: 115.8%;
+  descent-override: 31.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Tickertape Grenze Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("Times New Roman");
+  font-weight: 100 900;
+  size-adjust: 86.4%;
+  ascent-override: 127.3%;
+  descent-override: 44%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -47,7 +73,7 @@
   --np-wood-ink: #1d1b17;
   --np-wood-edge: #7a5a2e;
   --np-focus: #1d1b17;
-  --np-font-plate: "Tickertape Grenze", "Grenze Gotisch", "Old English Text MT", serif;
+  --np-font-plate: "Tickertape Grenze", "Tickertape Grenze Fallback", "Grenze Gotisch", "Old English Text MT", serif;
   --np-font-head: var(--tt-font-sans);
   --np-font-text: var(--tt-font-sans);
   color-scheme: light;
@@ -172,7 +198,7 @@
 :root,
 [data-look="light"] {
   --tt-font-sans: "Tickertape Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --tt-font-name: "Tickertape Grenze", "Grenze Gotisch", "Old English Text MT", serif;
+  --tt-font-name: "Tickertape Grenze", "Tickertape Grenze Fallback", "Grenze Gotisch", "Old English Text MT", serif;
   --tt-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tt-space-1: 8px;
   --tt-space-2: 16px;

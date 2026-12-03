@@ -48,7 +48,7 @@ Tickertape is for people who own a thermal receipt printer and want a small dail
 
 Kiro Crew ran the unattended night builds and the rounds of 3 December. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
 
-The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 74 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
+The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 76 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
 
 - [The specs](.kiro/specs) set out the requirements, design and tasks before any code.
 - [The steering files](.kiro/steering) hold the rules every builder read first.

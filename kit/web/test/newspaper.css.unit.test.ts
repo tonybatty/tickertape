@@ -49,7 +49,7 @@ describe("Property 2: the fonts are shipped with their licence", () => {
   test("there are three font files, each a local file beside an OFL.txt that names a copyright", () => {
     expect(urls).toHaveLength(3);
     for (const url of urls) {
-      expect(url).toMatch(/^\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.(ttf|woff2)$/);
+      expect(url).toMatch(/^\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.woff2$/);
       const file = join(dir, url);
       expect(existsSync(file), url).toBe(true);
       const licence = join(file, "..", "OFL.txt");

@@ -4,6 +4,7 @@ import { createApp, h, watch } from "vue";
 import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
 import { loadPaperStories } from "./stories.js";
 import { App } from "./ui/App.js";
+import { TEXT } from "./ui/text.js";
 import "@tickertape/web/press.css";
 import "@tickertape/web/newspaper.css";
 import "./ui/machine.css";
@@ -38,7 +39,15 @@ const paper = usePaper({
 });
 
 // The look follows the Daily Haunt: dark while it is on, light otherwise. It does not change what the app opens with.
-watch(paper.haunt, (on) => applyLook(document.documentElement, on), { immediate: true });
+watch(
+  paper.haunt,
+  (on) => {
+    applyLook(document.documentElement, on);
+    const title = document.querySelector("[data-page-title]");
+    if (title !== null) title.textContent = on ? TEXT.hauntPageTitle : TEXT.pageTitle;
+  },
+  { immediate: true },
+);
 
 createApp({
   render: () =>

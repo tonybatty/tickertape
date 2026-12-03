@@ -33,7 +33,7 @@ function paperShell(): Plugin {
         const stamped = stampPage(html, version.ok ? version.value : { commit: "local", date: "1970-01-01" });
         if (!stamped.ok) throw new Error(stamped.message);
         // Absolute addresses under the app base, so `pnpm deploy:check` accepts the page and a deep address still finds them.
-        return stamped.value.split("%APP_BASE%").join(base).split("%HOME_HREF%").join(siteLink());
+        return stamped.value.split("%APP_BASE%").join(base).split("%HAUNT_DEFAULT%").join(String(release)).split("%HOME_HREF%").join(siteLink());
       },
     },
     generateBundle(_options, bundle) {

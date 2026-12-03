@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d8d3ca" />
+    <script>(function(){var d=false;var r=document.documentElement,c=d?"#151317":"#d8d3ca",m=document.querySelector('meta[name="theme-color"]');r.setAttribute("data-look",d?"dark":"light");r.style.backgroundColor=c;if(m)m.setAttribute("content",c)})()</script>
+    <style>
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+      .tt-header { view-transition-name: tt-header; }
+      ::view-transition-group(tt-header) { animation-duration: 0s; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
+    <link rel="preload" href="../kit/web/src/fonts/grenze-gotisch/GrenzeGotisch-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../kit/web/src/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <title>Tickertape: print from a web page to a receipt printer</title>
   </head>
   <body class="tt-desk">
