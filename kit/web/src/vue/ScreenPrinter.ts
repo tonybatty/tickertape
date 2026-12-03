@@ -5,7 +5,6 @@ import { readerLines } from "../reader-text.js";
 import { stubAtRow, tapRow } from "../stubs.js";
 import type { JobState } from "../job.js";
 import { PRESS_TEXT, STUB_TEXT, fillText, type PressText, type StubText } from "../text.js";
-import { printerSound, type PrinterSound } from "./printer-sound.js";
 import { textProp } from "./shared.js";
 
 // Hidden from the eye and kept for screen readers (Requirement 8).
@@ -53,8 +52,6 @@ export const ScreenPrinter = defineComponent({
     /** The 900 ms cut: the knife and the jolt. */
     cut: { type: Boolean, default: false },
     pressText: { type: Object as PropType<PressText>, default: () => PRESS_TEXT },
-    /** The printer sound setting the plate switches (printer-sound spec). Absent means the page's shared setting; false means no plate. */
-    sound: { type: [Object, Boolean] as PropType<Pick<PrinterSound, "enabled" | "toggle"> | false | null>, default: null },
   },
   // `surface` carries the element that holds the Tiles. The page gives it to the DOM entry.
   emits: ["surface", "tear", "skip", "tearStub"],
@@ -92,8 +89,6 @@ export const ScreenPrinter = defineComponent({
       const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
-      const sound = props.sound === false ? null : (props.sound ?? printerSound());
-      const soundOn = sound?.enabled.value === true;
       return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.window ? { "data-window": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
@@ -103,15 +98,6 @@ export const ScreenPrinter = defineComponent({
         ),
         h("span", { class: "tt-press-band" }),
         h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
-        ...(sound === null
-          ? []
-          : [
-        h(
-          "button",
-          { type: "button", class: "tt-press-sound", "aria-pressed": soundOn ? "true" : "false", "data-sound": soundOn ? "on" : "off", onClick: () => void sound.toggle() },
-          soundOn ? (words.soundOn ?? PRESS_TEXT.soundOn) : (words.soundOff ?? PRESS_TEXT.soundOff),
-        ),
-            ]),
         ...points.map((_point, index) =>
           h(
             "button",

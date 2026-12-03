@@ -3,7 +3,6 @@ import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 import { CUT_MS, stepShares } from "../feed-step.js";
 import { initialJob, type JobState } from "../job.js";
 import { withPrintWidth, type WebDeviceProfile } from "../profile.js";
-import { printerSound, type PrinterSound } from "./printer-sound.js";
 import { runJob } from "../run-job.js";
 import { rulerReading } from "../ruler.js";
 import { saveBytes, savePng, type Downloader, type SaveResult } from "../save.js";
@@ -35,8 +34,6 @@ export interface UsePrintingOptions {
   now?: () => Date;
   /** Passed unchanged to the Screen_Printer. The page gives `browserReducedMotion`. */
   reducedMotion?: () => boolean;
-  /** The printer sound (printer-sound spec). Absent means the page's shared setting, off until the visitor turns it on. */
-  sound?: Pick<PrinterSound, "step" | "cut">;
 }
 
 interface Slip {
@@ -80,8 +77,6 @@ export interface Printing {
 }
 
 export function usePrinting(o: UsePrintingOptions): Printing {
-  // The shared sound setting is kept where the page keeps its settings (printer-sound, Requirement 1.5).
-  if (o.sound === undefined) printerSound().useStorage(o.storage);
   const profile = ref<WebDeviceProfile>(o.storage === undefined ? o.profile : loadSettings(o.storage, o.appName, o.profile)) as Ref<WebDeviceProfile>;
   const job = ref<JobState>(initialJob()) as Ref<JobState>;
   const slip = shallowRef<Slip | null>(null);
@@ -107,7 +102,6 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       profile: profile.value,
       transport,
       onState: (state) => {
-        if (transport === screen && state.kind === "done") sound().cut();
         // Set before the job state, so a page that watches the job sees the cut already running.
         if (transport === screen && windowing.value) {
           if (state.kind === "done") {
@@ -137,24 +131,6 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     });
   }
 
-  // A sound that throws never stops a job.
-  const sound = (): Pick<PrinterSound, "step" | "cut"> => ({
-    step: (share, ms) => {
-      try {
-        (o.sound ?? printerSound()).step(share, ms);
-      } catch {
-        // no sound
-      }
-    },
-    cut: () => {
-      try {
-        (o.sound ?? printerSound()).cut();
-      } catch {
-        // no sound
-      }
-    },
-  });
-
   const reduced = (): boolean => {
     try {
       return o.reducedMotion?.() === true;
@@ -175,7 +151,6 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       profile: profile.value,
       clock: o.clock,
       reducedMotion: () => still,
-      onStep: (share, ms) => sound().step(share, ms),
     });
     return run(screen);
   }

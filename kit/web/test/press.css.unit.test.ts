@@ -115,19 +115,9 @@ describe("no new typeface", () => {
   });
 });
 
-// Feature: printer-sound. Property 12 (Requirements 1.3, 1.6).
-describe("the sound plate", () => {
-  test("it has the lamp's type, sits on the left, and turns amber when on", () => {
-    const plate = rule(".tt-press-sound {");
-    expect(plate).toContain("left: 24px");
-    expect(plate).toContain("font: 600 11px");
-    expect(rule(`.tt-press-sound[data-sound="on"] {`)).toContain("var(--tt-printing,");
-    expect(plate).toContain("min-height: 44px");
-    expect(css).not.toMatch(/\.tt-press-sound[^{]*\{[^}]*animation/);
-  });
-
-  test("in the window it moves to the foot with the lamp, and it is not moved as a tear button", () => {
-    expect(rule(`[data-window="on"] .tt-press-sound {`)).toContain("bottom: 6px");
-    expect(rule("> button.tt-press-sound {")).toContain("margin-top: 0");
+// Feature: no-sound. Property 2 (Requirement 1.2).
+describe("no sound control", () => {
+  test("the stylesheet has no sound rule", () => {
+    expect(css).not.toMatch(/sound/i);
   });
 });

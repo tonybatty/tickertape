@@ -61,8 +61,6 @@ if (mount !== null) {
             job: printing.job.value,
             window: printing.windowing.value,
             cut: printing.cutting.value,
-            // The site has no controls and keeps no storage (site spec, Requirement 4.4), so its press has no sound plate.
-            sound: false,
             onSurface: (element: unknown) => {
               current = canvasSurface(element as SurfaceContainer);
             },
