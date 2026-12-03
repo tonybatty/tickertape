@@ -300,13 +300,16 @@ describe("the release Story dispenser with the real reviews and rejections", () 
       const p = await context.newPage();
       const w = watch(context, p, []);
       await p.goto(release.origin + `${BASE}stories/`);
-      for (const story of reviewed) {
-        await p.getByRole("button", { name: `Print a ${story.shelf} minute story` }).click();
+      // The dispenser picks any reviewed story on the shelf it is asked for, so one click per shelf.
+      for (const shelf of [...new Set(reviewed.map((s) => s.shelf))]) {
+        await p.getByRole("button", { name: `Print a ${shelf} minute story` }).click();
         await p.getByText(READY).waitFor({ timeout: 30_000 });
         const printed = await p.locator(".tt-reader-text").innerText();
-        expect(printed, `shelf ${story.shelf}`).toContain(story.title);
-        for (const other of STORIES.filter((s) => s.id !== story.id && s.title !== story.title)) {
-          expect(printed.includes(other.title), `${other.id} on the receipt of ${story.id}`).toBe(false);
+        const onShelf = reviewed.filter((s) => s.shelf === shelf);
+        const shown = onShelf.filter((s) => printed.includes(s.title));
+        expect(shown.length, `shelf ${shelf}: exactly one reviewed story on the receipt`).toBe(1);
+        for (const other of STORIES.filter((s) => s.title !== shown[0]!.title)) {
+          expect(printed.includes(other.title), `${other.id} on the receipt of ${shown[0]!.id}`).toBe(false);
         }
         expect(await p.getByText("This build has no stories yet.").count()).toBe(0);
       }

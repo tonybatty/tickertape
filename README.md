@@ -42,7 +42,7 @@ These pictures are the real output of the kit at 58 mm. Each is a committed pict
 
 ![A real story receipt, The Dog and the Shadow by Aesop, set as a page of a literary supplement, with a drop cap and a stub](docs/images/story-58mm.png)
 
-*A stored story, The Dog and the Shadow by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. It says awaiting review, because this story has not been reviewed yet.*
+*A stored story, The Dog and the Shadow by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. The stub carries the dark-tale mark from Tony's review.*
 
 ![The kit's ten pieces in the everyday look](docs/images/gallery-everyday-58mm.png)
 
