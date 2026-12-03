@@ -17,6 +17,7 @@ const HISTORY = historyKind();
 
 const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const toNumber = (text: string): number => (/^\d+$/.test(text) ? Number(text) : (WORDS[text.toLowerCase()] ?? NaN));
+const PLAN_HEADING = "Facts whose only source is the ignored night plan";
 const NUMBER = "(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
 
 const rootPackage = JSON.parse(read("package.json")) as { engines: { node: string }; scripts: Record<string, string> };
@@ -51,6 +52,13 @@ const CLAIMS: Claim[] = [
   // shortcut: the years come from Tony's request and Wikimedia's Wikifeeds page, not from code. Check them against a record when one exists.
   { name: "years Wikimedia retires its featured feed", pattern: /(?:July|June) (\d{4})/g, truth: [2026, 2027] },
   { name: "agent hooks", pattern: new RegExp(`${NUMBER} agent hooks`, "gi"), truth: [hookCount] },
+  // Amended by writeup-today, Requirement 4.4: the README repeats the counts of the facts file and the snapshot.
+  { name: "commits", pattern: /(\d+) commits/g, truth: [readSnapshot().opening.total] },
+  { name: "property tags", pattern: /(\d+) properties/g, truth: [readSnapshot().tags.count] },
+  { name: "spec folders", pattern: /(\d+) spec folders/g, truth: [folders(".kiro/specs").length] },
+  { name: "test files", pattern: /(\d+) test files/g, truth: [Number(/passed (\d+) test files/.exec(facts())![1])] },
+  { name: "tests", pattern: /(\d+) tests/g, truth: [Number(/test files and (\d+) tests/.exec(facts())![1])] },
+  { name: "days of the work", pattern: /(\d+) (?:November|December)/g, truth: [30, 3] },
 ];
 
 /** The README with code, links and image paths taken out. */
@@ -75,7 +83,7 @@ describe("Property 1: Every number is a checked claim", () => {
 
   it("states the counts it must state", () => {
     const text = prose(readme());
-    for (const claim of CLAIMS.filter((c) => ["stories in the local build", "stories stored", "shelves", "kit pieces", "apps"].includes(c.name))) {
+    for (const claim of CLAIMS.filter((c) => ["stories in the local build", "stories stored", "shelves", "kit pieces", "apps", "commits", "property tags", "spec folders", "test files", "tests", "days of the work"].includes(c.name))) {
       expect(text.match(claim.pattern), claim.name).not.toBeNull();
     }
   });
@@ -355,7 +363,7 @@ describe("Property 7: Every fact has a source", () => {
     expect(text).toContain(`${names(".kiro/skills").length} in \`.kiro/skills/\``);
   });
 
-  it("has the seven parts in order", () => {
+  it("has the eight parts in order", () => {
     const headings = [...facts().matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
     expect(headings).toEqual([
       "What each stage's property tests caught",
@@ -365,7 +373,22 @@ describe("Property 7: Every fact has a source", () => {
       "Specs, steering, hooks, skills, the mcp-server and the Power",
       "Run audit from Kiro Crew's saved run records",
       "Credits by stage",
+      PLAN_HEADING,
     ]);
+  });
+
+  // Amended by writeup-today, Requirement 5: the facts whose only source is the ignored night plan stand under their own heading.
+  it("holds each fact whose only source is the night plan under its own heading, and no other", () => {
+    const text = facts();
+    const at = text.indexOf(`## ${PLAN_HEADING}`);
+    expect(at).toBeGreaterThan(-1);
+    const [before, plan] = [text.slice(0, at), text.slice(at)];
+    const onlyPlan = (line: string): boolean => line.startsWith("- ") && /\[source: night plan\]/.test(line);
+    expect(before.split("\n").filter(onlyPlan)).toEqual([]);
+    const planLines = plan.split("\n").filter((line) => line.startsWith("- "));
+    expect(planLines.length).toBeGreaterThan(5);
+    for (const line of planLines) expect(onlyPlan(line), line).toBe(true);
+    expect(plan).toMatch(/not in git/i);
   });
 
   it("holds no word of praise", () => {

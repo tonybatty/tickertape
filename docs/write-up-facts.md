@@ -2,11 +2,11 @@
 
 Facts only. Each fact ends with its source in square brackets: a record in `records/`, a path in the repository, a commit, or `night plan` (the orchestrator's file `NIGHT-PLAN.md` in the `.worktrees/` folder, which git ignores, so it is not in the repository). A test checks that every named record, path and commit exists. The words are Tony's.
 
-The build ran from 30 November 2026 to 2 December 2026. The repository had 295 commits on master when this file was written: 2 on 30 November, 228 on 1 December and 65 on 2 December. [source: f73f980, 0cbe1c8]
+The build ran from 30 November 2026 to 3 December 2026. The repository had 430 commits on master at its last commit when the counts were taken: 2 on 30 November, 228 on 1 December, 100 on 2 December and 100 on 3 December. [source: f73f980, 402e10c]
 
 ## What each stage's property tests caught
 
-Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test. The code holds 264 such tags across 15 specs. [source: kit/core/test, kit/web/test, apps/stories/test, apps/brief/test, story-library/test, site/test, kit/deploy/test]
+Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test. The code holds 349 such tags across 33 specs. [source: kit/core/test, kit/web/test, apps/stories/test, apps/brief/test, story-library/test, site/test, kit/deploy/test]
 
 - Receipt document (15 properties): not recorded. The record was written afterwards from the commit history and does not say which property found what. [source: records/2026-12-01-receipt-document.md]
 - Receipt layout (39 properties): the record does not name a property that failed. It records that length budget reduction threw on documents with Variants, because a Variant's children had the same path as the full Part's children. That was fixed with a `contentPath` helper and a regression test. [source: records/2026-12-01-receipt-layout.md, e5a51de]
@@ -54,13 +54,14 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 
 ## What was built unattended and what in chat
 
+- Tony states that the Kiro IDE was used for the early planning and the specs. No record names the editor. The earliest steering files are in commit 2f7341b (30 November) and the first spec, receipt-document, in commit b366077 (1 December). [source: 2f7341b, b366077, .kiro/steering/product.md, .kiro/specs/receipt-document/requirements.md]
+- Kiro Crew ran the unattended nights and the rounds of 3 December: night 2, round 3, the polish round and the finish-up round. [source: records/2026-12-02-night-build.md, records/2026-12-03-night-build-2.md, records/2026-12-03-round-3.md, records/2026-12-03-polish.md, records/2026-12-03-finish-up.md]
 - In chat, with Tony: the roadmap of stages, the cut order, the rules for pushing and merging, the Kiro rules of the hackathon, the first reviewer agent, and the models and rate-limit rules. The roadmap file was added on 1 December at 15:13. [source: .kiro/steering/roadmap.md, deb6285, 59307b5, 385a870]
 - In chat: the push rule was relaxed so a build may push its feature branch, and may merge into master and push it once every task is ticked and tests pass. [source: .kiro/steering/unattended.md, c2a4f29]
 - In chat: the receipt-document spec was brought in line with the parts as built, with six fixes. [source: records/2026-12-01-receipt-document.md, 2bd436f]
 - Unattended, by taskrunner plans on 1 December: receipt document (24 tasks), receipt layout (13 tasks, finished over later runs) and raster encoding (19 tasks). [source: records/2026-12-01-receipt-document.md, records/2026-12-01-receipt-layout.md, records/2026-12-01-raster-encoding.md]
 - Unattended, the night build of 1 to 2 December: component library (18 tasks), deploy workflow (23 tasks), story library (20 tasks), dark tales, browser printing (19 tasks), stub additions (13 tasks), the Story dispenser (16 tasks), the Morning Paper (31 tasks), the site, and the finish-early list. [source: records/2026-12-01-component-library.md, records/2026-12-01-deploy-workflow.md, records/2026-12-01-story-library.md, records/2026-12-01-dark-tales.md, records/2026-12-02-browser-printing.md, records/2026-12-02-stub-additions.md, records/2026-12-02-story-dispenser.md, records/2026-12-02-morning-paper.md, records/2026-12-02-site.md]
 - Unattended, the finish-early list: the design pass (three screens, three or four rounds each), first print preparation, kit skills and hooks, the mcp-server, the Power, prove apps, and this judge pack. [source: records/2026-12-02-design-pass-paper.md, records/2026-12-02-design-pass-site.md, records/2026-12-02-design-pass-stories.md, records/2026-12-02-first-print-prep.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-mcp-server.md, records/2026-12-02-power.md, records/2026-12-02-prove-apps.md]
-- Orchestrated in one chat session: the night plan lists 91 runs started by the orchestrator in its table of workers. By name they are 17 builds, 5 spec writers, 22 fixers, 34 reviews and 2 bug fixes, with the rest as continuations and retries. [source: night plan] [unchecked: from the orchestrator's night plan]
 - The first real print on the MUNBYN ITPP047 is not done. It is Tony's, on Wednesday evening. [source: .kiro/steering/roadmap.md, records/2026-12-02-first-print-prep.md]
 - Not tried: the real printer, real USB, the look on a real phone, a live Kiro session for the hooks, the Power and the mcp-server, and the publish workflow, which was never run. [source: records/2026-12-02-story-dispenser.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-01-deploy-workflow.md]
 
@@ -68,20 +69,15 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 
 - The reviewer is a custom agent, written in chat as `.kiro/agents/reviewer.md` and committed on master as 59307b5, then rewritten as 385a870. Kiro Crew could not load the first version, so a generic worker ran the first review of raster encoding. [source: .kiro/agents/reviewer.md, 59307b5, 385a870]
 - The first review found two property tests at 50 runs, raised to 100. The same worker claimed `.config.kiro` was deleted. That claim was wrong, because it read a diff and not the checked-out tree. [source: c18be9e, night plan]
-- Rule for the night: run the reviewer on every spec and every built branch before merging, fix only its "Fix before merging" list, and review each branch at most twice. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Count from the night plan's table of runs: 34 review runs, 22 fixer runs, 5 spec writer runs, 17 build runs and 2 bug fix runs. The table lists 91 runs, and the rest are continuations and retries. [source: night plan] [unchecked: from the orchestrator's night plan]
 - Reviews for specs found fix lists of 7 to 10 items per round. Browser printing additions: round 1 gave 8 items, round 2 gave 7. Site spec: round 1 gave 10 items, round 2 gave 7 small items. Story library spec needed three review rounds. [source: night plan, 6e08f54, 9ba6162, 379a92c, 2098558, 1cc1b27]
 - Reviews of builds found these: the Story dispenser (9 items, including a drop cap gap and `kit/deploy` changed against master); the Morning Paper (7 items, including n tear lines, 24 almanac rows and whole-dot canvas); Dark tales (7 items); the site (6 items, including a loosened CI test and a before-tap check that passed trivially); kit skills and hooks (5 items, including the CLI stdin shape); first print (checklist gaps for Zadig, udev, `pnpm install` and a busy port); the Power (4 items). [source: night plan, 36d6a23, 150aedd, 1e9709f, 3c54355, 12986f1, 8c108ea]
 - A reviewer found that a fixer's "invalid gap" test passed for an unrelated reason, because its test table lacked `bold`. The orchestrator fixed the test and added cases. [source: 95185bf, night plan]
 - A reviewer on the design pass found the laptop view of the Story dispenser still looked like a phone column on an empty page, and a fixer added round 4. A reviewer found the Daily Haunt look had never been photographed. [source: records/2026-12-02-design-pass-stories.md, records/2026-12-02-design-pass-paper.md]
-- Two build reviews, of the Story dispenser and the Morning Paper, were pinned to Opus 5.5: 17.8 credits (4m 10s, 9 items) and 14.0 credits (3m 29s, 7 items). All other runs used the default model with no effort set. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Kiro throttled requests at about 23:00 UTC and again at about 23:15 UTC, and the deploy build and a Morning Paper review were cut off. Tony set the cap at three workers at once, counting builders, reviewers and fixers, with two if throttled again. A cut-off worker waits at least 2 minutes, then 4, then 8 before resuming. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Tony pressed Retry on one failed worker from the dashboard at about 22:58. Two retries followed, and one duplicate review of the Morning Paper spec was stopped at 23:05. No duplicate writer was found on any branch. [source: night plan] [unchecked: from the orchestrator's night plan]
-- Workers were told not to start sub-agents, because those count against the cap and their credits cannot be counted. [source: night plan] [unchecked: from the orchestrator's night plan]
 
 ## Specs, steering, hooks, skills, the mcp-server and the Power
 
-- Specs: 60 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
+- Tests: a full `pnpm test` at 402e10c passed 472 test files and 3295 tests, and skipped 3 test files and 8 tests. [source: records/2026-12-03-finish-up.md, 402e10c]
+- Specs: 61 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
 - The write-up is `docs/kiro-writeup.md`. It uses this file, the records and the repository, and a test checks that each claim links a file that exists and that the run counts equal the run audit. The outside-help answer, the bonus category and any part about other tools are empty for Tony. [source: docs/kiro-writeup.md, .kiro/specs/writeup-readme]
 - Spec order: the receipt-document, receipt-layout and raster-encoding specs came first, then the component library, browser printing, stub additions, story library, dark tales, deploy workflow, story dispenser, Morning Paper and site specs, then the finish-early specs. [source: .kiro/specs, records/2026-12-01-component-library.md]
 - Specs for the unattended runs ended with a stage record task, a checkpoint that runs `pnpm test`, and a JSON task dependency graph. Requirements and designs were not edited by builders, and each record says so. [source: .kiro/specs/power/tasks.md, records/2026-12-02-power.md]
@@ -97,7 +93,6 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 - Test counts at merge points: 87 files and 625 tests before raster encoding, 124 and 834 after it, 152 and 999 after the component library, 188 and 1710 after the deploy workflow. [source: records/2026-12-01-raster-encoding.md, records/2026-12-01-component-library.md, records/2026-12-01-deploy-workflow.md]
 - Story library: 44 stories stored, 30 first choice (10 on each shelf), 14 in reserve. None is reviewed, so a release build holds none. [source: records/2026-12-01-dark-tales.md, records/2026-12-02-story-dispenser.md]
 - Kiro documentation read for the build: skills, hooks, hook triggers and actions, MCP configuration, and the Powers pages (overview, create, installation). [source: records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-power.md, records/2026-12-02-mcp-server.md]
-- Imported skills and saved rules: the night plan lists no imported skill used. It names saved rules applied (run `git status --short` before each commit, no AI attribution in commits, name the exact test command) and one not applied (reviewers on Opus). [source: night plan] [unchecked: from the orchestrator's night plan]
 
 ## Run audit from Kiro Crew's saved run records
 
@@ -122,7 +117,7 @@ Night of 1 to 2 December (18:00 UTC on 1 December to 08:00 UTC on 2 December), r
 
 ## Credits by stage
 
-Final figures from the "Credits" table of the night plan, written by the orchestrator at the end of the night (about 03:30 UTC on 2 December). Credits are as each worker's completion report gave them. [source: night plan] [unchecked: from the orchestrator's night plan]
+Final figures from the "Credits" table of the night plan, written by the orchestrator at the end of the night (about 03:30 UTC on 2 December). Credits are as each worker's completion report gave them. The pinned runs and the runs and credits that are not counted here are under "Facts whose only source is the ignored night plan".
 
 | Work | Runs | Credits |
 | --- | --- | --- |
@@ -145,5 +140,17 @@ Final figures from the "Credits" table of the night plan, written by the orchest
 | Finish-early 5: polish (build, review, fix) | 3 | 22.12 |
 | Total counted | 103 | 1090.27 |
 
+## Facts whose only source is the ignored night plan
+
+The night plan is the orchestrator's file `NIGHT-PLAN.md` in the `.worktrees/` folder. Git ignores that folder, so the plan is not in git and no file of the repository can check these facts. Each is marked unchecked.
+
+- Orchestrated in one chat session: the night plan lists 91 runs started by the orchestrator in its table of workers. By name they are 17 builds, 5 spec writers, 22 fixers, 34 reviews and 2 bug fixes, with the rest as continuations and retries. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Rule for the night: run the reviewer on every spec and every built branch before merging, fix only its "Fix before merging" list, and review each branch at most twice. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Count from the night plan's table of runs: 34 review runs, 22 fixer runs, 5 spec writer runs, 17 build runs and 2 bug fix runs. The table lists 91 runs, and the rest are continuations and retries. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Two build reviews, of the Story dispenser and the Morning Paper, were pinned to Opus 5.5: 17.8 credits (4m 10s, 9 items) and 14.0 credits (3m 29s, 7 items). All other runs used the default model with no effort set. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Kiro throttled requests at about 23:00 UTC and again at about 23:15 UTC, and the deploy build and a Morning Paper review were cut off. Tony set the cap at three workers at once, counting builders, reviewers and fixers, with two if throttled again. A cut-off worker waits at least 2 minutes, then 4, then 8 before resuming. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Tony pressed Retry on one failed worker from the dashboard at about 22:58. Two retries followed, and one duplicate review of the Morning Paper spec was stopped at 23:05. No duplicate writer was found on any branch. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Workers were told not to start sub-agents, because those count against the cap and their credits cannot be counted. [source: night plan] [unchecked: from the orchestrator's night plan]
+- Imported skills and saved rules: the night plan lists no imported skill used. It names saved rules applied (run `git status --short` before each commit, no AI attribution in commits, name the exact test command) and one not applied (reviewers on Opus). [source: night plan] [unchecked: from the orchestrator's night plan]
 - Pinned runs (Opus 5.5, the only pinned model): the Morning Paper build review, 14.0 credits, 7 fix items; the Story dispenser build review, 17.8 credits, 9 fix items. Every other run used `auto`. [source: night plan] [unchecked: from the orchestrator's night plan]
 - Not counted, because the tools cannot read them: 21 runs started by workers rather than by the orchestrator (the stage 3 builder started 8 sub-builders; six reviewers started 13 read-only helpers), and the orchestrator's own turns. The true total is higher than 1090.27. The dashboard's usage view has the full figure. [source: night plan] [unchecked: from the orchestrator's night plan]
