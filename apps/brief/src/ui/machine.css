@@ -340,6 +340,10 @@ a:focus-visible {
 .machine-paper .tt-paper canvas {
   display: block;
   image-rendering: pixelated;
+  /* The kit gives each canvas an inline margin-left for the blank edge of the paper and none on the right, so the
+     receipt sat right of centre. Centre it, as the Story dispenser and the site do (spec fix-centre-paper). */
+  margin-left: auto !important;
+  margin-right: auto;
 }
 
 .machine-controls {

@@ -6,8 +6,11 @@ import { fitsFor } from "./fits.js";
 import { PRIORITY, SECTIONS_BUILT, SECTION_FUNCTIONS, SECTION_ORDER } from "./sections.js";
 import type { Capabilities, PaperInput, PaperResult, SectionId } from "./types.js";
 
-/** Parts that print something, and so are moved one cell in from the left margin. */
-const LEAVES = new Set(["textLine", "image", "qrCode"]);
+/**
+ * Parts that print text or a code, and so are moved one cell in from the left margin. Pictures are not: each is centred
+ * across the whole paper, which leaves the same paper each side (spec fix-centre-paper).
+ */
+const LEAVES = new Set(["textLine", "qrCode"]);
 
 function indentLeaves<T>(node: T): T {
   if (Array.isArray(node)) return node.map(indentLeaves) as unknown as T;
@@ -26,11 +29,12 @@ const round1 = (n: number): number => Math.round(n * 10) / 10;
  * Sections -> expand -> layout with the budget -> keep the Cut_Order Decisions -> apply -> layout again.
  */
 export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, caps: Capabilities): PaperResult {
-  // A margin of one character cell (12 dots) each side. The pieces are built for a content width 24 dots narrower, and every
-  // printing part is then moved right by one cell (`indentLeaves`), so the margins are equal. The kit cannot centre a narrower
-  // paper itself: paperWidth is limited to 384, 512 and 576 dots.
+  // A margin of one character cell (12 dots) each side. The pieces are built for a content width 24 dots narrower. Text is
+  // then moved right by one cell (`indentLeaves`) and pictures are centred, so the margins are equal. The paper is laid out
+  // with the profile as it is, because the page prints the document with that profile (`usePrinting`): a narrower layout
+  // here measured a different paper from the one that prints, which sat 6 dots right of centre (spec fix-centre-paper).
   const full = profile.printer.contentWidth ?? profile.printer.paperWidth;
-  const printer = { ...profile.printer, contentWidth: full - MARGIN };
+  const printer = profile.printer;
   const parsed = kit.contextFor({ ...profile.printer, contentWidth: full - 2 * MARGIN });
   if (!parsed.ok) return { ok: false, field: parsed.field, message: parsed.message };
   const sheet = { dress: dressFor(parsed.context.contentWidth, input.haunt), profile, words: new Map<string, string>(), qr: { data: null as string | null } };

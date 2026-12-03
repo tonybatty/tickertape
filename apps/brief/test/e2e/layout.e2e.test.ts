@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { launchChromium, startApp } from "./harness.js";
 
 // Feature: design-pass-paper, Properties 1 to 3: nothing overflows sideways, Print is in view, the paper is whole.
+// Spec fix-centre-paper, Property 4: the receipt is centred on the on-screen paper.
 // The weather and news answers are the fixtures. Every other host is blocked.
 
 let app: { url: string; stop(): Promise<void> } | undefined;
@@ -28,7 +29,7 @@ const SIZES = [
   { name: "phone", viewport: { width: 390, height: 844 }, scale: 2 },
 ] as const;
 
-type Moment = { pageWidth: number; width: number; cut: string[]; paperScroll: number; paperClient: number; printInView: boolean; printPosition: string };
+type Moment = { pageWidth: number; width: number; cut: string[]; paperScroll: number; paperClient: number; printInView: boolean; printPosition: string; gaps: [number, number] | null };
 
 // One browser visit per size, measured at first load and after Print. The three properties read the same measures.
 const measured = new Map<string, Record<"first" | "printed", Moment>>();
@@ -68,6 +69,14 @@ beforeAll(async () => {
             paperClient: paper.clientWidth,
             printInView: print.top >= 0 && print.bottom <= window.innerHeight && print.left >= 0 && print.right <= width,
             printPosition: getComputedStyle(document.querySelector<HTMLElement>('[data-testid="print-bar"]')!).position,
+            gaps: (() => {
+              const sheet = paper.querySelector<HTMLElement>(".tt-paper");
+              const canvas = sheet?.querySelector("canvas");
+              if (sheet === null || sheet === undefined || canvas === null || canvas === undefined) return null;
+              const s = sheet.getBoundingClientRect();
+              const c = canvas.getBoundingClientRect();
+              return [c.left - s.left, s.right - c.right] as [number, number];
+            })(),
           };
         });
       const first = await measure();
@@ -105,6 +114,13 @@ for (const size of SIZES) {
         const m = measured.get(size.name)![moment];
         expect(m.paperScroll, `${size.name} ${moment}: the paper is cut`).toBeLessThanOrEqual(m.paperClient);
       }
+    });
+
+    it("Property 4: The receipt is centred on the paper (fix-centre-paper)", () => {
+      const gaps = measured.get(size.name)!.printed.gaps;
+      expect(gaps, `${size.name}: no canvas on the paper`).not.toBeNull();
+      const [left, right] = gaps!;
+      expect(Math.abs(left - right), `${size.name}: left ${left}, right ${right}`).toBeLessThanOrEqual(1);
     });
   });
 }
