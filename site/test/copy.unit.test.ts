@@ -30,6 +30,7 @@ describe("copy", () => {
       [
         "sentence", "storiesName", "storiesLine", "storiesLink", "paperName", "paperLineTemplate", "paperLink",
         "helloCaption", "useTitle", "useIntro", "footerRepo", "footerLicence", "drawFailed",
+        "dateEdition", "dateFallback", "datePrice", "leadBody",
       ].sort(),
     );
   });

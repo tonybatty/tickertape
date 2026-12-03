@@ -174,7 +174,8 @@ describe("the Story dispenser in a real browser", () => {
     expect(Math.abs(facts.dockLeft - facts.left)).toBeLessThanOrEqual(1);
     for (const colour of [facts.page, facts.html]) {
       const [r, g, b] = (colour.match(/\d+/g) ?? []).map(Number);
-      expect((r! + g! + b!) / 3).toBeLessThan(60);
+      // Light newsprint (newspaper-pages spec).
+      expect((r! + g! + b!) / 3).toBeGreaterThan(200);
     }
     await page.context().close();
   }, 60_000);

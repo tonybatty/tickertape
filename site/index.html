@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tickertape: print from a web page to a receipt printer</title>
   </head>
-  <body>
+  <body class="np-page">
     <div class="page">
       <header>
-        <h1>Tickertape</h1>
-        <p class="lede">%SENTENCE%</p>
+        <p class="dateline np-dateline"><span>%DATE_EDITION%</span><time data-date-line>%DATE_FALLBACK%</time><span>%DATE_PRICE%</span></p>
+        <h1 class="np-plate">Tickertape</h1>
+        <p class="lede np-headline">%SENTENCE%</p>
+        <!-- who-for slot: job 3b puts its who-for sentence inside this element. Until then it holds a true placeholder. -->
+        <p class="who-for np-deck" data-slot="who-for">Tickertape turns a thermal receipt printer into a small daily paper and a story dispenser.</p>
+        <p class="lead-body">%LEAD_BODY%</p>
       </header>
       <main>
         <section class="apps">

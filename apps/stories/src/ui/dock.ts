@@ -29,7 +29,7 @@ export const Dock = defineComponent({
         h(
           "div",
           { class: "shelves" },
-          SHELF_BUTTONS.map((button) => h("button", { type: "button", class: "shelf-button", onClick: () => emit("shelf", button.shelf) }, button.label)),
+          SHELF_BUTTONS.map((button) => h("button", { type: "button", class: "shelf-button np-key", onClick: () => emit("shelf", button.shelf) }, button.label)),
         ),
       ]);
   },

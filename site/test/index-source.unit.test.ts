@@ -8,8 +8,8 @@ describe("site/index.html", () => {
   test("language, one h1 called Tickertape, and the lede token", () => {
     expect(html).toContain('<html lang="en">');
     expect(html.match(/<h1\b/g)).toHaveLength(1);
-    expect(/<h1>Tickertape<\/h1>/.test(html)).toBe(true);
-    expect(/<p class="lede">%SENTENCE%<\/p>/.test(html)).toBe(true);
+    expect(/<h1 class="np-plate">Tickertape<\/h1>/.test(html)).toBe(true);
+    expect(/<p class="lede np-headline">%SENTENCE%<\/p>/.test(html)).toBe(true);
   });
 
   test("landmarks", () => {

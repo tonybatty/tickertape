@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./dom": "./src/dom/index.ts",
     "./vue": "./src/vue/index.ts",
-    "./press.css": "./src/press.css"
+    "./press.css": "./src/press.css",
+    "./newspaper.css": "./src/newspaper.css"
   },
   "scripts": {
     "test": "vitest run --root ../.. kit/web",

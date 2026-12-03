@@ -5,10 +5,19 @@ import { createApp, defineComponent, h, nextTick, onMounted } from "vue";
 import { SITE_TEXT } from "./copy";
 import { makeHello } from "./hello-receipt";
 import "@tickertape/web/press.css";
-import "./style.css";
+import "@tickertape/web/newspaper.css";
+import "./front.css";
 
 // The browser glue. The receipt is the kit's output for hello-document.ts, drawn on the same screen printer as the apps.
 // The page has no storage, no button and no network call. A tap on the paper finishes the feed.
+
+// The date line shows today's date. The page text stands in until this runs, and when scripts are off.
+const dateLine = document.querySelector("[data-date-line]");
+if (dateLine !== null) {
+  const now = new Date();
+  dateLine.textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  dateLine.setAttribute("datetime", now.toISOString().slice(0, 10));
+}
 
 const mount = document.getElementById("hello-paper");
 const hello = makeHello(GENERIC_58MM);

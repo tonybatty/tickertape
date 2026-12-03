@@ -5,6 +5,7 @@ import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAdd
 import { loadPaperStories } from "./stories.js";
 import { App } from "./ui/App.js";
 import "@tickertape/web/press.css";
+import "@tickertape/web/newspaper.css";
 import "./ui/machine.css";
 import { browserFetcher, usePaper } from "./ui/usePaper.js";
 

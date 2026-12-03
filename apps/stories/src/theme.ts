@@ -1,11 +1,11 @@
 /** The colours of the page. `style.css` holds the same hex values, and a test checks that they agree. */
 export const PALETTE = {
-  page: "#150d1c",
-  machine: "#241632",
-  ink: "#f2e8d8",
-  accent: "#f08a24",
-  button: "#f08a24",
-  buttonInk: "#1a0f00",
+  page: "#ebe4d2",
+  machine: "#f4efe2",
+  ink: "#1d1b17",
+  accent: "#8c2a1a",
+  button: "#d3b27a",
+  buttonInk: "#1d1b17",
 } as const;
 
 export type PaletteName = keyof typeof PALETTE;
