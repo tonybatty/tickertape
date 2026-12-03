@@ -257,19 +257,12 @@ a:focus-visible {
   }
 }
 
-/* The Machine: the dispenser's machine colour, its slot, and the paper coming out of the slot. */
+/* The Machine: the dispenser's machine colour around the kit's press (press.css), which draws the slot and the paper. */
 .machine-body {
   background: var(--machine);
   border-radius: 0.75rem;
-  padding: 0 1rem 1rem;
+  padding: 0 0.5rem 1rem;
   overflow: hidden;
-}
-
-.machine-slot {
-  height: 0.75rem;
-  margin: 0 -1rem 0.75rem;
-  background: var(--slot);
-  border-radius: 0 0 0.5rem 0.5rem;
 }
 
 .machine-paper {
@@ -279,7 +272,6 @@ a:focus-visible {
 }
 
 .machine-paper .tt-paper {
-  background: #fff;
   min-height: 4rem;
   margin-inline: auto;
 }

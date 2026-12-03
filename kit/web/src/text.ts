@@ -51,6 +51,14 @@ export const STUB_TEXT = {
 
 export type StubText = { [K in keyof typeof STUB_TEXT]: string };
 
+/** The press lamp (press-on-screen, Requirement 1.3). Apart from SCREEN_TEXT, whose table and test stay as they are. */
+export const PRESS_TEXT = {
+  lampPrinting: "PRINTING",
+  lampReady: "READY",
+};
+
+export type PressText = { [K in keyof typeof PRESS_TEXT]: string };
+
 export interface ErrorText {
   title: string;
   /** Full sentences. The Controls number them. */

@@ -28,7 +28,6 @@ export const Machine = defineComponent({
       });
       return h("section", { class: "machine", "aria-label": TEXT.machineLabel }, [
         h("div", { class: "machine-body" }, [
-          h("div", { class: "machine-slot", "aria-hidden": "true" }),
           h(
             "div",
             { class: "machine-paper", "data-testid": "screen-paper", "data-slip": p.slip.value },
@@ -38,6 +37,8 @@ export const Machine = defineComponent({
                 surfaceReady: printing.receiptShown.value,
                 slipTorn: printing.slipTorn.value,
                 plainText: printing.plainText.value,
+                job: printing.job.value,
+                haunt: p.haunt.value,
                 // A tap on a to-do stub tears it off alone, where the kit has tear cuts (Requirement 19.4).
                 printer: p.caps.value.tearCut ? printing.stubs : null,
                 paper: {

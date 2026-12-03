@@ -178,6 +178,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
                 text: KIT_TEXT,
                 surfaceReady: false,
                 plainText: p.plainText.value,
+                job: p.job.value,
                 paper: {
                   widthDots: p.profile.value.printer.printHeadWidth,
                   paperMm: p.profile.value.web.paperMm,

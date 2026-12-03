@@ -149,6 +149,13 @@ h2 {
     zoom: 0.6;
   }
 }
+/* The press pads the paper with margins, so the canvas shrinks to fit the printer box and nothing is cut off. */
+#hello-paper .tt-paper canvas {
+  max-width: 100%;
+  height: auto !important;
+  margin-left: auto !important;
+  margin-right: auto;
+}
 #hello-paper .tt-paper {
   /* As tall as the finished receipt, so the code below does not jump down while the paper feeds. */
   min-height: 19.5rem;
