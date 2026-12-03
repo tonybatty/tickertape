@@ -120,7 +120,7 @@ describe("paper-extras sections", () => {
   }, 120_000);
 
   // Feature: paper-extras, Property 6: The Extras are cut first and change nothing else
-  it("cuts the tarot, then the riddle, before any other section", () => {
+  it("cuts the riddle before any older section in the Haunt, and the tarot card after them (spec haunt-card-priority)", () => {
     expect(CUT_ORDER.slice(0, 4)).toEqual(["saying", "tarot", "riddle", "onThisDay"]);
     const full = buildPaper(input({ haunt: true }), PROFILE_58MM, realKit, CAPS_NONE);
     expect(full.ok).toBe(true);
@@ -132,10 +132,8 @@ describe("paper-extras sections", () => {
       if (!r.ok) continue;
       const removed = r.fits.filter((f) => f.reason === "Over the length budget.").map((f) => f.part);
       const old = removed.filter((p) => p !== "riddle" && p !== "tarot" && p !== "saying");
-      if (old.length > 0) {
-        expect(removed.includes("riddle") && removed.includes("tarot"), `budget ${cm}`).toBe(true);
-      }
-      if (removed.includes("riddle")) expect(removed, `budget ${cm}`).toContain("tarot");
+      if (old.length > 0) expect(removed, `budget ${cm}`).toContain("riddle");
+      if (removed.includes("tarot")) expect(removed.includes("riddle") && removed.includes("onThisDay"), `budget ${cm}`).toBe(true);
     }
   }, 120_000);
 });

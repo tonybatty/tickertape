@@ -3,7 +3,7 @@ import type { Kit } from "../kit.js";
 import { MARGIN, dressFor } from "./broadsheet/pictures.js";
 import { applyDecisions, decisionsFrom } from "./budget.js";
 import { fitsFor } from "./fits.js";
-import { PRIORITY, SECTIONS_BUILT, SECTION_FUNCTIONS, SECTION_ORDER } from "./sections.js";
+import { HAUNT_PRIORITY, PRIORITY, SECTIONS_BUILT, SECTION_FUNCTIONS, SECTION_ORDER } from "./sections.js";
 import type { Capabilities, PaperInput, PaperResult, SectionId } from "./types.js";
 
 /**
@@ -57,7 +57,7 @@ export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, 
     ids.push(id);
     parts.push({
       name: "group",
-      priority: PRIORITY[id],
+      priority: (input.haunt ? HAUNT_PRIORITY : PRIORITY)[id],
       children: out.children,
       ...(out.variants !== undefined ? { variants: out.variants.map((children) => ({ name: "group", children })) } : {}),
     });

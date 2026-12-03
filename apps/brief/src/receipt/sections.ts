@@ -67,7 +67,14 @@ export const PRIORITY: Record<SectionId, number> = {
   riddle: 5,
 };
 
-/** Cut in this order, first first. */
+/**
+ * The Daily Haunt's priorities differ in one place: the tarot card sits above every other cuttable Section, so it is
+ * the last of them to go (spec haunt-card-priority). Riddle, On this day, moon, story and sudoku go first, in the
+ * order of their priorities. The everyday paper has no card, so its order is unchanged.
+ */
+export const HAUNT_PRIORITY: Record<SectionId, number> = { ...PRIORITY, tarot: 45 };
+
+/** Cut in this order, first first. The Haunt cuts the tarot card last of these (see HAUNT_PRIORITY). */
 export const CUT_ORDER: readonly SectionId[] = ["saying", "tarot", "riddle", "onThisDay", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
