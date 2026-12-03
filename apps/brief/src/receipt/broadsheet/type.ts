@@ -1,4 +1,4 @@
-import { blit, createBitmap, fillRect, measureType, typeBitmap, typeSupports, type Bitmap, type TypeFaceId } from "@tickertape/core";
+import { STURDY_BELOW_DOTS, blit, createBitmap, fillRect, measureType, typeBitmap, typeSupports, type Bitmap, type TypeFaceId } from "@tickertape/core";
 
 // Small typesetting tools for the broadsheet: wrap words, set a block, stack and place bitmaps.
 // Everything returns dots. Nothing here reads a clock or a random value.
@@ -19,6 +19,15 @@ export function printable(face: TypeFaceId, text: string, upper = false): string
   }
   return out.replace(/\s+/g, " ").trim();
 }
+
+/** The cap height of the face at `size`, in dots: the ink above the baseline of "H". */
+export function capDots(face: TypeFaceId, size: number): number {
+  const m = measureType(face, "H", { size });
+  return m.ok ? m.above : 0;
+}
+
+/** The headline face, or the sturdy one when its capitals would be under `STURDY_BELOW_DOTS` tall at `size`. */
+export const sturdyOr = (size: number): "headline" | "headline-sturdy" => (capDots("headline", size) < STURDY_BELOW_DOTS ? "headline-sturdy" : "headline");
 
 export interface SetOptions {
   size: number;

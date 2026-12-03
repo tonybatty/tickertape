@@ -11,6 +11,7 @@ import {
   typeSupports,
   type Bitmap,
   type DeviceProfile,
+  type TypeFaceId,
 } from "@tickertape/core";
 import { countdownLine } from "../countdown.js";
 import { ageOf } from "../data.js";
@@ -40,7 +41,7 @@ import {
   weatherPicture,
   type Dress,
 } from "./pictures.js";
-import { printable, row, rule, setBlock, setLine, space, stack, wrapLines } from "./type.js";
+import { printable, row, rule, setBlock, setLine, space, stack, sturdyOr, wrapLines } from "./type.js";
 
 // The broadsheet's sections as `image` Parts. Each picture is drawn at the dot width it prints at, so the kit never
 // resamples it. The words in a picture go in `words` (keyed by the picture's data) so tests and the page can read them.
@@ -356,4 +357,52 @@ function headlineBlock(text: string, width: number): Bitmap {
   const size = 30;
   const lines = wrapLines("headline-sturdy", text, width, { size, tracking: 1 });
   return setBlock("headline-sturdy", lines, width, { size, tracking: 1, line: 34 });
+}
+
+const plainLine = (value: string, bold = false): AnyPart => ({ name: "textLine", text: [{ text: value, bold }] });
+
+/**
+ * Lines of one face, wrapped to the width and centred, as one picture. Every word is kept: nothing is cut and no
+ * ellipsis is added. Null when the face lacks a character, so the caller keeps the words as kit text.
+ */
+function wholeBlock(face: TypeFaceId, text: string, width: number, size: number, upper: boolean): Bitmap | null {
+  const shown = (upper ? text.toUpperCase() : text).replace(/\s+/g, " ").trim();
+  if (shown === "" || !typeSupports(face, shown)) return null;
+  const tracking = face === "serif" ? 0 : 1;
+  const lines = wrapLines(face, shown, width, { size, tracking });
+  return setBlock(face, lines, width, { size, tracking, align: "center", line: Math.round(size * (face === "serif" ? 1.2 : 1)) });
+}
+
+/** A centred line, or lines, in a headline face: the sturdy one under 12 dots cap height. Kit text if the face lacks a character. */
+export function headLine(env: BroadsheetEnv, text: string, size: number): AnyPart {
+  const made = wholeBlock(sturdyOr(size), text, env.dress.width, size, true);
+  return made === null ? plainLine(text) : pic(env, made, text);
+}
+
+/** The story's title in the headline face; the "by" and "translated by" lines in a headline face. Spec fix-pixel-font-leftovers. */
+export function storyHead(env: BroadsheetEnv, head: readonly string[]): AnyPart[] {
+  const d = env.dress;
+  const [title, ...rest] = head;
+  const out: AnyPart[] = [];
+  if (title !== undefined) {
+    const made = wholeBlock("headline", title, d.width, d.wide ? 40 : 32, true);
+    out.push(made === null ? plainLine(title, true) : pic(env, made, title));
+  }
+  for (const line of rest) out.push(headLine(env, line, 18));
+  return out;
+}
+
+/** The story's credit line in small italic, or kit text when the italic lacks a character. */
+export function storyCredit(env: BroadsheetEnv, credit: string): AnyPart {
+  if (!typeSupports("serif-italic", credit)) return plainLine(credit);
+  const made = smallText(env.dress, credit, env.dress.width, "center", true);
+  return pic(env, made.bitmap, made.lines.join(" "));
+}
+
+/** An everyday to-do stub: the words in the serif, large and centred, with paper above and below. Null when the serif lacks a character. */
+export function todoPicture(text: string, env: BroadsheetEnv): AnyPart | null {
+  const d = env.dress;
+  const made = wholeBlock("serif", text, d.width, 36, false);
+  if (made === null) return null;
+  return pic(env, stack([space(d.width, 12), made, space(d.width, 12)], d.width, 0), text);
 }

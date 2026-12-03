@@ -5,7 +5,25 @@ import { puzzleFor } from "./sudoku.js";
 import { pickStory, storyLines } from "./story.js";
 import { drawSolution, drawSudoku, toImageData } from "./sudoku-image.js";
 import { todosChildren } from "./todos.js";
-import { coffinStub, imprint, label, storyColumns, storyParagraph, masthead, moon, news, note, onThisDay, sky, weather, type BroadsheetEnv } from "./broadsheet/compose.js";
+import {
+  coffinStub,
+  headLine,
+  imprint,
+  label,
+  storyColumns,
+  storyCredit,
+  storyHead,
+  storyParagraph,
+  masthead,
+  moon,
+  news,
+  note,
+  onThisDay,
+  sky,
+  todoPicture,
+  weather,
+  type BroadsheetEnv,
+} from "./broadsheet/compose.js";
 import type { Capabilities, PaperInput, SectionId } from "./types.js";
 import { WORDS } from "./words.js";
 
@@ -72,8 +90,8 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
     const today = toImageData(drawSudoku(puzzleFor(input.date), env.context.contentWidth).bitmap);
     const yesterday = toImageData(drawSolution(puzzleFor(addDays(input.date, -1)).solution, env.context.contentWidth).bitmap);
     const image = (data: ImageData): AnyPart => ({ name: "image", image: data, alignment: "center" });
-    const head = [label(env.sheet, WORDS.sudokuHeading), text(dateInWords(input.date)), image(today)];
-    return { children: [...head, text(WORDS.yesterdayAnswer), image(yesterday)], variants: [head] };
+    const head = [label(env.sheet, WORDS.sudokuHeading), headLine(env.sheet, dateInWords(input.date), 24), image(today)];
+    return { children: [...head, headLine(env.sheet, WORDS.yesterdayAnswer, 16), image(yesterday)], variants: [head] };
   },
   story: (input, env) => {
     const story = pickStory(input.date, input.stories);
@@ -86,11 +104,11 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
         body.push(...storyParagraph(env.sheet, p));
       });
     }
-    return { children: [label(env.sheet, WORDS.storyHeading), text(head[0]!, true), ...head.slice(1).map((l) => text(l)), { name: "blankLine" }, ...body, text(credit)] };
+    return { children: [label(env.sheet, WORDS.storyHeading), ...storyHead(env.sheet, head), { name: "blankLine" }, ...body, storyCredit(env.sheet, credit)] };
   },
   note: (input, env) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: note(input, env.sheet) }),
   todos: (input, env) => {
-    const children = todosChildren(input.todos, env.caps, env.context, input.partialCut, input.haunt ? (t) => coffinStub(t, env.sheet) : undefined);
+    const children = todosChildren(input.todos, env.caps, env.context, input.partialCut, (t) => (input.haunt ? coffinStub(t, env.sheet) : todoPicture(t, env.sheet)));
     return children === null ? { absent: WORDS.nothingTyped } : { children };
   },
 };
