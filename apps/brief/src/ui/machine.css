@@ -325,8 +325,19 @@ a:focus-visible {
 
 .machine-paper {
   margin: 0;
-  max-height: max(20rem, calc(100vh - 11rem));
+  /* The frame is sized to the window, so the whole of it is in view at the top of the page and the paper moves
+     inside it (press-feeding, Requirement 2.1). 19rem is the page head, the machine's padding and its border. */
+  max-height: max(20rem, calc(100vh - 19rem));
   overflow: auto;
+}
+
+/* Where the paper has not come out yet. The line sits on the slot, under the iron head. */
+.machine-waiting {
+  margin: 0;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  font-style: italic;
+  color: #2a251d;
 }
 
 .machine-paper .tt-paper {
