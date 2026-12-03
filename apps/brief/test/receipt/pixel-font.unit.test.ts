@@ -21,7 +21,7 @@ const sample = (haunt: boolean, todos = ["Phone the dentist", "Buy milk"]) =>
   baseInput({
     haunt,
     todos,
-    budgetCm: 35,
+    budgetCm: 45,
     note: "Be kind, the post is late.",
     weather: { data: weather.day, fetchedAtMs: NOW_MS },
     news: { data: news.day, fetchedAtMs: NOW_MS },
@@ -37,13 +37,13 @@ describe("no pixel font in the Morning Paper", () => {
     for (const [name, profile] of WIDTHS) {
       const label = `${haunt ? "Daily Haunt" : "Morning Paper"}, ${name}`;
       // Spec fix-pixel-font-leftovers, Property 1 and Property 3.
-      it(`Property 1 and 3: no text row, under 35 cm and inside the ink limit (${label})`, () => {
+      it(`Property 1 and 3: no text row, under 45 cm (the default, spec paper-calm) and inside the ink limit (${label})`, () => {
         const paper = buildPaper(sample(haunt), profile, realKit, detectCapabilities(realKit, profile));
         expect(paper.ok).toBe(true);
         if (!paper.ok) return;
         const rows = paper.page.placedItems.filter((item) => item.kind === "text").map((item) => item.text);
         expect(rows, label).toEqual([]);
-        expect(paper.lengthCm).toBeLessThanOrEqual(35);
+        expect(paper.lengthCm).toBeLessThanOrEqual(45);
         const drawn = render(paper.page, profile.printer);
         expect(drawn.ok && inkReport(drawn.bitmap).withinLimit).toBe(true);
         for (const words of ["The Sick Kite", "by Aesop", "translated by George Fyler Townsend", "From an edition of 1867", "Tuesday 1 December 2026", "Yesterday's answer"]) {

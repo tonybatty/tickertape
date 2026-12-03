@@ -1,5 +1,4 @@
 import { PROFILE_80MM, blit, createBitmap, fillRect, pngDriver, typeBitmap, validateDeviceProfile, type Bitmap, type ImageData } from "@tickertape/core";
-import { DIGIT_HEIGHT, DIGIT_PATTERNS, DIGIT_WIDTH } from "./digits.js";
 import type { Grid, SudokuPuzzle } from "./sudoku.js";
 
 // The sudoku as a black and white picture, drawn at the exact dot width it prints at, so the kit never
@@ -40,51 +39,38 @@ function drawLines(b: Bitmap, g: GridGeometry): void {
   }
 }
 
-function drawDigit(b: Bitmap, digit: number, x: number, y: number, scale: number): void {
-  const pattern = DIGIT_PATTERNS[digit];
-  if (pattern === undefined) return;
-  pattern.forEach((row, dy) => {
-    for (let dx = 0; dx < DIGIT_WIDTH; dx++) if (row[dx] === "#") fillRect(b, x + dx * scale, y + dy * scale, scale, scale, true);
-  });
-}
-
-/** Yesterday's answers are 11 to 12 dots tall, below the 12 dot line where the fine headline face breaks up, so they use the sturdy face. */
+/** Yesterday's answers are 11 to 12 dots tall, below the 12 dot line where the fine headline face breaks up, so they use the sturdy face too. */
 const SOLUTION_DIGIT_SIZE = 14;
 
-function drawGrid(grid: Grid, g: GridGeometry, scale: number, sturdy = false): Bitmap {
+/** The sturdy face's capitals are about 0.83 of its size. A digit leaves at least this much paper to the grid lines. */
+const DIGIT_CLEAR = 6;
+
+/** The size of the sturdy digit that fits a square with DIGIT_CLEAR of paper above and below. */
+export const digitSize = (cell: number): number => Math.floor((cell - 2 * DIGIT_CLEAR) / 0.83);
+
+function drawGrid(grid: Grid, g: GridGeometry, size: number): Bitmap {
   const b = createBitmap(g.size, g.size);
   drawLines(b, g);
-  const w = DIGIT_WIDTH * scale;
-  const h = DIGIT_HEIGHT * scale;
   for (let i = 0; i < 81; i++) {
     const v = grid[i]!;
     if (v === 0) continue;
-    if (sturdy) {
-      const made = typeBitmap("headline-sturdy", String(v), { size: SOLUTION_DIGIT_SIZE });
-      if (made.ok) {
-        blit(b, made.bitmap, g.starts[i % 9]! + Math.floor((g.cell - made.bitmap.width) / 2), g.starts[Math.floor(i / 9)]! + Math.floor((g.cell - made.bitmap.height) / 2));
-        continue;
-      }
-    }
-    const x = g.starts[i % 9]! + Math.floor((g.cell - w) / 2);
-    const y = g.starts[Math.floor(i / 9)]! + Math.floor((g.cell - h) / 2);
-    drawDigit(b, v, x, y, scale);
+    const made = typeBitmap("headline-sturdy", String(v), { size });
+    if (!made.ok) continue;
+    blit(b, made.bitmap, g.starts[i % 9]! + Math.floor((g.cell - made.bitmap.width) / 2), g.starts[Math.floor(i / 9)]! + Math.floor((g.cell - made.bitmap.height) / 2));
   }
   return b;
 }
 
-export const digitScale = (cell: number): number => Math.floor((cell - 8) / 7);
-
 export function drawSudoku(puzzle: SudokuPuzzle, contentWidth: number): { bitmap: Bitmap; cell: number; geometry: GridGeometry } {
   const cell = sudokuCell(contentWidth);
   const g = geometry(cell, 1, 3);
-  return { bitmap: drawGrid(puzzle.givens, g, digitScale(cell)), cell, geometry: g };
+  return { bitmap: drawGrid(puzzle.givens, g, digitSize(cell)), cell, geometry: g };
 }
 
 export const SOLUTION_GEOMETRY = geometry(18, 1, 2);
 
 export function drawSolution(solution: Grid, _contentWidth: number): { bitmap: Bitmap; geometry: GridGeometry } {
-  return { bitmap: drawGrid(solution, SOLUTION_GEOMETRY, 2, true), geometry: SOLUTION_GEOMETRY };
+  return { bitmap: drawGrid(solution, SOLUTION_GEOMETRY, SOLUTION_DIGIT_SIZE), geometry: SOLUTION_GEOMETRY };
 }
 
 const DEVICE = (() => {

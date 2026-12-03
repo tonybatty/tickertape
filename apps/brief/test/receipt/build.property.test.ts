@@ -40,7 +40,7 @@ describe("Property 2: The Sections come in Tony's order", () => {
         const text = squash(r.text);
         const title = text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper"));
         expect(title).toBeGreaterThanOrEqual(0);
-        const sky = text.indexOf(squash("Worked out on this device"));
+        const sky = text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky"));
         const stub = text.indexOf(squash("Another story?"));
         if (sky >= 0) expect(sky).toBeGreaterThan(title);
         if (stub >= 0 && sky >= 0) expect(stub).toBeGreaterThan(sky);
@@ -163,7 +163,7 @@ describe("Property 2: The Sections come in Tony's order (news)", () => {
         if (input.news.data.onThisDay !== null) {
           const o = text.indexOf(squash(`On this day in ${input.news.data.onThisDay.year}`));
           expect(o).toBeGreaterThan(at);
-          expect(o).toBeLessThan(text.indexOf(squash("Worked out on this device")));
+          expect(o).toBeLessThan(text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky")));
         }
       }),
       RUNS,
@@ -182,7 +182,7 @@ describe("Property 2: The Sections come in Tony's order (sudoku)", () => {
         // The back page: the sudoku follows the imprint line and the note, and the to-dos come after it.
         const at = text.indexOf(squash("Sudoku"));
         expect(at).toBeGreaterThan(text.indexOf(squash("Another story?")));
-        expect(at).toBeGreaterThan(text.indexOf(squash("Worked out on this device")));
+        expect(at).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky")));
         for (const todo of input.todos) expect(text.lastIndexOf(squash(todo))).toBeGreaterThan(at);
         expect(text).toContain(squash("Yesterday's answer"));
         const images = r.page.placedItems.filter((i) => i.kind === "image");
@@ -239,7 +239,7 @@ describe("Property 17: The story is chosen by the date and never trimmed", () =>
         }
         expect(text).toContain(squash(story.text));
         // The story sits on the front page, after the sky and before the imprint line.
-        expect(text.indexOf(squash(story.text))).toBeGreaterThan(text.indexOf(squash("Worked out on this device")));
+        expect(text.indexOf(squash(story.text))).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky")));
         expect(text.indexOf(squash(story.text))).toBeLessThan(text.indexOf(squash("Another story?")));
         expect(text).toContain(squash(`From an edition of ${story.editionYear}. Public domain.`));
       }),

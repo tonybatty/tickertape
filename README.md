@@ -54,7 +54,7 @@ Kiro Crew ran the unattended night builds. The run records, what surprised us an
 - [The Power](kit/power) packs the same tools and skills for Kiro.
 - [The night records](records) say what each run did and what it found.
 
-**Where the news and weather come from.** The Morning Paper's news comes from Wikimedia's featured feed. Wikimedia is retiring that feed gradually between July 2026 and June 2027, as the [Wikifeeds API page](https://www.mediawiki.org/wiki/Wikifeeds_API) says of its start. The weather comes from Open-Meteo's free service, which is for non-commercial use. This is a personal, non-commercial entry. The paper still prints if either is missing. If a fetch fails, the paper uses the copy saved earlier the same day, and with no copy it leaves that part out. The default paper length is 35 cm.
+**Where the news and weather come from.** The Morning Paper's news comes from Wikimedia's featured feed. Wikimedia is retiring that feed gradually between July 2026 and June 2027, as the [Wikifeeds API page](https://www.mediawiki.org/wiki/Wikifeeds_API) says of its start. The weather comes from Open-Meteo's free service, which is for non-commercial use. This is a personal, non-commercial entry. The paper still prints if either is missing. If a fetch fails, the paper uses the copy saved earlier the same day, and with no copy it leaves that part out. The default paper length is 45 cm.
 
 ## What is in it
 

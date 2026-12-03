@@ -32,6 +32,7 @@ import {
   engraveNightSky,
   engraveSunrise,
   engraveSunset,
+  creditText,
   frame,
   headline,
   italicBlock,
@@ -43,6 +44,7 @@ import {
   weatherPicture,
   type Dress,
 } from "./pictures.js";
+import { RULE_PAD, SECTION_GAP, STUB_PAD, U } from "./rhythm.js";
 import { printable, row, rule, setBlock, setLine, space, stack, sturdyOr, wrapLines } from "./type.js";
 
 // The broadsheet's sections as `image` Parts. Each picture is drawn at the dot width it prints at, so the kit never
@@ -100,22 +102,23 @@ function centreInk(inner: Bitmap): Bitmap {
 
 function leftEar(input: PaperInput, env: BroadsheetEnv, w: number, h: number): Bitmap {
   const d = env.dress;
-  if (d.haunt) return frame(centred(engraveMoon({ width: w - 6, height: h - 6 }), w, h));
+  if (d.haunt) return frame(centred(engraveMoon({ width: w - 2 * U, height: h - 2 * U }), w, h));
   if (input.weather === null) {
-    return frame(centred(smallText(d, "No weather today", w - 10).bitmap, w, h));
+    return frame(centred(smallText(d, "No weather today", w - 2 * U).bitmap, w, h));
   }
   const day = input.weather.data;
-  const picture = weatherPicture(d, day.code, { width: w - 10, height: h - 30 });
   const temp = setLine("headline-sturdy", `${whole(day.highC)}\u00b0 ${whole(day.lowC)}\u00b0`, { size: 16 }).bitmap;
-  return frame(stack([picture, temp], w, 3));
+  // The picture and the temperature sit U in from the box line on every side.
+  const picture = weatherPicture(d, day.code, { width: w - 2 * U, height: h - 2 * U - 4 - temp.height });
+  return frame(centred(stack([picture, temp], w - 2 * U, 4), w, h));
 }
 
 function rightEar(input: PaperInput, env: BroadsheetEnv, w: number, h: number): Bitmap {
   const d = env.dress;
   if (d.haunt) return frame(centred(engraveBat({ width: w - 6, height: h - 6 }), w, h));
-  const issue = setLine("headline-sturdy", `No. ${dayOfYear(input.date)}`, { size: 18 }).bitmap;
-  const price = setBlock("serif", ["PRICE", "ONE PENNY"], w - 4, { size: 15, smallCaps: true, align: "center", line: 20 });
-  return frame(centred(stack([issue, price], w - 4, 4), w, h));
+  const issue = setLine("headline-sturdy", `No. ${dayOfYear(input.date)}`, { size: 16 }).bitmap;
+  const price = setBlock("serif", ["PRICE", "ONE PENNY"], w - 2 * U, { size: 12, smallCaps: true, align: "center", line: 16 });
+  return frame(centred(stack([issue, price], w - 2 * U, 4), w, h));
 }
 
 /** Name plate with an ear each side (above it on narrow paper), and the date line between double rules. */
@@ -134,19 +137,19 @@ export function masthead(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
     blit(top, plate, ear + 8 + Math.floor((d.width - 2 * ear - 16 - plate.width) / 2), Math.floor((h - plate.height) / 2));
   } else {
     const ear = Math.floor((d.width - 8) / 2);
-    const ears = row([leftEar(input, env, ear, 64), rightEar(input, env, ear, 64)], d.width, 8);
-    top = stack([ears, namePlate(d, title, d.width, 64)], d.width, 6);
+    const ears = row([leftEar(input, env, ear, 76), rightEar(input, env, ear, 76)], d.width, 8);
+    top = stack([ears, namePlate(d, title, d.width, 64)], d.width, RULE_PAD);
   }
   const date = printable("serif", `${input.place.name}, ${dateInWords(input.date)}, ${issue}`);
   const dateLines = smallText(d, date, d.width, "center");
-  const parts: Bitmap[] = [top, space(d.width, 2), rule(d.width, "double"), dateLines.bitmap, rule(d.width, "double")];
+  const parts: Bitmap[] = [top, space(d.width, RULE_PAD), rule(d.width, "double"), space(d.width, RULE_PAD), dateLines.bitmap, space(d.width, RULE_PAD), rule(d.width, "thin")];
   let words = `${title} ${input.place.name}, ${dateInWords(input.date)}, ${issue}`;
   if (input.haunt) {
     const c = italicBlock(d, countdownLine(input.date), 20, 2);
-    parts.push(c.bitmap);
+    parts.push(space(d.width, RULE_PAD), c.bitmap);
     words += ` ${countdownLine(input.date)}`;
   }
-  return [pic(env, stack(parts, d.width, 2), words)];
+  return [pic(env, stack(parts, d.width, 0), words)];
 }
 
 /**
@@ -183,13 +186,13 @@ export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
     const lead = i === 0;
     const h = newsHeadline(d, sentence, lead);
     const line = italicBlock(d, sentence, lead ? 21 : 19, lead ? 3 : 2);
-    const parts = i === 0 ? [h.bitmap, line.bitmap] : [thinRule(d), h.bitmap, line.bitmap];
-    out.push(pic(env, stack(parts, d.width, 3), `${h.lines.join(" ")} ${line.lines.join(" ")}`));
+    const parts = i === 0 ? [h.bitmap, line.bitmap] : [space(d.width, RULE_PAD), thinRule(d), h.bitmap, line.bitmap];
+    out.push(pic(env, stack(parts, d.width, RULE_PAD), `${h.lines.join(" ")} ${line.lines.join(" ")}`));
   });
   const age = ageOf(input.news!, input.nowMs);
-  const credit = newsLines(day, 1000, age).slice(day.headlines.length).join(" ");
-  const small = smallText(d, credit, d.width, "center", true);
-  out.push(pic(env, small.bitmap, small.lines.join(" ")));
+  const tail = newsLines(day, 1000, age).slice(day.headlines.length);
+  const small = creditText(d, tail.join(" "));
+  out.push(pic(env, stack([space(d.width, RULE_PAD), small.bitmap], d.width, 0), small.lines.join(" ")));
   return out;
 }
 
@@ -199,7 +202,7 @@ export function onThisDay(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   // News saved before the caption words were cleaned at parse time prints clean too.
   const text = onThisDayLine({ year: saved.year, text: stripCaptionWords(saved.text) });
   const made = smallText(d, text, d.width, "left", true);
-  return [pic(env, stack([thinRule(d), made.bitmap], d.width, 3), made.lines.join(" "))];
+  return [pic(env, stack([space(d.width, SECTION_GAP), thinRule(d), made.bitmap], d.width, RULE_PAD), made.lines.join(" "))];
 }
 
 export function weather(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
@@ -211,10 +214,14 @@ export function weather(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const picture = weatherPicture(d, day.code, { width: pictureWidth, height: d.wide ? 96 : 84 });
   const main = smallText(d, lines.slice(0, 3).join(" "), d.width - pictureWidth - 8, "left");
   const top = centreInk(row([picture, main.bitmap], d.width, 8, "middle"));
-  const rest = smallText(d, lines.slice(3).join(" "), d.width, "center", true);
+  // Lines 0 to 2 are the forecast, the last is the credit, and an age line may sit between.
+  const age = lines.slice(3, -1);
+  const rest = smallText(d, age.join(" "), d.width, "center", true);
+  const credit = creditText(d, lines[lines.length - 1]!);
+  const under = age.length > 0 ? [rest.bitmap, credit.bitmap] : [credit.bitmap];
   return [
     pic(env, sectionLabel(d, heading), heading),
-    pic(env, stack([top, rest.bitmap], d.width, 4, "left"), `${main.lines.join(" ")} ${rest.lines.join(" ")}`),
+    pic(env, stack([top, ...under], d.width, RULE_PAD, "left"), `${main.lines.join(" ")} ${rest.lines.join(" ")} ${credit.lines.join(" ")}`),
   ];
 }
 
@@ -251,7 +258,7 @@ export function sky(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const text = smallText(d, rest.join(" "), d.width, "center", true);
   return [
     pic(env, sectionLabel(d, heading), heading),
-    pic(env, stack([picture, text.bitmap], d.width, 4), `${words.join(" ")} ${text.lines.join(" ")}`.trim()),
+    pic(env, stack([picture, text.bitmap], d.width, RULE_PAD), `${words.join(" ")} ${text.lines.join(" ")}`.trim()),
   ];
 }
 
@@ -270,8 +277,15 @@ export function moon(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const yard = engraveGraveyard({ width: d.width, height: d.wide ? 96 : 76 });
   return [
     pic(env, sectionLabel(d, WORDS.moonHeading), WORDS.moonHeading),
-    pic(env, stack([text.bitmap, yard], d.width, 4), text.lines.join(" ")),
+    pic(env, text.bitmap, text.lines.join(" ")),
+    // Engraving only: no words, so the spacing test treats its ground lines as art, not as rules.
+    pic(env, stack([space(d.width, RULE_PAD), yard], d.width, 0), ""),
   ];
+}
+
+/** Blank paper of `height` dots across the sheet, as a picture with no words (art, for the spacing test). */
+export function gap(env: BroadsheetEnv, height: number): AnyPart {
+  return pic(env, space(env.dress.width, height), "");
 }
 
 export function label(env: BroadsheetEnv, text: string): AnyPart {
@@ -289,9 +303,9 @@ export function imprint(input: PaperInput, env: BroadsheetEnv): { children: AnyP
   const line = smallText(d, printer, textWidth, qr === null ? "center" : "left", true);
   const block = stack([head, code.bitmap, line.bitmap], textWidth, 3, qr === null ? "center" : "left");
   const words = `${WORDS.storyStubTitle} ${code.lines.join(" ")} ${line.lines.join(" ")}`;
-  const top = rule(d.width, input.haunt ? "thick" : "double");
+  const top = rule(d.width, input.haunt ? "thick" : "thin");
   const body = qr === null ? block : row([qr, block], d.width, 10, "middle");
-  const children: AnyPart[] = [pic(env, stack([top, body], d.width, 4, "left"), words)];
+  const children: AnyPart[] = [pic(env, stack([space(d.width, SECTION_GAP), top, space(d.width, RULE_PAD), body, space(d.width, RULE_PAD)], d.width, 0, "left"), words)];
   if (input.storiesAddress === null) return { children, note: WORDS.noQr };
   if (qr === null) children.push({ name: "qrCode", data: input.storiesAddress });
   else env.qr.data = input.storiesAddress;
@@ -372,31 +386,27 @@ export function note(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const plain = (value: string): AnyPart => ({ name: "textLine", text: [{ text: value, bold: false }] });
   if (!typeSupports("serif-italic", text) || !typeSupports("serif", heading)) return [{ name: "sectionBar", title: heading }, plain(text)];
   const made = italicBlock({ ...d, width: d.width - (input.haunt ? 16 : 0) }, text, 22, 6);
-  const body = input.haunt ? frame(centred(made.bitmap, d.width, made.bitmap.height + 16)) : made.bitmap;
+  const body = input.haunt ? frame(centred(made.bitmap, d.width, made.bitmap.height + 2 * RULE_PAD + 8)) : made.bitmap;
   return [label(env, heading), pic(env, body, made.lines.join(" "))];
 }
 
-/** A to-do in the Haunt: a little coffin box and the words in the sturdy face. */
+/** Stub text size, in dots: large enough to read on a fridge from a metre away (spec paper-calm). */
+export const STUB_SIZE = 44;
+
+/** A to-do in the Haunt: a coffin box and the words in the sturdy face, with STUB_PAD of paper above and below. */
 export function coffinStub(text: string, env: BroadsheetEnv): AnyPart | null {
   const d = env.dress;
   const clean = printable("headline-sturdy", text, true);
   if (clean === "" || clean.length !== text.toUpperCase().length) return null;
-  const coffin = engraveCoffinOf(d);
-  const width = d.width - coffin.width - 12;
-  const made = headlineBlock(clean, width);
-  const height = Math.max(coffin.height, made.height) + 12;
+  const coffin = engraveCoffinBox({ width: 36, height: 60 });
+  const width = d.width - coffin.width - 2 * U - 2 * RULE_PAD;
+  const lines = wrapLines("headline-sturdy", clean, width, { size: STUB_SIZE, tracking: 1 });
+  const made = setBlock("headline-sturdy", lines, width, { size: STUB_SIZE, tracking: 1, line: Math.round(STUB_SIZE * 1.1) });
+  const height = Math.max(coffin.height, made.height) + 2 * STUB_PAD;
   const out = createBitmap(d.width, height);
-  blit(out, coffin, 4, Math.floor((height - coffin.height) / 2));
-  blit(out, made, coffin.width + 12, Math.floor((height - made.height) / 2));
+  blit(out, coffin, RULE_PAD, Math.floor((height - coffin.height) / 2));
+  blit(out, made, RULE_PAD + coffin.width + 2 * U, Math.floor((height - made.height) / 2));
   return pic(env, out, text);
-}
-
-const engraveCoffinOf = (_d: Dress): Bitmap => engraveCoffinBox({ width: 28, height: 46 });
-
-function headlineBlock(text: string, width: number): Bitmap {
-  const size = 30;
-  const lines = wrapLines("headline-sturdy", text, width, { size, tracking: 1 });
-  return setBlock("headline-sturdy", lines, width, { size, tracking: 1, line: 34 });
 }
 
 const plainLine = (value: string, bold = false): AnyPart => ({ name: "textLine", text: [{ text: value, bold }] });
@@ -439,12 +449,12 @@ export function storyCredit(env: BroadsheetEnv, credit: string): AnyPart {
   return pic(env, made.bitmap, made.lines.join(" "));
 }
 
-/** An everyday to-do stub: the words in the serif, large and centred, with paper above and below. Null when the serif lacks a character. */
+/** An everyday to-do stub: the words in the serif, large and centred, with STUB_PAD of paper above and below. Null when the serif lacks a character. */
 export function todoPicture(text: string, env: BroadsheetEnv): AnyPart | null {
   const d = env.dress;
-  const made = wholeBlock("serif", text, d.width, 36, false);
+  const made = wholeBlock("serif", text, d.width - 2 * U, STUB_SIZE, false);
   if (made === null) return null;
-  return pic(env, stack([space(d.width, 12), made, space(d.width, 12)], d.width, 0), text);
+  return pic(env, stack([space(d.width, STUB_PAD), made, space(d.width, STUB_PAD)], d.width, 0), text);
 }
 
 /**
@@ -466,8 +476,10 @@ export function riddle(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   return [
     label(env, WORDS.riddleHeading),
     ...copiedText(env, today.text),
+    gap(env, RULE_PAD),
     headLine(env, WORDS.yesterdayAnswer, 16),
     ...copiedText(env, yesterday.answer),
+    gap(env, RULE_PAD),
     storyCredit(env, `From ${today.book}, ${today.year}.`),
   ];
 }
@@ -479,6 +491,7 @@ export function tarot(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
     label(env, WORDS.tarotHeading),
     headLine(env, card.name, 22),
     ...copiedText(env, card.shortened),
+    gap(env, RULE_PAD),
     storyCredit(env, isAbridged(card) ? `${WORDS.tarotCredit} ${WORDS.abridged}` : WORDS.tarotCredit),
   ];
 }
@@ -486,5 +499,5 @@ export function tarot(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
 /** The saying of the day for the Morning Paper, with its almanac year under it. Spec paper-saying. */
 export function saying(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const s = sayingFor(input.date);
-  return [label(env, WORDS.sayingHeading), ...copiedText(env, s.text), storyCredit(env, `Poor Richard, ${s.almanacYear}`)];
+  return [label(env, WORDS.sayingHeading), ...copiedText(env, s.text), gap(env, RULE_PAD), storyCredit(env, `Poor Richard, ${s.almanacYear}`)];
 }

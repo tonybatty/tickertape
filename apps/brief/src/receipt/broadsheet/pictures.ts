@@ -27,6 +27,7 @@ import {
   type ReceiptDocument,
 } from "@tickertape/core";
 import { CURRENT_VERSION } from "@tickertape/core";
+import { CREDIT_LINE, CREDIT_SIZE, RULE_PAD, SECTION_GAP } from "./rhythm.js";
 import { frame, printable, row, rule, setBlock, setLine, setText, space, stack, widthOf, wrapLines } from "./type.js";
 
 // The broadsheet's pictures. Each function returns a Bitmap no wider than `dress.width`. Everything is one-bit.
@@ -54,16 +55,22 @@ const SMALL_LINE = 23;
 /** Rules: thin in the everyday paper, thick and black (mourning rules) in the Haunt. */
 const sectionRule = (d: Dress): Bitmap => rule(d.width, d.haunt ? "thick" : "thin");
 
-/** Small capitals between two rules. In the Haunt a printer's ornament goes above. */
+/**
+ * Small capitals under one rule, with SECTION_GAP of paper above the rule and RULE_PAD between the rule and the words
+ * and after them. In the Haunt the rule is a mourning rule and a printer's ornament closes the label. Spec paper-calm.
+ */
 export function sectionLabel(d: Dress, text: string): Bitmap {
   const label = printable("serif", text);
-  const parts: Bitmap[] = [];
-  if (d.haunt) parts.push(engraveOrnament({ width: d.width, height: 14 }));
-  parts.push(sectionRule(d));
   const lines = wrapLines("serif", label, d.width, { size: SMALL, smallCaps: true, tracking: 2 });
-  parts.push(setBlock("serif", lines, d.width, { size: SMALL, smallCaps: true, tracking: 2, align: "center", line: 26 }));
-  parts.push(sectionRule(d));
-  return stack(parts, d.width, 2);
+  const parts: Bitmap[] = [
+    space(d.width, SECTION_GAP),
+    sectionRule(d),
+    space(d.width, RULE_PAD),
+    setBlock("serif", lines, d.width, { size: SMALL, smallCaps: true, tracking: 2, align: "center", line: 26 }),
+  ];
+  if (d.haunt) parts.push(space(d.width, RULE_PAD), engraveOrnament({ width: d.width, height: 14 }));
+  parts.push(space(d.width, RULE_PAD));
+  return stack(parts, d.width, 0);
 }
 
 /** A thin rule between headlines. */
@@ -87,12 +94,16 @@ export function italicBlock(d: Dress, text: string, size: number, maxLines: numb
 }
 
 /** Small reading text, left aligned or centred. */
-export function smallText(d: Dress, text: string, width = d.width, align: "left" | "center" = "center", italic = false): { bitmap: Bitmap; lines: string[] } {
+export function smallText(d: Dress, text: string, width = d.width, align: "left" | "center" = "center", italic = false, size = SMALL, line = SMALL_LINE): { bitmap: Bitmap; lines: string[] } {
   const face = italic ? "serif-italic" : "serif";
   const clean = printable(face, text);
-  const made = setText(face, clean, width, { size: SMALL, align, line: SMALL_LINE });
+  const made = setText(face, clean, width, { size, align, line });
   return { bitmap: made.bitmap, lines: made.lines };
 }
+
+/** A credit line (weather, news): small italic, centred, quieter than the reading text. */
+export const creditText = (d: Dress, text: string, width = d.width): { bitmap: Bitmap; lines: string[] } =>
+  smallText(d, text, width, "center", true, CREDIT_SIZE, CREDIT_LINE);
 
 /** A headline in tall capitals: the biggest size from `max` to `min` that wraps to `maxLines` lines. */
 export function headline(d: Dress, text: string, max: number, min: number, maxLines: number): { bitmap: Bitmap; lines: string[]; size: number } {

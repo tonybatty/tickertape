@@ -73,7 +73,7 @@ describe("Property 1: the card is the last cuttable Section to go in the Daily H
   });
 
   it("leaves the everyday cut order alone: no card, the saying goes first (requirement 4)", () => {
-    expect(CUT_ORDER.slice(0, 3)).toEqual(["saying", "tarot", "riddle"]);
+    expect(CUT_ORDER.slice(0, 4)).toEqual(["onThisDay", "saying", "tarot", "riddle"]);
     const r = buildPaper(input("2026-12-01", false), PROFILE_80MM, realKit, CAPS_NONE);
     expect(state(r, "tarot")).toBe("left-out");
   });

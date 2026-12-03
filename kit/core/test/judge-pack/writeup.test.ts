@@ -301,7 +301,7 @@ describe("Property 8: The README data paragraph is true", () => {
 
   it("gives the default paper length the code has", () => {
     expect(text()).toContain(`${DEFAULT_BUDGET_CM} cm`);
-    expect(DEFAULT_BUDGET_CM).toBe(35);
+    expect(DEFAULT_BUDGET_CM).toBe(45);
   });
 });
 

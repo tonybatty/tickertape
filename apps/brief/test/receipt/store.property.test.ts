@@ -54,10 +54,10 @@ describe("Property 22: Saved settings come back, and bad ones never break the ap
     );
   });
 
-  it("starts at 35 cm, the length of a real paper (fix-default-length)", () => {
-    expect(DEFAULT_BUDGET_CM).toBe(35);
+  it("starts at 45 cm, so every section fits (spec paper-calm, replacing fix-default-length)", () => {
+    expect(DEFAULT_BUDGET_CM).toBe(45);
     expect((BUDGET_CHOICES as readonly number[]).includes(35)).toBe(true);
-    expect(loadSettings(fakeStorage({}), true).budgetCm).toBe(35);
+    expect(loadSettings(fakeStorage({}), true).budgetCm).toBe(45);
     // A saved choice still wins, and a saved 60 stays valid.
     expect(loadSettings(fakeStorage({ [keyFor("budget")]: "60" }), true).budgetCm).toBe(60);
   });

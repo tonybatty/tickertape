@@ -5,8 +5,10 @@ import { puzzleFor } from "./sudoku.js";
 import { pickStory, storyLines } from "./story.js";
 import { drawSolution, drawSudoku, toImageData } from "./sudoku-image.js";
 import { todosChildren } from "./todos.js";
+import { RULE_PAD, SECTION_GAP } from "./broadsheet/rhythm.js";
 import {
   coffinStub,
+  gap,
   headLine,
   imprint,
   label,
@@ -57,7 +59,8 @@ export const PRIORITY: Record<SectionId, number> = {
   storyStub: 100,
   note: 100,
   todos: 100,
-  onThisDay: 10,
+  // Lowest of all: if anything is cut at all, "On this day" goes first (spec paper-calm).
+  onThisDay: 1,
   moon: 20,
   story: 30,
   sudoku: 40,
@@ -75,7 +78,7 @@ export const PRIORITY: Record<SectionId, number> = {
 export const HAUNT_PRIORITY: Record<SectionId, number> = { ...PRIORITY, tarot: 45 };
 
 /** Cut in this order, first first. The Haunt cuts the tarot card last of these (see HAUNT_PRIORITY). */
-export const CUT_ORDER: readonly SectionId[] = ["saying", "tarot", "riddle", "onThisDay", "moon", "story", "sudoku"];
+export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "saying", "tarot", "riddle", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
 export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "moon", "tarot", "sudoku", "story", "riddle", "saying", "storyStub", "note", "todos"];
@@ -110,8 +113,8 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
     const today = toImageData(drawSudoku(puzzleFor(input.date), env.context.contentWidth).bitmap);
     const yesterday = toImageData(drawSolution(puzzleFor(addDays(input.date, -1)).solution, env.context.contentWidth).bitmap);
     const image = (data: ImageData): AnyPart => ({ name: "image", image: data, alignment: "center" });
-    const head = [label(env.sheet, WORDS.sudokuHeading), headLine(env.sheet, dateInWords(input.date), 24), image(today)];
-    return { children: [...head, headLine(env.sheet, WORDS.yesterdayAnswer, 16), image(yesterday)], variants: [head] };
+    const head = [label(env.sheet, WORDS.sudokuHeading), headLine(env.sheet, dateInWords(input.date), 24), gap(env.sheet, RULE_PAD), image(today)];
+    return { children: [...head, gap(env.sheet, RULE_PAD * 2), headLine(env.sheet, WORDS.yesterdayAnswer, 16), gap(env.sheet, RULE_PAD), image(yesterday), gap(env.sheet, SECTION_GAP)], variants: [[...head, gap(env.sheet, SECTION_GAP)]] };
   },
   story: (input, env) => {
     const story = pickStory(input.date, input.stories);
@@ -124,7 +127,7 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
         body.push(...storyParagraph(env.sheet, p));
       });
     }
-    return { children: [label(env.sheet, WORDS.storyHeading), ...storyHead(env.sheet, head), { name: "blankLine" }, ...body, storyCredit(env.sheet, credit)] };
+    return { children: [label(env.sheet, WORDS.storyHeading), ...storyHead(env.sheet, head), { name: "blankLine" }, ...body, gap(env.sheet, RULE_PAD), storyCredit(env.sheet, credit)] };
   },
   note: (input, env) => (input.note.trim() === "" ? { absent: WORDS.nothingTyped } : { children: note(input, env.sheet) }),
   todos: (input, env) => {
