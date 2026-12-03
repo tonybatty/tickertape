@@ -196,6 +196,14 @@ textarea {
 .todos {
   padding-bottom: 0;
 }
+/* A floated legend sits inside the fieldset instead of cutting its top edge, so the hairline stays whole. */
+.todos legend {
+  float: left;
+  width: 100%;
+}
+.todos legend + * {
+  clear: both;
+}
 .remove {
   flex: none;
   min-height: 40px;
@@ -338,7 +346,7 @@ textarea {
   margin: 0;
   /* The frame fits the window while it is in view, so it holds the press window while a job prints. 200 px is the
      status row and the sticky offset. */
-  --paper-h: max(320px, calc(100vh - 200px));
+  --paper-h: max(320px, calc(100vh - 380px));
   max-height: var(--paper-h);
   overflow: auto;
 }
@@ -383,6 +391,13 @@ textarea {
 }
 .machine-controls p {
   margin: 0;
+}
+.machine-controls .tt-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tt-space-1);
+  flex-basis: 100%;
 }
 .machine-controls .tt-paper-picker {
   display: flex;
