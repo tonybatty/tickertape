@@ -36,9 +36,9 @@ export interface TypeOptions {
 export const SMALL_CAP_SCALE = 0.8;
 
 /**
- * Faces whose own figures are old style, and the face their figures come from in small capitals. IM Fell's old style
- * "1" is a short stroke with serifs, the same shape as a small capital "I", so "A 1 MINUTE READ" read "A I MINUTE READ".
- * Spec fix-lining-figures.
+ * Faces whose own figures are old style, and the face their figures come from. IM Fell's old style "1" is a short
+ * stroke with serifs, the same shape as a capital "I", so "A 1 MINUTE READ" read "A I MINUTE READ" and "In 1945" read
+ * "In I945". Specs fix-lining-figures (small capitals) and fix-lining-figures-body (all text).
  */
 const LINING_FIGURES: Partial<Record<TypeFaceId, TypeFaceId>> = { serif: "headline-sturdy", "serif-italic": "headline-sturdy" };
 
@@ -79,7 +79,7 @@ function place(face: TypeFaceId, text: string, options: TypeOptions): Result<{ p
   let x = 0;
   let top = 0;
   let bottom = 0;
-  const lining = smallCaps ? LINING_FIGURES[face] : undefined;
+  const lining = LINING_FIGURES[face];
   for (const character of Array.from(text)) {
     const small = smallCaps && character !== character.toUpperCase();
     const figure = lining !== undefined && character >= "0" && character <= "9" ? glyphOf(lining, character) : undefined;
@@ -87,10 +87,10 @@ function place(face: TypeFaceId, text: string, options: TypeOptions): Result<{ p
     if (glyph === undefined) {
       return fail("unsupported-glyph", `The character ${JSON.stringify(character)} has no glyph in the ${face} face.`);
     }
-    // A lining figure stands as tall as a small capital of this face.
+    // A lining figure stands as tall as a capital of this face, or as a small capital in small capitals.
     const k =
       figure !== undefined
-        ? (size / 1000) * SMALL_CAP_SCALE * (OUTLINES[face].capHeight / OUTLINES[lining!].capHeight)
+        ? (size / 1000) * (smallCaps ? SMALL_CAP_SCALE : 1) * (OUTLINES[face].capHeight / OUTLINES[lining!].capHeight)
         : (size / 1000) * (small ? SMALL_CAP_SCALE : 1);
     for (const outline of glyph.contours) {
       const points: number[] = [];

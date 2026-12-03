@@ -157,7 +157,9 @@ export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
 
 export function onThisDay(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
-  const text = onThisDayLine(input.news!.data.onThisDay!);
+  const saved = input.news!.data.onThisDay!;
+  // News saved before the caption words were cleaned at parse time prints clean too.
+  const text = onThisDayLine({ year: saved.year, text: stripCaptionWords(saved.text) });
   const made = smallText(d, text, d.width, "left", true);
   return [pic(env, stack([thinRule(d), made.bitmap], d.width, 3), made.lines.join(" "))];
 }
