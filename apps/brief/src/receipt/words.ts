@@ -34,6 +34,7 @@ export const WORDS = {
   moonHeading: "The moon",
   yesterdayAnswer: "Yesterday's answer",
   riddleHeading: "A riddle",
+  yesterdayRiddle: "Yesterday's riddle",
   tarotHeading: "Card of the day",
   tarotCredit: "From A. E. Waite's Pictorial Key to the Tarot, 1910. For amusement only.",
   abridged: "Abridged.",

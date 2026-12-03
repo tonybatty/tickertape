@@ -461,15 +461,19 @@ export function todoPicture(text: string, env: BroadsheetEnv): AnyPart | null {
  * Copied text in the serif as one picture, its line breaks kept. Kit text when the serif lacks a character, so no word
  * changes. The text is data from a book: this function only sets it.
  */
-function copiedText(env: BroadsheetEnv, text: string): AnyPart[] {
+function copiedText(env: BroadsheetEnv, text: string, size = STORY_SIZE, line = STORY_LINE): AnyPart[] {
   const d = env.dress;
   const lines = text.split("\n");
   if (!lines.every((l) => typeSupports("serif", l))) return lines.map((l) => plainLine(l));
-  const wrapped = lines.flatMap((l) => wrapLines("serif", l, d.width, { size: STORY_SIZE }));
-  return [pic(env, setBlock("serif", wrapped, d.width, { size: STORY_SIZE, line: STORY_LINE }), wrapped.join(" "))];
+  const wrapped = lines.flatMap((l) => wrapLines("serif", l, d.width, { size }));
+  return [pic(env, setBlock("serif", wrapped, d.width, { size, line }), wrapped.join(" "))];
 }
 
-/** Today's riddle, then yesterday's answer under it, as the sudoku shows yesterday's solution. Spec paper-extras. */
+/** Yesterday's riddle is the serif at 17, the smallest size with 12 dot capitals. */
+const YESTERDAY_SIZE = 17;
+const YESTERDAY_LINE = 21;
+
+/** Today's riddle and its credit, then under a thin rule yesterday's riddle with its answer, so the answer has its question. Spec riddle-yesterday. */
 export function riddle(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const today = riddleFor(input.date);
   const yesterday = riddleFor(addDays(input.date, -1));
@@ -477,10 +481,14 @@ export function riddle(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
     label(env, WORDS.riddleHeading),
     ...copiedText(env, today.text),
     gap(env, RULE_PAD),
-    headLine(env, WORDS.yesterdayAnswer, 16),
-    ...copiedText(env, yesterday.answer),
-    gap(env, RULE_PAD),
     storyCredit(env, `From ${today.book}, ${today.year}.`),
+    gap(env, RULE_PAD),
+    pic(env, thinRule(env.dress), ""),
+    gap(env, RULE_PAD),
+    headLine(env, WORDS.yesterdayRiddle, 16),
+    ...copiedText(env, yesterday.text, YESTERDAY_SIZE, YESTERDAY_LINE),
+    gap(env, RULE_PAD),
+    ...copiedText(env, yesterday.answer, YESTERDAY_SIZE, YESTERDAY_LINE),
   ];
 }
 

@@ -54,6 +54,7 @@ describe("paper-extras sections", () => {
         const today = riddleFor(date);
         const yesterday = riddleFor(addDays(date, -1));
         expect(text, `${date} riddle`).toContain(words(today.text));
+        expect(text, `${date} yesterday's riddle`).toContain(words(yesterday.text));
         expect(text, `${date} answer`).toContain(words(yesterday.answer));
         expect(r.fits.find((f) => f.part === "riddle")?.state).toBe("full");
       }
