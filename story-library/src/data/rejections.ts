@@ -8,7 +8,7 @@ export const REJECTIONS: readonly Rejection[] = [
     id: "aesop-the-old-man-and-death",
     reviewer: "Tony Batty",
     date: "2026-12-03",
-    reason: "on the hand-over page, one line each:",
+    reason: "An old word in the first sentence reads as a slur today.",
   },
   {
     id: "aesop-the-wasp-and-the-snake",
