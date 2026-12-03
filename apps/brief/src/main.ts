@@ -18,10 +18,8 @@ const surface: Surface = {
   detach: () => current?.detach(),
   clear: () => current?.clear(),
   trim: (count) => current?.trim(count),
+  reveal: (rows) => current?.reveal?.(rows),
 };
-
-/** The Frame the paper moves inside. On a phone it does not scroll, so these calls change nothing there. */
-const frame = (): HTMLElement | null => document.querySelector<HTMLElement>(".machine-paper");
 
 const stories = loadPaperStories(selectStories);
 
@@ -57,17 +55,5 @@ createApp({
 // Print now: a scheduled link with print=now prints the paper once, with no click (print-now spec). The flag is at module level.
 const printNowOnce = createPrintNow();
 void printNowOnce({ address: window.location, history: window.history, run: () => paper.printNow() });
-
-// While the window shows, the frame stays still at its top. When the cut is over and the press is back in its layout,
-// the Frame comes to rest at the top, where the name plate is (Requirement 2.3).
-watch(paper.printing.windowing, (on) => {
-  if (on) frame()?.scrollTo({ top: 0, behavior: "auto" });
-});
-watch(
-  () => paper.slip.value === "done" && !paper.printing.windowing.value,
-  (rest) => {
-    if (rest) frame()?.scrollTo({ top: 0, behavior: browserReducedMotion() ? "auto" : "smooth" });
-  },
-);
 
 void registerPaperWorker(navigator as never);

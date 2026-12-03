@@ -36,6 +36,19 @@ export function stepShares(bitmap: Bitmap): number[] {
   return shares;
 }
 
+/** The same shares for a feed in reverse order: step 0 is the last `STEP_ROWS` rows of the bitmap, then the rows above them (downward-feed spec). */
+export function tailShares(bitmap: Bitmap): number[] {
+  const stride = Math.ceil(bitmap.width / 8);
+  const shares: number[] = [];
+  for (let to = bitmap.height; to > 0; to -= STEP_ROWS) {
+    const from = Math.max(0, to - STEP_ROWS);
+    let ink = 0;
+    for (let i = from * stride; i < to * stride; i++) ink += ONES[bitmap.data[i]!]!;
+    shares.push(ink / (bitmap.width * (to - from)));
+  }
+  return shares;
+}
+
 /**
  * The wait of every step, in milliseconds. `dotsPerSecond` is the speed after the longest-feed rule.
  * When `longestMs` is given and the receipt takes all of it, the floor is off and the total is exactly `longestMs`:

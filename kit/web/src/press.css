@@ -11,8 +11,8 @@
   /* The body is the paper plus this much wide. On a phone it is the column. */
   --tt-side: 96px;
   --tt-slot-inset: 80px;
-  /* The paper's natural width in CSS px, set by the canvas Surface. A page may set --tt-paper-w itself.
-     shortcut: 576px until the first receipt tells the real width, because CSS cannot read the canvas. */
+  /* The paper's natural width in CSS px: one CSS pixel a dot, set by the Control from the paper it is given, so the printer has its size
+     before anything prints and never changes size during a print. A page may set --tt-paper-w itself. */
   --tt-paper-w: min(var(--tt-natural-w, 576px), calc(100% - var(--tt-side)));
   --tt-lid-hi: rgba(255, 255, 255, 0.55);
   --tt-lid-lo: rgba(255, 255, 255, 0.22);
@@ -34,6 +34,8 @@
   margin-inline: auto;
   /* Room for the desk shadow under the body. */
   padding: 0 0 24px;
+  /* The desk shadow is wider than the body; it must not make the page scroll sideways. */
+  overflow-x: clip;
   color: var(--tt-text, #23211d);
   font-family: var(--tt-font-sans, system-ui, sans-serif);
 }
@@ -239,6 +241,8 @@
 /* The kit's canvases are white. Multiply lets the paper colour show through them. */
 .tt-screen-printer.tt-press > .tt-paper canvas {
   display: block;
+  /* The kit gives each canvas an inline margin for the blank edge of the paper. The box is the printable width, so it has none. */
+  margin-left: 0 !important;
   mix-blend-mode: multiply;
 }
 
@@ -344,4 +348,18 @@
       opacity: 1;
     }
   }
+}
+
+/* The reverse feed (downward-feed spec): the paper box is as tall as the rows shown so far, and the canvases hang from its bottom, so the
+   rows not yet fed are clipped above. When the last row is shown the box holds the whole receipt, exactly as it reads. */
+.tt-screen-printer.tt-press > .tt-paper[data-reveal] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+}
+
+.tt-screen-printer.tt-press > .tt-paper[data-reveal] canvas {
+  flex: none;
 }

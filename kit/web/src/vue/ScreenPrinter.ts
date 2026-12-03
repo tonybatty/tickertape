@@ -47,8 +47,8 @@ export const ScreenPrinter = defineComponent({
     job: { type: Object as PropType<JobState | null>, default: null },
     /** The Daily Haunt: the room around the press goes dark and the press stays lit. */
     haunt: { type: Boolean, default: false },
-    /** The press is a fixed window while a job prints and through the cut (press-slot). The tear buttons wait until it ends. */
-    window: { type: Boolean, default: false },
+    /** True while a job feeds on the screen and through the cut. The tear buttons wait until it ends. */
+    feeding: { type: Boolean, default: false },
     /** The 900 ms cut: the knife and the jolt. */
     cut: { type: Boolean, default: false },
     pressText: { type: Object as PropType<PressText>, default: () => PRESS_TEXT },
@@ -85,11 +85,11 @@ export const ScreenPrinter = defineComponent({
     };
     return () => {
       void stubsTorn.value;
-      const points = props.slipTorn || props.window ? [] : (props.printer?.tearPoints() ?? []);
+      const points = props.slipTorn || props.feeding ? [] : (props.printer?.tearPoints() ?? []);
       const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
-      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.window ? { "data-window": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
+      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.paper ? { style: { "--tt-natural-w": `${props.paper.widthDots}px` } } : {}), ...(props.feeding ? { "data-feeding": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
         // The body of the desk printer (desk-printer spec). Its parts are decoration; the lamp keeps its words for screen readers.
         h("div", { class: "tt-press-body" }, [
           h("span", { class: "tt-press-lid", "aria-hidden": "true" }),
@@ -113,7 +113,7 @@ export const ScreenPrinter = defineComponent({
             fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
           ),
         ),
-        ...(props.surfaceReady && !props.window
+        ...(props.surfaceReady && !props.feeding
           ? [
               props.slipTorn
                 ? h("button", { type: "button", disabled: true }, (props.stubText ?? STUB_TEXT).slipTornButton)

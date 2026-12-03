@@ -21,8 +21,8 @@ export interface SurfaceContainer {
   removeChild(child: never): unknown;
   setAttribute(name: string, value: string): void;
   removeAttribute(name: string): void;
-  /** The printer around the paper. When present, the surface sets `--tt-natural-w` on it: the paper's natural width in CSS px (desk-printer spec). */
-  parentElement?: { style: { setProperty(name: string, value: string): void } } | null;
+  /** When present, `reveal` sets its height (CSS px) to the rows shown (downward-feed spec). */
+  style?: { height: string };
 }
 export interface CanvasDocument {
   createElement(tag: "canvas"): CanvasLike;
@@ -40,6 +40,8 @@ export function canvasSurface(
   /** Fit to the column (downward-feed spec, Requirement 3): 1, or less when the paper is wider than its box. Applied as CSS zoom, so the layout shrinks with it. */
   let fit = 1;
   let natural = 0;
+  /** The rows of the paper shown by `reveal`, or undefined when the whole paper shows. */
+  let revealed: number | undefined;
   let watcher: { observe(el: unknown): void; disconnect(): void } | undefined;
 
   /** A canvas for Tile `index`, `height` rows tall, added to the container. Undefined when the browser gives no 2d context. */
@@ -63,6 +65,11 @@ export function canvasSurface(
   }
 
   /** Reads the box width and zooms every canvas to fit it. A smoothed picture replaces the dot-exact one when it is shrunk. */
+  function setRevealHeight(): void {
+    if (revealed === undefined || container.style === undefined) return;
+    container.style.height = `${(revealed * scale * fit) / ratio}px`;
+  }
+
   function refit(): void {
     const width = container.clientWidth;
     fit = natural > 0 && width > 0 ? Math.min(1, width / natural) : 1;
@@ -72,6 +79,7 @@ export function canvasSurface(
       style.zoom = fit < 1 ? String(fit) : "";
       style.imageRendering = fit < 1 || !Number.isInteger(scale) ? "auto" : "pixelated";
     }
+    setRevealHeight();
   }
 
   return {
@@ -81,10 +89,10 @@ export function canvasSurface(
       const fits = (container.clientWidth * ratio) / paperDots;
       scale = Math.max(1, Math.floor(fits)) || 1;
       // On a dense screen (a phone) one device pixel a dot leaves the paper narrower than its column, so it fills the column and is smoothed.
-      if (Math.floor(fits) === 1 && ratio > 1) scale = fits;
+      if (Math.floor(fits) === 1 && ratio > 1) scale = (container.clientWidth * ratio) / widthDots;
       marginLeft = marginLeftDots;
-      natural = (paperDots * scale) / ratio;
-      container.parentElement?.style.setProperty("--tt-natural-w", `${natural}px`);
+      // The paper box is the printable width (576 dots on 80 mm paper); the blank edges are not drawn, see press.css.
+      natural = (widthDots * scale) / ratio;
       refit();
       watcher?.disconnect();
       const Observer = (globalThis as { ResizeObserver?: new (cb: () => void) => { observe(el: unknown): void; disconnect(): void } }).ResizeObserver;
@@ -118,6 +126,13 @@ export function canvasSurface(
       held.painted = rows;
     },
 
+    reveal(rows): void {
+      // The box is as tall as the last `rows` rows. The canvases hang from its bottom (press.css), so the top ones are clipped until they are revealed.
+      revealed = Math.max(0, rows);
+      container.setAttribute("data-reveal", "on");
+      setRevealHeight();
+    },
+
     detach(): void {
       container.setAttribute("data-torn", "true");
     },
@@ -126,6 +141,9 @@ export function canvasSurface(
       for (const held of tiles) if (held !== undefined) container.removeChild(held.canvas as never);
       tiles.length = 0;
       container.removeAttribute("data-torn");
+      container.removeAttribute("data-reveal");
+      revealed = undefined;
+      if (container.style !== undefined) container.style.height = "";
     },
 
     trim(count): void {

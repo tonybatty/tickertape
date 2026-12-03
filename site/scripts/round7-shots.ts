@@ -49,7 +49,7 @@ interface Flow {
 
 const paperOut = async (page: Page): Promise<void> => void (await page.waitForSelector(".tt-paper canvas", { timeout: 30_000 }));
 const settled = async (page: Page): Promise<void> => {
-  await page.waitForSelector(".tt-screen-printer:not([data-feeding]):not([data-window]):not([data-cut])", { timeout: 60_000 });
+  await page.waitForSelector(".tt-screen-printer:not([data-feeding]):not([data-feeding]):not([data-cut])", { timeout: 60_000 });
   await page.waitForTimeout(500);
 };
 

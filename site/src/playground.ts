@@ -26,6 +26,7 @@ if (mount !== null && box !== null && message !== null && examples !== null) {
     detach: () => current?.detach(),
     clear: () => current?.clear(),
     trim: (tiles) => current?.trim(tiles),
+    reveal: (rows) => current?.reveal?.(rows),
   };
   /** The document the next print reads. Only a document that passed `checkDocument` gets here. */
   let toPrint: ReceiptDocument | undefined;

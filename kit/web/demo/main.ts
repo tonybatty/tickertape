@@ -26,6 +26,7 @@ const surface: Surface = {
   detach: () => current?.detach(),
   clear: () => current?.clear(),
   trim: (tiles) => current?.trim(tiles),
+  reveal: (rows) => current?.reveal?.(rows),
 };
 
 const demo = startDemo({

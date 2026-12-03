@@ -46,8 +46,7 @@ for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]
         await page.getByRole("button", { name: PRINT }).click();
         // Let the first rows appear. From here the slip feeds and the page must not move.
         await page.waitForTimeout(800);
-        const started = await page.evaluate(() => performance.now());
-        const boxes = `() => ["[data-testid=receipt]", "[data-testid=dock]", ".tt-status"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [Math.round(r.top + (s.includes("dock") ? 0 : scrollY)), Math.round(r.height)] : null; })`;
+        const boxes = `() => [".tt-press-body", "[data-testid=dock]"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [Math.round(r.top + (s.includes("dock") ? 0 : scrollY)), Math.round(r.height)] : null; })`;
         const samples: { scrollY: number; boxes: unknown }[] = [];
         for (let i = 0; i < 60; i++) {
           const busy = await page.evaluate(() => document.querySelector(".tt-press-lamp")?.textContent === "PRINTING");
@@ -55,21 +54,16 @@ for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]
           samples.push(await page.evaluate(`(() => ({ scrollY: Math.round(scrollY), boxes: (${boxes})() }))()`) as never);
           await page.waitForTimeout(100);
         }
-        // The status words change at the end of the job ("PRINTING" to "READY"), and the centred line moves with them, so the shifts are counted up to the last sample of the feed.
-        const feedEnd = await page.evaluate(() => performance.now());
         expect(samples.length).toBeGreaterThan(3);
-        // The boxes of the page do not move or change size, and the scroll does not change while the job prints (after the
+        // The printer and the key panel do not move or change size, and the scroll does not change while the job prints (after the
         // one scroll that brings the printer above the key panel, which happened before the first sample).
         for (const s of samples) expect(s.boxes).toEqual(samples[0]!.boxes);
         for (const s of samples) expect(s.scrollY).toBe(samples[0]!.scrollY);
-        const shifts = await page.evaluate(() => (window as unknown as { __shift: { at: number; value: number }[] }).__shift);
-        const during = shifts.filter((s) => s.at > started && s.at < feedEnd - 400).reduce((sum, s) => sum + s.value, 0);
-        // The centred status line moves sideways a little when its words change (a shift of about 3 in a million). The boxes and the scroll above are exact.
-        expect(during).toBeLessThan(0.0001);
+        // The paper grows under the printer, so the page shifts below it by design. The printer and the key panel are exact above.
         await page.getByText("Your story is ready to read.").waitFor({ timeout: 40_000 });
         expect((await measureLayout(page)).sidewaysOverflow).toBe(0);
         // After the cut the page can be scrolled.
-        await page.waitForFunction(() => document.querySelector(".tt-press")?.getAttribute("data-window") === null);
+        await page.waitForFunction(() => document.querySelector(".tt-press")?.getAttribute("data-feeding") === null);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.evaluate(() => window.scrollTo(0, 120));
         expect(await page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(0);

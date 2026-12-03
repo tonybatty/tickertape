@@ -59,7 +59,7 @@ export interface Printing {
   /** True when printNow could not use a real printer, so the page says so. */
   fallbackNote: Ref<boolean>;
   /** True while a job prints on the screen and through its cut: the press shows as a window (press-slot). Never for reduced motion, a real printer or a failed job. */
-  windowing: Ref<boolean>;
+  feeding: Ref<boolean>;
   /** True for the 900 ms cut that ends a successful screen job. */
   cutting: Ref<boolean>;
   connect(): Promise<JobState>;
@@ -83,7 +83,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
   const afterCancel = ref(false);
   const slipTorn = ref(false);
   const fallbackNote = ref(false);
-  const windowing = ref(false);
+  const feeding = ref(false);
   const cutting = ref(false);
   /** Counts the jobs, so the end of an old cut does not close the window of a new job. */
   let jobs = 0;
@@ -103,17 +103,17 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       transport,
       onState: (state) => {
         // Set before the job state, so a page that watches the job sees the cut already running.
-        if (transport === screen && windowing.value) {
+        if (transport === screen && feeding.value) {
           if (state.kind === "done") {
             cutting.value = true;
             const mine = jobs;
             void o.clock.sleep(CUT_MS).then(() => {
               if (mine !== jobs) return;
               cutting.value = false;
-              windowing.value = false;
+              feeding.value = false;
             });
           } else if (state.kind !== "drawing" && state.kind !== "sending") {
-            windowing.value = false;
+            feeding.value = false;
           }
         }
         job.value = state;
@@ -126,6 +126,8 @@ export function usePrinting(o: UsePrintingOptions): Printing {
           // The final height goes to the screen too, so the paper is made at that height and a long receipt feeds within the longest feed.
           screen.setTotalRows(ready.bitmap.height);
           screen.setBlackShares(stepShares(ready.bitmap));
+          // The screen feeds the finished receipt from the bottom up. The bytes the printer sends stay top to bottom.
+          screen.setFinalBitmap(ready.bitmap);
         }
       },
     });
@@ -145,7 +147,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     cutting.value = false;
     // Asked once per job, so the window and the printer agree.
     const still = reduced();
-    windowing.value = !still;
+    feeding.value = !still;
     screen = createScreenPrinter({
       surface: o.surface(),
       profile: profile.value,
@@ -199,7 +201,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
 
     printNow,
     fallbackNote,
-    windowing,
+    feeding,
     cutting,
     print: () => (usb === null ? printOnScreen() : run(usb)),
     connect: () => connectWith(false),

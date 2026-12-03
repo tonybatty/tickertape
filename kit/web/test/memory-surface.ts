@@ -12,6 +12,8 @@ export interface MemorySurface extends Surface {
   tileHeights(): number[];
   /** The Tiles in order, each cut to its visible rows. */
   joined(): Bitmap;
+  /** The rows of the last `reveal` call, or undefined when there was none. */
+  revealed(): number | undefined;
   /** Called after each `paintTile` has been recorded. */
   onPaint: (() => void) | undefined;
 }
@@ -22,6 +24,7 @@ export function createMemorySurface(): MemorySurface {
   const begins: MemorySurface["begins"] = [];
   let detaches = 0;
   let width = 0;
+  let revealed: number | undefined;
 
   const surface: MemorySurface = {
     calls,
@@ -37,12 +40,18 @@ export function createMemorySurface(): MemorySurface {
       tiles.set(index, { tile, visible: visibleRows });
       surface.onPaint?.();
     },
+    reveal(rows) {
+      calls.push(`reveal ${rows}`);
+      revealed = rows;
+    },
+    revealed: () => revealed,
     detach() {
       calls.push("detach");
       detaches++;
     },
     clear() {
       calls.push("clear");
+      revealed = undefined;
       tiles.clear();
     },
     trim(count) {

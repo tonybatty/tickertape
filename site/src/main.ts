@@ -38,6 +38,7 @@ if (mount !== null) {
       detach: () => current?.detach(),
       clear: () => current?.clear(),
       trim: (tiles) => current?.trim(tiles),
+      reveal: (rows) => current?.reveal?.(rows),
     };
 
     // A few seconds for this receipt, whatever its height, so a visitor sees it feed out.
@@ -59,7 +60,8 @@ if (mount !== null) {
           h(ScreenPrinter, {
             plainText: printing.plainText.value,
             job: printing.job.value,
-            window: printing.windowing.value,
+            paper: { widthDots: profile.printer.printHeadWidth, paperMm: profile.web.paperMm, dotsPerMm: profile.printer.dotsPerMm },
+            feeding: printing.feeding.value,
             cut: printing.cutting.value,
             onSurface: (element: unknown) => {
               current = canvasSurface(element as SurfaceContainer);

@@ -36,7 +36,7 @@ describe("layout in Chromium", () => {
         const page = await context.newPage();
         await page.goto(server.url);
         await page.waitForSelector("[data-hello-paper] .tt-paper", { timeout: 5000 });
-        await page.locator("[data-hello-paper] .tt-paper").click();
+        await page.locator("[data-hello-paper] .tt-paper").dispatchEvent("click");
         await page.waitForSelector("[data-hello-paper] canvas", { timeout: 5000 });
         const facts = await page.evaluate(() => {
           const box = document.querySelector(".printer")!.getBoundingClientRect();
@@ -61,13 +61,13 @@ describe("layout in Chromium", () => {
         const page = await context.newPage();
         await page.goto(server.url);
         await page.waitForSelector("[data-hello-paper] .tt-paper", { timeout: 5000 });
-        await page.locator("[data-hello-paper] .tt-paper").click();
+        await page.locator("[data-hello-paper] .tt-paper").dispatchEvent("click");
         await page.waitForSelector("[data-hello-paper] canvas", { timeout: 5000 });
         const facts = await page.evaluate(() => {
           const mount = document.getElementById("hello-paper")!;
           const canvas = document.querySelector("[data-hello-paper] canvas")!;
           return {
-            zoom: Number(getComputedStyle(mount).zoom),
+            zoom: Number(getComputedStyle(canvas).zoom) * Number(getComputedStyle(mount).zoom),
             rendering: getComputedStyle(canvas).imageRendering,
           };
         });

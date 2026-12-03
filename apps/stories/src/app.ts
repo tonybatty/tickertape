@@ -8,16 +8,12 @@ import { printNowOutcome } from "./print-now.js";
 import { buildReceipt } from "./receipt/index.js";
 import { readerTextOf } from "./receipt/supplement.js";
 import { loadMemory, loadSettings, saveMemory, saveSettings, type StorageLike } from "./settings.js";
-import { settleTop } from "./settle.js";
 import type { ShownStory } from "./story.js";
 import { afterJob, nextAfterTap, type Pending } from "./tap.js";
 import { KIT_TEXT, SCREEN_TEXT } from "./text.js";
 import { Dock } from "./ui/dock.js";
 import { FailureNotice } from "./ui/notice.js";
 import { OfferNotice } from "./ui/offer.js";
-
-/** How far below the top of the screen the top of the receipt settles, in pixels. */
-export const SETTLE_GAP = 12;
 
 /** Everything the page takes from outside, so a test can pass fakes. `main.ts` passes the real browser. */
 export interface StoriesAppOptions {
@@ -29,12 +25,8 @@ export interface StoriesAppOptions {
   reducedMotion: () => boolean;
   /** Makes the Surface the screen printer draws on from the element the ScreenPrinter Control gives. */
   makeSurface?: (element: unknown) => Surface;
-  /** Called after each tile is drawn, so the page can follow the feed. */
-  clearDock?: () => void;
-  /** Moves the page to `top`. */
-  scrollTo?: (top: number, behavior: "auto" | "smooth") => void;
-  /** The top of the receipt on the screen, and the page's current scroll. */
-  measure?: () => { receiptTop: number; scrollTop: number };
+  /** Called when a print starts: scrolls once, smoothly, if the printer is out of view (downward-feed spec, Requirement 2.2). Nothing scrolls again during the print. */
+  showPrinter?: () => void;
   /** Sets the look of the page: dark while Dark tales is on, light otherwise. Called at once and at each change. */
   setLook?: (dark: boolean) => void;
   /** Print now (print-now spec). Set only when the address has print=now. `start` runs the job once and cleans the address. */
@@ -61,16 +53,17 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
       let current: Surface | undefined;
 
       // The screen printer is made at each print, so it draws on whatever Surface the page holds then.
-      // The page does not follow the paper. When the window shows, it scrolls once so the whole press is above the dock.
+      // The page does not follow the paper. The printer stays put; at the start the page scrolls once if the printer is out of view.
       const surface: Surface = {
         begin: (info) => {
           current?.begin(info);
-          void nextTick().then(() => options.clearDock?.());
+          void nextTick().then(() => options.showPrinter?.());
         },
         paintTile: (index, tile, rows) => current?.paintTile(index, tile, rows),
         detach: () => current?.detach(),
         clear: () => current?.clear(),
         trim: (count) => current?.trim(count),
+        reveal: (rows) => current?.reveal?.(rows),
       };
 
       const printing: PrintPage = usePrinting({
@@ -151,36 +144,14 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         saveSettings(storage, { darkTales: value });
       }
 
-      function settle(): void {
-        const where = options.measure?.();
-        if (where === undefined) return;
-        const top = settleTop({ receiptTop: where.receiptTop, scrollTop: where.scrollTop, gap: SETTLE_GAP });
-        options.scrollTo?.(top, options.reducedMotion() ? "auto" : "smooth");
-      }
-
-      /** Settles at once, or when the window of the press has closed after the cut. */
-      function settleAfterCut(): void {
-        if (!printing.windowing.value) {
-          void nextTick().then(settle);
-          return;
-        }
-        const stop = watch(printing.windowing, (on) => {
-          if (on) return;
-          stop();
-          void nextTick().then(settle);
-        });
-      }
-
       let wasBusy = false;
       watch(
         () => printing.job.value.kind,
         (kind) => {
           const busy = kind === "drawing" || kind === "sending";
           if (kind === "done") {
-            // Tear the receipt off, then put the top of the story in view. Nothing scrolls again after this.
+            // Tear the receipt off. The finished receipt stays hanging under the printer and nothing scrolls.
             printing.tearOff();
-            // Settle after the cut, once the press is back in its layout.
-            settleAfterCut();
           }
           if (wasBusy && !busy) {
             const next = afterJob(pending);
@@ -211,7 +182,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
                 surfaceReady: false,
                 plainText: p.plainText.value === "" || onReceipt.value === null ? p.plainText.value : `${readerTextOf(onReceipt.value)}\n${p.plainText.value}`,
                 job: p.job.value,
-                window: p.windowing.value,
+                feeding: p.feeding.value,
                 cut: p.cutting.value,
                 paper: {
                   widthDots: p.profile.value.printer.printHeadWidth,

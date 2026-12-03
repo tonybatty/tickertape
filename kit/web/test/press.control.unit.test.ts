@@ -81,7 +81,7 @@ describe("no sound control", () => {
   });
 
   test("no child names sound, with any props", () => {
-    for (const props of [{}, { job: { kind: "drawing" } }, { window: true, cut: true }, { surfaceReady: true }]) {
+    for (const props of [{}, { job: { kind: "drawing" } }, { feeding: true, cut: true }, { surfaceReady: true }]) {
       expect(JSON.stringify(classes(mount(props))).toLowerCase()).not.toContain("sound");
     }
   });

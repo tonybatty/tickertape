@@ -48,10 +48,10 @@ try {
       await page.waitForTimeout(700);
       await shot("waiting");
       await page.locator('[data-testid="print-button"] button').click();
-      await page.waitForSelector('[data-window="on"]', { timeout: 10_000 });
+      await page.waitForSelector('[data-feeding="on"]', { timeout: 10_000 });
       await page.waitForTimeout(1800);
       await shot("printing");
-      await page.waitForSelector('[data-window="on"]', { state: "detached", timeout: 40_000 });
+      await page.waitForSelector('[data-feeding="on"]', { state: "detached", timeout: 40_000 });
       await page.waitForTimeout(1300);
       // The visitor reads the finished paper by scrolling; the picture starts at the printer.
       await page.evaluate(() => document.querySelector(".machine-paper")!.scrollIntoView({ behavior: "auto", block: "start" }));

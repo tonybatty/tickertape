@@ -54,7 +54,7 @@ describe("the hello receipt feeds", () => {
       try {
         await page.waitForFunction(() => document.querySelector(".tt-press-lamp")?.textContent === "READY", undefined, { timeout: 10_000 });
         // Press-slot: the press is a window until the cut is over, then it is back in its layout.
-        await page.waitForFunction(() => document.querySelector('[data-window="on"]') === null, undefined, { timeout: 10_000 });
+        await page.waitForFunction(() => document.querySelector('[data-feeding="on"]') === null, undefined, { timeout: 10_000 });
         const facts = await page.evaluate(() => {
           const press = document.querySelector(".tt-press")!.getBoundingClientRect();
           const canvases = [...document.querySelectorAll(".tt-press .tt-paper canvas")].map((c) => c.getBoundingClientRect());
@@ -74,18 +74,28 @@ describe("the hello receipt feeds", () => {
     });
   }
 
-  test("it prints through the window, and the window is gone after the cut", { timeout: 60_000 }, async () => {
+  test("the printer stays where it is while the paper feeds, and the paper box grows downward from the slot", { timeout: 60_000 }, async () => {
     const { context, page } = await open(1920, 1080, "no-preference");
     try {
-      await page.waitForSelector('.tt-press[data-window="on"]');
-      const off = await page.evaluate(() => {
-        const press = document.querySelector(".tt-press")!;
-        const paper = press.querySelector(".tt-paper") as HTMLElement;
-        const feed = Number.parseFloat(paper.style.getPropertyValue("--tt-feed") || "0");
-        return paper.getBoundingClientRect().top + feed - (press.getBoundingClientRect().bottom - 67);
-      });
-      expect(Math.abs(off)).toBeLessThanOrEqual(0.5);
-      await page.waitForSelector(".tt-press:not([data-window])", { timeout: 10_000 });
+      await page.waitForSelector('.tt-press[data-feeding="on"]');
+      const probe = () =>
+        page.evaluate(() => {
+          const press = document.querySelector(".tt-press")!;
+          const body = press.querySelector(".tt-press-body")!.getBoundingClientRect();
+          const paper = press.querySelector(".tt-paper")!.getBoundingClientRect();
+          return { body: [body.left, body.top, body.width, body.height], paperTop: paper.top, paperHeight: paper.height, scroll: scrollY };
+        });
+      const early = await probe();
+      await page.waitForTimeout(1200);
+      const later = await probe();
+      expect(later.body).toEqual(early.body);
+      expect(later.paperTop).toBeCloseTo(early.paperTop, 1);
+      expect(later.paperHeight).toBeGreaterThan(early.paperHeight);
+      expect(later.scroll).toBe(early.scroll);
+      await page.waitForSelector(".tt-press:not([data-feeding])", { timeout: 10_000 });
+      const after = await probe();
+      expect(after.body).toEqual(early.body);
+      expect(after.paperTop).toBeCloseTo(early.paperTop, 1);
     } finally {
       await context.close();
     }

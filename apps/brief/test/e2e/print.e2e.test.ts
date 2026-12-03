@@ -172,15 +172,21 @@ for (const [name, viewport] of [
             cssWidth: c.getBoundingClientRect().width,
             dots: c.width,
             ratio: window.devicePixelRatio,
+            vw: window.innerWidth,
             rendering: getComputedStyle(c).imageRendering,
           })),
         );
         expect(sizes.length).toBeGreaterThan(0);
         for (const s of sizes) {
           const pixelsPerDot = (s.cssWidth * s.ratio) / s.dots;
-          expect(Math.abs(pixelsPerDot - Math.round(pixelsPerDot)), `${pixelsPerDot} screen pixels per dot`).toBeLessThan(0.01);
-          expect(Math.round(pixelsPerDot)).toBeGreaterThanOrEqual(1);
-          expect(s.rendering).toBe("pixelated");
+          if (s.rendering === "pixelated") {
+            expect(Math.abs(pixelsPerDot - Math.round(pixelsPerDot)), `${pixelsPerDot} screen pixels per dot`).toBeLessThan(0.01);
+            expect(Math.round(pixelsPerDot)).toBeGreaterThanOrEqual(1);
+          } else {
+            // A receipt shrunk to its column (downward-feed spec, Requirement 3.1) is smoothed, so its dots are not whole pixels.
+            expect(pixelsPerDot).toBeLessThan(1);
+            expect(s.cssWidth).toBeLessThanOrEqual(s.vw);
+          }
         }
         // The whole paper is on the screen, not only the rows of the first chunk: a full paper with a
         // sudoku is far longer than 1000 dots.

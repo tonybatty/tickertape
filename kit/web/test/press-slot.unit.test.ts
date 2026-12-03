@@ -47,16 +47,16 @@ describe("Property 10: layout restored", () => {
     const clock = cutClock();
     const printing = hook({ clock });
     const job = printing.print();
-    expect(printing.windowing.value).toBe(true);
+    expect(printing.feeding.value).toBe(true);
     await job;
     expect(printing.job.value.kind).toBe("done");
-    expect(printing.windowing.value).toBe(true);
+    expect(printing.feeding.value).toBe(true);
     expect(printing.cutting.value).toBe(true);
     expect(clock.sleeps).toContain(900);
     clock.endCut();
     await nextTick();
     await Promise.resolve();
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     expect(printing.cutting.value).toBe(false);
   });
 
@@ -70,9 +70,9 @@ describe("Property 8: reduced motion", () => {
     const clock = cutClock();
     const printing = hook({ clock, reducedMotion: () => true });
     const job = printing.print();
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     await job;
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     expect(printing.cutting.value).toBe(false);
     expect(clock.sleeps).toEqual([]);
   });
@@ -88,7 +88,7 @@ describe("Property 9: a failed job has no cut", () => {
     const printing = hook({ clock, surface });
     await printing.print();
     expect(printing.job.value.kind).toBe("failed");
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     expect(printing.cutting.value).toBe(false);
     expect(clock.sleeps).not.toContain(900);
   });
@@ -100,11 +100,11 @@ describe("Control: the tear buttons wait for the window to close", () => {
   test("a window hides the tear button and marks the press", async () => {
     const shown = await render({ surfaceReady: true });
     expect(shown.match(/<button/g)).toHaveLength(1);
-    const windowed = await render({ surfaceReady: true, window: true, cut: true });
+    const windowed = await render({ surfaceReady: true, feeding: true, cut: true });
     expect(windowed).not.toContain("<button");
-    expect(windowed).toContain('data-window="on"');
+    expect(windowed).toContain('data-feeding="on"');
     expect(windowed).toContain('data-cut="on"');
-    expect(shown).not.toContain("data-window");
+    expect(shown).not.toContain("data-feeding");
   });
 });
 

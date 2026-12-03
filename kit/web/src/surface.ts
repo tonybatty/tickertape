@@ -9,6 +9,8 @@ export interface Surface {
   begin(info: { widthDots: number; marginLeftDots: number; marginRightDots: number; totalRows?: number }): void;
   /** Tile `index` holds the rows decoded so far. Show only the first `visibleRows` of it. */
   paintTile(index: number, tile: Bitmap, visibleRows: number): void;
+  /** The paper shows only its last `rows` rows, at the bottom of its box: the screen feeds the receipt in reverse (downward-feed spec). Absent means the whole paper shows. */
+  reveal?(rows: number): void;
   detach(): void;
   clear(): void;
   /** Drops the Tiles from index `tiles` on, after a stub is torn off (stub-additions, Requirement 5.5). */

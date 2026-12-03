@@ -32,18 +32,19 @@ async function open(width: number, height: number): Promise<Page> {
 const KEYS = ["Print a 1 minute story", "Print a 3 minute story", "Print a 5 minute story"];
 
 describe("the Story dispenser at 1920 by 1080", () => {
-  it("stands as a printer on a desk: centred 640 px printer, no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
+  it("stands as a printer on a desk: centred 480 px printer (384 dots plus 96), no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
     const page = await open(1920, 1080);
     const facts = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
-      const printer = box(".tt-screen-printer")!;
+      const printer = box(".tt-press-body")!;
+      const root = box(".tt-screen-printer")!;
       const status = box(".tt-status")!;
       return {
         printerWidth: printer.width,
         printerCentre: printer.left + printer.width / 2 - innerWidth / 2,
         statusCentre: status.left + status.width / 2 - innerWidth / 2,
         statusTop: status.top,
-        printerBottom: printer.bottom,
+        printerBottom: root.bottom,
         statusText: document.querySelector(".tt-status")?.textContent ?? "",
         statusColour: getComputedStyle(document.querySelector(".tt-status")!).fontSize,
         canvases: document.querySelectorAll(".tt-press canvas").length,
@@ -55,7 +56,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
         pageScrolls: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       };
     });
-    expect(Math.abs(facts.printerWidth - 640)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.statusCentre)).toBeLessThanOrEqual(1);
     expect(facts.statusText).toBe("Pick a shelf to print a story.");
@@ -78,7 +79,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
   it("nothing is shown above the printer when a story prints, and the receipt carries the picture", async () => {
     const page = await open(1920, 1080);
     await page.getByRole("button", { name: "Print a 5 minute story" }).click();
-    await page.waitForSelector('.tt-press[data-window="on"]');
+    await page.waitForSelector('.tt-press[data-feeding="on"]');
     expect(await page.locator('[data-testid="cover"], .cover, img').count()).toBe(0);
     const above = await page.evaluate(() => {
       const printer = document.querySelector(".tt-screen-printer")!.getBoundingClientRect();

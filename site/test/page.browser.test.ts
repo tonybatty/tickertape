@@ -11,7 +11,8 @@ import { canvasToBitmap, inkCount } from "./helpers/page-facts";
 
 // Feature: site, Properties 1, 2, 11, 12, 13, 14 and 18, in Chromium. Chromium only: Safari and Firefox are not tested. The home page's footer links to the playground and to the gallery, so the failed-draw page has six links.
 const BROWSER_TEST_TIMEOUT = 60_000;
-const WAIT = { timeout: 5000 };
+// The paper box is as tall as the rows fed (downward-feed spec), so before the first row it has no height and is attached, not visible.
+const WAIT = { timeout: 5000, state: "attached" as const };
 const PAPER = "[data-hello-paper] .tt-paper";
 const FAILING_DOCUMENT = fileURLToPath(new URL("./fixtures/bad-document.ts", import.meta.url));
 
@@ -105,19 +106,19 @@ describe("in Chromium", () => {
       const before = await canvasToBitmap(page, 384);
       // With the clock held no row has come out yet: the paper element is there and its canvases hold no ink.
       // The canvases are made at the height of the finished receipt (press-feeding), so they exist and are blank.
-      await expect(page.locator(PAPER).isVisible()).resolves.toBe(true);
+      await expect(page.locator(PAPER).count()).resolves.toBe(1);
       expect(inkCount(before)).toBe(0);
       expect(expected.height).toBeGreaterThan(0);
       await noControls(page);
       await expectTextCopy(page);
 
-      await page.locator(PAPER).click();
+      await page.locator(PAPER).dispatchEvent("click");
       await page.waitForSelector("[data-hello-paper] canvas", WAIT);
       await waitForEqual(page);
       await noControls(page);
       await expectTextCopy(page);
 
-      await page.locator(PAPER).click();
+      await page.locator(PAPER).dispatchEvent("click");
       expect(same(await canvasToBitmap(page, 384), expected)).toBe(true);
       expect(blocked).toEqual([]);
     } finally {
@@ -189,7 +190,7 @@ describe("in Chromium", () => {
           expect(paper.x).toBeGreaterThanOrEqual(Math.max(boxes[0]!.x + boxes[0]!.width, boxes[1]!.x + boxes[1]!.width));
         };
         await check();
-        await page.locator(PAPER).click();
+        await page.locator(PAPER).dispatchEvent("click");
         await waitForEqual(page);
         await check();
         const first = await page.locator("[data-hello-paper] canvas").first().boundingBox();

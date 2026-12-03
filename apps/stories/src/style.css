@@ -54,7 +54,11 @@ body.tt-desk {
   max-width: var(--tt-content-max);
   margin-inline: auto;
   /* Room under the receipt, so its last line scrolls clear of the fixed key panel (downward-feed spec, Requirement 2.3). */
-  padding: 0 var(--tt-margin) 240px;
+  padding: 0 var(--tt-margin);
+}
+
+.machine:has(.tt-paper canvas) {
+  padding-bottom: 240px;
 }
 
 .paper-area {
