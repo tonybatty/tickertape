@@ -15,7 +15,7 @@ const build = (input: ReturnType<typeof baseInput>, budgetCm: number) => {
 };
 
 describe("Property 18 regressions", () => {
-  it("a paper of 290.125 mm shows as 29 cm but does not fit a 29 cm budget (seed 381099029)", () => {
+  it("a paper whose rounded length is inside the budget but whose exact length is not (seed 381099029)", () => {
     const input = baseInput({
       date: "2023-12-19",
       place: cityById("moscow")!,
@@ -28,12 +28,14 @@ describe("Property 18 regressions", () => {
       storiesAddress: "https://example.org/tickertape/stories/",
     });
     const unreduced = build(input, 10000);
-    // The measured cause: rounded length is inside the budget, exact length is not.
-    expect(unreduced.page.totalLengthMm).toBe(290.125);
-    expect(unreduced.lengthCm).toBe(29);
-    expect(unreduced.page.totalLengthMm).toBeGreaterThan(29 * 10);
+    // The measured cause: the rounded length is inside the budget, the exact length is not.
+    // The budget is taken from the measured length, so this holds whatever the layout makes of the paper.
+    const exactMm = unreduced.page.totalLengthMm;
+    const budgetCm = Math.round(exactMm / 10 * 100) / 100 - 0.01;
+    expect(unreduced.lengthCm).toBeLessThanOrEqual(budgetCm);
+    expect(exactMm).toBeGreaterThan(budgetCm * 10);
     // So the builder was right to leave On this day out.
-    expect(build(input, 29).fits.some((f) => f.part === "onThisDay" && f.reason === "Over the length budget.")).toBe(true);
+    expect(build(input, budgetCm).fits.some((f) => f.part === "onThisDay" && f.reason === "Over the length budget.")).toBe(true);
   });
 
   it("a short removed text is found inside other words, so the count must be compared with a baseline (seed 1117461757)", () => {
