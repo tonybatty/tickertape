@@ -1,3 +1,4 @@
+import { TILE_ROWS } from "../geometry.js";
 import { bitmapToRgba } from "../paper.js";
 import type { Surface } from "../surface.js";
 
@@ -29,38 +30,48 @@ export function canvasSurface(
   container: SurfaceContainer,
   doc: CanvasDocument = document as unknown as CanvasDocument,
   devicePixelRatio: number = globalThis.devicePixelRatio ?? 1,
+  /** Called after each paint with the bottom of the newest row, in CSS pixels from the top of the container. */
+  onFeed?: (bottomPx: number) => void,
 ): Surface {
   const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
   const tiles: { canvas: CanvasLike; context: ContextLike; painted: number }[] = [];
   let scale = 1;
   let marginLeft = 0;
 
+  /** A canvas for Tile `index`, `height` rows tall, added to the container. Undefined when the browser gives no 2d context. */
+  function make(index: number, width: number, height: number): (typeof tiles)[number] | undefined {
+    const canvas = doc.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const style = canvas.style as Record<string, string>;
+    style.width = `${(width * scale) / ratio}px`;
+    style.height = `${(height * scale) / ratio}px`;
+    style.marginLeft = `${(marginLeft * scale) / ratio}px`;
+    style.display = "block";
+    style.imageRendering = "pixelated";
+    const context = canvas.getContext("2d") as ContextLike | null;
+    if (context === null) return undefined;
+    container.appendChild(canvas as never);
+    const held = { canvas, context, painted: 0 };
+    tiles[index] = held;
+    return held;
+  }
+
   return {
-    begin({ widthDots, marginLeftDots, marginRightDots }): void {
+    begin({ widthDots, marginLeftDots, marginRightDots, totalRows }): void {
       // The largest whole number of device pixels to a dot that fits the paper, or 1.
       const paperDots = widthDots + marginLeftDots + marginRightDots;
       scale = Math.max(1, Math.floor((container.clientWidth * ratio) / paperDots)) || 1;
       marginLeft = marginLeftDots;
+      // The paper is made at its final height up front, so the page does not grow while it feeds (press-feeding, Requirement 4.1).
+      if (totalRows !== undefined && totalRows > 0) {
+        for (let i = 0; i * TILE_ROWS < totalRows; i++) make(i, widthDots, Math.min(TILE_ROWS, totalRows - i * TILE_ROWS));
+      }
     },
 
     paintTile(index, tile, visibleRows): void {
-      let held = tiles[index];
-      if (held === undefined) {
-        const canvas = doc.createElement("canvas");
-        canvas.width = tile.width;
-        canvas.height = tile.height;
-        const style = canvas.style as Record<string, string>;
-        style.width = `${(tile.width * scale) / ratio}px`;
-        style.height = `${(tile.height * scale) / ratio}px`;
-        style.marginLeft = `${(marginLeft * scale) / ratio}px`;
-        style.display = "block";
-        style.imageRendering = "pixelated";
-        const context = canvas.getContext("2d") as ContextLike | null;
-        if (context === null) return;
-        container.appendChild(canvas as never);
-        held = { canvas, context, painted: 0 };
-        tiles[index] = held;
-      }
+      const held = tiles[index] ?? make(index, tile.width, tile.height);
+      if (held === undefined) return;
       if (tile.height > held.canvas.height) {
         // A Tile that grew after its first paint. Setting the height clears a real canvas, so
         // the rows drawn before are painted again from the Bitmap below.
@@ -76,6 +87,12 @@ export function canvasSurface(
       fresh.data.set(bitmapToRgba(tile, rows).subarray(held.painted * row));
       held.context.putImageData(fresh as never, 0, held.painted);
       held.painted = rows;
+      if (onFeed !== undefined) {
+        // The bottom of the newest row: the Tiles above it are whole, and this one is painted to `rows`.
+        let top = 0;
+        for (let i = 0; i < index; i++) top += (tiles[i]?.canvas.height ?? 0) * scale / ratio;
+        onFeed(top + (rows * scale) / ratio);
+      }
     },
 
     detach(): void {
