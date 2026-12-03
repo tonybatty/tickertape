@@ -1,32 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tickertape: print from a web page to a receipt printer</title>
   </head>
-  <body class="np-page">
+  <body class="tt-desk">
+    <header class="tt-header">
+      <div class="tt-header__inner">
+        <a class="tt-brand" href="%LINK_HOME%">Tickertape</a>
+        <nav class="tt-nav" aria-label="Tickertape">
+          <a class="tt-nav__link tt-nav__site" href="%LINK_HOME%" aria-current="page">Site</a>
+          <a class="tt-nav__link" href="%LINK_STORIES%">Story dispenser</a>
+          <a class="tt-nav__link" href="%LINK_PAPER%">Morning Paper</a>
+        </nav>
+      </div>
+    </header>
     <div class="page">
+      <main>
       <header>
-        <p class="dateline np-dateline"><span>%DATE_EDITION%</span><time data-date-line>%DATE_FALLBACK%</time><span>%DATE_PRICE%</span></p>
-        <h1 class="np-plate">Tickertape</h1>
+        <p class="dateline"><span>%DATE_EDITION%</span><time data-date-line>%DATE_FALLBACK%</time><span>%DATE_PRICE%</span></p>
+        <h1 class="np-plate tt-name tt-name--hero">Tickertape</h1>
         <p class="lede np-headline">%SENTENCE%</p>
         <!-- who-for slot: the same sentence as the README section How Kiro built this. -->
         <p class="who-for np-deck" data-slot="who-for">Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.</p>
         <p class="lead-body">%LEAD_BODY%</p>
       </header>
-      <main>
         <section class="apps">
           <ul>
             <li class="app-card">
               <h2>%STORIES_NAME%</h2>
               <p>%STORIES_LINE%</p>
-              <a href="%LINK_STORIES%">%STORIES_LINK%</a>
+              <a class="tt-button" href="%LINK_STORIES%">%STORIES_LINK%</a>
             </li>
             <li class="app-card">
               <h2>%PAPER_NAME%</h2>
               <p>%PAPER_LINE%</p>
-              <a href="%LINK_PAPER%">%PAPER_LINK%</a>
+              <a class="tt-button" href="%LINK_PAPER%">%PAPER_LINK%</a>
             </li>
           </ul>
         </section>
@@ -50,7 +60,8 @@
           </ol>
         </section>
       </main>
-      <footer>
+    </div>
+    <footer class="tt-footer site-footer">
         <p>
           <a href="%LINK_REPO%" rel="noopener">%FOOTER_REPO%</a>
           <a href="%LINK_LICENCE%" rel="noopener">%FOOTER_LICENCE%</a>
@@ -58,8 +69,7 @@
           <a href="%LINK_GALLERY%">%FOOTER_GALLERY%</a>
         </p>
         <p class="build-version" data-build-version>%BUILD_VERSION%</p>
-      </footer>
-    </div>
+    </footer>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

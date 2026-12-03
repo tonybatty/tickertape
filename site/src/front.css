@@ -1,5 +1,5 @@
-/* The front page of the site (newspaper-pages spec). The tokens, fonts and parts come from @tickertape/web/newspaper.css.
-   The playground and the gallery keep style.css and are not touched. */
+/* The front page of the site (machine-site spec, round 6). The tokens, header, footer and buttons come from
+   @tickertape/web/newspaper.css, the printer from press.css. The playground and the gallery keep style.css. */
 
 * {
   box-sizing: border-box;
@@ -7,27 +7,26 @@
 
 .page {
   display: grid;
-  gap: 0.75rem 2rem;
-  max-width: 78rem;
+  gap: var(--tt-space-3) var(--tt-space-6);
+  max-width: var(--tt-content-max);
   margin: 0 auto;
-  padding: 1rem 1rem 1.5rem;
+  padding: var(--tt-space-3) var(--tt-margin) var(--tt-space-4);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "paper" "apps" "brow" "code" "use" "foot";
+  grid-template-areas: "head" "paper" "apps" "brow" "code" "use";
 }
 
 main {
   display: contents;
 }
-header,
+.page > main > header,
 .apps,
 .browser-line,
 .hello,
 .code,
-.use-it,
-footer {
+.use-it {
   min-width: 0;
 }
-header {
+.page > main > header {
   grid-area: head;
 }
 .apps {
@@ -36,10 +35,8 @@ header {
 .browser-line {
   grid-area: brow;
   margin: 0;
-  padding: 0.4rem 0;
-  border-top: 1px solid var(--np-rule);
-  border-bottom: 1px solid var(--np-rule);
-  font-style: italic;
+  color: var(--tt-text-2);
+  font-size: 14px;
 }
 .hello {
   grid-area: paper;
@@ -51,75 +48,97 @@ header {
 .use-it {
   grid-area: use;
 }
-footer {
-  grid-area: foot;
-  border-top: 3px double var(--np-rule);
-  padding-top: 0.5rem;
-  font-size: 0.95rem;
+
+/* The footer: plain links in the secondary colour, a hairline above, underlined only on hover. */
+.site-footer {
+  max-width: var(--tt-content-max);
+  margin: 0 auto;
+  border-top: 1px solid var(--tt-hairline);
 }
-footer a {
-  margin-right: 1rem;
+.site-footer a {
+  margin: 0 var(--tt-space-1);
+  color: var(--tt-text-2);
+  text-decoration: none;
 }
-.build-version {
-  margin: 0;
+.site-footer a:hover {
+  text-decoration: underline;
 }
 .build-version:empty {
   display: none;
 }
 
+/* The words. The name is Grenze Gotisch (tt-name--hero, 72 px). */
+.dateline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--tt-space-2);
+  margin: 0 0 var(--tt-space-1);
+  color: var(--tt-text-2);
+  font-size: 13px;
+}
+.np-plate {
+  text-align: left;
+}
 .lede {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.9rem, 7vw, 2.8rem);
+  max-width: 13em;
+  margin: var(--tt-space-2) 0 0;
+  font-family: var(--tt-font-sans);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 .who-for {
-  font-size: 1.2rem;
+  max-width: 60ch;
+  margin: var(--tt-space-2) 0 0;
+  color: var(--tt-text-2);
+  font-size: 18px;
+  font-style: normal;
 }
 .lead-body {
-  margin: 0.4rem 0 0;
+  max-width: 60ch;
+  margin: var(--tt-space-1) 0 0;
+  color: var(--tt-text-2);
+  font-size: 16px;
 }
 
-/* The two apps: columns of a paper, with a rule between them, not boxes. */
+/* The two apps: enamel tiles. */
 .apps ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tt-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 3px double var(--np-rule);
 }
 .app-card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.6rem 1rem 0.6rem 0;
+  align-items: flex-start;
+  gap: var(--tt-space-1);
+  padding: var(--tt-space-3);
+  border-radius: 20px;
+  background: linear-gradient(to bottom, var(--tt-enamel), var(--tt-enamel-low));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12);
 }
-.app-card + .app-card {
-  padding: 0.6rem 0 0.6rem 1rem;
-  border-left: 1px solid var(--np-rule);
-}
-.app-card h2,
-.use-it h2 {
+.app-card h2 {
   margin: 0;
-  font-family: var(--np-font-head);
-  font-weight: 400;
-  font-size: 1.7rem;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-family: var(--tt-font-name);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.1;
 }
 .app-card p {
   flex: 1;
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.35;
+  color: var(--tt-text-2);
+  font-size: 15px;
+  line-height: 1.5;
 }
-.app-card a {
-  display: inline-block;
-  padding: 0.5rem 0;
-  font-weight: 700;
+.app-card .tt-button {
+  margin-top: var(--tt-space-1);
 }
 
-/* The press: the kit's press.css draws the room. The page only sizes it and keeps the paper inside it. */
+/* The press: the kit's press.css draws it. The page only sizes it and keeps the paper inside it. */
 .printer {
   min-width: 0;
 }
@@ -157,64 +176,93 @@ footer a {
   cursor: pointer;
 }
 
+/* The code: a dark rounded panel. */
 .code figcaption {
-  margin-bottom: 0.25rem;
-  font-size: 0.95rem;
-  font-style: italic;
+  margin-bottom: var(--tt-space-1);
+  color: var(--tt-text-2);
+  font-size: 14px;
 }
 pre {
   max-width: 100%;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 0;
-  padding: 0.75rem;
+  padding: var(--tt-space-2);
   overflow-x: auto;
-  background: var(--np-sheet);
-  border: 1px solid var(--np-rule);
-  font-size: 0.8rem;
-  line-height: 1.4;
+  border-radius: 12px;
+  background: #2b2723;
+  color: #efe7da;
+  font-size: 12px;
+  line-height: 1.5;
 }
 code {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--tt-font-mono);
 }
 .use-it code {
   overflow-wrap: anywhere;
 }
-.use-it {
-  border-top: 3px double var(--np-rule);
-  padding-top: 0.5rem;
+
+.use-it h2 {
+  margin: 0 0 var(--tt-space-1);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.use-it p,
+.use-it ol {
+  color: var(--tt-text-2);
+  font-size: 15px;
+}
+.use-it p {
+  margin: 0 0 var(--tt-space-1);
 }
 .use-it ol {
-  padding-left: 1.5rem;
+  margin: 0;
+  padding-left: var(--tt-space-3);
 }
 .use-it li {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--tt-space-1);
 }
 
+/* Phone: one column; the name and introduction, the printer, then the tiles. */
 @media (max-width: 599px) {
+  .page {
+    padding-inline: var(--tt-margin);
+  }
+  .np-plate {
+    font-size: 52px;
+  }
+  .lede {
+    font-size: 26px;
+  }
   .apps ul {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app-card,
-  .app-card + .app-card {
-    padding: 0.6rem 0;
-  }
-  .app-card + .app-card {
-    border-left: 0;
-    border-top: 1px solid var(--np-rule);
-  }
 }
 
-/* Two columns on a laptop: the text on the left, the press and its code on the right. */
+/* Two columns on a laptop: the text on the left, a 560 px column on the right with the printer and then the code. */
 @media (min-width: 900px) {
   .page {
-    grid-template-columns: minmax(0, 1fr) 28.75rem;
+    grid-template-columns: minmax(0, 1fr) 560px;
     grid-template-areas:
       "head paper"
       "apps code"
       "brow code"
-      "use  code"
-      "foot foot";
+      "use  code";
     align-items: start;
+  }
+}
+
+/* The shared header is 390 px wide at the narrowest it was designed for. Below 360 px the nav tightens so it still fits one line. */
+@media (max-width: 359px) {
+  .tt-header__inner {
+    gap: var(--tt-space-1);
+  }
+  .tt-nav {
+    gap: 0;
+  }
+  .tt-nav__link {
+    padding-inline: 4px;
+    font-size: 13px;
   }
 }

@@ -127,6 +127,7 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
           "%STORIES_NAME%": SITE_TEXT.storiesName,
           "%STORIES_LINE%": SITE_TEXT.storiesLine,
           "%STORIES_LINK%": SITE_TEXT.storiesLink,
+          "%LINK_HOME%": siteBase(),
           "%LINK_STORIES%": appLink("stories"),
           "%PAPER_NAME%": SITE_TEXT.paperName,
           "%PAPER_LINE%": line.text,

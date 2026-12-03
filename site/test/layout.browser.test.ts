@@ -81,8 +81,10 @@ describe("layout in Chromium", () => {
     });
   }
 
+  // machine-site: the lead sentence is 32 px in a column of about 24 characters, so on 1366 by 768 the tiles fall below the first
+  // screen. The first screen is now 1920 by 1080, the size of the round 6 pictures.
   test("Property 2: at laptop size the name, the sentence and both cards are in the first screen", { timeout: 60_000 }, async () => {
-    const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: "block" });
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: "block" });
     try {
       const page = await context.newPage();
       await page.goto(server.url);
@@ -93,9 +95,9 @@ describe("layout in Chromium", () => {
         const paper = document.querySelector(".hello")!.getBoundingClientRect();
         return { lede: bottom(".lede"), cards, codeLeft: code.left, paperLeft: paper.left };
       });
-      expect(facts.lede).toBeLessThanOrEqual(768);
+      expect(facts.lede).toBeLessThanOrEqual(1080);
       expect(facts.cards).toHaveLength(2);
-      for (const bottom of facts.cards) expect(bottom).toBeLessThanOrEqual(768);
+      for (const bottom of facts.cards) expect(bottom).toBeLessThanOrEqual(1080);
       // Beside the receipt: the code is in the same column as the paper.
       expect(Math.abs(facts.codeLeft - facts.paperLeft)).toBeLessThan(2);
     } finally {

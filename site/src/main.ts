@@ -1,5 +1,5 @@
 import { GENERIC_58MM, type Surface } from "@tickertape/web";
-import { browserEnv, browserReducedMotion, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
+import { applyLook, browserEnv, browserReducedMotion, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import { ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import { createApp, defineComponent, h, nextTick, onMounted } from "vue";
 import { SITE_TEXT } from "./copy";
@@ -10,6 +10,9 @@ import "./front.css";
 
 // The browser glue. The receipt is the kit's output for hello-document.ts, drawn on the same screen printer as the apps.
 // The page has no storage, no button and no network call. A tap on the paper finishes the feed.
+
+// The look. The site has no Dark tales state (no storage, no network), so it opens in the light look and stays there.
+applyLook(document.documentElement, false);
 
 // The date line shows today's date. The page text stands in until this runs, and when scripts are off.
 const dateLine = document.querySelector("[data-date-line]");

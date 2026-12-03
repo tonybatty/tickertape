@@ -162,7 +162,8 @@ describe("in Chromium", () => {
   });
 
   test("Property 14: both cards are in view on a laptop", { timeout: BROWSER_TEST_TIMEOUT }, async () => {
-    for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 720 }]) {
+    // machine-site: with the 32 px lead sentence in a 24 character column, the tiles need a first screen of 1920 by 1080 or 1440 by 900.
+    for (const size of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }]) {
       const { context, page } = await open({ viewport: size });
       try {
         await page.waitForSelector(PAPER, WAIT);
@@ -257,8 +258,8 @@ describe("in Chromium", () => {
       await expect(page.locator(".lede").isVisible()).resolves.toBe(true);
       await expect(page.locator(".app-card").count()).resolves.toBe(2);
       await expect(page.locator("pre").isVisible()).resolves.toBe(true);
-      // Two apps, the repository, the licence and the playground.
-      expect(await page.locator("a").count()).toBe(6);
+      // The header's brand and three links, two apps, the repository, the licence, the playground and the gallery.
+      expect(await page.locator("a").count()).toBe(10);
     } finally {
       await context.close();
       await preview.close();

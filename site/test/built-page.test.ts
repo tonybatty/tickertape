@@ -85,7 +85,7 @@ describe("Property 10: every link goes somewhere", () => {
 
 describe("the page's claims and structure", () => {
   test("one h1, the lede, the browser line and the sentence are in the bytes", () => {
-    expect(html.match(/<h1 class="np-plate">Tickertape<\/h1>/g)).toHaveLength(1);
+    expect(html.match(/<h1 class="np-plate tt-name tt-name--hero">Tickertape<\/h1>/g)).toHaveLength(1);
     expect(html).toContain(`<p class="lede np-headline">${SITE_TEXT.sentence}</p>`);
     expect(decodeEntities(/<p class="browser-line">([\s\S]*?)<\/p>/.exec(html)![1]!)).toBe(BROWSER_LINE);
     expect(/<title>Tickertape[^<]*<\/title>/.test(html)).toBe(true);
