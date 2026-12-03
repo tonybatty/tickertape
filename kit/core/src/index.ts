@@ -49,3 +49,4 @@ export { COMPONENTS, componentParts, everydaySkin, halloweenSkin } from "./compo
 export { contextFor } from "./components/context.js";
 export { defineSkin } from "./components/skin.js";
 export type { Skin, AcceptedSkin, ComponentDefinition, ComponentContext } from "./components/types.js";
+export * from "./engraving/index.js";
