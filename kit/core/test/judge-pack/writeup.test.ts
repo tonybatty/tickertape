@@ -18,14 +18,16 @@ interface Section {
   body: string;
 }
 
-/** The `## ` sections of the write-up, in order. */
-function sections(): Section[] {
-  const parts = writeup().split(/^## /m).slice(1);
+/** The `## ` sections of a write-up text, in order. */
+function sectionsOf(text: string): Section[] {
+  const parts = text.split(/^## /m).slice(1);
   return parts.map((part) => {
     const at = part.indexOf("\n");
     return { title: part.slice(0, at).trim(), body: part.slice(at + 1).trim() };
   });
 }
+
+const sections = (): Section[] => sectionsOf(writeup());
 
 const section = (title: string): Section => {
   const found = sections().find((s) => s.title === title);
@@ -69,6 +71,53 @@ const QUESTIONS = [
 ];
 const EMPTY_SECTIONS = ["Bonus category", "Outside help", "Other tools"];
 
+// Amended by judge-pack-publish-rules: the three sections Tony writes himself must exist and hold
+// something. The placeholder or his own prose both pass, and the checks below skip them.
+const LINK = /\]\(([^)\s]+)\)/g;
+
+/** The names of Tony's sections that are missing or empty in a write-up text. */
+function ownProblems(text: string): string[] {
+  const found = sectionsOf(text);
+  return EMPTY_SECTIONS.filter((title) => (found.find((s) => s.title === title)?.body.trim() ?? "") === "");
+}
+
+/** The write-up text with the body of each of Tony's sections replaced. */
+function withOwn(text: string, body: string): string {
+  return sectionsOf(text).reduce((acc, { title, body: old }) => (EMPTY_SECTIONS.includes(title) ? acc.replace(`## ${title}\n\n${old}`, () => `## ${title}\n\n${body}`) : acc), text);
+}
+
+/** The write-up text without Tony's sections. The link, outside-source and style checks read only this. */
+function withoutOwn(text: string): string {
+  return sectionsOf(text).reduce((acc, { title, body }) => (EMPTY_SECTIONS.includes(title) ? acc.replace(`## ${title}\n\n${body}`, () => `## ${title}\n`) : acc), text);
+}
+
+/** The paragraphs and list items outside Tony's sections that carry no relative link. */
+function unlinked(text: string): string[] {
+  const bad: string[] = [];
+  for (const { title, body } of sectionsOf(text)) {
+    if (EMPTY_SECTIONS.includes(title)) continue;
+    for (const claim of claims(body)) {
+      const targets = [...claim.matchAll(LINK)].map((m) => m[1]!).filter((t) => !/^https?:/.test(t));
+      if (targets.length === 0) bad.push(`${title}: ${claim.slice(0, 80)}`);
+    }
+  }
+  return bad;
+}
+
+/** Outside sources or the night plan outside Tony's sections. */
+const outsideSource = (text: string): boolean => /https?:\/\//.test(withoutOwn(text)) || /night plan/i.test(withoutOwn(text));
+
+/** Dash marks, exclamation marks, praise and home folder paths outside Tony's sections. */
+function styleBreaks(text: string): string[] {
+  const kept = withoutOwn(text);
+  const bad: string[] = [];
+  if (/[\u2013\u2014!]/.test(kept)) bad.push("dash or exclamation mark");
+  if (/\/Users\/|\/home\/|[A-Z]:\\Users/.test(kept)) bad.push("home folder path");
+  const words: string[] = kept.toLowerCase().match(/[a-z]+/g) ?? [];
+  for (const word of PRAISE) if (words.includes(word)) bad.push(word);
+  return bad;
+}
+
 describe("Property 1: Every question has its heading", () => {
   // Feature: writeup-readme, Property 1: Every question has its heading
   it("names each example question of the rules, and the rules still list them", () => {
@@ -89,20 +138,14 @@ describe("Property 1: Every question has its heading", () => {
 
 describe("Property 2: Every claim is linked and every link resolves", () => {
   // Feature: writeup-readme, Property 2: Every claim is linked and every link resolves
-  const LINK = /\]\(([^)\s]+)\)/g;
+  // Amended by judge-pack-publish-rules: Tony's three sections are skipped.
 
-  it("links every paragraph and list item outside an empty section to a file of the repository", () => {
-    for (const { title, body } of sections()) {
-      if (EMPTY_SECTIONS.includes(title)) continue;
-      for (const claim of claims(body)) {
-        const targets = [...claim.matchAll(LINK)].map((m) => m[1]!).filter((t) => !/^https?:/.test(t));
-        expect(targets.length, `${title}: ${claim.slice(0, 80)}`).toBeGreaterThan(0);
-      }
-    }
+  it("links every paragraph and list item outside Tony's sections to a file of the repository", () => {
+    expect(unlinked(writeup())).toEqual([]);
   });
 
   it("resolves every relative link", () => {
-    const text = writeup();
+    const text = withoutOwn(writeup());
     const targets = [...text.matchAll(LINK)].map((m) => m[1]!);
     expect(targets.length).toBeGreaterThan(40);
     for (const target of targets) {
@@ -112,9 +155,8 @@ describe("Property 2: Every claim is linked and every link resolves", () => {
     }
   });
 
-  it("uses no outside source and none of the orchestrator's night plan", () => {
-    expect(writeup()).not.toMatch(/https?:\/\//);
-    expect(writeup()).not.toMatch(/night plan/i);
+  it("uses no outside source and none of the orchestrator's night plan, outside Tony's sections", () => {
+    expect(outsideSource(writeup())).toBe(false);
   });
 });
 
@@ -156,21 +198,55 @@ describe("Property 3: The run counts match the audit", () => {
   });
 });
 
-describe("Property 4: Empty sections stay empty", () => {
-  // Feature: writeup-readme, Property 4: Empty sections stay empty
-  it("holds only the marker in the bonus category, outside help and other tools", () => {
-    for (const title of EMPTY_SECTIONS) expect(section(title).body, title).toBe(EMPTY);
+describe("Property 4: Tony's sections exist and are not empty", () => {
+  // Feature: judge-pack-publish-rules, Property 1: Tony's sections exist and are not empty
+  const SAMPLES = [
+    "I used a free image tool for the cover. Nobody else helped with the code.",
+    "We tried one other editor for a day. It did not suit this work!\n\nSee [their page](https://example.com) and the great docs \u2014 all outside sources.",
+  ];
+
+  it("holds something in the bonus category, outside help and other tools", () => {
+    expect(ownProblems(writeup())).toEqual([]);
+  });
+
+  it("fails when one of the sections is missing or empty", () => {
+    expect(ownProblems(withOwn(writeup(), ""))).toEqual(EMPTY_SECTIONS);
+    expect(ownProblems(writeup().replace("## Other tools", "## Something else"))).toEqual(["Other tools"]);
+  });
+
+  it("passes every check with the placeholder", () => {
+    const text = withOwn(writeup(), EMPTY);
+    expect(ownProblems(text)).toEqual([]);
+    expect(unlinked(text)).toEqual([]);
+    expect(outsideSource(text)).toBe(false);
+    expect(styleBreaks(text)).toEqual([]);
+  });
+
+  it("passes every check with sample prose: no links, first person, a plain sentence, outside links and style breaks", () => {
+    for (const sample of SAMPLES) {
+      const text = withOwn(writeup(), sample);
+      expect(text, sample).toContain(sample);
+      expect(ownProblems(text), sample).toEqual([]);
+      expect(unlinked(text), sample).toEqual([]);
+      expect(outsideSource(text), sample).toBe(false);
+      expect(styleBreaks(text), sample).toEqual([]);
+    }
+  });
+
+  it("still checks every other section", () => {
+    const text = writeup().replace("## What Tickertape does\n", "## What Tickertape does\n\nA claim with no link, see https://example.com, it is great!\n");
+    expect(unlinked(text).length).toBeGreaterThan(0);
+    expect(outsideSource(text)).toBe(true);
+    expect(styleBreaks(text)).toContain("dash or exclamation mark");
+    expect(styleBreaks(text)).toContain("great");
   });
 });
 
 describe("Property 5: The write-up follows the style", () => {
   // Feature: writeup-readme, Property 5: The write-up follows the style
-  it("holds no dash mark, exclamation mark, praise or home folder path", () => {
-    const text = writeup();
-    expect(text).not.toMatch(/[\u2013\u2014!]/);
-    expect(text).not.toMatch(/\/Users\/|\/home\/|[A-Z]:\\Users/);
-    const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
-    for (const word of PRAISE) expect(words, word).not.toContain(word);
+  // Amended by judge-pack-publish-rules: Tony's three sections are skipped.
+  it("holds no dash mark, exclamation mark, praise or home folder path outside Tony's sections", () => {
+    expect(styleBreaks(writeup())).toEqual([]);
   });
 });
 

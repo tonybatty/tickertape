@@ -224,9 +224,8 @@ describe("Property 4: No untrue claim (amended by judge-pack-links)", () => {
     expect(withoutMarkers().replace(notBuilt(), "")).not.toMatch(/video/i);
   });
 
-  it("Property 3: the missing-link line matches the marker", () => {
-    const placeholder = marked("live-site-link").includes("(add link)");
-    expect(/no live link yet/i.test(readme())).toBe(placeholder);
+  // Amended by judge-pack-publish-rules, Requirement 3: a live link changes the marked line only.
+  it("Property 3: the README keeps saying the kit is not published as a package", () => {
     expect(readme()).toMatch(/not published|not a published package/i);
   });
 
@@ -237,15 +236,11 @@ describe("Property 4: No untrue claim (amended by judge-pack-links)", () => {
     expect(text).toContain("apps/brief");
   });
 
-  it("says the release build holds no reviewed story yet", () => {
-    expect(readme()).toMatch(/release build/i);
-    expect(readme()).toMatch(/reviewed/i);
-  });
 });
 
 describe("Property 5: Not built yet is honest", () => {
   // Feature: judge-pack, Property 5: Not built yet is honest
-  const ITEMS = ["station", "weather", "real printer", "partial cut", "hooks", "Power", "mcp-server", "reviewed"];
+  // Amended by judge-pack-publish-rules, Requirement 2: a line may leave once its item is done, so no test names an item.
   const section = (): string[] => {
     const text = readme();
     const at = text.indexOf("## Not built yet");
@@ -254,13 +249,6 @@ describe("Property 5: Not built yet is honest", () => {
     const end = rest.search(/\n## /);
     return (end === -1 ? rest : rest.slice(0, end)).split("\n").filter((line) => line.startsWith("- "));
   };
-
-  it("has one line for each item", () => {
-    const lines = section();
-    for (const item of ITEMS) {
-      expect(lines.filter((line) => line.includes(item)).length, item).toBe(1);
-    }
-  });
 
   it("keeps each line to one sentence", () => {
     for (const line of section()) expect(line.replace(/\.\)?$/, "").includes(". "), line).toBe(false);
