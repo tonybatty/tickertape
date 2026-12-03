@@ -104,3 +104,6 @@ export function allParts(value: unknown, out: Record<string, unknown>[] = []): R
   }
   return out;
 }
+
+/** How often `needle` appears in `haystack`, not counting overlaps. */
+export const count = (haystack: string, needle: string): number => (needle === "" ? 0 : haystack.split(needle).length - 1);
