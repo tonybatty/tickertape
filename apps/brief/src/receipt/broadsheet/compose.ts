@@ -159,6 +159,21 @@ export function headlineOf(sentence: string): string {
   return words.slice(0, 9).join(" ").replace(/[.,;:]+$/, "");
 }
 
+/**
+ * News headline sizes. The name plate's capitals are 24 dots tall at the least (72 mm paper, everyday; 30 at 80 mm and
+ * 31 at 58 mm), so every headline stays under that: the lead at most 32 (cap 23), the others at most 24 (cap 17). Spec polish-layout.
+ */
+export const NEWS_SIZES = {
+  wide: { lead: { max: 32, min: 26 }, other: { max: 24, min: 20 } },
+  narrow: { lead: { max: 30, min: 24 }, other: { max: 22, min: 18 } },
+} as const;
+
+/** One news headline in tall capitals: at most two lines, and the lead never smaller than the others. */
+export function newsHeadline(d: Dress, sentence: string, lead: boolean): { bitmap: Bitmap; lines: string[]; size: number } {
+  const s = NEWS_SIZES[d.wide ? "wide" : "narrow"][lead ? "lead" : "other"];
+  return headline(d, headlineOf(sentence), s.max, s.min, 2);
+}
+
 export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
   const day = input.news!.data;
@@ -166,7 +181,7 @@ export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   day.headlines.forEach((saved, i) => {
     const sentence = stripCaptionWords(saved);
     const lead = i === 0;
-    const h = headline(d, headlineOf(sentence), lead ? (d.wide ? 56 : 42) : d.wide ? 32 : 26, lead ? 26 : 22, lead ? 3 : 2);
+    const h = newsHeadline(d, sentence, lead);
     const line = italicBlock(d, sentence, lead ? 21 : 19, lead ? 3 : 2);
     const parts = i === 0 ? [h.bitmap, line.bitmap] : [thinRule(d), h.bitmap, line.bitmap];
     out.push(pic(env, stack(parts, d.width, 3), `${h.lines.join(" ")} ${line.lines.join(" ")}`));
