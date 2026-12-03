@@ -4,7 +4,7 @@ import { decode as decodeJpeg } from "jpeg-js";
 import { encode as encodePng } from "fast-png";
 import { STORIES } from "../src/data/index.js";
 import { PICTURES } from "../src/data/pictures.js";
-import { PLATE_WIDTHS, makePlate, type Dots, type Grey, type Plate, type PlateWidth } from "../src/picture-plate.js";
+import { MAX_INK_SHARE_58, PLATE_58_THICKNESS, PLATE_58_LIGHTEN, PLATE_58_PERIOD, PLATE_WIDTHS, makePlate, type Dots, type Grey, type Plate, type PlateWidth } from "../src/picture-plate.js";
 import { PLATE_TREATMENTS_58 } from "../src/plate-treatments.js";
 import { checkPictures, type PictureRecord } from "../src/pictures.js";
 
@@ -85,7 +85,9 @@ for (const record of check.usable) {
     const grey = toGrey(await download(record));
     const entry: Entry = { id: record.id, caption: `${record.artist}, ${record.firstPublished}`, plates: {} };
     for (const mm of Object.keys(PLATE_WIDTHS) as unknown as PlateWidth[]) {
-      const plate = makePlate(grey, PLATE_WIDTHS[mm], Number(mm) === 58 ? PLATE_TREATMENTS_58[record.id] : undefined);
+      const own = PLATE_TREATMENTS_58[record.id];
+      // 58 mm only: lighter and more open than the plain conversion (spec real-paper). 80 mm is made as before.
+      const plate = makePlate(grey, PLATE_WIDTHS[mm], Number(mm) === 58 ? { ...own, lighten: (own?.lighten ?? 0) + PLATE_58_LIGHTEN, period: PLATE_58_PERIOD, maxInk: MAX_INK_SHARE_58, maxThickness: PLATE_58_THICKNESS } : undefined);
       writeAtomically(resolve(PICTURE_DIR, `${record.id}.${mm}.png`), pngOfDots(plate.dots));
       entry.plates[String(mm)] = summary(plate);
     }
