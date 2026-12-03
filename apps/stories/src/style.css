@@ -76,7 +76,7 @@ body.tt-desk {
 
 /* The printer stands empty. "Pick a shelf" sits under it, centred. */
 .tt-status {
-  margin: calc(-1 * var(--tt-space-1)) 0 0;
+  margin: var(--tt-space-1) 0 0;
   text-align: center;
   font-size: 16px;
   color: var(--tt-text-2);
@@ -180,6 +180,10 @@ body.tt-desk {
   display: grid;
   gap: var(--tt-space-1);
   margin-top: var(--tt-space-2);
+}
+
+.tt-connect {
+  text-align: center;
 }
 
 .tt-connect button {

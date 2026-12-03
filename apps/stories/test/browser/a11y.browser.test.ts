@@ -37,6 +37,9 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
     const stops = await tabThrough(page);
     const indexes = stops.map((s) => s.index);
     expect(outOfOrder(stops), "stops go top to bottom, then left to right").toEqual([]);
+    // The header comes first: the name, then the links, all on one top edge (machine-stories 14).
+    expect(stops.slice(0, 3).map((s) => s.name)).toEqual(["Tickertape", "Story dispenser", "Morning Paper"]);
+    expect(new Set(stops.slice(0, 3).map((s) => s.top)).size).toBe(1);
     for (const wanted of await visibleControls(page)) expect(indexes, `a Control at ${wanted} is not reached by Tab`).toContain(wanted);
     expect(stops.filter((s) => s.tabindex !== null && s.tabindex > 0)).toEqual([]);
     expect(stops.filter((s) => !s.focusVisible).map((s) => s.name)).toEqual([]);
