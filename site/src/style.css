@@ -127,6 +127,11 @@ h2 {
 }
 /* The kit sizes each canvas in pixels, so the page scales the whole paper on narrow screens. No edge is cut off. */
 @media (max-width: 440px) {
+  /* The kit draws each dot as a square with nearest-neighbour sampling (inline, hence !important). At a fractional zoom
+     that drops rows and columns of dots and breaks the letters, so a shrunk paper is smoothed instead. */
+  #hello-paper canvas {
+    image-rendering: auto !important;
+  }
   .printer {
     padding: 0.5rem;
   }
