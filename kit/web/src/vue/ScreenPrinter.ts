@@ -3,7 +3,8 @@ import { defineComponent, h, type PropType } from "vue";
 import { paperGeometry } from "../geometry.js";
 import { readerLines } from "../reader-text.js";
 import { stubAtRow, tapRow } from "../stubs.js";
-import { STUB_TEXT, fillText, type StubText } from "../text.js";
+import type { JobState } from "../job.js";
+import { PRESS_TEXT, STUB_TEXT, fillText, type PressText, type StubText } from "../text.js";
 import { textProp } from "./shared.js";
 
 // Hidden from the eye and kept for screen readers (Requirement 8).
@@ -40,6 +41,11 @@ export const ScreenPrinter = defineComponent({
     printer: { type: Object as PropType<StubPrinter | null>, default: null },
     paper: { type: Object as PropType<PaperFacts | null>, default: null },
     stubText: { type: Object as PropType<StubText>, default: () => STUB_TEXT },
+    /** The job the press shows on its lamp: PRINTING while it draws or sends, READY otherwise and when absent. */
+    job: { type: Object as PropType<JobState | null>, default: null },
+    /** The Daily Haunt: the room around the press goes dark and the press stays lit. */
+    haunt: { type: Boolean, default: false },
+    pressText: { type: Object as PropType<PressText>, default: () => PRESS_TEXT },
   },
   // `surface` carries the element that holds the Tiles. The page gives it to the DOM entry.
   emits: ["surface", "tear", "skip", "tearStub"],
@@ -68,13 +74,17 @@ export const ScreenPrinter = defineComponent({
     };
     return () => {
       const points = props.printer?.tearPoints() ?? [];
-      return h("div", { class: "tt-screen-printer" }, [
+      const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
+      const lamp = busy ? "printing" : "ready";
+      const words = props.pressText ?? PRESS_TEXT;
+      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp }, [
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
           "div",
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
+        h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
         ...points.map((_point, index) =>
           h(
             "button",

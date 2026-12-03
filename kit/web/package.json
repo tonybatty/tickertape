@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./dom": "./src/dom/index.ts",
-    "./vue": "./src/vue/index.ts"
+    "./vue": "./src/vue/index.ts",
+    "./press.css": "./src/press.css"
   },
   "scripts": {
     "test": "vitest run --root ../.. kit/web",

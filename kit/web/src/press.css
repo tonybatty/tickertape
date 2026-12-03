@@ -1,0 +1,165 @@
+/* The press on screen (press-on-screen spec). One stylesheet for the ScreenPrinter Control: a cast-iron press on
+   newsprint, the paper coming out of it like a proof, and a lamp that reads PRINTING and then READY.
+   CSS only: no image, no font file and no network request. Every colour is a custom property so a test can read it.
+   All motion is in the last block, behind prefers-reduced-motion: no-preference, so reduced motion moves nothing. */
+
+.tt-screen-printer.tt-press {
+  /* The Room. Newsprint by day. */
+  --room: #d8d2c2;
+  --room-ink: #1d1b17;
+  --room-light: rgba(255, 255, 255, 0);
+  /* The haunt room, used when data-haunt is on. */
+  --haunt-room: #0c0812;
+  --haunt-room-ink: #f0e6d2;
+  /* The cast-iron press and its lamp. */
+  --iron: #626872;
+  --iron-dark: #2f3339;
+  --iron-light: #8a919c;
+  --lamp-plate: #15171a;
+  --lamp-plate-busy: #2a1c06;
+  --lamp-ink: #f6ecd2;
+  --bulb-ready: #5fd08a;
+  --bulb-busy: #ffb347;
+  /* The thermal paper, and the margin between its edge and the receipt. */
+  --paper: #f4efe2;
+  --margin: 0.75rem;
+
+  position: relative;
+  /* A stacking context of its own, so the iron head never rises over a page's fixed bar. */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  /* Room for the iron head above the paper. */
+  padding: 4.2rem 0.75rem 1.5rem;
+  color: var(--room-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  /* Newsprint: a faint grain of fine lines on the paper colour. */
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 5px),
+    var(--room);
+}
+
+/* The Daily Haunt: the room goes dark and a light falls on the press, which stays visible. */
+.tt-screen-printer.tt-press[data-haunt="on"] {
+  color: var(--haunt-room-ink);
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 1.5rem, rgba(255, 196, 110, 0.3), transparent 72%),
+    var(--haunt-room);
+}
+
+/* The iron head: a cast bar with a lip and rivets. The paper slides out from under it. */
+.tt-screen-printer.tt-press::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0.6rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  height: 2.6rem;
+  border-radius: 0.45rem 0.45rem 0.2rem 0.2rem;
+  background:
+    radial-gradient(circle 0.18rem at 0.7rem 0.7rem, var(--iron-light) 90%, transparent 100%),
+    radial-gradient(circle 0.18rem at calc(100% - 0.7rem) 0.7rem, var(--iron-light) 90%, transparent 100%),
+    radial-gradient(circle 0.18rem at 0.7rem calc(100% - 0.7rem), var(--iron-light) 90%, transparent 100%),
+    radial-gradient(circle 0.18rem at calc(100% - 0.7rem) calc(100% - 0.7rem), var(--iron-light) 90%, transparent 100%),
+    linear-gradient(to bottom, var(--iron-light) 0, var(--iron) 18%, var(--iron) 70%, var(--iron-dark) 100%);
+  border-bottom: 0.35rem solid var(--iron-dark);
+  box-shadow: 0 0.2rem 0.4rem rgba(0, 0, 0, 0.45);
+}
+
+.tt-screen-printer.tt-press[data-haunt="on"]::before {
+  box-shadow: 0 0 1.6rem rgba(255, 190, 90, 0.35), 0 0.2rem 0.4rem rgba(0, 0, 0, 0.6);
+}
+
+/* The Lamp: a small plate on the head with a bulb and the word. */
+.tt-press-lamp {
+  position: absolute;
+  z-index: 3;
+  top: 1.05rem;
+  right: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.45rem;
+  border-radius: 0.25rem;
+  border: 1px solid #000;
+  background: var(--lamp-plate);
+  color: var(--lamp-ink);
+  font: 700 0.78rem/1.1 system-ui, sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.tt-press-lamp[data-lamp="printing"] {
+  background: var(--lamp-plate-busy);
+}
+
+.tt-press-lamp::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--bulb-ready);
+  box-shadow: 0 0 0.45rem var(--bulb-ready);
+}
+
+.tt-press-lamp[data-lamp="printing"]::before {
+  background: var(--bulb-busy);
+  box-shadow: 0 0 0.6rem var(--bulb-busy);
+}
+
+/* The Proof: off-white thermal paper with a margin on each side of the receipt. */
+.tt-screen-printer.tt-press > .tt-paper {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--margin);
+  background: var(--paper);
+  filter: drop-shadow(0 0.15rem 0.3rem rgba(0, 0, 0, 0.35));
+}
+
+/* The kit's canvases are white. Multiply lets the paper's off-white show through them. */
+.tt-screen-printer.tt-press > .tt-paper canvas {
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+/* A tear button the page gives the Control sits under the paper, inside the room. */
+.tt-screen-printer.tt-press > button {
+  align-self: center;
+  margin-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The paper rises out of the press like a proof lifted off the bed, each time a job starts. */
+  .tt-screen-printer.tt-press[data-lamp="printing"] > .tt-paper {
+    animation: tt-proof-rise 0.6s ease-out;
+  }
+
+  .tt-press-lamp[data-lamp="printing"]::before {
+    animation: tt-bulb-glow 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes tt-proof-rise {
+    from {
+      transform: translateY(1.1rem);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tt-bulb-glow {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

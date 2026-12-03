@@ -4,6 +4,7 @@ import { ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import { createApp, defineComponent, h, nextTick, onMounted } from "vue";
 import { SITE_TEXT } from "./copy";
 import { makeHello } from "./hello-receipt";
+import "@tickertape/web/press.css";
 import "./style.css";
 
 // The browser glue. The receipt is the kit's output for hello-document.ts, drawn on the same screen printer as the apps.
@@ -43,6 +44,7 @@ if (mount !== null) {
         return () =>
           h(ScreenPrinter, {
             plainText: printing.plainText.value,
+            job: printing.job.value,
             onSurface: (element: unknown) => {
               current = canvasSurface(element as SurfaceContainer);
             },

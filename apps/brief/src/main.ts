@@ -4,6 +4,7 @@ import { createApp, h } from "vue";
 import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
 import { loadPaperStories } from "./stories.js";
 import { App } from "./ui/App.js";
+import "@tickertape/web/press.css";
 import "./ui/machine.css";
 import { browserFetcher, usePaper } from "./ui/usePaper.js";
 
