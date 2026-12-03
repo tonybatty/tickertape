@@ -7,6 +7,7 @@ import { SHELVES, SHELF_MINUTES, countWords, loadStories } from "../../../../sto
 import { STORIES } from "../../../../story-library/src/data/index.js";
 import { receiptParts } from "../../../../apps/stories/src/receipt/parts.js";
 import { CURRENT_VERSION } from "../../src/version.js";
+import { DEFAULT_BUDGET_CM } from "../../../../apps/brief/src/receipt/store.js";
 import { ROOT, commitExists, facts, folders, git, names, read, readme, walk } from "./repo.js";
 import { SNAPSHOT_PATH, computeSnapshot, historyKind, readSnapshot, snapshotText, statedFacts } from "./history.js";
 
@@ -42,6 +43,9 @@ const CLAIMS: Claim[] = [
   { name: "apps", pattern: new RegExp(`${NUMBER} apps`, "gi"), truth: [appCount] },
   { name: "Node version", pattern: /Node (\d+)/g, truth: [Number(/\d+/.exec(rootPackage.engines.node)![0])] },
   { name: "paper widths", pattern: /(\d+) mm/g, truth: paperWidths },
+  { name: "default paper length", pattern: /(\d+) cm/g, truth: [DEFAULT_BUDGET_CM] },
+  // shortcut: the years come from Tony's request and Wikimedia's Wikifeeds page, not from code. Check them against a record when one exists.
+  { name: "years Wikimedia retires its featured feed", pattern: /(?:July|June) (\d{4})/g, truth: [2026, 2027] },
   { name: "agent hooks", pattern: new RegExp(`${NUMBER} agent hooks`, "gi"), truth: [hookCount] },
 ];
 

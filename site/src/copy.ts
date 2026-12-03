@@ -2,7 +2,8 @@
 // The tests read these strings for style and for claims, so nothing here is typed anywhere else.
 
 export const SITE_TEXT = {
-  sentence: "Tickertape is a kit that prints from a web page to thermal receipt printers.",
+  sentence:
+    "Tickertape is a kit that prints from a web page to thermal receipt printers. Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.",
   storiesName: "Story dispenser",
   storiesLine: "Press a button and a short story comes out as a receipt, sized to read in 1, 3 or 5 minutes. It starts with Dark tales on, so dark tales come first.",
   storiesLink: "Open the Story dispenser",
