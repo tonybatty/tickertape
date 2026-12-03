@@ -92,7 +92,12 @@ export function canvasSurface(
       // The bottom of the newest row: the Tiles above it are whole, and this one is painted to `rows`.
       let top = 0;
       for (let i = 0; i < index; i++) top += (tiles[i]?.canvas.height ?? 0) * scale / ratio;
-      const bottom = top + (rows * scale) / ratio;
+      let bottom = top + (rows * scale) / ratio;
+      // A page may shrink the canvas to fit a narrow screen. Then the newest row is where the browser put it, not where the dots say (press-slot).
+      const shown = held.canvas as unknown as { offsetTop?: number; offsetHeight?: number };
+      if (typeof shown.offsetTop === "number" && typeof shown.offsetHeight === "number" && shown.offsetHeight > 0) {
+        bottom = shown.offsetTop + (rows / held.canvas.height) * shown.offsetHeight;
+      }
       container.style?.setProperty("--tt-feed", `${bottom}px`);
       onFeed?.(bottom);
     },

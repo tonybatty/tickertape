@@ -33,6 +33,8 @@ describe("the press on a 320 px phone", () => {
       await page.locator("select").nth(1).selectOption("576");
       await page.getByRole("button", { name: "Print a 5 minute story" }).click();
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
+      // Press-slot: the press is a window until the cut is over, then it is back in its layout.
+      await page.waitForFunction(() => document.querySelector('[data-window="on"]') === null, undefined, { timeout: 10_000 });
       expect((await measureLayout(page)).sidewaysOverflow).toBe(0);
       const facts = await page.evaluate(() => {
         const press = document.querySelector(".tt-press")!.getBoundingClientRect();

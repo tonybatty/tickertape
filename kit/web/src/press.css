@@ -171,6 +171,8 @@
   top: 0;
   left: var(--margin);
   right: var(--margin);
+  /* A page may give the paper a width of its own. The paper is as wide as the press less the margins, as it is outside the window. */
+  width: auto;
   transform: translateY(calc(var(--tt-window-h) - var(--tt-body-h) - var(--tt-feed, 0px)));
 }
 

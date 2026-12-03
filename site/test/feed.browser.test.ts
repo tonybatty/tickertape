@@ -53,6 +53,8 @@ describe("the hello receipt feeds", () => {
       const { context, page } = await open(width, height, "no-preference");
       try {
         await page.waitForFunction(() => document.querySelector(".tt-press-lamp")?.textContent === "READY", undefined, { timeout: 10_000 });
+        // Press-slot: the press is a window until the cut is over, then it is back in its layout.
+        await page.waitForFunction(() => document.querySelector('[data-window="on"]') === null, undefined, { timeout: 10_000 });
         const facts = await page.evaluate(() => {
           const press = document.querySelector(".tt-press")!.getBoundingClientRect();
           const canvases = [...document.querySelectorAll(".tt-press .tt-paper canvas")].map((c) => c.getBoundingClientRect());
@@ -70,6 +72,23 @@ describe("the hello receipt feeds", () => {
       }
     });
   }
+
+  test("it prints through the window, and the window is gone after the cut", { timeout: 60_000 }, async () => {
+    const { context, page } = await open(1920, 1080, "no-preference");
+    try {
+      await page.waitForSelector('.tt-press[data-window="on"]');
+      const off = await page.evaluate(() => {
+        const press = document.querySelector(".tt-press")!;
+        const paper = press.querySelector(".tt-paper") as HTMLElement;
+        const feed = Number.parseFloat(paper.style.getPropertyValue("--tt-feed") || "0");
+        return paper.getBoundingClientRect().top + feed - (press.getBoundingClientRect().bottom - 67);
+      });
+      expect(Math.abs(off)).toBeLessThanOrEqual(0.5);
+      await page.waitForSelector(".tt-press:not([data-window])", { timeout: 10_000 });
+    } finally {
+      await context.close();
+    }
+  });
 
   test("with reduced motion the receipt is finished at once", { timeout: 60_000 }, async () => {
     const { context, page } = await open(1920, 1080, "reduce");
