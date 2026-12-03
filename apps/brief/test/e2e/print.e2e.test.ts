@@ -94,6 +94,24 @@ for (const [name, viewport] of [
       }
     }, 60_000);
 
+    it("shows the paper when Print is pressed (fix-print-shows-paper)", async () => {
+      const { context, page } = await open(viewport, { weather: false, news: false });
+      try {
+        const paperTop = (): Promise<{ top: number; height: number }> =>
+          page.locator('[data-testid="screen-paper"]').evaluate((el) => ({ top: el.getBoundingClientRect().top, height: window.innerHeight }));
+        const before = await paperTop();
+        if (name === "phone") expect(before.top, "the paper starts at the foot of the first screen").toBeGreaterThan(before.height / 2);
+        await page.getByRole("button", { name: "Print paper" }).click();
+        await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+        // Smooth scrolling is off here (reduced motion), so the page has already moved.
+        const after = await paperTop();
+        expect(after.top, "the top of the paper is in the upper half of the screen").toBeLessThan(after.height / 2);
+        expect(after.top).toBeGreaterThanOrEqual(-1);
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+
     it("prints the Daily Haunt with the switch on and the Morning Paper with it off", async () => {
       // The Haunt changes the look only, so the story is the same with the switch on or off.
       const { context, page } = await open(viewport, { weather: true, news: true });
