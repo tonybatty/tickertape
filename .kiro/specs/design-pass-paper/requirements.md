@@ -50,7 +50,7 @@ Tony's layout answers are in `.kiro/steering/roadmap.md`, Stage 8: the desk, wit
 5. THE first-load Shot SHALL show a finished London paper, two example to-dos and one sentence saying what the page is.
 6. THE Print button SHALL be inside the first screen on both sizes, and on the phone SHALL stay fixed at the bottom.
 7. THE place SHALL be named on the screen at first load.
-8. THE "What fits on the paper" list SHALL show each part as full, shortened or left out.
+8. (Superseded in round 7, group G: the "What fits on the paper" list is removed. See `machine-paper` requirement 10.)
 9. A first-time visitor SHALL not meet anything that needs explaining: text that is clipped, a control with no label, or two parts that overlap.
 
 ### Requirement 4: The same machine as the dispenser

@@ -13,7 +13,7 @@ Round 6, part 5. Changes `apps/brief` only (`index.html`, `src/ui/*`, `src/main.
 7. **Daily Haunt row.** The label shall be on the left and the brass lever on the right. The switch keeps its role, its name "Daily Haunt" and its keyboard use (Space and Enter). No On or Off word shall be beside it; the lever shows the state.
 8. **Print paper.** "Print paper" shall be the page's one primary button, full width under the form card, 60 px tall, 18 px bold, 14 px radius, in the primary key colours with a 4 px edge. On a phone it shall be fixed to the foot on a lightly blurred, translucent strip of the desk colour.
 9. **Before printing.** The printer shall stand empty with "The press is waiting. Press Print paper, and the paper comes out here." centred under it in 15 px secondary text, readable at 4.5 to 1 in both looks. The printer status line and the paper size and print width lists shall sit below it as a quiet centred 14 px row.
-10. **Fits list.** The list of what fits shall be 14 px secondary text with a 14 px semibold heading.
+10. **No fits list (amended in round 7, group G).** The page shall not show a "What fits on the paper" heading or a per-part list. The line with the paper length, and the over-budget line when it applies, stay as 14 px secondary text with no heading.
 11. **Look.** The page shall set `data-look` on the root: dark while the Daily Haunt is on, light otherwise. Neither look shall change what the app opens with.
 12. **Printing.** The page shall not scroll by itself while a job prints. Once the cut has finished the paper frame (laptop) or the page (phone) can be scrolled, and the whole receipt is reachable. Print=now, the fallback note and the feed, slot and cut of round 5 shall keep working.
 

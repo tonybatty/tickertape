@@ -56,7 +56,10 @@ describe("the views", () => {
     } as unknown as PaperResult;
     const html = await render(FitsPanel, { paper: result, budgetCm: 60 });
     clean(html);
-    for (const t of [TEXT.fitFull, TEXT.fitShortened, TEXT.fitLeftOut, "64.2", "4.2"]) expect(html).toContain(t);
+    for (const t of ["64.2", "4.2"]) expect(html).toContain(t);
+    expect(html).not.toContain("<h2");
+    expect(html).not.toContain("<li");
+    expect(html).not.toContain("What fits");
     clean(await render(FitsPanel, { paper: null, budgetCm: 60 }));
   });
 
