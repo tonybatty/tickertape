@@ -14,6 +14,14 @@ Live site: (add link)
 Video: (add link)
 <!-- video-link:end -->
 
+## How Kiro built this
+
+Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.
+
+Kiro Crew ran the unattended night builds. Builders worked from the specs in `.kiro/specs`, under the rules in `.kiro/steering`, and a custom reviewer agent in `.kiro/agents/reviewer.md` reviewed each piece of work before it merged. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
+
+**Where the news and weather come from.** The Morning Paper's news comes from Wikimedia's featured feed. Wikimedia is retiring that feed gradually between July 2026 and June 2027, as the [Wikifeeds API page](https://www.mediawiki.org/wiki/Wikifeeds_API) says of its start. The weather comes from Open-Meteo's free service, which is for non-commercial use. This is a personal, non-commercial entry. The paper still prints if either is missing. If a fetch fails, the paper uses the copy saved earlier the same day, and with no copy it leaves that part out. The default paper length is 35 cm.
+
 ## What is in it
 
 **The kit** is in `kit/`. `kit/core` turns a receipt document into dots. It has ten pieces to build receipts from, such as a masthead, a tick list and a drop cap, and an everyday look and a Halloween look. `kit/web` prints from the browser and draws the screen printer. `kit/deploy` holds the pieces that publish the site. `kit/mcp-server` and `kit/power` give Kiro tools to check and preview a receipt. The kit is not published as a package. You use it from a copy of this repository.
