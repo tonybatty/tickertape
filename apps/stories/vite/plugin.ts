@@ -19,6 +19,7 @@ import {
 import type { BuildVersion } from "../../../kit/deploy/src/index.js";
 import { loadStories } from "../../../story-library/src/index.js";
 import type { Story } from "../../../story-library/src/index.js";
+import { storyPicture } from "../../../story-library/scripts/picture-assets.js";
 import { storyLibraryRelease } from "../../../story-library/scripts/release-plugin.js";
 import { renderStoriesModule } from "./stories-module.js";
 
@@ -63,7 +64,7 @@ export function storiesPlugin(o: { version: BuildVersion; env: Env; stories?: ()
     },
     load(id) {
       if (id !== RESOLVED) return null;
-      return renderStoriesModule(o.stories !== undefined ? o.stories() : storiesForBuild(o.env, loadStories));
+      return renderStoriesModule(o.stories !== undefined ? o.stories() : storiesForBuild(o.env, loadStories), storyPicture);
     },
     transformIndexHtml: {
       order: "pre",

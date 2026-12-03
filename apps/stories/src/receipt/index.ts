@@ -14,7 +14,7 @@ export function buildReceipt(story: ShownStory, printer: PrinterProfile): Receip
     const context = contextFor(printer);
     if (!context.ok) return { ok: false, message: "The printer settings were not usable." };
     const expanded = expand(
-      { version: CURRENT_VERSION, parts: receiptParts(story) },
+      { version: CURRENT_VERSION, parts: receiptParts(story, { width: printer.printHeadWidth, columns: context.context.columns }) },
       componentParts(everydaySkin),
       standardRegistry,
       undefined,

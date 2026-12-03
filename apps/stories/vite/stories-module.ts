@@ -3,11 +3,16 @@
 // by Node. Relative files are bundled. The app's own code in `src/` imports by package name.
 import { countWords } from "../../../story-library/src/index.js";
 import type { Story } from "../../../story-library/src/index.js";
+import type { StoryPicture } from "../../../story-library/src/pictures.js";
 
 /**
  * The virtual module `virtual:stories`: exactly the stories of this build, each with its word count.
  * The count is worked out here, in Node, so the browser never imports the library's runtime code (Requirement 1.8).
  */
-export function renderStoriesModule(stories: readonly Story[]): string {
-  return "export default " + JSON.stringify(stories.map((story) => ({ ...story, words: countWords(story.text) }))) + ";";
+export function renderStoriesModule(stories: readonly Story[], pictureOf: (id: string) => StoryPicture | undefined = () => undefined): string {
+  const shown = stories.map((story) => {
+    const picture = pictureOf(story.id);
+    return { ...story, words: countWords(story.text), ...(picture === undefined ? {} : { picture }) };
+  });
+  return "export default " + JSON.stringify(shown) + ";";
 }

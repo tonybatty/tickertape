@@ -2,7 +2,7 @@ import type { ReceiptDocument } from "@tickertape/core";
 import { GENERIC_58MM, controlsVisible, type Clock, type PrintWidth, type Surface } from "@tickertape/web";
 import { BrowserNote, ErrorNotice, PaperPicker, PrinterConnect, PrinterStatus, ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import type { Shelf } from "@tickertape/story-library";
-import { defineComponent, h, ref, watch, type Component } from "vue";
+import { defineComponent, h, nextTick, ref, watch, type Component } from "vue";
 import { chooseStory, type Choice, type Memory, type Offer, type Outcome } from "./choose.js";
 import { buildReceipt } from "./receipt/index.js";
 import { loadMemory, loadSettings, saveMemory, saveSettings, type StorageLike } from "./settings.js";
@@ -12,6 +12,7 @@ import { afterJob, nextAfterTap, type Pending } from "./tap.js";
 import { KIT_TEXT, SCREEN_TEXT } from "./text.js";
 import { Dock } from "./ui/dock.js";
 import { FailureNotice } from "./ui/notice.js";
+import { Cover } from "./ui/cover.js";
 import { OfferNotice } from "./ui/offer.js";
 
 /** How far below the top of the screen the top of the receipt settles, in pixels. */
@@ -46,6 +47,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
       let memory: Memory = loadMemory(storage, stories);
       const offer = ref<Offer | null>(null);
       const failed = ref(false);
+      /** The story that is printing, shown as a cover until the job ends. */
+      const cover = ref<ShownStory | null>(null);
       let prepared: ReceiptDocument | null = null;
       let pending: Pending = null;
       let current: Surface | undefined;
@@ -83,6 +86,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
           return;
         }
         failed.value = false;
+        cover.value = story;
         prepared = built.document;
         void printing.print();
       }
@@ -139,9 +143,11 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
           if (kind === "done") {
             // Tear the receipt off, then put the top of the story in view. Nothing scrolls again after this.
             printing.tearOff();
-            settle();
+            // The cover leaves the page when the job ends, which moves the receipt up. Settle after the page has redrawn.
+            void nextTick().then(settle);
           }
           if (wasBusy && !busy) {
+            cover.value = null;
             const next = afterJob(pending);
             pending = null;
             wasBusy = false;
@@ -163,6 +169,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         const empty = !p.receiptShown.value && offer.value === null && !failed.value;
         return h("div", { class: "machine" }, [
           h("main", { class: "paper-area", "data-testid": "paper-area" }, [
+            cover.value === null || !isBusy() ? null : h(Cover, { story: cover.value }),
             offer.value === null ? null : h(OfferNotice, { offer: offer.value, onChoose }),
             failed.value ? h(FailureNotice, { text: SCREEN_TEXT }) : null,
             empty ? h("p", { class: "empty-hint" }, SCREEN_TEXT.emptyHint) : null,

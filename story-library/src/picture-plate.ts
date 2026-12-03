@@ -1,0 +1,175 @@
+// Turns a picture's brightness values into a plate: black line dots, no grey. Pure: no file, network or clock,
+// so the same picture and settings always give the same dots. Only `scripts/pictures.ts` reads or writes files.
+
+/** Plate widths in dots: 94 percent of the 576 dot head (80 mm paper) and 92 percent of the 384 dot head (58 mm paper). */
+export const PLATE_WIDTHS = { 80: 544, 58: 352 } as const;
+export type PlateWidth = keyof typeof PLATE_WIDTHS;
+
+/** A plate is no taller than this many times its width. */
+export const MAX_ASPECT = 1.25;
+/** The most ink a plate may have, as a share of all its dots. */
+export const MAX_INK_SHARE = 0.35;
+/** A band is near-solid when more than this share of each column of it is ink. */
+export const BAND_FRACTION = 0.85;
+/** A near-solid band this long, in millimetres, is over the limit. */
+export const BAND_MM = 20;
+const BAND_ROWS = 8;
+const DOTS_PER_MM = 8;
+
+/** Distance between two lines of the screen, measured along a row. At 45 degrees the lines are 4.2 dots apart. */
+const PERIOD = 6;
+/** The thickest a line gets, as a share of the period. A little paper always shows between lines. */
+const MAX_THICKNESS = 0.85;
+/** Each lightening step raises the gamma of the tone by this much. */
+const LIGHTEN_STEP = 0.3;
+export const MAX_LIGHTEN_STEPS = 30;
+
+export interface Grey {
+  width: number;
+  height: number;
+  /** Brightness 0 (black) to 255 (white), row by row. */
+  luma: Uint8Array;
+}
+
+/** A 1-bit picture: one byte per dot, 1 is ink. The script packs it into a PNG. */
+export interface Dots {
+  width: number;
+  height: number;
+  ink: Uint8Array;
+}
+
+export interface Plate {
+  dots: Dots;
+  /** How many lightening steps were needed. 0 when the picture needed none. */
+  lightened: number;
+  /** Share of dots that are ink, 0 to 1. */
+  inkShare: number;
+  inkLimitMet: boolean;
+}
+
+/** Cuts a picture to `MAX_ASPECT` times its width in height, from the centre. A shorter picture is returned as it is. */
+export function cropToAspect(grey: Grey): Grey {
+  const wanted = Math.floor(grey.width * MAX_ASPECT);
+  if (grey.height <= wanted) return grey;
+  const top = Math.floor((grey.height - wanted) / 2);
+  return { width: grey.width, height: wanted, luma: grey.luma.slice(top * grey.width, (top + wanted) * grey.width) };
+}
+
+/** Area-averages values along one axis to `to` cells. Every source cell counts by the share of it inside the output cell. */
+function shrinkAxis(values: Float64Array, length: number, lines: number, to: number, vertical: boolean): Float64Array {
+  const out = new Float64Array(vertical ? lines * to : to * lines);
+  const scale = length / to;
+  for (let i = 0; i < to; i += 1) {
+    const start = i * scale;
+    const end = start + scale;
+    for (let line = 0; line < lines; line += 1) {
+      let sum = 0;
+      for (let j = Math.floor(start); j < Math.ceil(end) && j < length; j += 1) {
+        const overlap = Math.min(end, j + 1) - Math.max(start, j);
+        if (overlap > 0) sum += overlap * (vertical ? values[j * lines + line]! : values[line * length + j]!);
+      }
+      const value = sum / scale;
+      if (vertical) out[i * lines + line] = value;
+      else out[line * to + i] = value;
+    }
+  }
+  return out;
+}
+
+/** The tone of each dot of a `width` dot wide plate, 0 (paper) to 1 (black), after stretching the levels. */
+export function toneOf(grey: Grey, width: number): { width: number; height: number; tone: Float64Array } {
+  const cropped = cropToAspect(grey);
+  const height = Math.max(1, Math.round((width * cropped.height) / cropped.width));
+  const source = Float64Array.from(cropped.luma);
+  // A source smaller than the plate is enlarged by repeating cells, then averaged as before.
+  const across = cropped.width >= width ? shrinkAxis(source, cropped.width, cropped.height, width, false) : stretch(source, cropped.width, cropped.height, width, false);
+  const values = cropped.height >= height ? shrinkAxis(across, cropped.height, width, height, true) : stretch(across, cropped.height, width, height, true);
+
+  const sorted = Float64Array.from(values).sort();
+  const at = (share: number): number => sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]!;
+  // A picture with almost no range (under 8 levels) is not stretched: stretching would turn it black.
+  const stretched = at(0.99) - at(0.01) >= 8;
+  const black = stretched ? at(0.01) : 0;
+  const white = stretched ? at(0.99) : 255;
+  const tone = new Float64Array(values.length);
+  for (let i = 0; i < values.length; i += 1) tone[i] = Math.min(1, Math.max(0, 1 - (values[i]! - black) / (white - black)));
+  return { width, height, tone };
+}
+
+function stretch(values: Float64Array, length: number, lines: number, to: number, vertical: boolean): Float64Array {
+  const out = new Float64Array(vertical ? lines * to : to * lines);
+  for (let i = 0; i < to; i += 1) {
+    const j = Math.min(length - 1, Math.floor(((2 * i + 1) * length) / (2 * to)));
+    for (let line = 0; line < lines; line += 1) {
+      if (vertical) out[i * lines + line] = values[j * lines + line]!;
+      else out[line * to + i] = values[line * length + j]!;
+    }
+  }
+  return out;
+}
+
+/** The line screen: lines at 45 degrees, thicker where the tone is darker. `lighten` raises the gamma of the tone. */
+export function lineScreen(tone: Float64Array, width: number, height: number, lighten: number): Dots {
+  const ink = new Uint8Array(width * height);
+  const gamma = 1 + LIGHTEN_STEP * lighten;
+  // Along a line, a repeating offset makes the thickness change by less than a whole dot, so tones between two widths show.
+  const wobble = [-0.375, 0.125, -0.125, 0.375];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const t = Math.min(MAX_THICKNESS, tone[y * width + x]! ** gamma);
+      const across = (x + y) % PERIOD;
+      const fromCentre = Math.abs(across + 0.5 - PERIOD / 2);
+      const along = (((x - y) % 4) + 4) % 4;
+      if (fromCentre < (t * PERIOD) / 2 + wobble[along]! * (t > 0 ? 1 : 0)) ink[y * width + x] = 1;
+    }
+  }
+  return { width, height, ink };
+}
+
+export function inkShareOf(dots: Dots): number {
+  let ink = 0;
+  for (const dot of dots.ink) ink += dot;
+  return ink / (dots.width * dots.height);
+}
+
+/** The top left of a near-solid band of ink `BAND_MM` or longer, or `undefined`. The same rule as the kit's test helper `findInkBand`. */
+export function findInkBand(dots: Dots): { x: number; y: number } | undefined {
+  const { width, height } = dots;
+  const length = BAND_MM * DOTS_PER_MM;
+  if (height < BAND_ROWS) return undefined;
+  const counts = new Array<number>(width).fill(0);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      counts[x]! += dots.ink[y * width + x]!;
+      if (y >= BAND_ROWS) counts[x]! -= dots.ink[(y - BAND_ROWS) * width + x]!;
+    }
+    if (y < BAND_ROWS - 1) continue;
+    let runStart = -1;
+    for (let x = 0; x <= width; x += 1) {
+      const dark = x < width && counts[x]! > BAND_FRACTION * BAND_ROWS;
+      if (dark && runStart < 0) runStart = x;
+      if (!dark && runStart >= 0) {
+        if (x - runStart >= length) return { x: runStart, y: y - BAND_ROWS + 1 };
+        runStart = -1;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** True when the dots are inside the ink limit. */
+export function insideInkLimit(dots: Dots): boolean {
+  return inkShareOf(dots) <= MAX_INK_SHARE && findInkBand(dots) === undefined;
+}
+
+/** Makes the plate for one paper width. It lightens the picture a step at a time until the plate is inside the ink limit. */
+export function makePlate(grey: Grey, width: number): Plate {
+  const { tone, height } = toneOf(grey, width);
+  let steps = 0;
+  let dots = lineScreen(tone, width, height, steps);
+  while (!insideInkLimit(dots) && steps < MAX_LIGHTEN_STEPS) {
+    steps += 1;
+    dots = lineScreen(tone, width, height, steps);
+  }
+  return { dots, lightened: steps, inkShare: inkShareOf(dots), inkLimitMet: insideInkLimit(dots) };
+}

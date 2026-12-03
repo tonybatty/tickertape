@@ -1,0 +1,387 @@
+{
+  "note": "Written by pnpm stories:pictures. Do not edit by hand.",
+  "pictures": [
+    {
+      "id": "aesop-the-ass-in-the-lions-skin",
+      "caption": "Harrison Weir, 1867",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 239,
+          "inkShare": 0.2842,
+          "lightened": 0,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 370,
+          "inkShare": 0.2791,
+          "lightened": 0,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-boys-and-the-frogs",
+      "caption": "Thomas Bewick, 1818",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 256,
+          "inkShare": 0.3091,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 396,
+          "inkShare": 0.3082,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-bull-the-lioness-and-the-wild-boar-hunter",
+      "caption": "Antonio Tempesta, 1650",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 245,
+          "inkShare": 0.3482,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 379,
+          "inkShare": 0.3465,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-dog-and-the-shadow",
+      "caption": "Harrison Weir, 1867",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 276,
+          "inkShare": 0.325,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 427,
+          "inkShare": 0.3212,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-lamp",
+      "caption": "Jan Luyken, 1711",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 390,
+          "inkShare": 0.3214,
+          "lightened": 5,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 603,
+          "inkShare": 0.3292,
+          "lightened": 5,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-lark-burying-her-father",
+      "caption": "Thomas Bewick, 1797",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 212,
+          "inkShare": 0.3026,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 328,
+          "inkShare": 0.3173,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-shepherds-boy-and-the-wolf",
+      "caption": "Thomas Bewick, 1818",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 256,
+          "inkShare": 0.3014,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 396,
+          "inkShare": 0.3019,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-town-mouse-and-the-country-mouse",
+      "caption": "Harrison Weir, 1867",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 213,
+          "inkShare": 0.3232,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 329,
+          "inkShare": 0.3157,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "aesop-the-wolf-in-sheeps-clothing",
+      "caption": "Thomas Bewick, 1818",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 254,
+          "inkShare": 0.3258,
+          "lightened": 0,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 393,
+          "inkShare": 0.322,
+          "lightened": 0,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "andersen-a-leaf-from-the-sky",
+      "caption": "Alfred Walter Bayes, 1866",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 434,
+          "inkShare": 0.3371,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 671,
+          "inkShare": 0.3329,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "andersen-the-dumb-book",
+      "caption": "Alfred Walter Bayes, 1866",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 380,
+          "inkShare": 0.3285,
+          "lightened": 2,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 588,
+          "inkShare": 0.3233,
+          "lightened": 2,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "bierce-the-other-lodgers",
+      "caption": "George N. Barnard, 1866",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 260,
+          "inkShare": 0.3092,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 402,
+          "inkShare": 0.3088,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "chekhov-joy",
+      "caption": "Honore Daumier, 1846",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 440,
+          "inkShare": 0.3328,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 680,
+          "inkShare": 0.3309,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "grimm-mr-korbes",
+      "caption": "Walter Crane, 1882",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 118,
+          "inkShare": 0.304,
+          "lightened": 1,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 182,
+          "inkShare": 0.2964,
+          "lightened": 1,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "grimm-the-straw-the-coal-and-the-bean",
+      "caption": "Walter Crane, 1882",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 118,
+          "inkShare": 0.3397,
+          "lightened": 0,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 182,
+          "inkShare": 0.3318,
+          "lightened": 0,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "grimm-the-wolf-and-the-seven-little-goats",
+      "caption": "Walter Crane, 1882",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 120,
+          "inkShare": 0.3451,
+          "lightened": 5,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 186,
+          "inkShare": 0.3392,
+          "lightened": 6,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "hearn-a-dead-secret",
+      "caption": "Toriyama Sekien, 1781",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 235,
+          "inkShare": 0.2588,
+          "lightened": 0,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 363,
+          "inkShare": 0.2535,
+          "lightened": 0,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "hearn-mujina",
+      "caption": "Utagawa Hiroshige, 1857",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 440,
+          "inkShare": 0.3262,
+          "lightened": 2,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 680,
+          "inkShare": 0.3271,
+          "lightened": 2,
+          "inkLimitMet": true
+        }
+      }
+    },
+    {
+      "id": "poe-shadow-a-parable",
+      "caption": "Odilon Redon, 1882",
+      "plates": {
+        "58": {
+          "width": 352,
+          "height": 440,
+          "inkShare": 0.3095,
+          "lightened": 0,
+          "inkLimitMet": true
+        },
+        "80": {
+          "width": 544,
+          "height": 680,
+          "inkShare": 0.3088,
+          "lightened": 0,
+          "inkLimitMet": true
+        }
+      }
+    }
+  ],
+  "failedCheck": [],
+  "failedBuild": []
+}

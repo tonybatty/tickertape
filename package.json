@@ -25,6 +25,7 @@
     "stories:reject": "node --import ./kit/core/scripts/register.mjs story-library/scripts/reject.ts",
     "stories:status": "node --import ./kit/core/scripts/register.mjs story-library/scripts/status.ts",
     "stories:shelves": "node --import ./kit/core/scripts/register.mjs story-library/scripts/shelves.ts",
+    "stories:pictures": "node --import ./kit/core/scripts/register.mjs story-library/scripts/pictures.ts",
     "stories:check": "node --import ./kit/core/scripts/register.mjs story-library/scripts/check.ts",
     "check:dev": "pnpm --filter @tickertape/web check:dev",
     "check:build": "pnpm --filter @tickertape/web check:build",

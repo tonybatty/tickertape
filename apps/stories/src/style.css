@@ -298,3 +298,23 @@ a:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* The cover: the picture and title of the story that is printing. Job 7 restyles it. */
+.cover {
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+.cover-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.cover-title {
+  margin-top: 0.5rem;
+  font-weight: bold;
+}

@@ -12,6 +12,8 @@
     "@tickertape/core": "workspace:*",
     "@types/node": "^22.0.0",
     "fast-check": "^4.11.0",
+    "fast-png": "^8.0.0",
+    "jpeg-js": "^0.4.4",
     "vite": "^5.4.21"
   }
 }
