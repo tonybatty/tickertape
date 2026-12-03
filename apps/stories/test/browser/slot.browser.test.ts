@@ -70,7 +70,7 @@ for (const [width, height] of [[1920, 1080], [390, 844]] as const) {
         expect(s.tearButtons, "no tear buttons in the window").toBe(0);
       }
       // Once the press is in the window, the page scrolls at most for the dock, at the start, and never to follow the paper.
-      // (When the job ends the cover leaves the page and the browser may clamp the scroll, so the cut is left out.)
+      // (The cut is left out: the press returns to its resting layout then.)
       const firstCut = samples.findIndex((s) => s.cut);
       expect(scrollAt.filter((i) => i > 10 && (firstCut < 0 || i < firstCut - 1)), `scrolled at samples ${scrollAt.join(",")}`).toEqual([]);
       for (const s of samples.slice(3)) expect(s.bottom).toBeLessThanOrEqual(s.dockTop - 12 + 0.5);

@@ -1,6 +1,6 @@
 import { registerWorker } from "@tickertape/deploy";
 import { createPrintNow, shelfFromSearch, wantsPrintNow } from "@tickertape/web";
-import { browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
+import { applyLook, browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import stories from "virtual:stories";
 import { createApp } from "vue";
 import { createStoriesApp } from "./app.js";
@@ -12,12 +12,12 @@ import "./style.css";
 // The browser glue. Every decision is in a plain function. This file holds the real storage (localStorage, through
 // browserStorage), the one call of Math.random, the DOM scrolling and the worker.
 
-/** Scrolls the page once, if needed, so the whole press, body included, is above the fixed dock with 12 px to spare (press-slot, Requirement 1.8). Nothing scrolls while the paper feeds. */
+/** Scrolls the page once, if needed, so the whole press, body included, is above the fixed key panel with 12 px to spare (press-slot, Requirement 1.8). Nothing scrolls while the paper feeds. */
 function clearDock(): void {
   const press = document.querySelector('[data-testid="receipt"] [data-window="on"]');
   if (press === null) return;
-  const dock = document.querySelector('[data-testid="dock"]')?.getBoundingClientRect().height ?? 0;
-  const edge = window.innerHeight - dock - 12;
+  // The panel floats 16 px above the bottom, so its top is measured, not its height.
+  const edge = (document.querySelector('[data-testid="dock"]')?.getBoundingClientRect().top ?? window.innerHeight) - 12;
   const bottom = press.getBoundingClientRect().bottom;
   if (bottom > edge) window.scrollBy({ top: bottom - edge });
 }
@@ -40,6 +40,7 @@ createApp(
     reducedMotion: () => browserReducedMotion(),
     makeSurface: (element) => canvasSurface(element as SurfaceContainer),
     clearDock,
+    setLook: (dark) => void applyLook(document.documentElement, dark),
     ...(printNow !== undefined ? { printNow } : {}),
     scrollTo: (top, behavior) => window.scrollTo({ top, behavior }),
     measure: () => ({ receiptTop: receiptElement()?.getBoundingClientRect().top ?? 0, scrollTop: window.scrollY }),

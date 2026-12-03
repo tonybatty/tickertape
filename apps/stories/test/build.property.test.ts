@@ -57,7 +57,8 @@ describe("the built app", () => {
     const worker = readFileSync(join(local.outDir, "sw.js"), "utf8");
     expect(worker).toContain('"app":"stories"');
     expect(worker).not.toMatch(/paper-/);
-    expect(html).toMatch(new RegExp(`<a href="${siteLink()}">Back to Tickertape</a>`));
+    expect(html).toMatch(new RegExp(`<a class="tt-brand" href="${siteLink()}">Tickertape</a>`));
+    expect(html).not.toContain("Back to Tickertape");
   });
 
   it("Property 24: points to no other site", () => {

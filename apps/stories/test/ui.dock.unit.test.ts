@@ -28,9 +28,10 @@ const event = { type: "click" };
 const click = (node: VNode): void => (node.props as { onClick: (e: unknown) => void }).onClick(event);
 
 describe("the Dock", () => {
-  it("puts the Slot before the switch and the buttons, in the order 1, 3, 5", async () => {
+  it("puts the heading and the switch before the keys, in the order 1, 3, 5", async () => {
     const text = await renderToString(createSSRApp({ render: () => h(Dock as never, { darkTales: true }) }));
-    expect(text.indexOf('class="slot"')).toBeLessThan(text.indexOf('role="switch"'));
+    expect(text.indexOf("Print a story")).toBeLessThan(text.indexOf('role="switch"'));
+    expect(text).toContain('aria-label="Dark tales"');
     expect(text.indexOf('role="switch"')).toBeLessThan(text.indexOf("Print a 1 minute story"));
     expect(text.indexOf("Print a 1 minute story")).toBeLessThan(text.indexOf("Print a 3 minute story"));
     expect(text.indexOf("Print a 3 minute story")).toBeLessThan(text.indexOf("Print a 5 minute story"));

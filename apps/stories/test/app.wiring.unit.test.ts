@@ -26,12 +26,14 @@ const render = (over?: Partial<StoriesAppOptions>): Promise<string> =>
 describe("the root component", () => {
   it("renders the Machine: Dock, ScreenPrinter, settings and the empty line", async () => {
     const html = await render();
-    expect(html.match(/class="shelf-button np-key"/g)).toHaveLength(3);
+    expect(html.match(/class="tt-button shelf-button"/g)).toHaveLength(3);
     expect(html).toContain('data-testid="receipt"');
     expect(html).toContain("tt-screen-printer");
     expect(html).toMatch(/<details class="printer-settings">.*tt-paper-picker/s);
     expect(html).toContain("Printer settings");
     expect(html).toContain("Pick how long you have. A story comes out of the slot.");
+    expect(html).not.toContain("shelf-scene");
+    expect(html).not.toContain("cover");
     expect(html).not.toContain("Print receipt");
     expect(html).toContain('data-testid="dock"');
     expect(html).toContain("Pick a shelf to print a story.");

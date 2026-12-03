@@ -34,6 +34,13 @@ async function open(size: SizeName | { width: number; height: number }): Promise
 
 const FIVE = "Print a 5 minute story";
 
+/** The cut moves the paper up to 2 px sideways for 900 ms, so the paper is measured after it (machine-stories 13). */
+const cutFinished = (page: Page) =>
+  page.waitForFunction(() => {
+    const press = document.querySelector(".tt-press");
+    return press !== null && press.getAttribute("data-cut") !== "on" && press.getAttribute("data-window") === null;
+  });
+
 describe("the Story dispenser layout (design pass)", () => {
   it("laptop: the machine keeps its wide column, wider than a phone's (fix-keep-wide)", async () => {
     const { page } = await open("laptop");
@@ -66,6 +73,7 @@ describe("the Story dispenser layout (design pass)", () => {
       const { page } = await open(size);
       await page.getByRole("button", { name: FIVE }).click();
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
+      await cutFinished(page);
       const facts = await measureLayout(page);
       expect(facts.sidewaysOverflow).toBe(0);
       const paper = await page.evaluate(() => {
@@ -89,6 +97,7 @@ describe("the Story dispenser layout (design pass)", () => {
     await page.locator("select").nth(1).selectOption("576");
     await page.getByRole("button", { name: FIVE }).click();
     await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
+    await cutFinished(page);
     expect((await measureLayout(page)).sidewaysOverflow).toBe(0);
     const paper = await page.evaluate(() => {
       const canvases = Array.from(document.querySelectorAll('[data-testid="receipt"] canvas')).map((c) => c.getBoundingClientRect());

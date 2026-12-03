@@ -7,6 +7,7 @@ import {
   appBase,
   emitWorker,
   formatVersion,
+  appLink,
   isReleaseBuild,
   manifestFor,
   readBuildVersion,
@@ -76,7 +77,11 @@ export function storiesPlugin(o: { version: BuildVersion; env: Env; stories?: ()
           .split("%ICON_HREF%")
           .join(unwrap(withBase(base, "icons/icon-192.png")))
           .split("%HOME_HREF%")
-          .join(siteLink());
+          .join(siteLink())
+          .split("%STORIES_HREF%")
+          .join(appLink("stories"))
+          .split("%PAPER_HREF%")
+          .join(appLink("paper"));
       },
     },
     closeBundle() {

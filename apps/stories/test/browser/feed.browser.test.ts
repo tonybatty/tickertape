@@ -44,7 +44,7 @@ for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]
           }).observe({ type: "layout-shift", buffered: true });
         });
         await page.getByRole("button", { name: PRINT }).click();
-        // Let the cover and the first rows appear. From here the slip feeds and the page must not move.
+        // Let the first rows appear. From here the slip feeds and the page must not move.
         await page.waitForTimeout(800);
         const started = await page.evaluate(() => performance.now());
         const boxes = `() => ["[data-testid=receipt]", "[data-testid=dock]", ".tt-status"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [Math.round(r.top + (s.includes("dock") ? 0 : scrollY)), Math.round(r.height)] : null; })`;
@@ -56,14 +56,20 @@ for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]
           await page.waitForTimeout(100);
         }
         expect(samples.length).toBeGreaterThan(3);
-        // The boxes of the page do not move or change size. Only the scroll follows the paper, and it never goes back up.
+        // The boxes of the page do not move or change size, and the scroll does not change while the job prints (after the
+        // one scroll that brings the printer above the key panel, which happened before the first sample).
         for (const s of samples) expect(s.boxes).toEqual(samples[0]!.boxes);
-        for (let i = 1; i < samples.length; i++) expect(samples[i]!.scrollY).toBeGreaterThanOrEqual(samples[i - 1]!.scrollY);
+        for (const s of samples) expect(s.scrollY).toBe(samples[0]!.scrollY);
         const shifts = await page.evaluate(() => (window as unknown as { __shift: { at: number; value: number }[] }).__shift);
         const during = shifts.filter((s) => s.at > started).reduce((sum, s) => sum + s.value, 0);
         expect(during).toBe(0);
         await page.getByText("Your story is ready to read.").waitFor({ timeout: 40_000 });
         expect((await measureLayout(page)).sidewaysOverflow).toBe(0);
+        // After the cut the page can be scrolled.
+        await page.waitForFunction(() => document.querySelector(".tt-press")?.getAttribute("data-window") === null);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.evaluate(() => window.scrollTo(0, 120));
+        expect(await page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(0);
       } finally {
         await context.close();
       }

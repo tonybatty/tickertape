@@ -7,6 +7,7 @@ export const SCREEN_TEXT = {
   pageTitle: "Story dispenser",
   emptyHint: "Pick how long you have. A story comes out of the slot.",
   shelfButton: "Print a {minutes} minute story",
+  panelTitle: "Print a story",
   darkLabel: "Dark tales",
   darkOn: "On: dark tales first.",
   darkOff: "Off: any story can come out.",
@@ -16,12 +17,10 @@ export const SCREEN_TEXT = {
   choiceDark: "Print a dark tale from the {minutes} minute shelf",
   choiceAny: "Print any {minutes} minute story",
   settingsTitle: "Printer settings",
-  backHome: "Back to Tickertape",
   printerNotFound: "Your printer was not found, so the story printed on this screen.",
   failureTitle: "The story could not be laid out.",
   failureSteps: ["Tap the button again.", "If it fails again, tap a different shelf."] as readonly string[],
   awaitingReview: "Awaiting review. This story is not in the published build.",
-  slotLabel: "Printer slot",
 };
 
 export type AppText = typeof SCREEN_TEXT;

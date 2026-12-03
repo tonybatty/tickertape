@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { PALETTE, TEXT_PAIRS, contrast } from "../src/theme.js";
 
 const css = readFileSync(fileURLToPath(new URL("../src/style.css", import.meta.url)), "utf8");
-const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+const tokens = readFileSync(fileURLToPath(new URL("../../../kit/web/src/newspaper.css", import.meta.url)), "utf8");
+// The light look's token for each colour of the page (machine-stories spec).
+const TOKEN: Record<keyof typeof PALETTE, string> = { page: "--tt-desk", machine: "--tt-enamel", ink: "--tt-text", accent: "--tt-warn", button: "--tt-key", buttonInk: "--tt-key-text" };
 
 // Feature: story-dispenser, Property 20: Every pair of colours reads. Validates: Requirement 10.4
 describe("Property 20: Every pair of colours reads", () => {
@@ -26,9 +28,10 @@ describe("Property 20: Every pair of colours reads", () => {
     );
   });
 
-  it("uses the hex values of PALETTE in style.css", () => {
+  it("uses the hex values of PALETTE as the light tokens of newspaper.css", () => {
+    const light = /:root,\s*\[data-look="light"\]\s*\{[^}]*\}/.exec(tokens)![0];
     for (const [name, value] of Object.entries(PALETTE)) {
-      expect(css, name).toContain(`--${kebab(name)}: ${value};`);
+      expect(light, name).toContain(`${TOKEN[name as keyof typeof PALETTE]}: ${value};`);
     }
   });
 
