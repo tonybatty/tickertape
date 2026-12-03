@@ -49,3 +49,11 @@ export function makeHello(device: WebDeviceProfile): HelloResult {
     return failed("expand", error instanceof Error ? error.message : "The receipt could not be made.");
   }
 }
+
+/** Seconds the hello receipt takes to feed out after the page opens (press-feeding, Requirement 3.1). */
+export const HELLO_FEED_SECONDS = 3;
+
+/** The profile with the feed set so a receipt of `rows` dots takes HELLO_FEED_SECONDS. */
+export function helloProfile(device: WebDeviceProfile, rows: number): WebDeviceProfile {
+  return { ...device, web: { ...device.web, feedDotsPerSecond: Math.max(1, rows / HELLO_FEED_SECONDS) } };
+}

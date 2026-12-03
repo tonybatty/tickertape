@@ -153,8 +153,7 @@ footer a {
   margin-right: auto;
 }
 #hello-paper .tt-paper {
-  /* As tall as the finished receipt, so the code below does not jump down while the paper feeds. */
-  min-height: 19.5rem;
+  /* The canvas is made at the height of the finished receipt (press-feeding), so the code below does not move while the paper feeds. */
   cursor: pointer;
 }
 
@@ -212,8 +211,8 @@ code {
     grid-template-columns: minmax(0, 1fr) 28.75rem;
     grid-template-areas:
       "head paper"
-      "apps paper"
-      "brow paper"
+      "apps code"
+      "brow code"
       "use  code"
       "foot foot";
     align-items: start;

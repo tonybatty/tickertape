@@ -3,7 +3,7 @@ import { browserEnv, browserReducedMotion, canvasSurface, type SurfaceContainer 
 import { ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import { createApp, defineComponent, h, nextTick, onMounted } from "vue";
 import { SITE_TEXT } from "./copy";
-import { makeHello } from "./hello-receipt";
+import { helloProfile, makeHello } from "./hello-receipt";
 import "@tickertape/web/press.css";
 import "@tickertape/web/newspaper.css";
 import "./front.css";
@@ -37,11 +37,13 @@ if (mount !== null) {
       trim: (tiles) => current?.trim(tiles),
     };
 
+    // A few seconds for this receipt, whatever its height, so a visitor sees it feed out.
+    const profile = helloProfile(GENERIC_58MM, hello.bitmap.height);
     const App = defineComponent({
       setup() {
         const printing = usePrinting({
           document: hello.expanded,
-          profile: GENERIC_58MM,
+          profile,
           appName: "tickertape-site",
           env: browserEnv(),
           surface: () => surface,
