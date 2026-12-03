@@ -1,6 +1,7 @@
 import { defineComponent, h, type PropType } from "vue";
 import { CITIES, cityById } from "../receipt/cities.js";
 import { BUDGET_CHOICES } from "../receipt/store.js";
+import { CHOOSABLE } from "../receipt/types.js";
 import { TEXT, fill } from "./text.js";
 import type { PaperState } from "./usePaper.js";
 
@@ -70,6 +71,28 @@ export const Form = defineComponent({
               p.setHaunt(!p.haunt.value);
             },
           }),
+        ]),
+        h("fieldset", { class: "form-part sections" }, [
+          h("legend", TEXT.sectionsHeading),
+          h("p", { class: "sections-intro" }, TEXT.sectionsIntro),
+          ...CHOOSABLE.map((id) =>
+            h("label", { class: "haunt-switch section-switch", key: id }, [
+              h("span", TEXT.sectionNames[id]),
+              h("input", {
+                type: "checkbox",
+                role: "switch",
+                "data-section": id,
+                "aria-checked": p.sections.value[id] ? "true" : "false",
+                checked: p.sections.value[id],
+                onChange: (e: Event) => p.setSection(id, checked(e)),
+                onKeydown: (e: KeyboardEvent) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  p.setSection(id, !p.sections.value[id]);
+                },
+              }),
+            ]),
+          ),
         ]),
         p.caps.value.partialCut
           ? h("label", { class: "form-part cut-between" }, [

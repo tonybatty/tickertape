@@ -1,13 +1,9 @@
 import {
-  TWO_COLUMNS_ON,
   blit,
-  columnPages,
-  columnWidth,
-  columnsFit,
   createBitmap,
   engraveCoffinBox,
   getDot,
-  joinColumns,
+  setDot,
   pictureOf,
   typeSupports,
   type Bitmap,
@@ -16,8 +12,8 @@ import {
 } from "@tickertape/core";
 import { countdownLine } from "../countdown.js";
 import { ageOf } from "../data.js";
-import { addDays, dateInWords, dayOfYear } from "../date.js";
-import { newsLines, onThisDayLine, stripCaptionWords } from "../news.js";
+import { dateInWords, dayOfYear } from "../date.js";
+import { gentleDay, newsLines, onThisDayLine, stripCaptionWords } from "../news.js";
 import { cardFor, isAbridged, riddleFor, sayingFor } from "../extras/picks.js";
 import { moonLines } from "../moon.js";
 import { skyLines } from "../sun.js";
@@ -179,7 +175,7 @@ export function newsHeadline(d: Dress, sentence: string, lead: boolean): { bitma
 
 export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
-  const day = input.news!.data;
+  const day = gentleDay(input.news!.data);
   const out: AnyPart[] = [pic(env, sectionLabel(d, WORDS.newsHeading), WORDS.newsHeading)];
   day.headlines.forEach((saved, i) => {
     const sentence = stripCaptionWords(saved);
@@ -191,14 +187,14 @@ export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   });
   const age = ageOf(input.news!, input.nowMs);
   const tail = newsLines(day, 1000, age).slice(day.headlines.length);
-  const small = creditText(d, tail.join(" "));
+  const small = creditText(d, `${tail.join(" ")} ${WORDS.newsGentle}`);
   out.push(pic(env, stack([space(d.width, RULE_PAD), small.bitmap], d.width, 0), small.lines.join(" ")));
   return out;
 }
 
 export function onThisDay(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
-  const saved = input.news!.data.onThisDay!;
+  const saved = gentleDay(input.news!.data).onThisDay!;
   // News saved before the caption words were cleaned at parse time prints clean too.
   const text = onThisDayLine({ year: saved.year, text: stripCaptionWords(saved.text) });
   const made = smallText(d, text, d.width, "left", true);
@@ -316,68 +312,6 @@ export function imprint(input: PaperInput, env: BroadsheetEnv): { children: AnyP
 const STORY_SIZE = 19;
 const STORY_LINE = 24;
 
-/**
- * One paragraph of the story set in the old style serif, as pictures of at most 16 lines each. A paragraph with a
- * character the serif cannot draw stays kit text, so no word is changed.
- */
-export function storyParagraph(env: BroadsheetEnv, paragraph: string): AnyPart[] {
-  const d = env.dress;
-  if (!typeSupports("serif", paragraph)) return [{ name: "textLine", text: [{ text: paragraph, bold: false }] }];
-  const lines = wrapLines("serif", paragraph, d.width, { size: STORY_SIZE });
-  const out: AnyPart[] = [];
-  for (let at = 0; at < lines.length; at += 16) {
-    const chunk = lines.slice(at, at + 16);
-    out.push(pic(env, setBlock("serif", chunk, d.width, { size: STORY_SIZE, line: STORY_LINE }), chunk.join(" ")));
-  }
-  return out;
-}
-
-/** The space between two paragraphs of the story in two columns. */
-const COLUMN_GAP = 12;
-/** 80 mm paper has a content width of 552 dots; 72 mm paper (512) has 488 and stays one column, like 58 mm. */
-const TWO_COLUMN_MIN_WIDTH = 544;
-/** A picture of the story in two columns holds at most this many lines in each column. */
-const COLUMN_PICTURE_LINES = 16;
-
-/**
- * The whole story in two columns, balanced as a whole, as pictures of at most 16 lines a column. Returns null when the
- * story stays one column: the paper is narrow, the switch is off, a column would hold under 28 characters, or the serif
- * cannot draw a paragraph (so that no word is changed). Spec two-columns.
- */
-export function storyColumns(env: BroadsheetEnv, paragraphs: readonly string[], twoColumns: boolean = TWO_COLUMNS_ON): AnyPart[] | null {
-  const d = env.dress;
-  if (!twoColumns || d.width < TWO_COLUMN_MIN_WIDTH || !columnsFit("serif", STORY_SIZE, d.width)) return null;
-  if (paragraphs.some((p) => !typeSupports("serif", p))) return null;
-  const colW = columnWidth(d.width);
-  type Unit = { height: number; gap?: boolean; line?: string };
-  const units: Unit[] = [];
-  paragraphs.forEach((paragraph, i) => {
-    if (i > 0) units.push({ height: COLUMN_GAP, gap: true });
-    for (const line of wrapLines("serif", paragraph, colW, { size: STORY_SIZE })) units.push({ height: STORY_LINE, line });
-  });
-  const column = (list: readonly Unit[]): Bitmap => {
-    const parts: Bitmap[] = [];
-    let run: string[] = [];
-    const flush = (): void => {
-      if (run.length > 0) parts.push(setBlock("serif", run, colW, { size: STORY_SIZE, line: STORY_LINE }));
-      run = [];
-    };
-    for (const u of list) {
-      if (u.line !== undefined) run.push(u.line);
-      else {
-        flush();
-        parts.push(space(colW, u.height));
-      }
-    }
-    flush();
-    return stack(parts, colW, 0, "left");
-  };
-  return columnPages(units, () => 2 * COLUMN_PICTURE_LINES * STORY_LINE).map((page) => {
-    const words = [...page.left, ...page.right].flatMap((u) => (u.line === undefined ? [] : [u.line])).join(" ");
-    return pic(env, joinColumns(column(page.left), column(page.right), d.width), words);
-  });
-}
-
 /** The note, as an italic paragraph. Haunt: an epitaph in a frame. Text the face cannot draw stays kit text. */
 export function note(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
@@ -429,19 +363,6 @@ export function headLine(env: BroadsheetEnv, text: string, size: number): AnyPar
   return made === null ? plainLine(text) : pic(env, made, text);
 }
 
-/** The story's title in the headline face; the "by" and "translated by" lines in a headline face. Spec fix-pixel-font-leftovers. */
-export function storyHead(env: BroadsheetEnv, head: readonly string[]): AnyPart[] {
-  const d = env.dress;
-  const [title, ...rest] = head;
-  const out: AnyPart[] = [];
-  if (title !== undefined) {
-    const made = wholeBlock("headline", title, d.width, d.wide ? 40 : 32, true);
-    out.push(made === null ? plainLine(title, true) : pic(env, made, title));
-  }
-  for (const line of rest) out.push(headLine(env, line, 18));
-  return out;
-}
-
 /** The story's credit line in small italic, or kit text when the italic lacks a character. */
 export function storyCredit(env: BroadsheetEnv, credit: string): AnyPart {
   if (!typeSupports("serif-italic", credit)) return plainLine(credit);
@@ -469,27 +390,28 @@ function copiedText(env: BroadsheetEnv, text: string, size = STORY_SIZE, line = 
   return [pic(env, setBlock("serif", wrapped, d.width, { size, line }), wrapped.join(" "))];
 }
 
-/** Yesterday's riddle is the serif at 17, the smallest size with 12 dot capitals. */
-const YESTERDAY_SIZE = 17;
-const YESTERDAY_LINE = 21;
-
-/** Today's riddle and its credit, then under a thin rule yesterday's riddle with its answer, so the answer has its question. Spec riddle-yesterday. */
+/** Today's riddle. Its answer is printed at the foot of the paper (`riddleAnswer`). Spec paper-choices. */
 export function riddle(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
-  const today = riddleFor(input.date);
-  const yesterday = riddleFor(addDays(input.date, -1));
-  return [
-    label(env, WORDS.riddleHeading),
-    ...copiedText(env, today.text),
-    gap(env, RULE_PAD),
-    storyCredit(env, `From ${today.book}, ${today.year}.`),
-    gap(env, RULE_PAD),
-    pic(env, thinRule(env.dress), ""),
-    gap(env, RULE_PAD),
-    headLine(env, WORDS.yesterdayRiddle, 16),
-    ...copiedText(env, yesterday.text, YESTERDAY_SIZE, YESTERDAY_LINE),
-    gap(env, RULE_PAD),
-    ...copiedText(env, yesterday.answer, YESTERDAY_SIZE, YESTERDAY_LINE),
-  ];
+  return [label(env, WORDS.riddleHeading), ...copiedText(env, riddleFor(input.date).text), gap(env, RULE_PAD)];
+}
+
+/** The bitmap turned half a circle: the last row first, each row backwards. */
+export function rotate180(b: Bitmap): Bitmap {
+  const out = createBitmap(b.width, b.height);
+  for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (getDot(b, x, y)) setDot(out, b.width - 1 - x, b.height - 1 - y, true);
+  return out;
+}
+
+/**
+ * Today's answer at the very bottom of the paper, upside down, as old newspapers did. Serif at 19 dots (capitals 12 or
+ * more), solid black. The words are recorded as written so tests can read them.
+ */
+export function riddleAnswer(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
+  const d = env.dress;
+  const answer = riddleFor(input.date).answer;
+  const made = smallText(d, answer, d.width, "center");
+  const turned = rotate180(stack([space(d.width, RULE_PAD), made.bitmap, space(d.width, RULE_PAD)], d.width, 0));
+  return [pic(env, turned, made.lines.join(" "))];
 }
 
 /** The card of the day for the Daily Haunt: name, shortened meaning, and that it is for amusement only. Spec paper-extras. */

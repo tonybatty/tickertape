@@ -1,6 +1,6 @@
 import { settingsKey } from "../site.js";
 import { CITIES, DEFAULT_PLACE, cityById } from "./cities.js";
-import type { Place } from "./types.js";
+import { CHOOSABLE, type ChoosableId, type Place } from "./types.js";
 import { normaliseTodos } from "./todos.js";
 import { WORDS } from "./words.js";
 
@@ -11,7 +11,7 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
-export type SettingName = "place" | "todos" | "note" | "haunt" | "partialCut" | "budget" | "weather" | "news";
+export type SettingName = "place" | "todos" | "note" | "haunt" | "partialCut" | "budget" | "weather" | "news" | "sections";
 
 export const BUDGET_CHOICES = [30, 35, 45, 60, 90] as const;
 export const DEFAULT_BUDGET_CM = 45;
@@ -27,7 +27,30 @@ export interface Settings {
   haunt: boolean | null;
   partialCut: boolean;
   budgetCm: number;
+  /** Every Section has a value. All on unless the visitor turned one off. */
+  sections: Record<ChoosableId, boolean>;
 }
+
+export const SECTIONS_VERSION = 1;
+
+/** What is saved: a version and the Sections turned off or on. */
+export interface SavedSections {
+  v: number;
+  on: Partial<Record<ChoosableId, boolean>>;
+}
+
+/** Reads saved Sections of any version. Anything that is not `true` or `false` for a known Section is on. */
+export function sectionsFrom(value: unknown): Record<ChoosableId, boolean> {
+  const out = Object.fromEntries(CHOOSABLE.map((id) => [id, true])) as Record<ChoosableId, boolean>;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return out;
+  const v = value as Record<string, unknown>;
+  // Version 1 holds `{ v: 1, on: {...} }`. Older or unversioned data may be the bare map.
+  const map = typeof v["on"] === "object" && v["on"] !== null && !Array.isArray(v["on"]) ? (v["on"] as Record<string, unknown>) : v;
+  for (const id of CHOOSABLE) if (typeof map[id] === "boolean") out[id] = map[id] as boolean;
+  return out;
+}
+
+export const savedSections = (on: Record<ChoosableId, boolean>): SavedSections => ({ v: SECTIONS_VERSION, on });
 
 export const keyFor = (name: SettingName): string => settingsKey("paper", name);
 
@@ -85,6 +108,7 @@ export function loadSettings(storage: StorageLike, releaseBuild: boolean): Setti
     note: typeof noteRaw === "string" ? noteRaw.slice(0, MAX_NOTE_CHARS) : "",
     haunt: typeof hauntRaw === "boolean" ? hauntRaw : null,
     partialCut: read(storage, "partialCut") === true,
+    sections: sectionsFrom(read(storage, "sections")),
     budgetCm: (BUDGET_CHOICES as readonly unknown[]).includes(budgetRaw) ? (budgetRaw as number) : DEFAULT_BUDGET_CM,
   };
 }

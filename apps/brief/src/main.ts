@@ -1,8 +1,7 @@
 import { createPrintNow, type Surface } from "@tickertape/web";
 import { applyLook, browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import { createApp, h, watch } from "vue";
-import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
-import { loadPaperStories } from "./stories.js";
+import { registerPaperWorker, RELEASE_BUILD, siteHref, storiesAddress } from "./site.js";
 import { App } from "./ui/App.js";
 import "@tickertape/web/press.css";
 import "@tickertape/web/newspaper.css";
@@ -23,7 +22,6 @@ const surface: Surface = {
 /** The Frame the paper moves inside. On a phone it does not scroll, so these calls change nothing there. */
 const frame = (): HTMLElement | null => document.querySelector<HTMLElement>(".machine-paper");
 
-const stories = loadPaperStories(selectStories);
 
 const paper = usePaper({
   storage: browserStorage(),
@@ -32,7 +30,6 @@ const paper = usePaper({
   env: browserEnv(),
   nowMs: () => Date.now(),
   release: RELEASE_BUILD,
-  stories: () => stories,
   fetcher: browserFetcher,
   storiesAddress: storiesAddress(),
   reducedMotion: () => browserReducedMotion(),
