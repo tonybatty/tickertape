@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CITIES, DEFAULT_PLACE } from "../../src/receipt/cities.js";
-import { BUDGET_CHOICES, EXAMPLE_TODOS, hauntOn, keyFor, loadSettings, saveSetting } from "../../src/receipt/store.js";
+import { BUDGET_CHOICES, DEFAULT_BUDGET_CM, EXAMPLE_TODOS, hauntOn, keyFor, loadSettings, saveSetting } from "../../src/receipt/store.js";
 import { fakeStorage } from "../fakes/fake-storage.js";
 
 const todoArb = fc.array(fc.stringMatching(/^[A-Za-z][A-Za-z ]{0,40}[a-z]$/), { maxLength: 8 });
@@ -52,6 +52,14 @@ describe("Property 22: Saved settings come back, and bad ones never break the ap
       }),
       { numRuns: 100 },
     );
+  });
+
+  it("starts at 35 cm, the length of a real paper (fix-default-length)", () => {
+    expect(DEFAULT_BUDGET_CM).toBe(35);
+    expect((BUDGET_CHOICES as readonly number[]).includes(35)).toBe(true);
+    expect(loadSettings(fakeStorage({}), true).budgetCm).toBe(35);
+    // A saved choice still wins, and a saved 60 stays valid.
+    expect(loadSettings(fakeStorage({ [keyFor("budget")]: "60" }), true).budgetCm).toBe(60);
   });
 
   it("survives a throwing setItem, gives examples and the haunt default", () => {

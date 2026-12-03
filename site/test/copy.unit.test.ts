@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { BROWSER_LINE, REPO_STEPS, REPO_URL, SITE_TEXT, paperLineFor } from "../src/copy";
 
@@ -9,10 +10,19 @@ describe("copy", () => {
     );
   });
 
-  test("four steps in order, and the repository address", () => {
+  test("says what each app starts with (fix-defaults-said)", () => {
+    expect(SITE_TEXT.storiesLine).toContain("Dark tales");
+    expect(SITE_TEXT.storiesLine).toMatch(/starts with Dark tales on/);
+    expect(SITE_TEXT.paperLineTemplate).toMatch(/starts with the Daily Haunt look on/);
+    const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+    expect(readme).toMatch(/starts with Dark tales on/);
+    expect(readme).toMatch(/starts with the Daily Haunt on/);
+  });
+
+  test("five steps in order, with the browser install before the tests, and the repository address", () => {
     expect(REPO_URL).toBe("https://github.com/tonybatty/tickertape");
-    expect(REPO_STEPS.map((step) => step.text).slice(0, 3)).toEqual([`git clone ${REPO_URL}`, "pnpm install", "pnpm test"]);
-    expect(REPO_STEPS.map((step) => step.kind)).toEqual(["command", "command", "command", "prose"]);
+    expect(REPO_STEPS.map((step) => step.text).slice(0, 4)).toEqual([`git clone ${REPO_URL}`, "pnpm install", "pnpm browsers", "pnpm test"]);
+    expect(REPO_STEPS.map((step) => step.kind)).toEqual(["command", "command", "command", "command", "prose"]);
   });
 
   test("SITE_TEXT has every key of the design", () => {
@@ -25,7 +35,7 @@ describe("copy", () => {
   });
 
   test("the Morning Paper line for fixed id lists", () => {
-    expect(paperLineFor(["weather", "news", "sudoku"])).toEqual({ ok: true, text: "A small paper to print each morning, with the weather, the news and a sudoku." });
-    expect(paperLineFor(["story"])).toEqual({ ok: true, text: "A small paper to print each morning, with a short story." });
+    expect(paperLineFor(["weather", "news", "sudoku"])).toEqual({ ok: true, text: "A small paper to print each morning, with the weather, the news and a sudoku. It starts with the Daily Haunt look on." });
+    expect(paperLineFor(["story"])).toEqual({ ok: true, text: "A small paper to print each morning, with a short story. It starts with the Daily Haunt look on." });
   });
 });

@@ -54,6 +54,33 @@ describe("layout in Chromium", () => {
     });
   }
 
+  for (const size of SIZES) {
+    test(`fix-hello-letters: at ${size.name} size a shrunk receipt is smoothed and an unshrunk one is dot-exact`, { timeout: 60_000 }, async () => {
+      const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, serviceWorkers: "block" });
+      try {
+        const page = await context.newPage();
+        await page.goto(server.url);
+        await page.waitForSelector("[data-hello-paper] .tt-paper", { timeout: 5000 });
+        await page.locator("[data-hello-paper] .tt-paper").click();
+        await page.waitForSelector("[data-hello-paper] canvas", { timeout: 5000 });
+        const facts = await page.evaluate(() => {
+          const mount = document.getElementById("hello-paper")!;
+          const canvas = document.querySelector("[data-hello-paper] canvas")!;
+          return {
+            zoom: Number(getComputedStyle(mount).zoom),
+            rendering: getComputedStyle(canvas).imageRendering,
+          };
+        });
+        // Nearest-neighbour sampling at a fractional zoom drops whole rows and columns of dots, so letters break up.
+        if (facts.zoom < 1) expect(facts.rendering).not.toBe("pixelated");
+        else expect(facts.rendering).toBe("pixelated");
+        if (size.name === "phone") expect(facts.zoom).toBeLessThan(1);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
   test("Property 2: at laptop size the name, the sentence and both cards are in the first screen", { timeout: 60_000 }, async () => {
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: "block" });
     try {

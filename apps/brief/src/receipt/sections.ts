@@ -115,8 +115,8 @@ export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
     return { children: [...head, text(WORDS.yesterdayAnswer), image(yesterday)], variants: [head] };
   },
   story: (input) => {
-    const story = pickStory(input.date, input.stories, { ghostOnly: input.haunt });
-    if (story === null) return { absent: input.haunt ? WORDS.noGhostStory : WORDS.noStory };
+    const story = pickStory(input.date, input.stories);
+    if (story === null) return { absent: WORDS.noStory };
     const { head, paragraphs, credit } = storyLines(story);
     const body: AnyPart[] = [];
     paragraphs.forEach((p, i) => {

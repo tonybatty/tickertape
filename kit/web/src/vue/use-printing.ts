@@ -56,6 +56,8 @@ export interface Printing {
   connect(): Promise<JobState>;
   connectAny(): Promise<JobState>;
   tearOff(): boolean;
+  /** True from a successful tearOff until the next print on the screen. */
+  slipTorn: Ref<boolean>;
   /** The screen's stubs: what the ScreenPrinter Control tears off with a tap (stub-additions, Requirement 5.8). */
   stubs: { tearPoints(): readonly CutMark[]; tearOffAt(index: number): boolean };
   /** Ends the feed on the screen. False when nothing was feeding or a printer is in use. */
@@ -70,6 +72,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
   const job = ref<JobState>(initialJob()) as Ref<JobState>;
   const slip = shallowRef<Slip | null>(null);
   const afterCancel = ref(false);
+  const slipTorn = ref(false);
   const canPrint = computed(() => detectSupport(o.env).canPrint);
 
   let screen: ScreenPrinter | undefined;
@@ -96,6 +99,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
   }
 
   function printOnScreen(): Promise<JobState> {
+    slipTorn.value = false;
     screen = createScreenPrinter({
       surface: o.surface(),
       profile: profile.value,
@@ -137,7 +141,12 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     connect: () => connectWith(false),
     connectAny: () => connectWith(true),
 
-    tearOff: () => screen?.tearOff() ?? false,
+    slipTorn,
+    tearOff: () => {
+      const torn = screen?.tearOff() ?? false;
+      if (torn) slipTorn.value = true;
+      return torn;
+    },
     stubs: {
       tearPoints: () => (active !== undefined && active === screen ? screen.tearPoints() : []),
       tearOffAt: (index) => (active !== undefined && active === screen ? screen.tearOffAt(index) : false),

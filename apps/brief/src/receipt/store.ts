@@ -13,8 +13,8 @@ export interface StorageLike {
 
 export type SettingName = "place" | "todos" | "note" | "haunt" | "partialCut" | "budget" | "weather" | "news";
 
-export const BUDGET_CHOICES = [30, 45, 60, 90] as const;
-export const DEFAULT_BUDGET_CM = 60;
+export const BUDGET_CHOICES = [30, 35, 45, 60, 90] as const;
+export const DEFAULT_BUDGET_CM = 35;
 export const MAX_NOTE_CHARS = 500;
 export const EXAMPLE_TODOS: readonly string[] = [WORDS.exampleTodoOne, WORDS.exampleTodoTwo];
 

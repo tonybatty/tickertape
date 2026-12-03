@@ -36,6 +36,7 @@ export const Machine = defineComponent({
               h(ScreenPrinter, {
                 text: KIT_TEXT,
                 surfaceReady: printing.receiptShown.value,
+                slipTorn: printing.slipTorn.value,
                 plainText: printing.plainText.value,
                 // A tap on a to-do stub tears it off alone, where the kit has tear cuts (Requirement 19.4).
                 printer: p.caps.value.tearCut ? printing.stubs : null,
@@ -76,6 +77,23 @@ export const Machine = defineComponent({
   },
 });
 
+/**
+ * Takes the visitor to the paper. On a phone the paper sits below the form, so a press of Print would seem to
+ * do nothing. When the top of the paper is already in the upper half of the screen (a laptop), the page does not move.
+ * Reduced motion jumps instead of gliding.
+ */
+export function showPaper(
+  doc: Pick<Document, "querySelector"> = document,
+  win: Pick<Window, "matchMedia" | "innerHeight"> = window,
+): void {
+  const paper = doc.querySelector('[data-testid="screen-paper"]');
+  if (paper === null) return;
+  const { top, bottom } = paper.getBoundingClientRect();
+  if (top >= 0 && top < win.innerHeight / 2 && bottom > 0) return;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  paper.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}
+
 /** The Print button in its bar. Fixed to the foot of the screen on a phone (machine.css). */
 export const PrintBar = defineComponent({
   name: "PrintBar",
@@ -84,7 +102,14 @@ export const PrintBar = defineComponent({
     return () =>
       h("div", { class: "print-bar", "data-testid": "print-bar" }, [
         h("span", { "data-testid": "print-button", class: "print-button" }, [
-          h(PrintButton, { job: props.paper.printing.job.value, text: KIT_TEXT, onPrint: () => void props.paper.print() }),
+          h(PrintButton, {
+            job: props.paper.printing.job.value,
+            text: KIT_TEXT,
+            onPrint: () => {
+              showPaper();
+              void props.paper.print();
+            },
+          }),
         ]),
       ]);
   },

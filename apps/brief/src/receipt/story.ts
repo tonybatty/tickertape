@@ -2,11 +2,11 @@ import type { Story } from "../stories.js";
 import { dayNumber } from "./date.js";
 import type { DateKey } from "./types.js";
 
-// The day's one-minute story, chosen by the date and printed whole.
+// The day's one-minute story, chosen by the date and printed whole. The Daily Haunt does not change the choice.
 
-export function pickStory(date: DateKey, stories: readonly Story[], opts: { ghostOnly: boolean }): Story | null {
+export function pickStory(date: DateKey, stories: readonly Story[]): Story | null {
   const list = stories
-    .filter((s) => s.shelf === 1 && (!opts.ghostOnly || s.mark === "ghost"))
+    .filter((s) => s.shelf === 1)
     .slice()
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   if (list.length === 0) return null;

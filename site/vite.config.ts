@@ -137,6 +137,7 @@ export function tickertapePage(o: SitePluginOptions): Plugin {
           "%STEP_2%": step(1),
           "%STEP_3%": step(2),
           "%STEP_4%": step(3),
+          "%STEP_5%": step(4),
           "%LINK_REPO%": REPO_URL,
           "%FOOTER_REPO%": SITE_TEXT.footerRepo,
           "%LINK_LICENCE%": `${REPO_URL}/blob/master/LICENSE`,

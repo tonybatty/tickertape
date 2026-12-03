@@ -37,7 +37,7 @@ export const halloweenSkinData: Skin = {
     sectionBar: { rule: "=" },
     field: { leader: "*" },
     stub: { perforation: "x " },
-    tickList: { todo: "\u2022", done: "\u2717" },
+    tickList: { todo: "\u2022", done: "\u2713" },
     ornament: { motif: "}x{" },
     badge: { open: "<<", close: ">>" },
     callout: { corner: "#", rule: "=" },

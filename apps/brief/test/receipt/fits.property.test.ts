@@ -19,7 +19,7 @@ const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   sky: () => "Worked out on this device",
   moon: () => "percent lit",
   sudoku: () => "Sudoku",
-  story: (i) => pickStory(i.date, i.stories, { ghostOnly: i.haunt })?.text ?? null,
+  story: (i) => pickStory(i.date, i.stories)?.text ?? null,
   storyStub: () => "Another story?",
   note: (i) => (i.note.trim() === "" ? null : i.note.trim()),
   todos: (i) => i.todos[0] ?? null,

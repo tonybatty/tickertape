@@ -10,7 +10,7 @@ const story: Pick<Story, "shelf" | "status" | "editionYear"> | undefined = libra
 describe("src/index.ts", () => {
   it("exports exactly the public names", () => {
     expect(Object.keys(library).sort()).toEqual(
-      ["DARK_TARGET", "SHELVES", "SHELF_LIMITS", "SHELF_MINUTES", "SHELF_TARGET", "countWords", "isDark", "loadStories", "reviewOrder", "selectStories", "shelfFor", "shelvesThinOnDark", "shelvesWithoutGhost"].sort(),
+      ["DARK_TARGET", "SHELVES", "SHELF_LIMITS", "SHELF_MINUTES", "SHELF_TARGET", "cleanForPrint", "countWords", "isDark", "loadStories", "reviewOrder", "selectStories", "shelfFor", "shelvesThinOnDark", "shelvesWithoutGhost"].sort(),
     );
   });
 

@@ -1,5 +1,5 @@
 import type { CutMark } from "@tickertape/core";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h, ref, type PropType } from "vue";
 import { paperGeometry } from "../geometry.js";
 import { readerLines } from "../reader-text.js";
 import { stubAtRow, tapRow } from "../stubs.js";
@@ -34,6 +34,8 @@ export const ScreenPrinter = defineComponent({
   // surfaceReady: a Slip is on the paper, so the tear button shows.
   props: {
     surfaceReady: { type: Boolean, default: false },
+    /** True once the whole slip is torn off: the buttons stop offering a tear. */
+    slipTorn: { type: Boolean, default: false },
     plainText: { type: String, default: "" },
     text: textProp,
     /** The screen's stubs. Absent means no stub can be torn off alone. */
@@ -49,8 +51,13 @@ export const ScreenPrinter = defineComponent({
       if (element !== null && element !== given) emit("surface", element);
       given = element;
     };
+    // The printer's stubs are not reactive. This counts torn stubs so the buttons are drawn again without the torn one.
+    const stubsTorn = ref(0);
     const tearAt = (index: number): void => {
-      if (props.printer?.tearOffAt(index) === true) emit("tearStub", index);
+      if (props.printer?.tearOffAt(index) === true) {
+        stubsTorn.value += 1;
+        emit("tearStub", index);
+      }
     };
     const onTap = (event: TapEvent): void => {
       // A tap on the paper finishes the feed, and on a stopped slip tears off the stub under it.
@@ -67,7 +74,8 @@ export const ScreenPrinter = defineComponent({
       if (index !== null) tearAt(index);
     };
     return () => {
-      const points = props.printer?.tearPoints() ?? [];
+      void stubsTorn.value;
+      const points = props.slipTorn ? [] : (props.printer?.tearPoints() ?? []);
       return h("div", { class: "tt-screen-printer" }, [
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
@@ -82,7 +90,13 @@ export const ScreenPrinter = defineComponent({
             fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
           ),
         ),
-        ...(props.surfaceReady ? [h("button", { type: "button", onClick: () => emit("tear") }, props.text.tearButton)] : []),
+        ...(props.surfaceReady
+          ? [
+              props.slipTorn
+                ? h("button", { type: "button", disabled: true }, (props.stubText ?? STUB_TEXT).slipTornButton)
+                : h("button", { type: "button", onClick: () => emit("tear") }, props.text.tearButton),
+            ]
+          : []),
       ]);
     };
   },
