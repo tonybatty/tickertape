@@ -23,14 +23,14 @@ function indentText(node: unknown): unknown {
  * The Receipt of one story for one printer. The everyday skin is used for every receipt: the Halloween skin makes
  * the body bold, and a whole story in bold is harder to read. A later change is this one line.
  */
-export function buildReceipt(story: ShownStory, printer: PrinterProfile): ReceiptResult {
+export function buildReceipt(story: ShownStory, printer: PrinterProfile, options: { twoColumns?: boolean } = {}): ReceiptResult {
   try {
     // The pieces are built for a width one cell narrower each side, then moved in one cell, so the margins are equal.
     const full = printer.contentWidth ?? printer.paperWidth;
     const context = contextFor({ ...printer, contentWidth: full - 2 * MARGIN });
     if (!context.ok) return { ok: false, message: "The printer settings were not usable." };
     const expanded = expand(
-      { version: CURRENT_VERSION, parts: receiptParts(story, { width: Math.min(printer.printHeadWidth, printer.paperWidth), columns: context.context.columns }) },
+      { version: CURRENT_VERSION, parts: receiptParts(story, { width: Math.min(printer.printHeadWidth, printer.paperWidth), columns: context.context.columns, twoColumns: options.twoColumns }) },
       componentParts(everydaySkin),
       standardRegistry,
       undefined,

@@ -67,6 +67,8 @@ export interface PaperInput {
   /** The saved setting, before the profile and kit checks. */
   partialCut: boolean;
   nowMs: number;
+  /** Two columns for the story on 80 mm paper. Left out, it is `TWO_COLUMNS_ON` of the kit. A test or a script sets it. */
+  twoColumns?: boolean;
 }
 
 export interface Fit {

@@ -11,7 +11,8 @@ import { buildReceipt } from "../src/receipt/index.js";
 import { previewDocument } from "../../../kit/core/scripts/render-document.js";
 
 const out = resolve(process.argv[2] ?? "records/images/night2/job4c");
-const modulePath = process.argv[3];
+const modulePath = process.argv[3] === "columns" ? undefined : process.argv[3];
+const twoColumns = process.argv[3] === "columns"; // two columns at 80 mm (spec two-columns)
 const { receiptParts } = (await import(modulePath === undefined ? "../src/receipt/parts.js" : resolve(modulePath))) as {
   receiptParts: (story: unknown, paper: { width: number; columns: number }) => unknown[];
 };
@@ -29,7 +30,7 @@ for (const shot of shots) {
     const picture = storyPicture(shot.id);
     const shown = { ...story, words: story.text.split(/\s+/).length, ...(picture === undefined ? {} : { picture }) };
     // The "after" pictures go through `buildReceipt`, so they show the margins it sets.
-    const built = modulePath === undefined ? buildReceipt(shown as never, { ...(mm === 58 ? PROFILE_58MM : PROFILE_80MM).printer }) : null;
+    const built = modulePath === undefined ? buildReceipt(shown as never, { ...(mm === 58 ? PROFILE_58MM : PROFILE_80MM).printer }, { twoColumns }) : null;
     if (built !== null && !built.ok) throw new Error(built.message);
     const parts = built !== null && built.ok ? (built.document as unknown as { parts: unknown[] }).parts : receiptParts(shown, { width, columns });
     const result = previewDocument(JSON.stringify({ version: "1", parts }));

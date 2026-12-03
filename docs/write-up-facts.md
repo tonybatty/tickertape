@@ -81,7 +81,7 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 
 ## Specs, steering, hooks, skills, the mcp-server and the Power
 
-- Specs: 41 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
+- Specs: 42 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
 - The write-up is `docs/kiro-writeup.md`. It uses this file, the records and the repository, and a test checks that each claim links a file that exists and that the run counts equal the run audit. The outside-help answer, the bonus category and any part about other tools are empty for Tony. [source: docs/kiro-writeup.md, .kiro/specs/writeup-readme]
 - Spec order: the receipt-document, receipt-layout and raster-encoding specs came first, then the component library, browser printing, stub additions, story library, dark tales, deploy workflow, story dispenser, Morning Paper and site specs, then the finish-early specs. [source: .kiro/specs, records/2026-12-01-component-library.md]
 - Specs for the unattended runs ended with a stage record task, a checkpoint that runs `pnpm test`, and a JSON task dependency graph. Requirements and designs were not edited by builders, and each record says so. [source: .kiro/specs/power/tasks.md, records/2026-12-02-power.md]
