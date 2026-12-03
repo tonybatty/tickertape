@@ -35,7 +35,7 @@ describe("the shelf keys", () => {
         const s = getComputedStyle(el);
         return { font: s.fontFamily, shadow: s.boxShadow, height: el.getBoundingClientRect().height };
       });
-      expect(facts.font).toContain("Tickertape Condensed");
+      expect(facts.font).not.toContain("Tickertape Condensed");
       expect(facts.shadow).not.toBe("none");
       expect(facts.height).toBeGreaterThanOrEqual(44);
     }

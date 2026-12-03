@@ -13,3 +13,5 @@ export { PaperPicker } from "./PaperPicker.js";
 export { DevRuler } from "./DevRuler.js";
 export { usePrinting } from "./use-printing.js";
 export type { Printing, UsePrintingOptions } from "./use-printing.js";
+export { FrameFooter, FrameHeader } from "./Frame.js";
+export type { FrameLinks, FramePage } from "./Frame.js";

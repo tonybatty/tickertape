@@ -1,9 +1,12 @@
-/*! Fonts: UnifrakturCook (c) 2010 j. 'mach' wust and 2009 Peter Wiegel; Bebas Neue (c) 2010 Dharma Type; IM Fell English (c) 2010 Igino Marini.
+/*! Fonts: Grenze Gotisch (c) 2020 The Grenze Gotisch Project Authors; UnifrakturCook (c) 2010 j. 'mach' wust and 2009 Peter Wiegel.
     Each is under the SIL Open Font License 1.1. The full licence text sits beside each font file in kit/web/src/fonts/. */
 
 /* The newspaper page (newspaper-pages spec). One set of tokens and a few parts for the site, the Story dispenser and
-   the Morning Paper: light newsprint, ink, rules, a blackletter name plate and condensed headlines.
-   The three faces are web fonts served from this package. No request goes to any other host.
+   the Morning Paper. The np- names are the older newsprint colours the pages still use. The tt- names are the machine
+   frame of round 6 (machine-frame spec): tokens for a light and a dark look, chosen by data-look on the page root,
+   the header, the footer, two buttons, the lever switch and the focus ring. The page type is the system sans
+   (Inter first, nothing downloaded for it) and the app names are Grenze Gotisch.
+   The two faces are web fonts served from this package. No request goes to any other host.
    Every colour is a custom property so a test can read it. Motion lives only in the last block, behind
    prefers-reduced-motion: no-preference. */
 
@@ -15,24 +18,10 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Tickertape Condensed";
-  src: url("./fonts/bebas-neue/BebasNeue-Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "Tickertape Grenze";
+  src: url("./fonts/grenze-gotisch/GrenzeGotisch-Variable.ttf") format("truetype");
+  font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Tickertape Text";
-  src: url("./fonts/im-fell-english/IMFeENrm28P.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Tickertape Text";
-  src: url("./fonts/im-fell-english/IMFeENit28P.ttf") format("truetype");
-  font-weight: 400;
-  font-style: italic;
   font-display: swap;
 }
 
@@ -50,9 +39,9 @@
   --np-wood-ink: #1d1b17;
   --np-wood-edge: #7a5a2e;
   --np-focus: #1d1b17;
-  --np-font-plate: "Tickertape Blackletter", "UnifrakturCook", "Old English Text MT", serif;
-  --np-font-head: "Tickertape Condensed", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
-  --np-font-text: "Tickertape Text", "IM Fell English", Georgia, "Times New Roman", serif;
+  --np-font-plate: "Tickertape Grenze", "Grenze Gotisch", "Old English Text MT", serif;
+  --np-font-head: var(--tt-font-sans);
+  --np-font-text: var(--tt-font-sans);
   color-scheme: light;
 }
 
@@ -73,7 +62,7 @@
   background: var(--np-ground);
   color: var(--np-ink);
   font-family: var(--np-font-text);
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -96,14 +85,14 @@
 .np-plate {
   margin: 0;
   font-family: var(--np-font-plate);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(2.6rem, 11vw, 5.5rem);
   line-height: 1.05;
   text-align: center;
   letter-spacing: 0;
 }
 
-/* The date line: between a thick and a thin rule, in small capitals. */
+/* The date line: between a thick and a thin rule. */
 .np-dateline {
   display: flex;
   flex-wrap: wrap;
@@ -113,18 +102,15 @@
   padding: 0.2rem 0;
   border-top: 3px solid var(--np-rule);
   border-bottom: 1px solid var(--np-rule);
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
-/* A headline: tall, narrow capitals. The face has no lower case, so the text keeps its own letters for readers and tests. */
+/* A headline, in the page sans and sentence case. */
 .np-headline {
   margin: 0;
   font-family: var(--np-font-head);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 /* The line under a headline: italic. */
@@ -133,17 +119,15 @@
   font-style: italic;
 }
 
-/* A section label: small capitals between thin rules. */
+/* A section label between thin rules. */
 .np-label {
   margin: 1rem 0 0.5rem;
   padding: 0.15rem 0;
   border-top: 1px solid var(--np-rule);
   border-bottom: 1px solid var(--np-rule);
   font-family: var(--np-font-text);
-  font-size: 0.95rem;
-  font-weight: 400;
-  font-variant: small-caps;
-  letter-spacing: 0.12em;
+  font-size: 0.875rem;
+  font-weight: 600;
   text-align: center;
   color: var(--np-ink);
 }
@@ -160,10 +144,9 @@
   border-radius: 0.2rem;
   box-shadow: 0 0.35rem 0 var(--np-wood-edge), 0 0.45rem 0.3rem rgba(0, 0, 0, 0.25);
   font-family: var(--np-font-head);
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   cursor: pointer;
   /* The grain of the wood: faint long lines. */
   background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 4px);
@@ -174,8 +157,346 @@
   box-shadow: 0 0.05rem 0 var(--np-wood-edge), 0 0.1rem 0.15rem rgba(0, 0, 0, 0.25);
 }
 
+
+/* ===== The machine frame (round 6, machine-frame spec) ===== */
+
+/* Tokens. The light look is the default. A page sets data-look="dark" on its root while the Daily Haunt or Dark tales is on. */
+:root,
+[data-look="light"] {
+  --tt-font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tt-font-name: "Tickertape Grenze", "Grenze Gotisch", "Old English Text MT", serif;
+  --tt-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tt-space-1: 8px;
+  --tt-space-2: 16px;
+  --tt-space-3: 24px;
+  --tt-space-4: 32px;
+  --tt-space-6: 48px;
+  --tt-content-max: 1200px;
+  --tt-margin: 24px;
+  --tt-desk: #d8d3ca;
+  --tt-desk-glow: #ece9e3;
+  --tt-desk-foot: #c5bfb4;
+  --tt-enamel: #f3eee3;
+  --tt-enamel-low: #e0d7c5;
+  --tt-brass: #b8924f;
+  --tt-brass-hi: #e6cd93;
+  --tt-brass-edge: #7a5f30;
+  --tt-text: #23211d;
+  --tt-text-2: #5b554b;
+  --tt-hairline: rgba(35, 33, 29, 0.14);
+  --tt-field: #fbf9f4;
+  --tt-key: #2b2723;
+  --tt-key-text: #f6f1e6;
+  --tt-key-edge: #0e0c0b;
+  --tt-warn: #9a3b22;
+  --tt-ready: #43c47a;
+  --tt-printing: #ffad42;
+  --tt-paper: #faf7f0;
+  --tt-slot-off: #cfc7b8;
+  --tt-slot-on: #3a342d;
+  --tt-slot-glow: rgba(240, 160, 112, 0.35);
+  color-scheme: light;
+}
+
+[data-look="dark"] {
+  --tt-desk: #151317;
+  --tt-desk-glow: rgba(196, 210, 235, 0.16);
+  --tt-desk-warm: rgba(240, 160, 112, 0.07);
+  --tt-desk-foot: #0c0b0d;
+  --tt-enamel: #2a282d;
+  --tt-enamel-low: #161518;
+  --tt-brass: #8f7b52;
+  --tt-brass-hi: #b9a476;
+  --tt-brass-edge: #4f4229;
+  --tt-text: #efe7da;
+  --tt-text-2: #b4ab9c;
+  --tt-hairline: rgba(239, 231, 218, 0.14);
+  --tt-field: #1e1c21;
+  --tt-key: #f0a070;
+  --tt-key-text: #1d1006;
+  --tt-key-edge: #8c4f2a;
+  --tt-warn: #f0a070;
+  --tt-ready: #f0a070;
+  --tt-printing: #f0a070;
+  --tt-paper: #f3eee4;
+  --tt-slot-off: #3a373d;
+  --tt-slot-on: #0c0b0d;
+  --tt-slot-glow: rgba(240, 160, 112, 0.45);
+  color-scheme: dark;
+}
+
+/* The page root of a machine page: the desk, lit from the upper left (upper right in the dark look). */
+.tt-desk {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(120% 80% at 15% 0%, var(--tt-desk-glow), transparent 60%), linear-gradient(var(--tt-desk), var(--tt-desk-foot));
+  background-color: var(--tt-desk);
+  color: var(--tt-text);
+  font-family: var(--tt-font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+[data-look="dark"] .tt-desk,
+[data-look="dark"].tt-desk {
+  background: radial-gradient(120% 80% at 85% 0%, var(--tt-desk-glow), transparent 60%), linear-gradient(var(--tt-desk), var(--tt-desk-foot));
+  background-color: var(--tt-desk);
+}
+
+/* One column of content, at most 1200 px, with 24 px margins (16 px on a phone). */
+.tt-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--tt-content-max);
+  margin: 0 auto;
+  padding: 0 var(--tt-margin);
+}
+
+/* Type. App names are Grenze Gotisch at weight 600. */
+.tt-name {
+  margin: 0;
+  font-family: var(--tt-font-name);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.tt-name--title {
+  font-size: 48px;
+}
+.tt-name--hero {
+  font-size: 72px;
+}
+.tt-secondary {
+  color: var(--tt-text-2);
+  font-size: 14px;
+}
+.tt-small {
+  font-size: 13px;
+}
+
+/* The header: the name on the left, the links on the right. Every box in the row is 32 px tall and starts at the same top edge. */
+.tt-header {
+  font-family: var(--tt-font-sans);
+}
+.tt-header__inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tt-space-2);
+  max-width: var(--tt-content-max);
+  margin: 0 auto;
+  padding: var(--tt-space-2) var(--tt-margin);
+}
+.tt-brand {
+  display: block;
+  box-sizing: border-box;
+  height: 32px;
+  font-family: var(--tt-font-name);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+  white-space: nowrap;
+  color: var(--tt-text);
+  text-decoration: none;
+}
+.tt-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--tt-space-1);
+}
+.tt-nav__link {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 var(--tt-space-1);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 32px;
+  white-space: nowrap;
+  color: var(--tt-text-2);
+  text-decoration: none;
+}
+.tt-nav__link:hover {
+  color: var(--tt-text);
+  background: var(--tt-hairline);
+}
+.tt-nav__link[aria-current="page"] {
+  color: var(--tt-text);
+  font-weight: 600;
+}
+.tt-nav__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: var(--tt-space-1);
+  right: var(--tt-space-1);
+  bottom: 0;
+  height: 2px;
+  background: var(--tt-brass);
+}
+
+/* The footer: the build stamp, small and centred. */
+.tt-footer {
+  padding: var(--tt-space-3) var(--tt-margin);
+  font-family: var(--tt-font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--tt-text-2);
+}
+.tt-footer p {
+  margin: 0;
+}
+
+/* Buttons, two kinds. The primary key has a 4 px edge underneath that the press removes. */
+.tt-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--tt-space-3);
+  border: 0;
+  border-radius: 14px;
+  background: var(--tt-key);
+  color: var(--tt-key-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 0 var(--tt-key-edge);
+  margin-bottom: 4px;
+  font-family: var(--tt-font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tt-button:hover {
+  filter: brightness(1.12);
+}
+.tt-button:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 var(--tt-key-edge);
+}
+.tt-button--secondary {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 var(--tt-space-2);
+  border: 1px solid var(--tt-hairline);
+  border-radius: 10px;
+  background: var(--tt-field);
+  color: var(--tt-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.tt-button--secondary:hover {
+  filter: none;
+  border-color: var(--tt-text-2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+.tt-button--secondary:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.tt-button:disabled,
+.tt-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The lever switch: a 48 by 26 slot, a 20 px brass knob, a row at least 44 px tall. The state word is decoration. */
+.tt-switch {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tt-space-1);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text);
+  font-family: var(--tt-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tt-switch__slot {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--tt-slot-off);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.tt-switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--tt-brass-hi), var(--tt-brass) 60%, var(--tt-brass-edge));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.tt-switch[aria-checked="true"] .tt-switch__slot {
+  background: var(--tt-slot-on);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 8px var(--tt-slot-glow);
+}
+.tt-switch[aria-checked="true"] .tt-switch__knob {
+  transform: translateX(22px);
+}
+.tt-switch__state {
+  font-weight: 400;
+  color: var(--tt-text-2);
+}
+.tt-switch[aria-checked="true"] .tt-switch__state {
+  color: var(--tt-text);
+}
+
+/* Focus: a 2 px brass ring, 3 px away, for keyboard users. */
+[data-look] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--tt-brass);
+  outline-offset: 3px;
+}
+
+/* A phone: 16 px margins, the Site link goes (the name already links there), the name shrinks so the bar stays on one line. */
+@media (max-width: 600px) {
+  :root,
+  [data-look] {
+    --tt-margin: 16px;
+  }
+  .tt-brand {
+    font-size: 20px;
+  }
+  .tt-nav__site {
+    display: none;
+  }
+  .tt-name--title {
+    font-size: 40px;
+  }
+  .tt-name--hero {
+    font-size: 52px;
+  }
+}
+
+/* Motion is small and quick: keys move in 80 ms, hovers fade in 150 ms. With reduced motion nothing moves or fades. */
 @media (prefers-reduced-motion: no-preference) {
   .np-key {
     transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  }
+  .tt-button,
+  .tt-button--secondary {
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 150ms ease-out, border-color 150ms ease-out;
+  }
+  .tt-nav__link {
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .tt-switch__knob {
+    transition: transform 150ms ease-out;
+  }
+  .tt-switch__slot {
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
   }
 }

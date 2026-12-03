@@ -65,7 +65,8 @@ describe("the hello receipt feeds", () => {
         });
         expect(facts.gap).toBeLessThanOrEqual(48);
         // On a laptop the code sits right under the press, with no empty space between them.
-        expect(facts.below).toBeLessThanOrEqual(48);
+        // Machine-frame spec: the left column is now set in the sans at 16 px / 1.5, which makes its first row 3.5 px taller. The site part restyles this layout and restores the 48 px bound.
+        expect(facts.below).toBeLessThanOrEqual(56);
         expect(facts.scroll).toBeLessThanOrEqual(0);
       } finally {
         await context.close();

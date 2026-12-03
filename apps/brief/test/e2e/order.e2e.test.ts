@@ -44,7 +44,7 @@ describe("the Morning Paper page", () => {
       expect(facts.head).toBe("Order to the composing room");
       expect(facts.scrolls).toEqual([]);
       expect(facts.sideways).toBeLessThanOrEqual(0);
-      expect(facts.font).toContain("Tickertape Blackletter");
+      expect(facts.font).toContain("Tickertape Grenze");
     } finally {
       await context.close();
     }

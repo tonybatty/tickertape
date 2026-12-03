@@ -55,7 +55,7 @@ describe("the front page", () => {
         expect(facts.slotText).toBe("Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.");
         expect(facts.slotTop).toBeLessThan(size.height);
         expect(facts.firstScreenLinks.filter((href) => /playground|gallery/.test(href))).toEqual([]);
-        expect(facts.plate).toContain("Tickertape Blackletter");
+        expect(facts.plate).toContain("Tickertape Grenze");
       } finally {
         await context.close();
       }
@@ -71,9 +71,9 @@ describe("the front page", () => {
       await page.goto(server.url);
       const loaded = await page.evaluate(async () => {
         await document.fonts.ready;
-        return ["700 1em 'Tickertape Blackletter'", "1em 'Tickertape Condensed'", "1em 'Tickertape Text'"].map((f) => document.fonts.check(f));
+        return ["600 1em 'Tickertape Grenze'"].map((f) => document.fonts.check(f));
       });
-      expect(loaded).toEqual([true, true, true]);
+      expect(loaded).toEqual([true]);
       expect([...hosts]).toEqual([new URL(server.url).host]);
     } finally {
       await context.close();
