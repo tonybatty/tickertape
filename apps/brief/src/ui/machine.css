@@ -342,8 +342,16 @@ a:focus-visible {
   image-rendering: pixelated;
   /* The kit gives each canvas an inline margin-left for the blank edge of the paper and none on the right, so the
      receipt sat right of centre. Centre it, as the Story dispenser and the site do (spec fix-centre-paper). */
-  margin-left: auto !important;
-  margin-right: auto;
+  margin-left: 0 !important;
+  margin-right: 0;
+}
+
+/* Centred by the paper, not by auto margins: on a phone the 80 mm print is a few pixels wider than the paper's inner
+   box, and auto margins would then push it all to the right. Centred, it reaches into both margins equally. */
+.machine-paper .tt-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .machine-controls {
