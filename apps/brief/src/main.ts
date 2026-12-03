@@ -1,5 +1,5 @@
 import { createPrintNow, type Surface } from "@tickertape/web";
-import { browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
+import { applyLook, browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import { createApp, h, watch } from "vue";
 import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
 import { loadPaperStories } from "./stories.js";
@@ -38,6 +38,9 @@ const paper = usePaper({
   reducedMotion: () => browserReducedMotion(),
   ...(typeof navigator !== "undefined" && navigator.geolocation !== undefined ? { geolocation: navigator.geolocation } : {}),
 });
+
+// The look follows the Daily Haunt: dark while it is on, light otherwise. It does not change what the app opens with.
+watch(paper.haunt, (on) => applyLook(document.documentElement, on), { immediate: true });
 
 createApp({
   render: () =>

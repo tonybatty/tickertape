@@ -17,43 +17,46 @@ export const Form = defineComponent({
       return h("form", { class: "paper-form", onSubmit: (e: Event) => e.preventDefault() }, [
         h("h2", { class: "order-head" }, TEXT.orderHeading),
         h("p", { class: "order-intro" }, TEXT.orderIntro),
-        h("div", { class: "field" }, [
+        h("div", { class: "form-part field" }, [
           h("label", { for: "paper-place" }, TEXT.placeLabel),
-          h(
-            "select",
-            {
-              id: "paper-place",
-              onChange: (e: Event) => {
-                const city = cityById(value(e));
-                if (city !== undefined) p.setPlace(city);
+          h("div", { class: "row" }, [
+            h(
+              "select",
+              {
+                id: "paper-place",
+                onChange: (e: Event) => {
+                  const city = cityById(value(e));
+                  if (city !== undefined) p.setPlace(city);
+                },
               },
-            },
-            [
-              ...(place.id === "device" ? [h("option", { value: "device", selected: true }, place.name)] : []),
-              ...CITIES.map((c) => h("option", { value: c.id, selected: c.id === place.id }, `${c.name}, ${c.country}`)),
-            ],
-          ),
-          h("button", { type: "button", onClick: () => void p.useLocation() }, TEXT.useLocation),
+              [
+                ...(place.id === "device" ? [h("option", { value: "device", selected: true }, place.name)] : []),
+                ...CITIES.map((c) => h("option", { value: c.id, selected: c.id === place.id }, `${c.name}, ${c.country}`)),
+              ],
+            ),
+            h("button", { type: "button", class: "tt-button tt-button--secondary", onClick: () => void p.useLocation() }, TEXT.useLocation),
+          ]),
         ]),
         p.message.value === null
           ? null
           : h("div", { class: "message", role: "alert" }, [h("p", p.message.value.text), h("ol", p.message.value.steps.map((s) => h("li", s)))]),
-        h("fieldset", { class: "todos" }, [
+        h("fieldset", { class: "form-part todos" }, [
           h("legend", TEXT.todosHeading),
           ...p.todos.value.map((todo, i) =>
             h("div", { class: "todo-row", key: i }, [
               h("label", { for: `todo-${i}`, class: "visually-hidden" }, fill(TEXT.todoLabel, { n: i + 1 })),
               h("input", { id: `todo-${i}`, type: "text", maxlength: 60, value: todo, onInput: (e: Event) => p.setTodo(i, value(e)) }),
-              h("button", { type: "button", "aria-label": fill(TEXT.removeTodo, { n: i + 1 }), onClick: () => p.removeTodo(i) }, TEXT.remove),
+              h("button", { type: "button", class: "remove", "aria-label": fill(TEXT.removeTodo, { n: i + 1 }), onClick: () => p.removeTodo(i) }, TEXT.remove),
             ]),
           ),
-          h("button", { type: "button", onClick: () => p.addTodo() }, TEXT.addTodo),
+          h("button", { type: "button", class: "add-todo", onClick: () => p.addTodo() }, TEXT.addTodo),
         ]),
-        h("div", { class: "field" }, [
+        h("div", { class: "form-part field" }, [
           h("label", { for: "paper-note" }, TEXT.noteLabel),
           h("textarea", { id: "paper-note", rows: 3, maxlength: 500, value: p.note.value, onInput: (e: Event) => p.setNote(value(e)) }),
         ]),
-        h("label", { class: "field haunt-switch" }, [
+        h("label", { class: "form-part haunt-switch" }, [
+          h("span", TEXT.hauntLabel),
           h("input", {
             type: "checkbox",
             role: "switch",
@@ -67,15 +70,14 @@ export const Form = defineComponent({
               p.setHaunt(!p.haunt.value);
             },
           }),
-          TEXT.hauntLabel,
         ]),
         p.caps.value.partialCut
-          ? h("label", { class: "field" }, [
+          ? h("label", { class: "form-part cut-between" }, [
               h("input", { type: "checkbox", checked: p.partialCut.value, onChange: (e: Event) => p.setPartialCut(checked(e)) }),
               TEXT.cutBetweenStubs,
             ])
           : null,
-        h("div", { class: "field" }, [
+        h("div", { class: "form-part field" }, [
           h("label", { for: "paper-length" }, TEXT.lengthLabel),
           h(
             "select",

@@ -83,6 +83,9 @@ beforeAll(async () => {
       const first = await measure();
       await page.getByRole("button", { name: "Print paper" }).click();
       await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+      // The cut moves the paper up to 2 px sideways for 900 ms, so measure after it (machine-paper, Requirement 12).
+      await page.waitForFunction(() => document.querySelector('[data-window="on"]') === null && document.querySelector('[data-cut="on"]') === null, undefined, { timeout: 10_000 });
+      await page.waitForTimeout(1000);
       measured.set(size.name, { first, printed: await measure() });
     } finally {
       await context.close();
