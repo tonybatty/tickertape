@@ -348,3 +348,148 @@ a:focus-visible {
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* Spec polish-layout. The printer slot is a dark bar. With nothing in it, it takes no room. */
+.slot:empty {
+  display: none;
+}
+
+/* The waiting scene: three blocks of wood type stood on a plank under the press. They are shown on wide screens only. */
+.shelf-scene {
+  display: none;
+}
+
+/* A wide screen (1600 px and over, so a 1366 px laptop keeps its 44 rem Machine): the Machine and the page head open up to the width of the window, as a designed scene. */
+@media (min-width: 1600px) {
+  :root {
+    --machine-width: min(88rem, calc(100vw - 4rem));
+    --dock-room: 9rem;
+  }
+
+  /* The heading is a row here, so it is shorter, and the Machine fills what is left of the window. */
+  #app {
+    min-height: calc(100dvh - 8.5rem);
+  }
+
+  /* The heading's top margin pushes the body down by 1 rem, so the body is 1 rem shorter and the page does not scroll. */
+  body {
+    min-height: calc(100dvh - 1rem);
+  }
+
+  .page-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "title intro"
+      "title home";
+    align-items: center;
+    column-gap: 3rem;
+    padding: 1rem 2.5rem 0.75rem;
+  }
+
+  .page-head h1 {
+    grid-area: title;
+    margin: 0;
+    font-size: 4.2rem;
+  }
+
+  .page-head .intro {
+    grid-area: intro;
+    font-size: 1.5rem;
+    align-self: end;
+  }
+
+  .page-head .home {
+    grid-area: home;
+    align-self: start;
+  }
+
+  .page-head .build-version {
+    display: none;
+  }
+
+  .machine {
+    padding-inline: 2.5rem;
+  }
+
+  /* The press fills the width, the slip hangs from the middle of it and the shelf blocks stand across the width. */
+  .paper-area:has(.empty-hint) .tt-status {
+    width: min(100%, 30rem);
+    min-height: 9rem;
+    font-size: 1.4rem;
+  }
+
+  .shelf-scene {
+    order: 4;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 2rem;
+    margin: 2rem 3rem 0;
+    padding: 0 2rem;
+    /* The plank the blocks stand on. */
+    border-bottom: 1rem solid #7a5a2e;
+    box-shadow: 0 0.25rem 0 #1d1b17;
+  }
+
+  .shelf-block {
+    flex: 0 1 18rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--button);
+    color: var(--button-ink);
+    border: 3px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 0.3rem 0.3rem 0 0;
+    font-family: var(--np-font-head);
+    text-transform: uppercase;
+    /* A raised edge, like the keys. */
+    box-shadow: inset 0 0.5rem 0 rgba(255, 255, 255, 0.25), inset 0 -0.5rem 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .shelf-block-1 {
+    height: 10rem;
+  }
+  .shelf-block-3 {
+    height: 14rem;
+  }
+  .shelf-block-5 {
+    height: 18rem;
+  }
+
+  .shelf-block-number {
+    font-size: 5rem;
+    line-height: 1;
+  }
+
+  .shelf-block-unit {
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+  }
+
+  /* One row in the Dock: the switch and its words on the left, the three keys filling the rest. */
+  .dock-inner {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    grid-template-areas: "dark shelves" "hint shelves";
+    column-gap: 2rem;
+    align-items: center;
+  }
+
+  .dock-inner .dark-switch {
+    grid-area: dark;
+    justify-self: start;
+  }
+
+  .dock-inner .dark-hint {
+    grid-area: hint;
+  }
+
+  .dock-inner .shelves {
+    grid-area: shelves;
+    padding-top: 0.5rem;
+  }
+}

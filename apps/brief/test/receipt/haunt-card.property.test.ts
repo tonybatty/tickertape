@@ -63,10 +63,12 @@ describe("Property 1: the card is the last cuttable Section to go in the Daily H
   });
 
   it("cuts the riddle before the card at 58 mm (requirement 3)", () => {
-    const r = buildPaper(input("2026-12-01", true), PROFILE_58MM, realKit, CAPS_NONE);
-    expect(r.ok).toBe(true);
-    expect(state(r, "tarot")).not.toBe("left-out");
-    expect(state(r, "riddle")).toBe("left-out");
+    // Since polish-layout the news headlines are smaller, so at 35 cm the riddle fits too. A shorter paper still cuts the riddle first.
+    const at = (budgetCm: number) => buildPaper({ ...input("2026-12-01", true), budgetCm }, PROFILE_58MM, realKit, CAPS_NONE);
+    expect(state(at(35), "tarot")).not.toBe("left-out");
+    const shorter = [30, 25].map(at).filter((r) => state(r, "riddle") === "left-out");
+    expect(shorter.length).toBeGreaterThan(0);
+    for (const r of shorter) expect(state(r, "tarot")).not.toBe("left-out");
     // With the short fake stories On this day still fits; with the real library it goes too (records/2026-12-03-polish.md).
   });
 

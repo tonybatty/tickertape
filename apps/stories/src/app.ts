@@ -8,6 +8,7 @@ import { buildReceipt } from "./receipt/index.js";
 import { readerTextOf } from "./receipt/supplement.js";
 import { loadMemory, loadSettings, saveMemory, saveSettings, type StorageLike } from "./settings.js";
 import { settleTop } from "./settle.js";
+import { SHELF_BUTTONS } from "./shelves.js";
 import type { ShownStory } from "./story.js";
 import { afterJob, nextAfterTap, type Pending } from "./tap.js";
 import { KIT_TEXT, SCREEN_TEXT } from "./text.js";
@@ -177,6 +178,14 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
             offer.value === null ? null : h(OfferNotice, { offer: offer.value, onChoose }),
             failed.value ? h(FailureNotice, { text: SCREEN_TEXT }) : null,
             empty ? h("p", { class: "empty-hint" }, SCREEN_TEXT.emptyHint) : null,
+            // The waiting scene: three shelf blocks stood on a plank under the press. Decoration only: the buttons are in the Dock.
+            empty
+              ? h(
+                  "div",
+                  { class: "shelf-scene", "aria-hidden": "true", "data-testid": "shelf-scene" },
+                  SHELF_BUTTONS.map((b) => h("div", { class: `shelf-block shelf-block-${b.minutes}` }, [h("span", { class: "shelf-block-number" }, String(b.minutes)), h("span", { class: "shelf-block-unit" }, "minute")])),
+                )
+              : null,
             h("div", { "data-testid": "receipt" }, [
               h(ScreenPrinter, {
                 text: KIT_TEXT,

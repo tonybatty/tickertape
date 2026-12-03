@@ -95,7 +95,7 @@ export function smallText(d: Dress, text: string, width = d.width, align: "left"
 }
 
 /** A headline in tall capitals: the biggest size from `max` to `min` that wraps to `maxLines` lines. */
-export function headline(d: Dress, text: string, max: number, min: number, maxLines: number): { bitmap: Bitmap; lines: string[] } {
+export function headline(d: Dress, text: string, max: number, min: number, maxLines: number): { bitmap: Bitmap; lines: string[]; size: number } {
   const clean = printable("headline", text, true);
   let size = max;
   let lines = wrapLines("headline", clean, d.width, { size, tracking: 1 });
@@ -104,25 +104,30 @@ export function headline(d: Dress, text: string, max: number, min: number, maxLi
     lines = wrapLines("headline", clean, d.width, { size, tracking: 1 });
   }
   lines = cutLines("headline", lines, maxLines, d.width, size);
-  return { bitmap: setBlock("headline", lines, d.width, { size, tracking: 1, align: "center", line: Math.round(size * 0.9) }), lines };
+  return { bitmap: setBlock("headline", lines, d.width, { size, tracking: 1, align: "center", line: Math.round(size * 0.9) }), lines, size };
 }
 
 /** The name plate: the biggest lettering that fits the width and the ink limit. Everyday is solid type, the Haunt outlined and filled with lines. */
 export function namePlate(d: Dress, title: string, width: number, max = 84): Bitmap {
   const face = d.haunt ? "blackletter-heavy" : "blackletter";
   const text = printable(face, title);
+  const size = namePlateSize(d, title, width, max);
+  if (size === 0) return setLine("serif", text, { size: 14 }).bitmap;
+  const made = d.haunt ? engraveLettering(face, text, { size }) : typeBitmap(face, text, { size });
+  return made.ok ? made.bitmap : setLine("serif", text, { size: 14 }).bitmap;
+}
+
+/** The size the name plate is set at, or 0 when it falls back to small serif type. Spec polish-layout. */
+export function namePlateSize(d: Dress, title: string, width: number, max = 84): number {
+  const face = d.haunt ? "blackletter-heavy" : "blackletter";
+  const text = printable(face, title);
   for (let size = max; size >= 10; size--) {
     const m = measureType(face, text, { size });
     if (!m.ok || m.width + 2 > width) continue;
-    if (d.haunt) {
-      const made = engraveLettering(face, text, { size });
-      if (made.ok && inkReport(made.bitmap).withinLimit) return made.bitmap;
-    } else {
-      const made = typeBitmap(face, text, { size });
-      if (made.ok && inkReport(made.bitmap).withinLimit) return made.bitmap;
-    }
+    const made = d.haunt ? engraveLettering(face, text, { size }) : typeBitmap(face, text, { size });
+    if (made.ok && inkReport(made.bitmap).withinLimit) return size;
   }
-  return setLine("serif", text, { size: 14 }).bitmap;
+  return 0;
 }
 
 /** The kind of picture a weather code gets. */
