@@ -12,7 +12,7 @@ This is an entry in the Skeleton Crew category of the Kiroween hackathon. The re
 
 **The Story dispenser** is in `apps/stories`. You press a button and a short story comes out as a receipt, sized to read in one minute, three minutes or five minutes. It has three shelves, each with its own length. The local build holds 30 first-choice stories, and 44 stories are stored. Each is public domain text, kept whole.
 
-**The Morning Paper** is in `apps/brief`. It prints a small paper for your day: the weather, the news, your to-dos, a sudoku and a short story. Its Halloween edition is the Daily Haunt.
+**The Morning Paper** is in `apps/brief`. It prints a small paper for your day: the weather, the news, your to-dos, a sudoku and a short story. Its Halloween edition is the Daily Haunt. The Haunt changes how the paper looks, and nothing else: the story of the day is the same with it on or off.
 
 **The site** is in `site/`. It is a single page that prints a hello receipt and links to both apps.
 

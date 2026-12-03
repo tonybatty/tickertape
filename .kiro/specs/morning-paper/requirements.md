@@ -479,3 +479,7 @@ Conventions used in this document:
 | Receipt code in `apps/brief/src/receipt/` | 1.1 |
 | Both apps installable, offline, own names, build version, link to the site (stage 5 and 6 notes) | 23 |
 | Stage record in `records/` | 25 |
+
+## Amendment: the Daily Haunt does not choose the story (night 2, fix 2)
+
+Tony's decision: the Daily Haunt changes how the paper looks and nothing else. Requirements 17.6 and 16.3 (the ghost-only story rule and the reason `No one-minute ghost story`) no longer apply. `pickStory(date, stories)` takes no option and the story is the same with the switch on or off. See `.kiro/specs/fix-haunt-same-story/`.
