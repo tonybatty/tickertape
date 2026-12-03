@@ -9,7 +9,15 @@ import { buildApp } from "./e2e/harness.js";
 let out = "";
 beforeAll(async () => {
   out = await mkdtemp(join(tmpdir(), "paper-build-"));
-  await buildApp(out);
+  // A deployed build has a commit. Without one the stamp is empty and the page shows nothing.
+  process.env["TICKERTAPE_COMMIT"] = "3f9a2c1" + "0".repeat(33);
+  process.env["TICKERTAPE_COMMIT_DATE"] = "2026-12-03";
+  try {
+    await buildApp(out);
+  } finally {
+    delete process.env["TICKERTAPE_COMMIT"];
+    delete process.env["TICKERTAPE_COMMIT_DATE"];
+  }
 }, 120_000);
 afterAll(async () => {
   await rm(out, { recursive: true, force: true });
@@ -28,7 +36,7 @@ async function allFiles(dir: string): Promise<string[]> {
 describe("the built app", () => {
   it("stamps the version and writes the worker and manifest", async () => {
     const html = await readFile(join(out, "index.html"), "utf8");
-    expect(html).toMatch(/data-build-version>Build (local|[0-9a-f]{7}), \d+ \w+ \d{4}</);
+    expect(html).toMatch(/data-build-version>Build 3f9a2c1, 3 December 2026</);
     expect(html).not.toContain("%BUILD_VERSION%");
     expect(await readFile(join(out, "sw.js"), "utf8")).toContain("createTickertapeWorker");
     const manifest = JSON.parse(await readFile(join(out, "manifest.webmanifest"), "utf8"));

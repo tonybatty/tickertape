@@ -60,8 +60,12 @@ export function readBuildVersion(
   return { ok: true, value: { commit, date } };
 }
 
-/** The Version_Text: `Build 3f9a2c1, 3 December 2026`. */
+/**
+ * The Version_Text: `Build 3f9a2c1, 3 December 2026`. A local build has no commit, so its text is
+ * empty: "Build local" is a builder's note and visitors never see it.
+ */
 export function formatVersion(version: BuildVersion): string {
+  if (version.commit === "local") return "";
   const [y, m, d] = version.date.split("-").map(Number) as [number, number, number];
   return `Build ${version.commit.slice(0, 7)}, ${d} ${MONTHS[m - 1]} ${y}`;
 }

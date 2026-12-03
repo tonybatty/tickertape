@@ -4,7 +4,8 @@ const STYLE = `body{margin:0;padding:2rem 1.25rem;font:1.125rem/1.5 system-ui,sa
 main{max-width:34rem;margin:0 auto}
 h1{font-size:1.75rem;margin:0 0 1rem}
 a{color:#0b4f8a}
-.build-version{margin-top:2rem;font-size:.875rem;color:#555}`;
+.build-version{margin-top:2rem;font-size:.875rem;color:#555}
+.build-version:empty{display:none}`;
 
 /**
  * One self-contained page: its style is inline, it loads no script, font or file, and it holds the

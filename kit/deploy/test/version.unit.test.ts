@@ -10,9 +10,10 @@ describe("version examples", () => {
     expect(formatVersion({ commit: sha, date: "2026-12-10" })).toBe("Build 3f9a2c1, 10 December 2026");
   });
 
-  it("a missing commit gives a local build dated now", () => {
+  it("a missing commit gives a local build dated now, whose text is empty so no page shows it", () => {
     const read = readBuildVersion({}, now);
-    expect(read.ok && formatVersion(read.value)).toBe("Build local, 1 December 2026");
+    expect(read.ok && read.value).toEqual({ commit: "local", date: "2026-12-01" });
+    expect(read.ok && formatVersion(read.value)).toBe("");
   });
 
   it("a date that does not exist fails and names the variable", () => {

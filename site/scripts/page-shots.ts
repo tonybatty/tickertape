@@ -94,6 +94,21 @@ try {
     await page.waitForTimeout(500);
     await shot(page, "brief", "printed");
     await page.close();
+
+    // The Morning Paper with the Daily Haunt on. A release build opens with it on; a local build opens with it off,
+    // so the switch is turned on here and the picture is the same either way.
+    page = await context.newPage();
+    await page.goto(brief.url);
+    await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 20_000 });
+    const haunt = page.getByRole("switch", { name: /Daily Haunt/ });
+    if ((await haunt.getAttribute("aria-checked")) !== "true") await haunt.click();
+    await page.waitForTimeout(1200);
+    await shot(page, "brief-haunt", "first");
+    await page.locator('[data-testid="print-button"] button').click();
+    await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
+    await page.waitForTimeout(500);
+    await shot(page, "brief-haunt", "printed");
+    await page.close();
     await context.close();
   }
 } finally {

@@ -17,12 +17,15 @@ function allText(dir: string): string {
   return out;
 }
 
+const COMMIT = "3f9a2c1" + "0".repeat(33);
+
 let local: BuiltApp;
 let release: BuiltApp;
 
 beforeAll(async () => {
   local = await buildApp({});
-  release = await buildApp({ TICKERTAPE_RELEASE: "1" });
+  // A deployed build has a commit, so only this one shows the stamp.
+  release = await buildApp({ TICKERTAPE_RELEASE: "1", TICKERTAPE_COMMIT: COMMIT, TICKERTAPE_COMMIT_DATE: "2026-12-03" });
 }, 120_000);
 
 afterAll(async () => {
@@ -35,7 +38,10 @@ describe("the built app", () => {
     const html = readFileSync(join(local.outDir, "index.html"), "utf8");
     expect(html).not.toContain("%BUILD_VERSION%");
     const version = /<[^>]*data-build-version[^>]*>([^<]*)</.exec(html);
-    expect(version?.[1]).toMatch(/^Build (local|[0-9a-f]{7}), \d{1,2} [A-Z][a-z]+ \d{4}$/);
+    // A local build has no commit and says nothing. "Build local" is a builder's note.
+    expect(version?.[1]).toBe("");
+    const deployed = /<[^>]*data-build-version[^>]*>([^<]*)</.exec(readFileSync(join(release.outDir, "index.html"), "utf8"));
+    expect(deployed?.[1]).toBe("Build 3f9a2c1, 3 December 2026");
     for (const file of ["sw.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"]) {
       expect(existsSync(join(local.outDir, file)), file).toBe(true);
     }

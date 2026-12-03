@@ -211,6 +211,9 @@ footer a {
 .build-version {
   margin: 0;
 }
+.build-version:empty {
+  display: none;
+}
 
 @media (max-width: 599px) {
   .apps ul {

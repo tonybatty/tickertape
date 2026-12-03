@@ -37,7 +37,7 @@ describe("release mode", () => {
   it("Property 19: viteSettings carries the same flag in its define", () => {
     fc.assert(
       fc.property(fc.boolean(), (flag) => {
-        expect(viteSettings("stories", "Build local, 1 December 2026", flag).define.__TICKERTAPE_RELEASE__).toBe(flag);
+        expect(viteSettings("stories", "Build 3f9a2c1, 1 December 2026", flag).define.__TICKERTAPE_RELEASE__).toBe(flag);
       }),
       { numRuns: 100 },
     );
