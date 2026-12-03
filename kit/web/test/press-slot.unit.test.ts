@@ -99,9 +99,11 @@ describe("Control: the tear buttons wait for the window to close", () => {
 
   test("a window hides the tear button and marks the press", async () => {
     const shown = await render({ surfaceReady: true });
-    expect(shown).toContain("<button");
+    // The sound plate (printer-sound spec) is a button too and stays; the tear button is the one that waits.
+    expect(shown.match(/<button/g)).toHaveLength(2);
     const windowed = await render({ surfaceReady: true, window: true, cut: true });
-    expect(windowed).not.toContain("<button");
+    expect(windowed.match(/<button/g)).toHaveLength(1);
+    expect(windowed).toContain("tt-press-sound");
     expect(windowed).toContain('data-window="on"');
     expect(windowed).toContain('data-cut="on"');
     expect(shown).not.toContain("data-window");

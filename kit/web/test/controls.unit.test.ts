@@ -96,12 +96,14 @@ describe("Control events", () => {
 
   test("the ScreenPrinter click handler emits skip and adds no button and no text", async () => {
     const { root, emitted } = tree(ScreenPrinter, { surfaceReady: false, plainText: "Milk", text });
+    // The paper's tap, and the sound plate's press (printer-sound spec).
     const taps = withProp(root, "onClick");
-    expect(taps).toHaveLength(1);
+    expect(taps).toHaveLength(2);
     call(taps[0]!, "onClick", {});
     expect(emitted).toEqual([["skip"]]);
     const out = await renderToString(createSSRApp(ScreenPrinter, { surfaceReady: false, plainText: "Milk", text }));
-    expect(out).not.toContain("<button");
+    expect(out.match(/<button/g)).toHaveLength(1);
+    expect(out).toContain("tt-press-sound");
     for (const word of ["skip", "Skip", "tap", "Tap"]) expect(out).not.toContain(word);
   });
 

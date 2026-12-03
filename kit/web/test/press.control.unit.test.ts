@@ -51,7 +51,7 @@ describe("Property 2: the API is stable", () => {
         expect(String(proof!.props?.["class"])).toBe("tt-paper");
         expect(typeof proof!.props?.["onClick"]).toBe("function");
         expect(reader!.props?.["role"]).toBe("region");
-        expect(rest.filter((k) => k.type === "button")).toHaveLength(surfaceReady ? 2 : 1);
+        expect(rest.filter((k) => k.type === "button")).toHaveLength(surfaceReady ? 3 : 2);
         expect(String(root.props?.["class"])).toContain("tt-screen-printer");
       }),
       { numRuns: 100 },
@@ -67,5 +67,43 @@ describe("Property 3: haunt only changes the Room", () => {
     expect(mount({}).props?.["data-haunt"]).toBe("off");
     expect(strip(mount({ haunt: true }))).toEqual(strip(mount({ haunt: false })));
     expect(kids(mount({ haunt: true })).map((k) => k.type)).toEqual(kids(mount({ haunt: false })).map((k) => k.type));
+  });
+});
+
+// Feature: printer-sound. Property 10: the plate (Requirements 1.1, 1.2, 1.6, 1.7, 1.8).
+describe("the sound plate", () => {
+  const sound = (on: boolean) => {
+    const state = { enabled: { value: on } as { value: boolean }, toggles: 0, toggle: () => ((state.toggles += 1), (state.enabled.value = !state.enabled.value)) };
+    return state;
+  };
+  const classes = (root: VNode): string[] => kids(root).map((k) => String(k.props?.["class"] ?? k.type));
+  const plateOf = (root: VNode): VNode => kids(root).find((k) => String(k.props?.["class"]) === "tt-press-sound")!;
+
+  test("the children are the paper, the reader text, the band, the lamp, the plate, then the tear buttons", () => {
+    const printer = { tearPoints: () => [{ style: "tear" as const, row: 10 }], tearOffAt: () => true };
+    const root = mount({ sound: sound(false), printer, surfaceReady: true });
+    expect(classes(root)).toEqual(["tt-paper", "tt-reader-text", "tt-press-band", "tt-press-lamp", "tt-press-sound", "tt-tear-stub", "button"]);
+  });
+
+  test("the label and aria-pressed follow the setting, and a press switches it", () => {
+    const off = sound(false);
+    const plate = plateOf(mount({ sound: off }));
+    expect(text(plate)).toBe("SOUND OFF");
+    expect(plate.props?.["aria-pressed"]).toBe("false");
+    (plate.props?.["onClick"] as () => void)();
+    expect(off.toggles).toBe(1);
+    const on = plateOf(mount({ sound: sound(true) }));
+    expect(text(on)).toBe("SOUND ON");
+    expect(on.props?.["aria-pressed"]).toBe("true");
+  });
+
+  test("sound: false draws no plate, for a page with no controls (the site)", () => {
+    expect(kids(mount({ sound: false })).some((k) => String(k.props?.["class"]) === "tt-press-sound")).toBe(false);
+  });
+
+  test("the plate is there with no job, while printing, in the window and with reduced motion's finished receipt", () => {
+    for (const props of [{}, { job: { kind: "drawing" } }, { window: true, cut: true }, { surfaceReady: true }]) {
+      expect(plateOf(mount({ sound: sound(false), ...props }))).toBeDefined();
+    }
   });
 });
