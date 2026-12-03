@@ -6,10 +6,15 @@ import { decode } from "fast-png";
 import { describe, expect, it } from "vitest";
 import { STORIES } from "../src/data/index.js";
 import { PICTURES } from "../src/data/pictures.js";
-import { BAND_FRACTION, PLATE_WIDTHS, findInkBand, inkShareOf, insideInkLimit, makePlate, MAX_INK_SHARE, type Dots, type Grey } from "../src/picture-plate.js";
+import { PLATE_TREATMENTS_58 } from "../src/plate-treatments.js";
+import { BAND_FRACTION, PLATE_WIDTHS, blackBlockShare, blockContrast, cropBy, darkestBand, findInkBand, inkShareOf, insideInkLimit, makePlate, MAX_INK_SHARE, type Dots, type Grey } from "../src/picture-plate.js";
 import { captionOf, checkPictures, pictureProblems, type PictureRecord } from "../src/pictures.js";
 
 const DIR = resolve(import.meta.dirname, "../pictures");
+// Legibility limits for a 58 mm plate, from looking at all 19 (records/2026-12-03-polish.md, Group 4).
+const MAX_BAND_INK = 0.65;
+const MAX_NEAR_BLACK = 0.3;
+const MIN_CONTRAST = 0.15;
 const good = PICTURES[0]!;
 const ids = new Set(STORIES.map((s) => s.id));
 
@@ -88,6 +93,38 @@ describe("the real pictures", () => {
         expect(findInkBand(dots), `${record.id} ${mm}`).toBeUndefined();
       }
     }
+  });
+});
+
+describe("plates read at 58 mm", () => {
+  const read = (id: string, mm: 58 | 80): Dots => {
+    const png = decode(readFileSync(resolve(DIR, `${id}.${mm}.png`)));
+    const rowBytes = Math.ceil(png.width / 8);
+    const ink = new Uint8Array(png.width * png.height);
+    for (let y = 0; y < png.height; y += 1) for (let x = 0; x < png.width; x += 1) ink[y * png.width + x] = (png.data[y * rowBytes + (x >> 3)]! >> (7 - (x & 7))) & 1 ? 0 : 1;
+    return { width: png.width, height: png.height, ink };
+  };
+
+  // Feature: polish-details, Property 3: Every 58 mm plate has light and dark, little near-black, and no dark band
+  it("Property 3: every 58 mm plate is inside the ink limit, has contrast, little near-black and no dark 2 mm band", () => {
+    for (const record of PICTURES) {
+      const dots = read(record.id, 58);
+      expect(inkShareOf(dots), `${record.id} ink`).toBeLessThanOrEqual(MAX_INK_SHARE);
+      expect(darkestBand(dots), `${record.id} darkest 2 mm band`).toBeLessThanOrEqual(MAX_BAND_INK);
+      expect(blackBlockShare(dots), `${record.id} near-black 4x4 blocks`).toBeLessThanOrEqual(MAX_NEAR_BLACK);
+      expect(blockContrast(dots), `${record.id} contrast`).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    }
+  });
+
+  it("the 80 mm plates are still the plain conversion, and every treated story exists", () => {
+    for (const id of Object.keys(PLATE_TREATMENTS_58)) expect(ids.has(id), id).toBe(true);
+    for (const id of Object.keys(PLATE_TREATMENTS_58)) expect(read(id, 80).width).toBe(PLATE_WIDTHS[80]);
+  });
+
+  it("a treatment sharpens a flat plate and a crop takes the margin off", () => {
+    const flat: Grey = { width: 120, height: 90, luma: new Uint8Array(120 * 90).map((_, i) => (i % 120 < 60 ? 120 : 150)) };
+    expect(blockContrast(makePlate(flat, 352, { sharpen: 3 }).dots)).toBeGreaterThanOrEqual(blockContrast(makePlate(flat, 352).dots));
+    expect(cropBy(flat, { left: 0.1, top: 0.2, right: 0.1, bottom: 0.2 })).toMatchObject({ width: 96, height: 54 });
   });
 });
 

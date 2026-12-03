@@ -27,9 +27,9 @@
       "plates": {
         "58": {
           "width": 352,
-          "height": 256,
-          "inkShare": 0.3091,
-          "lightened": 1,
+          "height": 250,
+          "inkShare": 0.3474,
+          "lightened": 2,
           "inkLimitMet": true
         },
         "80": {
@@ -227,9 +227,9 @@
       "plates": {
         "58": {
           "width": 352,
-          "height": 260,
-          "inkShare": 0.3092,
-          "lightened": 1,
+          "height": 217,
+          "inkShare": 0.326,
+          "lightened": 2,
           "inkLimitMet": true
         },
         "80": {
@@ -268,8 +268,8 @@
         "58": {
           "width": 352,
           "height": 118,
-          "inkShare": 0.304,
-          "lightened": 1,
+          "inkShare": 0.3483,
+          "lightened": 2,
           "inkLimitMet": true
         },
         "80": {
@@ -368,8 +368,8 @@
         "58": {
           "width": 352,
           "height": 440,
-          "inkShare": 0.3095,
-          "lightened": 0,
+          "inkShare": 0.2858,
+          "lightened": 2,
           "inkLimitMet": true
         },
         "80": {

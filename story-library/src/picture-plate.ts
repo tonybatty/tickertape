@@ -157,15 +157,120 @@ export function findInkBand(dots: Dots): { x: number; y: number } | undefined {
   return undefined;
 }
 
+/** A 4 by 4 block is near-black when at least this many of its 16 dots are ink. */
+export const NEAR_BLACK_DOTS = 12;
+
+/** The share of 4 by 4 dot blocks that are near-black. A plate with many of these is a dark smear at 58 mm, not a picture. */
+export function blackBlockShare(dots: Dots): number {
+  let black = 0;
+  let blocks = 0;
+  for (let y = 0; y + 4 <= dots.height; y += 4) {
+    for (let x = 0; x + 4 <= dots.width; x += 4) {
+      blocks += 1;
+      let sum = 0;
+      for (let j = 0; j < 4; j += 1) for (let i = 0; i < 4; i += 1) sum += dots.ink[(y + j) * dots.width + x + i]!;
+      if (sum >= NEAR_BLACK_DOTS) black += 1;
+    }
+  }
+  return blocks === 0 ? 0 : black / blocks;
+}
+
+/** The spread (standard deviation) of the ink share of 8 by 8 dot blocks. A low spread is a flat grey plate: no light, no dark, nothing to read. */
+export function blockContrast(dots: Dots): number {
+  const shares: number[] = [];
+  for (let y = 0; y + 8 <= dots.height; y += 8) {
+    for (let x = 0; x + 8 <= dots.width; x += 8) {
+      let sum = 0;
+      for (let j = 0; j < 8; j += 1) for (let i = 0; i < 8; i += 1) sum += dots.ink[(y + j) * dots.width + x + i]!;
+      shares.push(sum / 64);
+    }
+  }
+  if (shares.length === 0) return 0;
+  const mean = shares.reduce((a, b) => a + b, 0) / shares.length;
+  return Math.sqrt(shares.reduce((a, b) => a + (b - mean) ** 2, 0) / shares.length);
+}
+
+/** The ink share of the darkest band of 2 mm (16 rows) across the full plate width, 0 to 1. */
+export function darkestBand(dots: Dots): number {
+  const rows = 16;
+  if (dots.height < rows) return inkShareOf(dots);
+  const row = new Array<number>(dots.height).fill(0);
+  for (let y = 0; y < dots.height; y += 1) for (let x = 0; x < dots.width; x += 1) row[y]! += dots.ink[y * dots.width + x]!;
+  let sum = 0;
+  let best = 0;
+  for (let y = 0; y < dots.height; y += 1) {
+    sum += row[y]!;
+    if (y >= rows) sum -= row[y - rows]!;
+    if (y >= rows - 1) best = Math.max(best, sum);
+  }
+  return best / (rows * dots.width);
+}
+
 /** True when the dots are inside the ink limit. */
 export function insideInkLimit(dots: Dots): boolean {
   return inkShareOf(dots) <= MAX_INK_SHARE && findInkBand(dots) === undefined;
 }
 
+/** Changes for one plate that would otherwise be muddy at its width. All are optional. */
+export interface Treatment {
+  /** Fractions of the picture to cut from each side before anything else, 0 to 0.4. Takes off a printed frame or a margin. */
+  crop?: { left: number; top: number; right: number; bottom: number };
+  /** How much local contrast to add, 0 for none. The tone gets this times its difference from the local average added back. */
+  sharpen?: number;
+  /** Lightening steps to start from, so a dark picture begins pale. */
+  lighten?: number;
+}
+
+/** Cuts the fractions of `crop` off the picture. */
+export function cropBy(grey: Grey, crop: NonNullable<Treatment["crop"]>): Grey {
+  const left = Math.floor(grey.width * crop.left);
+  const right = grey.width - Math.floor(grey.width * crop.right);
+  const top = Math.floor(grey.height * crop.top);
+  const bottom = grey.height - Math.floor(grey.height * crop.bottom);
+  const width = right - left;
+  const height = bottom - top;
+  const luma = new Uint8Array(width * height);
+  for (let y = 0; y < height; y += 1) luma.set(grey.luma.subarray((top + y) * grey.width + left, (top + y) * grey.width + left + width), y * width);
+  return { width, height, luma };
+}
+
+/** Radius in dots of the local average used by `sharpenTone`. About 1.5 mm: wider than a line, narrower than a face. */
+const SHARPEN_RADIUS = 12;
+
+/** Adds back `amount` times the difference between each tone and the average of the dots round it. Stays within 0 to 1. */
+export function sharpenTone(tone: Float64Array, width: number, height: number, amount: number): Float64Array {
+  const r = SHARPEN_RADIUS;
+  const stride = width + 1;
+  // Integral image, so each local average costs four reads.
+  const sum = new Float64Array(stride * (height + 1));
+  for (let y = 0; y < height; y += 1) {
+    let row = 0;
+    for (let x = 0; x < width; x += 1) {
+      row += tone[y * width + x]!;
+      sum[(y + 1) * stride + x + 1] = sum[y * stride + x + 1]! + row;
+    }
+  }
+  const out = new Float64Array(tone.length);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const x0 = Math.max(0, x - r);
+      const x1 = Math.min(width, x + r + 1);
+      const y0 = Math.max(0, y - r);
+      const y1 = Math.min(height, y + r + 1);
+      const mean = (sum[y1 * stride + x1]! - sum[y0 * stride + x1]! - sum[y1 * stride + x0]! + sum[y0 * stride + x0]!) / ((x1 - x0) * (y1 - y0));
+      const t = tone[y * width + x]!;
+      out[y * width + x] = Math.min(1, Math.max(0, t + amount * (t - mean)));
+    }
+  }
+  return out;
+}
+
 /** Makes the plate for one paper width. It lightens the picture a step at a time until the plate is inside the ink limit. */
-export function makePlate(grey: Grey, width: number): Plate {
-  const { tone, height } = toneOf(grey, width);
-  let steps = 0;
+export function makePlate(grey: Grey, width: number, treatment: Treatment = {}): Plate {
+  const toned = toneOf(treatment.crop ? cropBy(grey, treatment.crop) : grey, width);
+  const height = toned.height;
+  const tone = treatment.sharpen ? sharpenTone(toned.tone, width, height, treatment.sharpen) : toned.tone;
+  let steps = treatment.lighten ?? 0;
   let dots = lineScreen(tone, width, height, steps);
   while (!insideInkLimit(dots) && steps < MAX_LIGHTEN_STEPS) {
     steps += 1;

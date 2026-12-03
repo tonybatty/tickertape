@@ -5,6 +5,7 @@ import { encode as encodePng } from "fast-png";
 import { STORIES } from "../src/data/index.js";
 import { PICTURES } from "../src/data/pictures.js";
 import { PLATE_WIDTHS, makePlate, type Dots, type Grey, type Plate, type PlateWidth } from "../src/picture-plate.js";
+import { PLATE_TREATMENTS_58 } from "../src/plate-treatments.js";
 import { checkPictures, type PictureRecord } from "../src/pictures.js";
 
 // `pnpm stories:pictures`. The one place that uses the network for pictures. It downloads each picture that passes the
@@ -84,7 +85,7 @@ for (const record of check.usable) {
     const grey = toGrey(await download(record));
     const entry: Entry = { id: record.id, caption: `${record.artist}, ${record.firstPublished}`, plates: {} };
     for (const mm of Object.keys(PLATE_WIDTHS) as unknown as PlateWidth[]) {
-      const plate = makePlate(grey, PLATE_WIDTHS[mm]);
+      const plate = makePlate(grey, PLATE_WIDTHS[mm], Number(mm) === 58 ? PLATE_TREATMENTS_58[record.id] : undefined);
       writeAtomically(resolve(PICTURE_DIR, `${record.id}.${mm}.png`), pngOfDots(plate.dots));
       entry.plates[String(mm)] = summary(plate);
     }

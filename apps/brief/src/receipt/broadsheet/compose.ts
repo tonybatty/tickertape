@@ -6,6 +6,7 @@ import {
   columnsFit,
   createBitmap,
   engraveCoffinBox,
+  getDot,
   joinColumns,
   pictureOf,
   typeSupports,
@@ -73,6 +74,27 @@ const whole = (n: number): string => String(Math.round(n) === 0 ? 0 : Math.round
 function centred(inner: Bitmap, width: number, height: number): Bitmap {
   const out = createBitmap(width, height);
   blit(out, inner, Math.floor((width - inner.width) / 2), Math.floor((height - inner.height) / 2));
+  return out;
+}
+
+/**
+ * Moves the picture sideways so its ink sits in the middle of its width, under the centred name plate. The weather picture
+ * is narrower than its box and the text beside it is ragged, so left-aligned they leave the block right of centre.
+ */
+function centreInk(inner: Bitmap): Bitmap {
+  let left = inner.width;
+  let right = -1;
+  for (let y = 0; y < inner.height; y++) {
+    for (let x = 0; x < inner.width; x++) {
+      if (getDot(inner, x, y)) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+    }
+  }
+  if (right < 0) return inner;
+  const out = createBitmap(inner.width, inner.height);
+  blit(out, inner, Math.round((inner.width - 1) / 2 - (left + right) / 2), 0);
   return out;
 }
 
@@ -173,7 +195,7 @@ export function weather(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const pictureWidth = Math.floor(d.width * 0.42);
   const picture = weatherPicture(d, day.code, { width: pictureWidth, height: d.wide ? 96 : 84 });
   const main = smallText(d, lines.slice(0, 3).join(" "), d.width - pictureWidth - 8, "left");
-  const top = row([picture, main.bitmap], d.width, 8, "middle");
+  const top = centreInk(row([picture, main.bitmap], d.width, 8, "middle"));
   const rest = smallText(d, lines.slice(3).join(" "), d.width, "center", true);
   return [
     pic(env, sectionLabel(d, heading), heading),

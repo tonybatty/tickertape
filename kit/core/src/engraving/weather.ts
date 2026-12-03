@@ -87,12 +87,27 @@ export function engraveRain(box: Box): Bitmap {
   const next = random(box.seed ?? 1);
   const cloudHeight = Math.round(box.height * 0.42);
   const cloudWidth = Math.min(box.width, Math.round(cloudHeight * 2.8));
-  drawCloud(out, Math.round((box.width - cloudWidth) / 2), 0, cloudWidth, cloudHeight);
+  const cloudLeft = Math.round((box.width - cloudWidth) / 2);
+  drawCloud(out, cloudLeft, 0, cloudWidth, cloudHeight);
   const stroke = Math.max(4, Math.round(box.height * 0.12));
   const across = Math.max(8, Math.round(stroke * 1.4));
   const down = Math.max(7, Math.round(stroke * 1.5));
+  // The rain falls under the cloud only. The cloud's outline is narrower than its box, so read where its ink really is.
+  let inkLeft = box.width;
+  let inkRight = -1;
+  for (let y = 0; y < cloudHeight; y++) {
+    for (let x = 0; x < box.width; x++) {
+      if (getDot(out, x, y)) {
+        inkLeft = Math.min(inkLeft, x);
+        inkRight = Math.max(inkRight, x);
+      }
+    }
+  }
+  // A stroke starts at x, runs to 0.3 strokes left of x at its foot and 0.4 strokes right of x at its head.
+  const from = inkLeft + Math.ceil(stroke * 0.3);
+  const to = inkRight - Math.ceil(stroke * 0.4);
   for (let y = cloudHeight + 2, row = 0; y + stroke < box.height; y += down, row++) {
-    for (let x = (row % 2) * Math.round(across / 2) + 3; x < box.width - 3; x += across) {
+    for (let x = from + (row % 2) * Math.round(across / 2); x <= to; x += across) {
       const jitter = Math.round(next() * 3);
       line(out, x + stroke * 0.4, y + jitter, x - stroke * 0.3, y + jitter + stroke);
     }
