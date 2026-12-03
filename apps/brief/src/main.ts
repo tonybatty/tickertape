@@ -1,6 +1,6 @@
 import type { Surface } from "@tickertape/web";
 import { browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
-import { createApp, h } from "vue";
+import { createApp, h, watch } from "vue";
 import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
 import { loadPaperStories } from "./stories.js";
 import { App } from "./ui/App.js";
@@ -19,6 +19,19 @@ const surface: Surface = {
   clear: () => current?.clear(),
   trim: (count) => current?.trim(count),
 };
+
+/** The Frame the paper moves inside. On a phone it does not scroll, so these calls change nothing there. */
+const frame = (): HTMLElement | null => document.querySelector<HTMLElement>(".machine-paper");
+
+/** While the paper feeds, keeps the newest row at the foot of the Frame, so each section passes through the window (press-feeding, Requirement 2.2). */
+function follow(bottomPx: number): void {
+  if (paper.slip.value !== "printing" || browserReducedMotion()) return;
+  const box = frame();
+  const sheet = box?.querySelector(".tt-paper");
+  if (box === null || box === undefined || sheet === null || sheet === undefined) return;
+  const top = sheet.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+  box.scrollTop = Math.max(0, top + bottomPx - box.clientHeight + 24);
+}
 
 const stories = loadPaperStories(selectStories);
 
@@ -42,10 +55,15 @@ createApp({
       paper,
       siteHref: siteHref(),
       onSurface: (element: unknown) => {
-        current = canvasSurface(element as SurfaceContainer);
+        current = canvasSurface(element as SurfaceContainer, document, window.devicePixelRatio, follow);
         void paper.preview();
       },
     }),
 }).mount("#app");
+
+// When the paper has fed, the Frame comes to rest at the top, where the name plate is (Requirement 2.3).
+watch(paper.slip, (state) => {
+  if (state === "done") frame()?.scrollTo({ top: 0, behavior: browserReducedMotion() ? "auto" : "smooth" });
+});
 
 void registerPaperWorker(navigator as never);

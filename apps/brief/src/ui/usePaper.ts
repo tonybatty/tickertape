@@ -188,6 +188,8 @@ export function usePaper(deps: PaperDeps): PaperState {
     const result = rebuild();
     if (!result.ok) return;
     previewCount.value += 1;
+    // The press waits until Print is pressed once. After that, a change redraws the paper at once.
+    if (!printing.receiptShown.value) return;
     const screen = createScreenPrinter({ surface: deps.surface(), profile: printing.profile.value, clock: deps.clock, reducedMotion: () => true });
     await runJob({ document: result.document, profile: printing.profile.value, transport: screen, onState: () => {} });
   }

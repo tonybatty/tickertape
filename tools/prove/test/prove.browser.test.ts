@@ -61,7 +61,8 @@ const PAGES: PageCase[] = [
     canvases: '[data-testid="screen-paper"] canvas',
     area: '[data-testid="screen-paper"]',
     async print(page) {
-      await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 20_000 });
+      // The press waits with no paper until Print is pressed (press-feeding).
+      await page.waitForSelector('[data-testid="machine-waiting"]', { timeout: 20_000 });
       await page.locator('[data-testid="print-button"] button').click();
       await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
     },

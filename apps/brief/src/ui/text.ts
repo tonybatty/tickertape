@@ -46,6 +46,7 @@ export const TEXT = {
   buildFailedSteps: ["Check the to-dos and the note.", "Choose another place or paper length.", "Then press Print paper again."],
   siteLink: "More from Tickertape",
   machineLabel: "The printer",
+  waiting: "The press is waiting. Press Print paper, and the paper comes out here.",
   partNames: {
     masthead: "Masthead and date",
     weather: "Weather",

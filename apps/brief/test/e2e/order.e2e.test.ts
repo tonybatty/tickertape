@@ -25,7 +25,8 @@ describe("the Morning Paper page", () => {
       await context.route("**/*", (route) => (new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort()));
       const page = await context.newPage();
       await page.goto(app!.url);
-      await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 20_000 });
+      // The press waits with no paper until Print is pressed (press-feeding), so the waiting line is the sign the page is ready.
+      await page.waitForSelector('[data-testid="machine-waiting"]', { timeout: 20_000 });
       const facts = await page.evaluate(() => {
         const scrolls = [...document.querySelectorAll("body *")]
           .filter((el) => {

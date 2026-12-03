@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { validateDeviceProfile } from "@tickertape/core";
 import { describe, expect, test } from "vitest";
-import { GENERIC_58MM, MUNBYN_ITPP047, withPrintWidth } from "../src/index.js";
+import { GENERIC_58MM, MUNBYN_ITPP047, PRESS_FEED_DOTS_PER_SECOND, withPrintWidth } from "../src/index.js";
 
 // Feature: browser-printing, Property 23: Every profile validates at every width
 // Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5
@@ -53,7 +53,7 @@ describe("Property 23: Every profile validates at every width", () => {
     expect(p.printer.paperWidth).toBe(576);
     expect(p.printer.printHeadWidth).toBe(576);
     expect(p.web.chunkBytes).toBe(4096);
-    expect(p.web.feedDotsPerSecond).toBe(2400);
+    expect(p.web.feedDotsPerSecond).toBe(PRESS_FEED_DOTS_PER_SECOND);
   });
 
   test("generic-58mm has the same driver, transport and cutter, 58 mm paper and the same speed", () => {
@@ -65,6 +65,6 @@ describe("Property 23: Every profile validates at every width", () => {
     expect(p.web.paperMm).toBe(58);
     expect(p.printer.paperWidth).toBe(384);
     expect(p.web.chunkBytes).toBe(4096);
-    expect(p.web.feedDotsPerSecond).toBe(2400);
+    expect(p.web.feedDotsPerSecond).toBe(PRESS_FEED_DOTS_PER_SECOND);
   });
 });

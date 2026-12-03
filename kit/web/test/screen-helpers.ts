@@ -91,6 +91,8 @@ export async function printDocument(o: {
   reducedMotion?: () => boolean;
   /** Called on the printer before the Job starts. */
   prepare?: (printer: ScreenPrinter, surface: MemorySurface) => void;
+  /** Gives the printer the final rows when the job is ready, as `usePrinting` does (press-feeding). */
+  totalRows?: boolean;
   /** Replaces the Transport that `runJob` sees. */
   wrap?: (printer: ScreenPrinter) => Transport;
 }): Promise<Printed> {
@@ -125,6 +127,7 @@ export async function printDocument(o: {
     onState: (s) => void stateLog.push(s),
     onReady: (r) => {
       ready = r;
+      if (o.totalRows === true) printer.setTotalRows(r.bitmap.height);
     },
   });
   if (ready === undefined) throw new Error("The job never got ready.");

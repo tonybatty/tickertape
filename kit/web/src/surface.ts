@@ -5,7 +5,8 @@ import type { Bitmap } from "@tickertape/core";
 // kit/web/test/. The core never touches a canvas or a real timer.
 
 export interface Surface {
-  begin(info: { widthDots: number; marginLeftDots: number; marginRightDots: number }): void;
+  /** `totalRows` is the final height of the paper, when it is known before the first row (press-feeding, Requirement 4.1). */
+  begin(info: { widthDots: number; marginLeftDots: number; marginRightDots: number; totalRows?: number }): void;
   /** Tile `index` holds the rows decoded so far. Show only the first `visibleRows` of it. */
   paintTile(index: number, tile: Bitmap, visibleRows: number): void;
   detach(): void;

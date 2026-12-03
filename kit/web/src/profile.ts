@@ -3,6 +3,15 @@ import { webFail, type Result } from "./transport.js";
 
 // Web_Device_Profiles (browser-printing, Requirement 4): a core DeviceProfile plus a `web` block.
 
+/**
+ * The pace of the feed on screen, in dots a second: 400 is 50 mm a second at 8 dots a millimetre, so a full Morning
+ * Paper (35 cm, 2,800 dots) takes 7 seconds and a camera sees it come out (press-feeding, Requirement 1).
+ */
+export const PRESS_FEED_DOTS_PER_SECOND = 400;
+
+/** The most seconds a long receipt takes. Past it the feed goes faster, so a 1,250 word story does not take half a minute. */
+export const PRESS_FEED_LONGEST_SECONDS = 12;
+
 export interface WebSettings {
   paperMm: 58 | 80;
   /**
@@ -11,9 +20,8 @@ export interface WebSettings {
    */
   chunkBytes: number;
   /**
-   * Dots of paper the on-screen feed shows each second. 2400 is about 300 mm a second at 8 dots
-   * per mm. It is a screen feed speed chosen for a quick feed, not a printer speed, and not the
-   * speed of any real printer (Requirement 20).
+   * Dots of paper the on-screen feed shows each second. Both profiles take PRESS_FEED_DOTS_PER_SECOND.
+   * It is a screen feed speed, not the speed of any real printer (browser-printing, Requirement 20).
    */
   feedDotsPerSecond: number;
 }
@@ -30,7 +38,7 @@ export const MUNBYN_ITPP047: WebDeviceProfile = {
   driver: "escpos-raster",
   transport: "usb",
   cutter: "full",
-  web: { paperMm: 80, chunkBytes: 4096, feedDotsPerSecond: 2400 },
+  web: { paperMm: 80, chunkBytes: 4096, feedDotsPerSecond: PRESS_FEED_DOTS_PER_SECOND },
 };
 
 /** A generic 58 mm printer: 384 dots, a full cutter. */
@@ -40,7 +48,7 @@ export const GENERIC_58MM: WebDeviceProfile = {
   driver: "escpos-raster",
   transport: "usb",
   cutter: "full",
-  web: { paperMm: 58, chunkBytes: 4096, feedDotsPerSecond: 2400 },
+  web: { paperMm: 58, chunkBytes: 4096, feedDotsPerSecond: PRESS_FEED_DOTS_PER_SECOND },
 };
 
 /** A copy with both `paperWidth` and `printHeadWidth` set to `dots`. The core needs them equal here. */

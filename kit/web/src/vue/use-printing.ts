@@ -93,7 +93,11 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       onReady: (ready) => {
         slip.value = { bitmap: ready.bitmap, bytes: ready.bytes, plainText: ready.plainText };
         // The marks go to the Screen_Printer before it opens, so a stub can be torn off once the paper stops.
-        if (screen !== undefined && transport === screen) screen.setCutMarks(ready.cuts);
+        if (screen !== undefined && transport === screen) {
+          screen.setCutMarks(ready.cuts);
+          // The final height goes to the screen too, so the paper is made at that height and a long receipt feeds within the longest feed.
+          screen.setTotalRows(ready.bitmap.height);
+        }
       },
     });
   }

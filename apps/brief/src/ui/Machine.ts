@@ -51,6 +51,8 @@ export const Machine = defineComponent({
                 onTear: () => printing.tearOff(),
                 onSkip: () => printing.finishFeed(),
               }),
+              // Nothing has printed yet: the press waits, and the paper comes out when Print is pressed.
+              printing.receiptShown.value ? null : h("p", { class: "machine-waiting", "data-testid": "machine-waiting" }, TEXT.waiting),
             ],
           ),
         ]),

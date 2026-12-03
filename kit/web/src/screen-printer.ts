@@ -1,7 +1,7 @@
 import type { Bitmap, CutMark, NormalizedDeviceProfile } from "@tickertape/core";
 import { TILE_ROWS, paperGeometry, tileBitmap, tileCount } from "./geometry.js";
 import { paperFromBytes } from "./paper.js";
-import type { WebDeviceProfile } from "./profile.js";
+import { PRESS_FEED_LONGEST_SECONDS, type WebDeviceProfile } from "./profile.js";
 import { removeRows } from "./stubs.js";
 import type { Clock, Surface } from "./surface.js";
 import { toEscposProfile, type OpenResult, type SendResult, type Transport } from "./transport.js";
@@ -25,6 +25,8 @@ export interface ScreenPrinter extends Transport {
   finishFeed(): boolean;
   /** The tear lines and partial cuts of the receipt, from `runJob`. Kept until the next call; `open()` keeps them. */
   setCutMarks(marks: readonly CutMark[]): void;
+  /** The final height of the paper in dots, from `runJob`. Given to the Surface at `open()`, and it caps the feed at the longest feed. Kept until the next call. */
+  setTotalRows(rows: number): void;
   /** The marks the paper has fed to and that are not torn, in order, with rows as the paper shows them now. */
   tearPoints(): readonly CutMark[];
   /** Tears off the stub below tear point `index`. Works only when the paper has stopped. */
@@ -54,6 +56,7 @@ export function createScreenPrinter(o: {
   /** The paper decoded from every byte received, before any stub was torn off. */
   let paper: Bitmap | null = null;
   let marks: readonly CutMark[] = [];
+  let totalRows: number | undefined;
   /** Rows taken out by torn stubs, in the rows of `paper`: [from, to). They never overlap. */
   let removed: [number, number][] = [];
 
@@ -105,7 +108,7 @@ export function createScreenPrinter(o: {
         surface.clear();
         const head = device.printer.printHeadWidth;
         const { marginLeftDots, marginRightDots } = paperGeometry(head, profile.web.paperMm, device.printer.dotsPerMm, head);
-        surface.begin({ widthDots: head, marginLeftDots, marginRightDots });
+        surface.begin({ widthDots: head, marginLeftDots, marginRightDots, ...(totalRows !== undefined ? { totalRows } : {}) });
         received = new Uint8Array(0);
         shown = 0;
         paper = null;
@@ -146,7 +149,9 @@ export function createScreenPrinter(o: {
         paper = bitmap;
         const target = bitmap === null ? 0 : bitmap.height;
         if (bitmap !== null) {
-          const dotsPerSecond = profile.web.feedDotsPerSecond;
+          // A long receipt feeds faster, so it takes at most the longest feed.
+          const base = profile.web.feedDotsPerSecond;
+          const dotsPerSecond = totalRows !== undefined ? Math.max(base, totalRows / PRESS_FEED_LONGEST_SECONDS) : base;
           feeding = shown < target;
           while (shown < target) {
             if (skipping) {
@@ -195,6 +200,10 @@ export function createScreenPrinter(o: {
 
     setCutMarks(next: readonly CutMark[]): void {
       marks = [...next].map((mark) => ({ ...mark })).sort((a, b) => a.row - b.row);
+    },
+
+    setTotalRows(rows: number): void {
+      totalRows = Number.isFinite(rows) && rows > 0 ? Math.floor(rows) : undefined;
     },
 
     tearPoints(): readonly CutMark[] {

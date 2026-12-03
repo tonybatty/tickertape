@@ -5,7 +5,7 @@ export { initialJob, step } from "./job.js";
 export type { JobEvent, JobState } from "./job.js";
 export { FAILURE_REASONS, splitChunks, toEscposProfile } from "./transport.js";
 export type { FailureReason, OpenResult, Result, SendResult, Transport, WebError, WebErrorCode } from "./transport.js";
-export { GENERIC_58MM, MUNBYN_ITPP047, PRINT_WIDTHS, withPrintWidth } from "./profile.js";
+export { GENERIC_58MM, MUNBYN_ITPP047, PRESS_FEED_DOTS_PER_SECOND, PRESS_FEED_LONGEST_SECONDS, PRINT_WIDTHS, withPrintWidth } from "./profile.js";
 export type { PrintWidth, WebDeviceProfile, WebSettings } from "./profile.js";
 export { loadSettings, saveSettings, storageKey } from "./settings.js";
 export type { SavedSettings, StorageLike } from "./settings.js";

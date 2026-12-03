@@ -29,7 +29,7 @@ export interface StoriesAppOptions {
   reducedMotion: () => boolean;
   /** Makes the Surface the screen printer draws on from the element the ScreenPrinter Control gives. */
   makeSurface?: (element: unknown) => Surface;
-  /** Scrolls the page to its end, to follow the feed. */
+  /** Called after each tile is drawn, so the page can follow the feed. */
   scrollToEnd?: () => void;
   /** Moves the page to `top`. */
   scrollTo?: (top: number, behavior: "auto" | "smooth") => void;
