@@ -24,9 +24,9 @@ These pictures are the real output of the kit at 58 mm. Each is a committed pict
 
 *The hello receipt, made from the document in `docs/images/hello.json` with `pnpm receipt:preview`.*
 
-![A real story receipt, The Old Man and Death by Aesop, with a masthead, a drop cap and a stub](docs/images/story-58mm.png)
+![A real story receipt, The Dog and the Shadow by Aesop, with a masthead, a drop cap and a stub](docs/images/story-58mm.png)
 
-*A stored story, The Old Man and Death by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. It says awaiting review, because no story has been reviewed yet.*
+*A stored story, The Dog and the Shadow by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. It says awaiting review, because no story has been reviewed yet.*
 
 ![The kit's ten pieces in the everyday look](docs/images/gallery-everyday-58mm.png)
 

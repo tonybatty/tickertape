@@ -61,7 +61,7 @@ Seen and not fixed (not on any list): on the Morning Paper the page below the ap
 
 ## How to run each app on this machine
 
-From `/Users/tony/dev/apps/tickertape` (or any worktree), after `pnpm install --frozen-lockfile`. All bind 127.0.0.1. Checked on 2 December with `curl`: all three dev addresses answered 200.
+From the repository root (or any worktree), after `pnpm install --frozen-lockfile`. All bind 127.0.0.1. Checked on 2 December with `curl`: all three dev addresses answered 200.
 
 Dev server:
 

@@ -26,7 +26,7 @@ export const WORDS = {
   nothingTyped: "Nothing typed.",
   overBudget: "Over the length budget.",
   yesterdayLeftOut: "Yesterday's answer left out to save paper.",
-  noQr: "No QR code until the site address is set.",
+  noQr: "This paper has no QR code.",
   conditionsUnknown: "Conditions not available",
   weatherCredit: "Weather data by Open-Meteo.com, CC BY 4.0.",
   newsHeading: "The news",
