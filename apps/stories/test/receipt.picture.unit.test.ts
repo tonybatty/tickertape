@@ -6,7 +6,6 @@ import { buildReceipt } from "../src/receipt/index.js";
 import { receiptParts } from "../src/receipt/parts.js";
 import { setSupplement } from "../src/receipt/supplement.js";
 import type { ShownStory } from "../src/story.js";
-import { Cover } from "../src/ui/cover.js";
 import { storyPicture } from "../../../story-library/scripts/picture-assets.js";
 import { renderStoriesModule } from "../vite/stories-module.js";
 import { P384, P512, P576 } from "./helpers/profiles.js";
@@ -47,24 +46,6 @@ describe("the picture on the story receipt", () => {
     expect(platesIn(withPicture, { width: 512, columns: 64 })).toMatchObject([{ image: { width: 352 } }]);
     expect(platesIn(withPicture, { width: 384, columns: 48 })).toMatchObject([{ image: { width: 352 } }]);
     for (const printer of [P384, P512, P576]) expect(buildReceipt(withPicture, printer).ok).toBe(true);
-  });
-});
-
-describe("the cover", () => {
-  const html = (story: ShownStory): Promise<string> => renderToString(createSSRApp({ render: () => h(Cover, { story }) }));
-
-  // Feature: story-pictures, Property 8: The cover shows the picture and the title
-  it("Property 8: shows the picture with the caption as its text alternative, and the title", async () => {
-    const text = await html(withPicture);
-    expect(text).toContain(`alt="Harrison Weir, 1867"`);
-    expect(text).toContain("data:image/png;base64,");
-    expect(text).toContain(plain.title);
-  });
-
-  it("shows the title only when the story has no picture", async () => {
-    const text = await html(plain);
-    expect(text).not.toContain("<img");
-    expect(text).toContain(plain.title);
   });
 });
 

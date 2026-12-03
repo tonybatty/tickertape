@@ -1,11 +1,11 @@
-/** The colours of the page. `style.css` holds the same hex values, and a test checks that they agree. */
+/** The light look's colours of the page (round 6). `newspaper.css` holds the same hex values as `--tt-*` tokens, and a test checks that they agree. */
 export const PALETTE = {
-  page: "#ebe4d2",
-  machine: "#f4efe2",
-  ink: "#1d1b17",
-  accent: "#8c2a1a",
-  button: "#d3b27a",
-  buttonInk: "#1d1b17",
+  page: "#d8d3ca",
+  machine: "#f3eee3",
+  ink: "#23211d",
+  accent: "#9a3b22",
+  button: "#2b2723",
+  buttonInk: "#f6f1e6",
 } as const;
 
 export type PaletteName = keyof typeof PALETTE;

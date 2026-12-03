@@ -152,31 +152,38 @@ describe("the Story dispenser in a real browser", () => {
     await page.context().close();
   }, 60_000);
 
-  it("Laptop (Requirements 10.1 to 10.3)", async () => {
+  it("Laptop (Requirements 10.1 to 10.3, machine-stories 3, 7, 12)", async () => {
     const page = await open(main.url, { viewport: { width: 1440, height: 900 } });
     const facts = await page.evaluate(() => {
       const machine = document.querySelector(".machine")!.getBoundingClientRect();
       const dock = document.querySelector('[data-testid="dock"]')!.getBoundingClientRect();
+      const card = document.querySelector(".dock-inner")!;
+      const printer = document.querySelector(".tt-screen-printer")!.getBoundingClientRect();
       return {
         left: machine.left,
         right: innerWidth - machine.right,
-        width: machine.width,
-        dockLeft: dock.left,
         dockWidth: dock.width,
-        page: getComputedStyle(document.body).backgroundColor,
-        html: getComputedStyle(document.documentElement).backgroundColor,
+        dockCentre: dock.left + dock.width / 2 - innerWidth / 2,
+        dockGap: innerHeight - dock.bottom,
+        radius: getComputedStyle(card).borderTopLeftRadius,
+        printerWidth: printer.width,
+        printerCentre: printer.left + printer.width / 2 - innerWidth / 2,
+        look: document.documentElement.getAttribute("data-look"),
       };
     });
     expect(Math.abs(facts.left - facts.right)).toBeLessThanOrEqual(2);
-    // Design pass round 4: 44 rem (704 px) on a laptop, so the 80 mm paper sits in it. Requirement 10.1 still says 30 rem; Tony to decide.
-    expect(facts.width).toBeLessThanOrEqual(704);
-    expect(Math.abs(facts.dockWidth - facts.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(facts.dockLeft - facts.left)).toBeLessThanOrEqual(1);
-    for (const colour of [facts.page, facts.html]) {
-      const [r, g, b] = (colour.match(/\d+/g) ?? []).map(Number);
-      // Light newsprint (newspaper-pages spec).
-      expect((r! + g! + b!) / 3).toBeGreaterThan(200);
-    }
+    expect(Math.abs(facts.dockWidth - 640)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.dockCentre)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.dockGap - 16)).toBeLessThanOrEqual(1);
+    expect(facts.radius).toBe("20px");
+    expect(Math.abs(facts.printerWidth - 640)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
+    // Dark tales opens on, so the page opens in the dark look. Turning it off gives the light look at once.
+    expect(facts.look).toBe("dark");
+    await page.getByRole("switch", { name: "Dark tales" }).click();
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-look"))).toBe("light");
+    const [r, g, b] = ((await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g) ?? []).map(Number);
+    expect(Math.min(r!, g!, b!)).toBeGreaterThan(150);
     await page.context().close();
   }, 60_000);
 
@@ -226,7 +233,10 @@ describe("the Story dispenser in a real browser", () => {
   it("Version and way home (Requirements 13.1, 13.3)", async () => {
     const page = await open(main.url);
     expect(await page.locator("[data-build-version]").innerText()).toBe("Build 3f9a2c1, 3 December 2026");
-    expect(await page.getByRole("link", { name: "Back to Tickertape" }).getAttribute("href")).toBe(siteLink());
+    // The header's Tickertape name links home, and the old "Back to Tickertape" link is gone (machine-stories 1).
+    expect(await page.locator(".tt-brand").getAttribute("href")).toBe(siteLink());
+    expect(await page.getByRole("link", { name: "Back to Tickertape" }).count()).toBe(0);
+    expect(await page.locator(".tt-footer [data-build-version]").count()).toBe(1);
     await page.context().close();
   }, 60_000);
 

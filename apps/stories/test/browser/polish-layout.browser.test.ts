@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp, type BuiltApp } from "../helpers/build.js";
 import { launchChromium, newGuardedContext, startPreview } from "../helpers/browser.js";
 
-// Feature: polish-layout, Properties 5 and 6. The Story dispenser is a designed scene at 1920 wide, and its empty Slot takes no room.
+// Feature: machine-stories. The Story dispenser is a printer on a desk with a plain key panel (replaces polish-layout properties 5 and 6).
 
 let browser: Browser;
 let app: BuiltApp;
@@ -32,33 +32,40 @@ async function open(width: number, height: number): Promise<Page> {
 const KEYS = ["Print a 1 minute story", "Print a 3 minute story", "Print a 5 minute story"];
 
 describe("the Story dispenser at 1920 by 1080", () => {
-  it("fills the screen as a scene: wide Machine, press, waiting slip, three shelf blocks, no sideways scroll", async () => {
+  it("stands as a printer on a desk: centred 640 px printer, no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
     const page = await open(1920, 1080);
     const facts = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
-      const blocks = Array.from(document.querySelectorAll(".shelf-block")).map((el) => el.getBoundingClientRect());
+      const printer = box(".tt-screen-printer")!;
+      const status = box(".tt-status")!;
       return {
-        machine: box(".machine")!.width,
-        head: box(".page-head")!.width,
-        dock: box(".dock")!.width,
-        slip: box(".tt-status")!.width,
-        slipText: document.querySelector(".tt-status")?.textContent ?? "",
-        blocks: blocks.map((b) => ({ left: b.left, right: b.right, height: b.height })),
-        sceneHidden: document.querySelector('[data-testid="shelf-scene"]')?.getAttribute("aria-hidden"),
+        printerWidth: printer.width,
+        printerCentre: printer.left + printer.width / 2 - innerWidth / 2,
+        statusCentre: status.left + status.width / 2 - innerWidth / 2,
+        statusTop: status.top,
+        printerBottom: printer.bottom,
+        statusText: document.querySelector(".tt-status")?.textContent ?? "",
+        statusColour: getComputedStyle(document.querySelector(".tt-status")!).fontSize,
+        canvases: document.querySelectorAll(".tt-press canvas").length,
+        blocks: document.querySelectorAll(".shelf-block, .shelf-scene").length,
+        title: getComputedStyle(document.querySelector("h1")!).fontFamily,
+        titleCentre: (() => { const r = document.querySelector("h1")!.getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; })(),
+        settings: document.querySelector(".printer-settings summary")!.textContent,
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         pageScrolls: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       };
     });
-    expect(facts.machine).toBeGreaterThan(1200);
-    expect(facts.head).toBeCloseTo(facts.machine, 0);
-    expect(facts.dock).toBeCloseTo(facts.machine, 0);
-    expect(facts.slip).toBeGreaterThanOrEqual(400);
-    expect(facts.slipText).toContain("Pick a shelf");
-    expect(facts.blocks).toHaveLength(3);
-    // The blocks spread across the width, not bunched in the middle, and each is tall.
-    expect(facts.blocks[2]!.right - facts.blocks[0]!.left).toBeGreaterThan(900);
-    for (const b of facts.blocks) expect(b.height).toBeGreaterThan(150);
-    expect(facts.sceneHidden).toBe("true");
+    expect(Math.abs(facts.printerWidth - 640)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.statusCentre)).toBeLessThanOrEqual(1);
+    expect(facts.statusText).toBe("Pick a shelf to print a story.");
+    expect(facts.statusColour).toBe("16px");
+    expect(facts.statusTop - facts.printerBottom).toBeLessThanOrEqual(16);
+    expect(facts.canvases).toBe(0);
+    expect(facts.blocks).toBe(0);
+    expect(facts.title).toContain("Grenze");
+    expect(Math.abs(facts.titleCentre)).toBeLessThanOrEqual(1);
+    expect(facts.settings).toBe("Printer settings");
     expect(facts.sideways).toBe(0);
     expect(facts.pageScrolls).toBe(0);
     for (const name of KEYS) {
@@ -68,13 +75,23 @@ describe("the Story dispenser at 1920 by 1080", () => {
     await page.context().close();
   }, 60_000);
 
-  it("the scene leaves when a story prints, and the cover still shows", async () => {
+  it("nothing is shown above the printer when a story prints, and the receipt carries the picture", async () => {
     const page = await open(1920, 1080);
     await page.getByRole("button", { name: "Print a 5 minute story" }).click();
-    await page.locator('[data-testid="cover"]').waitFor();
-    expect(await page.locator(".shelf-block").count()).toBe(0);
+    await page.waitForSelector('.tt-press[data-window="on"]');
+    expect(await page.locator('[data-testid="cover"], .cover, img').count()).toBe(0);
+    const above = await page.evaluate(() => {
+      const printer = document.querySelector(".tt-screen-printer")!.getBoundingClientRect();
+      return Array.from(document.querySelector('[data-testid="paper-area"]')!.children)
+        .filter((el) => el.getBoundingClientRect().bottom <= printer.top + 1 && el.getBoundingClientRect().height > 0 && !el.contains(document.querySelector(".tt-screen-printer")))
+        .map((el) => el.className);
+    });
+    expect(above).toEqual([]);
+    await page.getByText("Your story is ready to read.").waitFor({ timeout: 40_000 });
+    // The picture and the title are in the receipt: its canvases hold dots, and its text copy has the title.
+    expect(await page.locator(".tt-press canvas").count()).toBeGreaterThan(0);
     await page.context().close();
-  }, 60_000);
+  }, 90_000);
 });
 
 describe("laptop and phone", () => {
@@ -89,25 +106,17 @@ describe("laptop and phone", () => {
         expect(box!.height).toBeGreaterThanOrEqual(44);
         expect(box!.y + box!.height).toBeLessThanOrEqual(height + 1);
       }
-      const scene = await page.locator('[data-testid="shelf-scene"]').evaluate((el) => getComputedStyle(el).display);
-      expect(scene).toBe(width >= 1600 ? "flex" : "none");
+      expect(await page.locator('[data-testid="shelf-scene"]').count()).toBe(0);
       await page.context().close();
     }, 60_000);
   }
 });
 
-describe("the empty black bar", () => {
+describe("the key panel has no slot bar", () => {
   for (const [width, height] of [[1920, 1080], [390, 844]] as const) {
-    it(`${width}: the Slot has no height when empty and shows when it has text`, async () => {
+    it(`${width}: the panel holds no dark slot bar`, async () => {
       const page = await open(width, height);
-      const slot = page.locator(".dock .slot");
-      const heightOf = () => slot.evaluate((el) => el.getBoundingClientRect().height);
-      expect(await slot.evaluate((el) => el.childNodes.length)).toBe(0);
-      expect(await heightOf()).toBe(0);
-      await slot.evaluate((el) => (el.textContent = "Printing"));
-      expect(await heightOf()).toBeGreaterThan(0);
-      await slot.evaluate((el) => (el.textContent = ""));
-      expect(await heightOf()).toBe(0);
+      expect(await page.locator(".dock .slot").count()).toBe(0);
       await page.context().close();
     }, 60_000);
   }

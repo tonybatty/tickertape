@@ -81,6 +81,14 @@ describe("checkArtifact", () => {
     );
   });
 
+  // machine-stories: the shared header links an app page to the other apps.
+  it("lets an app page link to the other app, and still reports a link to a file that is not there", () => {
+    const clean = assemble();
+    const link = (target: string) => edit(clean, "stories/index.html", (t) => t + `<a href="${target}">x</a>`);
+    expect(checkArtifact(link(appBase("paper")))).toEqual([]);
+    expect(checkArtifact(link(`${appBase("paper")}missing.html`)).map((d) => d.kind)).toEqual(["broken-link"]);
+  });
+
   // Feature: deploy-workflow, Property 16: The checker finds each fault, and only that fault
   it("Property 16: each fault alone gives a defect of exactly its kind and file, and no other", () => {
     const clean = assemble();

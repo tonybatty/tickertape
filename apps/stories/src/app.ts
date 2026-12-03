@@ -9,13 +9,11 @@ import { buildReceipt } from "./receipt/index.js";
 import { readerTextOf } from "./receipt/supplement.js";
 import { loadMemory, loadSettings, saveMemory, saveSettings, type StorageLike } from "./settings.js";
 import { settleTop } from "./settle.js";
-import { SHELF_BUTTONS } from "./shelves.js";
 import type { ShownStory } from "./story.js";
 import { afterJob, nextAfterTap, type Pending } from "./tap.js";
 import { KIT_TEXT, SCREEN_TEXT } from "./text.js";
 import { Dock } from "./ui/dock.js";
 import { FailureNotice } from "./ui/notice.js";
-import { Cover } from "./ui/cover.js";
 import { OfferNotice } from "./ui/offer.js";
 
 /** How far below the top of the screen the top of the receipt settles, in pixels. */
@@ -37,6 +35,8 @@ export interface StoriesAppOptions {
   scrollTo?: (top: number, behavior: "auto" | "smooth") => void;
   /** The top of the receipt on the screen, and the page's current scroll. */
   measure?: () => { receiptTop: number; scrollTop: number };
+  /** Sets the look of the page: dark while Dark tales is on, light otherwise. Called at once and at each change. */
+  setLook?: (dark: boolean) => void;
   /** Print now (print-now spec). Set only when the address has print=now. `start` runs the job once and cleans the address. */
   printNow?: { shelf: Shelf; start: (run: () => Promise<unknown>) => Promise<unknown> };
 }
@@ -49,11 +49,11 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
     setup() {
       const { stories, storage, random } = options;
       const darkTales = ref(loadSettings(storage).darkTales);
+      options.setLook?.(darkTales.value);
+      watch(darkTales, (dark) => options.setLook?.(dark));
       let memory: Memory = loadMemory(storage, stories);
       const offer = ref<Offer | null>(null);
       const failed = ref(false);
-      /** The story that is printing, shown as a cover until the job ends. */
-      const cover = ref<ShownStory | null>(null);
       /** The story on the receipt. Its words are dots, so the text copy for screen readers is made from it. */
       const onReceipt = ref<ShownStory | null>(null);
       let prepared: ReceiptDocument | null = null;
@@ -93,7 +93,6 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
           return Promise.resolve();
         }
         failed.value = false;
-        cover.value = story;
         onReceipt.value = story;
         prepared = built.document;
         const job = now ? printing.printNow() : printing.print();
@@ -180,11 +179,10 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
           if (kind === "done") {
             // Tear the receipt off, then put the top of the story in view. Nothing scrolls again after this.
             printing.tearOff();
-            // The cover leaves the page when the job ends, which moves the receipt up. Settle after the cut, once the press is back in its layout.
+            // Settle after the cut, once the press is back in its layout.
             settleAfterCut();
           }
           if (wasBusy && !busy) {
-            cover.value = null;
             const next = afterJob(pending);
             pending = null;
             wasBusy = false;
@@ -206,18 +204,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         const empty = !p.receiptShown.value && offer.value === null && !failed.value;
         return h("div", { class: "machine" }, [
           h("main", { class: "paper-area", "data-testid": "paper-area" }, [
-            cover.value === null || !isBusy() ? null : h(Cover, { story: cover.value }),
-            offer.value === null ? null : h(OfferNotice, { offer: offer.value, onChoose }),
-            failed.value ? h(FailureNotice, { text: SCREEN_TEXT }) : null,
             empty ? h("p", { class: "empty-hint" }, SCREEN_TEXT.emptyHint) : null,
-            // The waiting scene: three shelf blocks stood on a plank under the press. Decoration only: the buttons are in the Dock.
-            empty
-              ? h(
-                  "div",
-                  { class: "shelf-scene", "aria-hidden": "true", "data-testid": "shelf-scene" },
-                  SHELF_BUTTONS.map((b) => h("div", { class: `shelf-block shelf-block-${b.minutes}` }, [h("span", { class: "shelf-block-number" }, String(b.minutes)), h("span", { class: "shelf-block-unit" }, "minute")])),
-                )
-              : null,
             h("div", { "data-testid": "receipt" }, [
               h(ScreenPrinter, {
                 text: KIT_TEXT,
@@ -238,6 +225,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
               }),
             ]),
             h(PrinterStatus, { job: p.job.value, text: KIT_TEXT }),
+            offer.value === null ? null : h(OfferNotice, { offer: offer.value, onChoose }),
+            failed.value ? h(FailureNotice, { text: SCREEN_TEXT }) : null,
             h(ErrorNotice, { job: p.job.value, text: KIT_TEXT }),
             h(BrowserNote, { visible: visible.BrowserNote, text: KIT_TEXT }),
             h(PrinterConnect, {
@@ -258,7 +247,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
               }),
             ]),
           ]),
-          h("footer", { class: "dock", "data-testid": "dock" }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, text: SCREEN_TEXT, onShelf, onDark })]),
+          h("div", { class: "dock", "data-testid": "dock" }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, text: SCREEN_TEXT, onShelf, onDark })]),
         ]);
       };
     },

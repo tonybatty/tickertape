@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-look="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,14 +8,26 @@
     <link rel="manifest" href="%MANIFEST_HREF%" />
     <link rel="icon" href="%ICON_HREF%" />
   </head>
-  <body class="np-page">
-    <header class="page-head">
-      <h1 class="np-plate">Story dispenser</h1>
-      <p class="intro">Pick how long you have. A story comes out of the slot.</p>
-      <p class="build-version" data-build-version>%BUILD_VERSION%</p>
-      <p class="home"><a href="%HOME_HREF%">Back to Tickertape</a></p>
+  <body class="tt-desk">
+    <!-- The markup of FrameHeader and FrameFooter (kit/web/src/vue/Frame.ts), filled at build time. -->
+    <header class="tt-header">
+      <div class="tt-header__inner">
+        <a class="tt-brand" href="%HOME_HREF%">Tickertape</a>
+        <nav class="tt-nav" aria-label="Tickertape">
+          <a class="tt-nav__link tt-nav__site" href="%HOME_HREF%">Site</a>
+          <a class="tt-nav__link" href="%STORIES_HREF%" aria-current="page">Story dispenser</a>
+          <a class="tt-nav__link" href="%PAPER_HREF%">Morning Paper</a>
+        </nav>
+      </div>
     </header>
+    <div class="page-head">
+      <h1 class="tt-name tt-name--title">Story dispenser</h1>
+      <p class="intro">Pick how long you have. A story comes out of the slot.</p>
+    </div>
     <div id="app"></div>
+    <footer class="tt-footer">
+      <p class="build-version" data-slot="build-stamp" data-build-version>%BUILD_VERSION%</p>
+    </footer>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

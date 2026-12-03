@@ -13,7 +13,7 @@ export const OfferNotice = defineComponent({
         h(
           "div",
           { class: "offer-choices" },
-          props.offer.choices.map((choice) => h("button", { type: "button", class: "choice-button", onClick: () => emit("choose", choice) }, choice.label)),
+          props.offer.choices.map((choice) => h("button", { type: "button", class: "tt-button choice-button", onClick: () => emit("choose", choice) }, choice.label)),
         ),
       ]);
   },
