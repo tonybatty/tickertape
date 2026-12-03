@@ -1,10 +1,13 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { checkArtifact } from "../../../kit/deploy/src/artifact.js";
 import { readFolder } from "../../../kit/deploy/scripts/files.js";
+import { STORIES } from "../../../story-library/src/data/index.js";
+import { REJECTIONS } from "../../../story-library/src/data/rejections.js";
+import { loadStories } from "../../../story-library/src/load.js";
 import { buildArtifact, buildReleaseStories } from "../src/build-artifact.js";
 import { routeFakes } from "../src/fakes.js";
 import { servePages } from "../src/pages-server.js";
@@ -273,21 +276,44 @@ describe("Property 7: a missing address gives the 404 page", () => {
   }
 });
 
-describe("the release Story dispenser before any story is reviewed", () => {
-  it("loads and tells the visitor there are no stories yet, with no error", async () => {
+describe("the release Story dispenser with the real reviews and rejections", () => {
+  it("prints a reviewed story from each shelf, ships no unreviewed or rejected story, and raises no error", async () => {
+    const reviewed = loadStories({ release: true });
+    expect(reviewed.length).toBeGreaterThan(0);
+    const shipped = new Set(reviewed.map((s) => s.id));
+    const rejected = new Set(REJECTIONS.map((r) => r.id));
+    for (const id of shipped) expect(rejected.has(id), `${id} is shipped and rejected`).toBe(false);
+
     const folder = await buildReleaseStories(scratch);
+    // The built page holds every story it can show, by id. A story that is not reviewed, or is rejected, must not be in it.
+    const bundle = readdirSync(join(folder, "stories", "assets"), { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => readFileSync(join(folder, "stories", "assets", f), "utf8"))
+      .join("\n");
+    for (const story of STORIES) {
+      expect(bundle.includes(JSON.stringify(story.id)), `${story.id} in the release bundle`).toBe(shipped.has(story.id));
+    }
+
     const release = await servePages(folder, BASE);
     const { context } = await newContext(SIZES[1], { serviceWorkers: "block" });
     try {
       const p = await context.newPage();
       const w = watch(context, p, []);
       await p.goto(release.origin + `${BASE}stories/`);
-      await p.getByRole("button", { name: "Print a 5 minute story" }).click();
-      await p.getByText("This build has no stories yet.").waitFor({ timeout: 10_000 });
+      for (const story of reviewed) {
+        await p.getByRole("button", { name: `Print a ${story.shelf} minute story` }).click();
+        await p.getByText(READY).waitFor({ timeout: 30_000 });
+        const printed = await p.locator(".tt-reader-text").innerText();
+        expect(printed, `shelf ${story.shelf}`).toContain(story.title);
+        for (const other of STORIES.filter((s) => s.id !== story.id && s.title !== story.title)) {
+          expect(printed.includes(other.title), `${other.id} on the receipt of ${story.id}`).toBe(false);
+        }
+        expect(await p.getByText("This build has no stories yet.").count()).toBe(0);
+      }
       expect(w.problems).toEqual([]);
     } finally {
       await context.close();
       await release.close();
     }
-  }, 120_000);
+  }, 180_000);
 });

@@ -8,7 +8,7 @@ import { REJECTIONS } from "../src/data/rejections.js";
 import { REVIEWS } from "../src/data/reviews.js";
 import { heldBackReasons } from "../src/held.js";
 import { unprintableCharacters } from "../src/printable.js";
-import { shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
+import { reviewIsValid, selectStories, shelvesThinOnDark, shelvesWithoutGhost } from "../src/select.js";
 import { SHELVES, countWords, isDark, shelfFor } from "../src/words.js";
 import { FIRST_CHOICE, RESERVE } from "./fakes/real-lists.js";
 
@@ -164,12 +164,37 @@ describe("the 44 stored stories", () => {
     }
   });
 
-  it("have no ghost field, and no Review and no Rejection", () => {
+  it("have no ghost field, and every Review and Rejection fits a real story", () => {
     for (const s of STORIES) {
       expect(Object.keys(s), s.id).not.toContain("ghost");
       expect(Object.keys(s), s.id).not.toContain("ghostReason");
     }
-    expect(REVIEWS).toEqual([]);
-    expect(REJECTIONS).toEqual([]);
+    const byId = new Map(STORIES.map((s) => [s.id, s] as const));
+    for (const review of REVIEWS) {
+      const story = byId.get(review.id);
+      expect(story, `review of unknown story ${review.id}`).toBeDefined();
+      expect(review.textHash, review.id).toBe(sha256(story!.text));
+      expect(review.textHash, review.id).toBe(story!.textHash);
+      expect(review.mark, review.id).toBe(story!.mark);
+      expect(review.markReason, review.id).toBe(story!.markReason);
+      expect(reviewIsValid(review, story!), review.id).toBe(true);
+    }
+    for (const rejection of REJECTIONS) {
+      expect(byId.has(rejection.id), `rejection of unknown story ${rejection.id}`).toBe(true);
+      expect(rejection.reason.trim(), rejection.id).not.toBe("");
+    }
+    // Neither list holds an id twice, and no story is both reviewed and rejected.
+    expect(new Set(REVIEWS.map((r) => r.id)).size).toBe(REVIEWS.length);
+    expect(new Set(REJECTIONS.map((r) => r.id)).size).toBe(REJECTIONS.length);
+    const rejected = new Set(REJECTIONS.map((r) => r.id));
+    for (const review of REVIEWS) expect(rejected.has(review.id), `${review.id} is reviewed and rejected`).toBe(false);
+  });
+
+  it("ship no story at all when no Review and no Rejection is given", () => {
+    // The state before Tony's reviews, kept as a check on the selection code: empty fakes in place of the real lists.
+    expect(selectStories({ records: STORIES, reviews: [], rejections: [] }, { release: true })).toEqual([]);
+    const preview = selectStories({ records: STORIES, reviews: [], rejections: [] }, { release: false });
+    expect(preview.length).toBeGreaterThan(0);
+    for (const s of preview) expect(s.status, s.id).toBe("awaiting-review");
   });
 });
