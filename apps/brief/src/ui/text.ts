@@ -53,6 +53,8 @@ export const TEXT = {
     onThisDay: "On this day",
     sky: "Sun times",
     moon: "The moon",
+    tarot: "Card of the day",
+    riddle: "Riddle",
     sudoku: "Sudoku",
     story: "Story",
     storyStub: "Story stub",

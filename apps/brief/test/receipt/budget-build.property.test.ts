@@ -22,7 +22,9 @@ describe("Property 18: The budget cuts in Tony's order and keeps what must stay"
         if (input.news !== null) expect(text).toContain(squash("News from Wikipedia"));
         // onThisDay is the first the budget removes: when anything was removed, it was removed first.
         const removed = r.fits.filter((f) => f.reason === "Over the length budget.").map((f) => f.part);
-        if (removed.length > 0 && input.news?.data.onThisDay) expect(removed).toContain("onThisDay");
+        // The riddle and the tarot card go before onThisDay (spec paper-extras), so they do not count here.
+        const older = removed.filter((part) => part !== "riddle" && part !== "tarot");
+        if (older.length > 0 && input.news?.data.onThisDay) expect(removed).toContain("onThisDay");
         if (removed.includes("onThisDay")) expect(text).not.toContain(squash(input.news!.data.onThisDay!.text));
         if (input.note.trim() !== "") expect(text).toContain(squash(input.note.trim()));
         const unreduced = buildPaper({ ...input, budgetCm: 10000 }, PROFILE_58MM, realKit, CAPS_NONE);
