@@ -1,5 +1,5 @@
 import { renderToString } from "@vue/server-renderer";
-import { loadStories } from "@tickertape/story-library";
+import { cleanForPrint, loadStories } from "@tickertape/story-library";
 import { createSSRApp, h } from "vue";
 import { describe, expect, it } from "vitest";
 import { buildReceipt } from "../src/receipt/index.js";
@@ -77,6 +77,6 @@ describe("the stories module", () => {
     const shown = JSON.parse(module.slice("export default ".length, -1)) as ShownStory[];
     expect(shown[0]!.picture?.caption).toBe("Harrison Weir, 1867");
     expect(shown[1]!.picture).toBeUndefined();
-    expect(shown[1]!.text).toBe(other.text);
+    expect(shown[1]!.text).toBe(cleanForPrint(other.text));
   });
 });
