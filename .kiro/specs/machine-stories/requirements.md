@@ -37,5 +37,7 @@ Every button, switch and field does what it did. Print now (`print=now`), the pr
 | "page stands still while the slip feeds", "only the scroll follows the paper" (`feed.browser.test.ts`) | Boxes still do not move. The scroll does not change while printing, and the page scrolls after the cut. |
 | Tab order top to bottom (`a11y.browser.test.ts`) | Header name and links on one top edge. |
 | Phone check that the paper is whole and centred (`layout.browser.test.ts`) | Measured after the cut has finished. |
+| Artifact check "address outside the base" (`kit/deploy/src/artifact.ts`, `artifact.check.property.test.ts`) | An app page may link to the other app's base, for the header. Other outside addresses are still reported. |
+| Prove test waits for `button:has-text("Print a 5 minute story")` (`tools/prove/test/prove.browser.test.ts`) | Waits for `button[aria-label=...]`, because the key's words are `aria-hidden`. |
 | Palette test (`theme.property.test.ts`) | Reads the `--tt-*` tokens of the light look. |
 | Dock render checks (`ui.dock.unit.test.ts`, `ui.render.property.test.ts`, `app.wiring.unit.test.ts`) | Follow the new Dock markup. |

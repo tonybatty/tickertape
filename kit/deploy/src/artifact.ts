@@ -193,8 +193,8 @@ export function checkArtifact(files: FileMap, setting: SiteSetting = SITE_SETTIN
         else add("outside-base", path, `The address ${address} is not under ${base}.`);
         continue;
       }
-      // A page may always link to the site root. Anything else must sit under the page's own base.
-      if (!(clean === site || clean.startsWith(base))) {
+      // A page may always link to the site root and to the other apps (the shared header, machine-stories spec). Anything else must sit under the page's own base.
+      if (!(clean === site || clean.startsWith(base) || APPS.some((app) => clean.startsWith(appBase(app, setting))))) {
         add("outside-base", path, `The address ${address} is not under ${base}.`);
         continue;
       }

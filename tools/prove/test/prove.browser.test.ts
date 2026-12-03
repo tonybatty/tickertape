@@ -49,7 +49,7 @@ const PAGES: PageCase[] = [
     name: "stories",
     path: `${BASE}stories/`,
     canvases: '[data-testid="receipt"] [aria-hidden="true"] canvas',
-    area: 'button:has-text("Print a 5 minute story")',
+    area: 'button[aria-label="Print a 5 minute story"]',
     async print(page) {
       await page.getByRole("button", { name: "Print a 5 minute story" }).click();
       await page.getByText(READY).waitFor({ timeout: 30_000 });
