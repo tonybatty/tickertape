@@ -34,8 +34,6 @@ export const TEXT = {
   lengthLabel: "Paper length",
   lengthOption: "{cm} cm",
   hauntLabel: "Daily Haunt",
-  hauntOn: "On",
-  hauntOff: "Off",
   fitsHeading: "What fits on the paper",
   fitFull: "Printed in full.",
   fitShortened: "Shortened.",

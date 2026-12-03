@@ -66,6 +66,6 @@ export default defineConfig({
   },
   plugins: [paperShell()],
   build: { outDir: "dist", emptyOutDir: true },
-  preview: { host: "127.0.0.1" },
-  server: { host: "127.0.0.1" },
+  preview: { host: "127.0.0.1", port: 4175, strictPort: true },
+  server: { host: "127.0.0.1", port: 5175, strictPort: true },
 });

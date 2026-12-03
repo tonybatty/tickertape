@@ -6,6 +6,7 @@ import { previewDocument } from "../../scripts/render-document.js";
 import { SHELVES, SHELF_MINUTES, countWords, loadStories } from "../../../../story-library/src/index.js";
 import { STORIES } from "../../../../story-library/src/data/index.js";
 import { receiptParts } from "../../../../apps/stories/src/receipt/parts.js";
+import { siteAddress } from "../../../deploy/src/index.js";
 import { CURRENT_VERSION } from "../../src/version.js";
 import { DEFAULT_BUDGET_CM } from "../../../../apps/brief/src/receipt/store.js";
 import { ROOT, commitExists, facts, folders, git, names, read, readme, walk } from "./repo.js";
@@ -37,6 +38,9 @@ interface Claim {
 const CLAIMS: Claim[] = [
   { name: "stories in the local build", pattern: new RegExp(`${NUMBER} first-choice stories`, "gi"), truth: [loadStories({ release: false }).length] },
   { name: "stories stored", pattern: new RegExp(`${NUMBER} stories are stored`, "gi"), truth: [STORIES.length] },
+  // Amended by finish-pages-readme, Requirement 4: the release build's reviewed stories, in total and on each shelf.
+  { name: "reviewed stories in the release build", pattern: new RegExp(`${NUMBER} reviewed stories`, "gi"), truth: [loadStories({ release: true }).length] },
+  { name: "reviewed stories on each shelf", pattern: new RegExp(`${NUMBER} on each shelf`, "gi"), truth: SHELVES.map((shelf) => loadStories({ release: true }).filter((story) => story.shelf === shelf).length) },
   { name: "shelves", pattern: new RegExp(`${NUMBER} shelves`, "gi"), truth: [SHELVES.length] },
   { name: "shelf lengths", pattern: new RegExp(`${NUMBER}[ -]minute`, "gi"), truth: SHELVES.map((shelf) => SHELF_MINUTES[shelf]) },
   { name: "kit pieces", pattern: new RegExp(`${NUMBER} pieces`, "gi"), truth: [COMPONENTS.length] },
@@ -218,7 +222,10 @@ describe("Property 4: No untrue claim (amended by judge-pack-links)", () => {
 
   it("Property 2: no link outside its place", () => {
     const outside = withoutMarkers();
+    // Amended by finish-pages-readme, Requirement 5: the For judges list may link the pages of the site's own address.
+    const home = siteAddress()!;
     for (const link of outside.matchAll(/https?:\/\/[^\s)>`]+/g)) {
+      if (link[0].startsWith(home)) continue;
       expect(link[0], link[0]).not.toMatch(/github\.io|youtube\.com|youtu\.?be|vimeo\.com/);
     }
     expect(withoutMarkers().replace(notBuilt(), "")).not.toMatch(/video/i);

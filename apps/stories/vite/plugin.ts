@@ -115,7 +115,7 @@ export function storiesConfig(o: { env: Env; outDir?: string; now?: () => Date; 
     // The second guard of Requirement 1.9: it empties any story file that a later import brings into the bundle.
     plugins: [storyLibraryRelease({ release }) as Plugin, storiesPlugin({ version, env: o.env, ...(o.stories !== undefined ? { stories: o.stories } : {}) })],
     build: { outDir: o.outDir ?? "dist", emptyOutDir: true },
-    preview: { host: "127.0.0.1" },
-    server: { host: "127.0.0.1" },
+    preview: { host: "127.0.0.1", port: 4174, strictPort: true },
+    server: { host: "127.0.0.1", port: 5174, strictPort: true },
   };
 }

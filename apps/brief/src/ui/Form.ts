@@ -68,7 +68,6 @@ export const Form = defineComponent({
             },
           }),
           TEXT.hauntLabel,
-          h("span", { class: "hint" }, p.haunt.value ? TEXT.hauntOn : TEXT.hauntOff),
         ]),
         p.caps.value.partialCut
           ? h("label", { class: "field" }, [

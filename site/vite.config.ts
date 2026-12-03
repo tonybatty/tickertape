@@ -187,8 +187,8 @@ export function siteConfig(o: SiteConfigOptions): InlineConfig {
       // Three real pages, so /playground/ and /gallery/ are its own file that survives a refresh and a pasted link.
       rollupOptions: { input: { main: join(SITE_ROOT, "index.html"), playground: join(SITE_ROOT, "playground/index.html"), gallery: join(SITE_ROOT, "gallery/index.html") } },
     },
-    preview: { host: "127.0.0.1" },
-    server: { host: "127.0.0.1" },
+    preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+    server: { host: "127.0.0.1", port: 5173, strictPort: true },
   };
 }
 

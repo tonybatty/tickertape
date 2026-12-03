@@ -414,7 +414,9 @@ a:focus-visible {
   padding: 3rem 1.5rem;
   text-align: center;
   font-style: italic;
-  color: #2a251d;
+  font-size: 1.15rem;
+  /* The ink of each look: dark on the everyday machine, light on the dark Daily Haunt machine. */
+  color: var(--ink);
 }
 
 .machine-paper .tt-paper {

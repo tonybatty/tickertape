@@ -6,19 +6,53 @@ You do not need a printer to try it. Everything below runs on a screen printer, 
 
 This is an entry in the Skeleton Crew category of the Kiroween hackathon. The repository holds the kit and two apps in separate folders, `apps/stories` and `apps/brief`.
 
+## For judges
+
+The on-screen preview works with no printer: a receipt feeds out of a paper strip drawn in the page. Every address below is under the site's own path, `/tickertape/`.
+
+- [The site](https://tonybatty.github.io/tickertape/) prints a hello receipt and links to both apps.
+- [The Morning Paper](https://tonybatty.github.io/tickertape/paper/) prints a small paper for your day.
+- [The Story dispenser](https://tonybatty.github.io/tickertape/stories/) prints a short story.
+- [The playground](https://tonybatty.github.io/tickertape/playground/) lets you edit a receipt document and watch it print. Its page is [`site/playground/index.html`](site/playground/index.html).
+- [The gallery](https://tonybatty.github.io/tickertape/gallery/) shows every piece of the kit. Its page is [`site/gallery/index.html`](site/gallery/index.html).
+
+To see the Morning Paper print:
+
+- Open the Morning Paper.
+- Press Print paper.
+- Watch the paper feed out of the press, and tap it to finish the feed.
+
+To see the Story dispenser print:
+
+- Open the Story dispenser.
+- Press a shelf button.
+- Watch the story feed out as a receipt.
+
 <!-- live-site-link:start -->
-Live site: (add link)
+Live site: https://tonybatty.github.io/tickertape/
 <!-- live-site-link:end -->
 
 <!-- video-link:start -->
 Video: (add link)
 <!-- video-link:end -->
 
+![The Morning Paper in the browser at laptop size, with the paper feeding out of the press](docs/images/morning-paper-printing.png)
+
+![The Story dispenser in the browser at laptop size, with a story receipt printed](docs/images/story-dispenser-story-out.png)
+
 ## How Kiro built this
 
 Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.
 
-Kiro Crew ran the unattended night builds. Builders worked from the specs in `.kiro/specs`, under the rules in `.kiro/steering`, and a custom reviewer agent in `.kiro/agents/reviewer.md` reviewed each piece of work before it merged. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
+Kiro Crew ran the unattended night builds. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
+
+- [The specs](.kiro/specs) set out the requirements, design and tasks before any code.
+- [The steering files](.kiro/steering) hold the rules every builder read first.
+- [The agent hooks](.kiro/hooks) run the tests and the review at set moments.
+- [The reviewer agent](.kiro/agents/reviewer.md) checked each piece of work before it merged.
+- [The MCP server](kit/mcp-server) lets Kiro check and preview a receipt.
+- [The Power](kit/power) packs the same tools and skills for Kiro.
+- [The night records](records) say what each run did and what it found.
 
 **Where the news and weather come from.** The Morning Paper's news comes from Wikimedia's featured feed. Wikimedia is retiring that feed gradually between July 2026 and June 2027, as the [Wikifeeds API page](https://www.mediawiki.org/wiki/Wikifeeds_API) says of its start. The weather comes from Open-Meteo's free service, which is for non-commercial use. This is a personal, non-commercial entry. The paper still prints if either is missing. If a fetch fails, the paper uses the copy saved earlier the same day, and with no copy it leaves that part out. The default paper length is 35 cm.
 
@@ -26,7 +60,7 @@ Kiro Crew ran the unattended night builds. Builders worked from the specs in `.k
 
 **The kit** is in `kit/`. `kit/core` turns a receipt document into dots. It has ten pieces to build receipts from, such as a masthead, a tick list and a drop cap, and an everyday look and a Halloween look. `kit/web` prints from the browser and draws the screen printer. `kit/deploy` holds the pieces that publish the site. `kit/mcp-server` and `kit/power` give Kiro tools to check and preview a receipt. The kit is not published as a package. You use it from a copy of this repository.
 
-**The Story dispenser** is in `apps/stories`. You press a button and a short story comes out as a receipt, sized to read in one minute, three minutes or five minutes. It has three shelves, each with its own length. The local build holds 30 first-choice stories, and 44 stories are stored. Each is public domain text, kept whole. It starts with Dark tales on, so dark tales come first. Turn the switch off and any story can come out.
+**The Story dispenser** is in `apps/stories`. You press a button and a short story comes out as a receipt, sized to read in one minute, three minutes or five minutes. It has three shelves, each with its own length. The release build ships nine reviewed stories, three on each shelf. The local build holds 30 first-choice stories, and 44 stories are stored. Each is public domain text, kept whole. It starts with Dark tales on, so dark tales come first. Turn the switch off and any story can come out.
 
 **The Morning Paper** is in `apps/brief`. It prints a small paper for your day: the weather, the news, your to-dos, a sudoku and a short story. Its Halloween edition is the Daily Haunt. The published paper starts with the Daily Haunt on (a local build starts with it off, and a saved choice wins). The Haunt changes how the paper looks, and nothing else: the story of the day is the same with it on or off.
 
@@ -44,6 +78,9 @@ These pictures are the real output of the kit at 58 mm. Each is a committed pict
 
 *A stored story, The Dog and the Shadow by Aesop, made from `docs/images/story.json` with `pnpm receipt:preview`. The document is built the way the Story dispenser builds it. The stub carries the dark-tale mark from Tony's review.*
 
+<details>
+<summary>All ten pieces</summary>
+
 ![The kit's ten pieces in the everyday look](docs/images/gallery-everyday-58mm.png)
 
 *All ten pieces in the everyday look, from `pnpm gallery`.*
@@ -51,6 +88,8 @@ These pictures are the real output of the kit at 58 mm. Each is a committed pict
 ![The kit's ten pieces in the Halloween look](docs/images/gallery-halloween-58mm.png)
 
 *The same pieces in the Halloween look.*
+
+</details>
 
 ![Three to-do stubs, each between tear lines](docs/images/todo-58mm.png)
 
@@ -66,7 +105,7 @@ cd tickertape
 pnpm install --frozen-lockfile
 ```
 
-Run the site and each app. Each command starts a local server and prints its address. The first free port is used, usually the port shown here.
+Run the site and each app. Each command starts a local server on its own port, so the site and both apps can run together. A port that is taken stops the command with an error and never moves to another.
 
 ```sh
 pnpm --filter @tickertape/site dev
@@ -77,8 +116,10 @@ pnpm --filter @tickertape/app-brief dev
 Open the address that matches the app:
 
 - Site: `http://127.0.0.1:5173/tickertape/`
-- Story dispenser: `http://127.0.0.1:5173/tickertape/stories/`
-- Morning Paper: `http://127.0.0.1:5173/tickertape/paper/`
+- Story dispenser: `http://127.0.0.1:5174/tickertape/stories/`
+- Morning Paper: `http://127.0.0.1:5175/tickertape/paper/`
+
+The playground and the gallery are pages of the site, so they run on the site's port: `http://127.0.0.1:5173/tickertape/playground/` and `http://127.0.0.1:5173/tickertape/gallery/`. Links between the site and an app lead to the same port, so open each app at its own address.
 
 Press a shelf button in the Story dispenser, or Print paper in the Morning Paper, and a receipt feeds out on the screen. The Morning Paper reads the weather and news from the network.
 
@@ -89,7 +130,7 @@ pnpm --filter @tickertape/app-stories build
 pnpm --filter @tickertape/app-stories preview --host 127.0.0.1
 ```
 
-The preview prints its address, which is `http://127.0.0.1:4173/tickertape/stories/` for this app. The Morning Paper is `@tickertape/app-brief` at `/tickertape/paper/`, and the site is `@tickertape/site` at `/tickertape/`. Both build and preview the same way.
+The preview prints its address, which is `http://127.0.0.1:4174/tickertape/stories/` for this app. The Morning Paper is `@tickertape/app-brief` at `http://127.0.0.1:4175/tickertape/paper/`, and the site is `@tickertape/site` at `http://127.0.0.1:4173/tickertape/`. Both build and preview the same way.
 
 Make a picture of your own receipt from a JSON document, with no browser:
 
@@ -119,6 +160,10 @@ This command runs every test in the workspace. It passes in a full clone, in a c
 pnpm prove
 ```
 
+## Inspired by
+
+Tickertape is inspired by BERG's Little Printer and by [Short Edition's story dispensers](https://www.short-edition.com/). It adds a few things of its own. It runs in a web page, with no cloud service and no hardware of its own. It is a kit that anyone can use to lay out their own receipts. It draws everything as dots, so the same document prints on a screen or on a thermal printer.
+
 ## Not built yet
 
 - The station that would sit beside a printer and lay out receipts for every app is not built, and `kit/station` is empty.
@@ -128,8 +173,7 @@ pnpm prove
 - The three agent hooks in `.kiro/hooks` pass their tests but have not fired in a live Kiro session.
 - The Power in `kit/power` has not been installed in a live Kiro session.
 - The mcp-server is built and tested with a test client, but it is not yet registered in `.kiro/settings/mcp.json`.
-- No story has been reviewed yet, so a release build holds no story and says so, while the local build holds the first-choice stories.
-- There is no live link yet, because the repository owner publishes the site later.
+- The live site address is set above, and it leads nowhere until the repository owner publishes the site.
 
 ## Licence
 
