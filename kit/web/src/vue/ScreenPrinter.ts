@@ -96,7 +96,7 @@ export const ScreenPrinter = defineComponent({
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
-        h("span", { class: "tt-press-band", "aria-hidden": "true" }),
+        h("span", { class: "tt-press-band" }),
         h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
         ...points.map((_point, index) =>
           h(
