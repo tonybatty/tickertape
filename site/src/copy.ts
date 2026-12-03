@@ -27,6 +27,7 @@ export interface RepoStep {
 export const REPO_STEPS: readonly RepoStep[] = [
   { text: `git clone ${REPO_URL}`, kind: "command" },
   { text: "pnpm install", kind: "command" },
+  { text: "pnpm browsers", kind: "command" },
   { text: "pnpm test", kind: "command" },
   {
     text: "To build your own page, add a folder to the workspace. In its package.json, depend on @tickertape/core and @tickertape/web with workspace:*.",

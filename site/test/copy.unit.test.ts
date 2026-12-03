@@ -9,10 +9,10 @@ describe("copy", () => {
     );
   });
 
-  test("four steps in order, and the repository address", () => {
+  test("five steps in order, with the browser install before the tests, and the repository address", () => {
     expect(REPO_URL).toBe("https://github.com/tonybatty/tickertape");
-    expect(REPO_STEPS.map((step) => step.text).slice(0, 3)).toEqual([`git clone ${REPO_URL}`, "pnpm install", "pnpm test"]);
-    expect(REPO_STEPS.map((step) => step.kind)).toEqual(["command", "command", "command", "prose"]);
+    expect(REPO_STEPS.map((step) => step.text).slice(0, 4)).toEqual([`git clone ${REPO_URL}`, "pnpm install", "pnpm browsers", "pnpm test"]);
+    expect(REPO_STEPS.map((step) => step.kind)).toEqual(["command", "command", "command", "command", "prose"]);
   });
 
   test("SITE_TEXT has every key of the design", () => {
