@@ -99,9 +99,14 @@ describe("Property 5: the fonts", () => {
     expect(notice).toMatch(/kit\/web\/src\/fonts\/grenze-gotisch\//);
   });
 
-  test("the page sans starts with Inter and downloads nothing; names use Grenze Gotisch at 600", () => {
-    expect(token(light, "font-sans")).toMatch(/^Inter, system-ui/);
-    expect(css).not.toMatch(/font-family:\s*"Tickertape Sans"/);
+  // page-font-shipped spec: the sans is Inter served from the site's own files, so every machine has the same layout.
+  test("the page sans is the shipped Inter, then Inter, then the system fonts; names use Grenze Gotisch at 600", () => {
+    expect(token(light, "font-sans")).toMatch(/^"Tickertape Sans", Inter, system-ui/);
+    expect(css).toMatch(/font-family:\s*"Tickertape Sans";\s*src:\s*url\("\.\/fonts\/inter\/InterVariable\.woff2"\) format\("woff2"\)/);
+    expect(existsSync(join(dir, "fonts/inter/InterVariable.woff2"))).toBe(true);
+    expect(readFileSync(join(dir, "fonts/inter/OFL.txt"), "utf8")).toMatch(/SIL Open Font License, Version 1\.1/);
+    expect(css.slice(0, css.indexOf("*/"))).toMatch(/Inter/);
+    expect(notice).toMatch(/kit\/web\/src\/fonts\/inter\//);
     expect(block(".tt-name {")).toMatch(/font-weight:\s*600/);
     expect(token(light, "font-name")).toMatch(/^"Tickertape Grenze"/);
   });
@@ -123,7 +128,7 @@ describe("Property 6: no request to another host", () => {
   test("no import, no address, every url() a local font", () => {
     expect(css).not.toMatch(/@import/);
     expect(css).not.toMatch(/https?:/);
-    for (const match of css.matchAll(/url\(([^)]*)\)/g)) expect(match[1]).toMatch(/^"\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.ttf"$/);
+    for (const match of css.matchAll(/url\(([^)]*)\)/g)) expect(match[1]).toMatch(/^"\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.(ttf|woff2)"$/);
   });
 });
 

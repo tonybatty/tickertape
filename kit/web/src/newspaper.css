@@ -1,12 +1,12 @@
-/*! Fonts: Grenze Gotisch (c) 2020 The Grenze Gotisch Project Authors; UnifrakturCook (c) 2010 j. 'mach' wust and 2009 Peter Wiegel.
+/*! Fonts: Inter (c) 2016 The Inter Project Authors; Grenze Gotisch (c) 2020 The Grenze Gotisch Project Authors; UnifrakturCook (c) 2010 j. 'mach' wust and 2009 Peter Wiegel.
     Each is under the SIL Open Font License 1.1. The full licence text sits beside each font file in kit/web/src/fonts/. */
 
 /* The newspaper page (newspaper-pages spec). One set of tokens and a few parts for the site, the Story dispenser and
    the Morning Paper. The np- names are the older newsprint colours the pages still use. The tt- names are the machine
    frame of round 6 (machine-frame spec): tokens for a light and a dark look, chosen by data-look on the page root,
-   the header, the footer, two buttons, the lever switch and the focus ring. The page type is the system sans
-   (Inter first, nothing downloaded for it) and the app names are Grenze Gotisch.
-   The two faces are web fonts served from this package. No request goes to any other host.
+   the header, the footer, two buttons, the lever switch and the focus ring. The page type is Inter, shipped as a
+   WOFF2 so every machine has the same layout (page-font-shipped spec), and the app names are Grenze Gotisch.
+   The faces are web fonts served from this package. No request goes to any other host.
    Every colour is a custom property so a test can read it. Motion lives only in the last block, behind
    prefers-reduced-motion: no-preference. */
 
@@ -16,6 +16,14 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+}
+/* page-font-shipped spec: block, so the first layout after the font loads is the same on a Mac and on Linux. */
+@font-face {
+  font-family: "Tickertape Sans";
+  src: url("./fonts/inter/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
 }
 @font-face {
   font-family: "Tickertape Grenze";
@@ -163,7 +171,7 @@
 /* Tokens. The light look is the default. A page sets data-look="dark" on its root while the Daily Haunt or Dark tales is on. */
 :root,
 [data-look="light"] {
-  --tt-font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tt-font-sans: "Tickertape Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tt-font-name: "Tickertape Grenze", "Grenze Gotisch", "Old English Text MT", serif;
   --tt-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tt-space-1: 8px;

@@ -45,10 +45,12 @@ so it does not use the reserved names UnifrakturCook or UnifrakturMaguntia.
 
 Typefaces (page frame)
 ----------------------
-The web pages show app names in Grenze Gotisch, served from kit/web/src/fonts/grenze-gotisch/ beside its
-OFL.txt. It is under the SIL Open Font License 1.1. UnifrakturCook Bold (above) stays in kit/web/src/fonts/
+The web pages set their text in Inter, served from kit/web/src/fonts/inter/ beside its OFL.txt, and show app
+names in Grenze Gotisch, served from kit/web/src/fonts/grenze-gotisch/ beside its OFL.txt. Both are under the
+SIL Open Font License 1.1. UnifrakturCook Bold (above) stays in kit/web/src/fonts/
 for the receipts.
 
+  Inter 4.1, variable weight (InterVariable.woff2). Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
   Grenze Gotisch, variable weight. Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch).
 
 opentype.js 2.0.0

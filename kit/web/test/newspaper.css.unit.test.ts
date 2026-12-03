@@ -46,10 +46,10 @@ describe("Property 1: text is readable", () => {
 describe("Property 2: the fonts are shipped with their licence", () => {
   const urls = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]!);
 
-  test("there are two font files, each a local file beside an OFL.txt that names a copyright", () => {
-    expect(urls).toHaveLength(2);
+  test("there are three font files, each a local file beside an OFL.txt that names a copyright", () => {
+    expect(urls).toHaveLength(3);
     for (const url of urls) {
-      expect(url).toMatch(/^\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.ttf$/);
+      expect(url).toMatch(/^\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.(ttf|woff2)$/);
       const file = join(dir, url);
       expect(existsSync(file), url).toBe(true);
       const licence = join(file, "..", "OFL.txt");
@@ -59,7 +59,7 @@ describe("Property 2: the fonts are shipped with their licence", () => {
 
   test("no font folder holds a file the stylesheet does not use, and the licence is kept in the built css", () => {
     const folders = readdirSync(join(dir, "fonts"));
-    expect(folders.sort()).toEqual(["grenze-gotisch", "unifraktur-cook"]);
+    expect(folders.sort()).toEqual(["grenze-gotisch", "inter", "unifraktur-cook"]);
     expect(css.startsWith("/*!")).toBe(true);
   });
 });

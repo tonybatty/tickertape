@@ -55,6 +55,8 @@ describe("the hello receipt feeds", () => {
         await page.waitForFunction(() => document.querySelector(".tt-press-lamp")?.textContent === "READY", undefined, { timeout: 10_000 });
         // Press-slot: the press is a window until the cut is over, then it is back in its layout.
         await page.waitForFunction(() => document.querySelector('[data-window="on"]') === null, undefined, { timeout: 10_000 });
+        // page-font-shipped spec: measure the shipped face, the same on every machine.
+        await page.evaluate(() => document.fonts.ready);
         const facts = await page.evaluate(() => {
           const press = document.querySelector(".tt-press")!.getBoundingClientRect();
           const canvases = [...document.querySelectorAll(".tt-press .tt-paper canvas")].map((c) => c.getBoundingClientRect());

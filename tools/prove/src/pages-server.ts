@@ -14,6 +14,8 @@ const TYPES: Record<string, string> = {
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 
 export async function servePages(root: string, base: string): Promise<{ origin: string; close(): Promise<void> }> {
