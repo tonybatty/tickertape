@@ -459,23 +459,10 @@ textarea {
   margin-top: var(--tt-space-2);
 }
 
-/* What fits on the paper. */
+/* The paper length line. */
 .fits {
   font-size: 14px;
   color: var(--tt-text-2);
-}
-.fits h2 {
-  margin: 0 0 var(--tt-space-1);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--tt-text);
-}
-.fits ul {
-  margin: 0;
-  padding-left: 1.2em;
-}
-.fits li {
-  margin: 2px 0;
 }
 .fits p {
   margin: var(--tt-space-1) 0 0;
