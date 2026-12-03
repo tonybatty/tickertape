@@ -116,7 +116,7 @@ describe("Property 2: Pictures are real", () => {
   });
 
   it("makes story.json the receipt document the Story dispenser builds for a stored story", () => {
-    const story = loadStories({ release: false }).find((s) => s.id === "aesop-the-old-man-and-death");
+    const story = loadStories({ release: false }).find((s) => s.id === "aesop-the-dog-and-the-shadow");
     expect(story).toBeDefined();
     const built = { version: CURRENT_VERSION, parts: receiptParts({ ...story!, words: countWords(story!.text) }) };
     expect(JSON.parse(read("docs/images/story.json"))).toEqual(JSON.parse(JSON.stringify(built)));

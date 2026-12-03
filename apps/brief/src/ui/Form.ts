@@ -81,7 +81,6 @@ export const Form = defineComponent({
             { id: "paper-length", onChange: (e: Event) => p.setBudget(Number(value(e))) },
             BUDGET_CHOICES.map((cm) => h("option", { value: cm, selected: cm === p.budgetCm.value }, fill(TEXT.lengthOption, { cm }))),
           ),
-          h("p", { class: "hint" }, TEXT.lengthEstimate),
         ]),
       ]);
     };

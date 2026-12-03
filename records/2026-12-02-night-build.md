@@ -11,7 +11,7 @@ The morning record of the unattended night build. Facts only. The orchestrator's
 
 ## How to run each app on this machine
 
-From `/Users/tony/dev/apps/tickertape`, after `pnpm install --frozen-lockfile`. Every server binds 127.0.0.1.
+From the repository root, after `pnpm install --frozen-lockfile`. Every server binds 127.0.0.1.
 
 Dev server (Vite takes the next free port if 5173 is in use and prints the address):
 

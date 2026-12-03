@@ -17,8 +17,9 @@ describe("paths with the real setting", () => {
     expect(appLink("paper")).toBe("/tickertape/paper/");
   });
 
-  it("siteAddress is null while the origin is empty", () => {
-    expect(siteAddress()).toBeNull();
+  it("siteAddress is the live site address, and null while the origin is empty", () => {
+    expect(siteAddress()).toBe("https://tonybatty.github.io/tickertape/");
+    expect(siteAddress({ base: "/tickertape/", origin: "" })).toBeNull();
   });
 
   it("viteSettings carries the base, the version and the release flag", () => {

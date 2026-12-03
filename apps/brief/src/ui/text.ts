@@ -31,7 +31,6 @@ export const TEXT = {
   cutBetweenStubs: "Cut between stubs",
   lengthLabel: "Paper length",
   lengthOption: "{cm} cm",
-  lengthEstimate: "These lengths are estimates, chosen before the first real print.",
   hauntLabel: "Daily Haunt",
   hauntOn: "On",
   hauntOff: "Off",

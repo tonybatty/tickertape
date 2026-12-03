@@ -20,7 +20,7 @@ Property tests are in `kit/core/test/properties/`. The design has 15 numbered pr
 
 ## Issues
 
-1. **Taskrunner plan ran in an empty directory.** The first plan (`plan_1796086883743587000`) found its workspace empty. All tasks were blocked and nothing was invented. The repo is `/Users/tony/dev/apps/tickertape`. The plan folders under `taskrunner_main/` are not the repo.
+1. **Taskrunner plan ran in an empty directory.** The first plan (`plan_1796086883743587000`) found its workspace empty. All tasks were blocked and nothing was invented. The repo is the repository root. The plan folders under `taskrunner_main/` are not the repo.
 2. **Reviewers looked in the wrong place.** In the second plan, reviewers kept reporting blockers because they inspected the empty plan folder, not the repo. Work that was truly missing, such as the task 3 schema builder, was added where needed.
 3. **Property tests were renamed.** Commit `d2012a3` renamed the property tests after their design properties.
 4. **The layout spec needed updating.** After this build, the receipt-layout spec was brought in line with the parts as built (`2bd436f`), with six fixes.
