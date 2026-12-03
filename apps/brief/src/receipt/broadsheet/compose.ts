@@ -15,8 +15,9 @@ import {
 } from "@tickertape/core";
 import { countdownLine } from "../countdown.js";
 import { ageOf } from "../data.js";
-import { dateInWords, dayOfYear } from "../date.js";
+import { addDays, dateInWords, dayOfYear } from "../date.js";
 import { newsLines, onThisDayLine, stripCaptionWords } from "../news.js";
+import { cardFor, isAbridged, riddleFor, sayingFor } from "../extras/picks.js";
 import { moonLines } from "../moon.js";
 import { skyLines } from "../sun.js";
 import type { PaperInput } from "../types.js";
@@ -407,4 +408,46 @@ export function todoPicture(text: string, env: BroadsheetEnv): AnyPart | null {
   const made = wholeBlock("serif", text, d.width, 36, false);
   if (made === null) return null;
   return pic(env, stack([space(d.width, 12), made, space(d.width, 12)], d.width, 0), text);
+}
+
+/**
+ * Copied text in the serif as one picture, its line breaks kept. Kit text when the serif lacks a character, so no word
+ * changes. The text is data from a book: this function only sets it.
+ */
+function copiedText(env: BroadsheetEnv, text: string): AnyPart[] {
+  const d = env.dress;
+  const lines = text.split("\n");
+  if (!lines.every((l) => typeSupports("serif", l))) return lines.map((l) => plainLine(l));
+  const wrapped = lines.flatMap((l) => wrapLines("serif", l, d.width, { size: STORY_SIZE }));
+  return [pic(env, setBlock("serif", wrapped, d.width, { size: STORY_SIZE, line: STORY_LINE }), wrapped.join(" "))];
+}
+
+/** Today's riddle, then yesterday's answer under it, as the sudoku shows yesterday's solution. Spec paper-extras. */
+export function riddle(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
+  const today = riddleFor(input.date);
+  const yesterday = riddleFor(addDays(input.date, -1));
+  return [
+    label(env, WORDS.riddleHeading),
+    ...copiedText(env, today.text),
+    headLine(env, WORDS.yesterdayAnswer, 16),
+    ...copiedText(env, yesterday.answer),
+    storyCredit(env, `From ${today.book}, ${today.year}.`),
+  ];
+}
+
+/** The card of the day for the Daily Haunt: name, shortened meaning, and that it is for amusement only. Spec paper-extras. */
+export function tarot(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
+  const card = cardFor(input.date);
+  return [
+    label(env, WORDS.tarotHeading),
+    headLine(env, card.name, 22),
+    ...copiedText(env, card.shortened),
+    storyCredit(env, isAbridged(card) ? `${WORDS.tarotCredit} ${WORDS.abridged}` : WORDS.tarotCredit),
+  ];
+}
+
+/** The saying of the day for the Morning Paper, with its almanac year under it. Spec paper-saying. */
+export function saying(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
+  const s = sayingFor(input.date);
+  return [label(env, WORDS.sayingHeading), ...copiedText(env, s.text), storyCredit(env, `Poor Richard, ${s.almanacYear}`)];
 }

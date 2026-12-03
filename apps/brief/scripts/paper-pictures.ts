@@ -41,7 +41,7 @@ for (const haunt of [false, true]) {
     news: { data: news.day, fetchedAtMs: NOW },
     stories,
     storiesAddress: storiesAddress(),
-    budgetCm: 35,
+    budgetCm: Number(process.env["BUDGET_CM"] ?? 35),
     partialCut: false,
     nowMs: NOW,
     ...(columns === "columns" ? { twoColumns: true } : {}),

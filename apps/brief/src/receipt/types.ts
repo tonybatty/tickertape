@@ -44,8 +44,11 @@ export type SectionId =
   | "onThisDay"
   | "sky"
   | "moon"
+  | "tarot"
   | "sudoku"
   | "story"
+  | "riddle"
+  | "saying"
   | "storyStub"
   | "note"
   | "todos";

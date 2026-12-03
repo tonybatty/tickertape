@@ -17,6 +17,9 @@ import {
   masthead,
   moon,
   news,
+  riddle,
+  saying,
+  tarot,
   note,
   onThisDay,
   sky,
@@ -36,7 +39,10 @@ export const SECTION_ORDER: readonly SectionId[] = [
   "onThisDay",
   "sky",
   "moon",
+  "tarot",
   "story",
+  "riddle",
+  "saying",
   "note",
   "storyStub",
   "sudoku",
@@ -55,13 +61,17 @@ export const PRIORITY: Record<SectionId, number> = {
   moon: 20,
   story: 30,
   sudoku: 40,
+  // Below every older section, so the length budget removes them first and the rest of the paper is unchanged.
+  saying: 3,
+  tarot: 4,
+  riddle: 5,
 };
 
 /** Cut in this order, first first. */
-export const CUT_ORDER: readonly SectionId[] = ["onThisDay", "moon", "story", "sudoku"];
+export const CUT_ORDER: readonly SectionId[] = ["saying", "tarot", "riddle", "onThisDay", "moon", "story", "sudoku"];
 
 /** The Sections of the slices built so far. Each slice adds its ids. */
-export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "moon", "sudoku", "story", "storyStub", "note", "todos"];
+export const SECTIONS_BUILT: readonly SectionId[] = ["masthead", "weather", "news", "onThisDay", "sky", "moon", "tarot", "sudoku", "story", "riddle", "saying", "storyStub", "note", "todos"];
 
 export interface SectionEnv {
   context: ComponentContext;
@@ -80,6 +90,9 @@ export type SectionFn = (input: PaperInput, env: SectionEnv) => SectionOutput;
 export const SECTION_FUNCTIONS: Partial<Record<SectionId, SectionFn>> = {
   masthead: (input, env) => ({ children: masthead(input, env.sheet) }),
   moon: (input, env) => (input.haunt ? { children: moon(input, env.sheet) } : { absent: WORDS.onlyHaunt }),
+  tarot: (input, env) => (input.haunt ? { children: tarot(input, env.sheet) } : { absent: WORDS.onlyHaunt }),
+  saying: (input, env) => (input.haunt ? { absent: WORDS.onlyEveryday } : { children: saying(input, env.sheet) }),
+  riddle: (input, env) => ({ children: riddle(input, env.sheet) }),
   sky: (input, env) => ({ children: sky(input, env.sheet) }),
   storyStub: (input, env) => imprint(input, env.sheet),
   weather: (input, env) => (input.weather === null ? { absent: WORDS.noData } : { children: weather(input, env.sheet) }),

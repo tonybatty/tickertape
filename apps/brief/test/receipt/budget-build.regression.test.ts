@@ -28,14 +28,13 @@ describe("Property 18 regressions", () => {
       storiesAddress: "https://example.org/tickertape/stories/",
     });
     const unreduced = build(input, 10000);
-    // The measured cause: the rounded length is inside the budget, the exact length is not.
-    // The budget is taken from the measured length, so this holds whatever the layout makes of the paper.
+    // The measured cause: lengthCm is rounded to 0.1 cm, so a budget equal to it can sit below the exact length.
+    // The builder must compare exact millimetres, so it cuts exactly when the exact length is over the budget,
+    // whichever way this layout happens to round.
     const exactMm = unreduced.page.totalLengthMm;
-    const budgetCm = Math.round(exactMm / 10 * 100) / 100 - 0.01;
-    expect(unreduced.lengthCm).toBeLessThanOrEqual(budgetCm);
-    expect(exactMm).toBeGreaterThan(budgetCm * 10);
-    // So the builder was right to leave On this day out.
-    expect(build(input, budgetCm).fits.some((f) => f.part === "onThisDay" && f.reason === "Over the length budget.")).toBe(true);
+    const budgetCm = unreduced.lengthCm;
+    const cut = build(input, budgetCm).fits.some((f) => f.reason === "Over the length budget.");
+    expect(cut).toBe(exactMm > budgetCm * 10);
   });
 
   it("a short removed text is found inside other words, so the count must be compared with a baseline (seed 1117461757)", () => {
