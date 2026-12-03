@@ -39,6 +39,17 @@ describe("ornament examples (Requirements 13.2 to 13.4)", () => {
   });
 
   it("uses the Halloween motif", () => {
-    expect(rowOf({ length: "short" }, 384, halloweenSkinData)[0]!.trim()).toBe("}X{".repeat(5));
+    expect(rowOf({ length: "short" }, 384, halloweenSkinData)[0]!.trim()).toBe("/^\\".repeat(5));
+  });
+
+  // Spec fix-hello-ornament, Property 1.
+  it("sets the Halloween full row as whole motifs, centred to within one cell, at every width", () => {
+    for (const [width, columns] of [[384, 32], [512, 42], [576, 48]] as const) {
+      const row = rowOf({ length: "full" }, width, halloweenSkinData)[0]!;
+      const repeats = Math.floor(columns / 3);
+      expect(row.trim()).toBe("/^\\".repeat(repeats));
+      const left = row.length - row.trimStart().length;
+      expect(Math.abs(left - (columns - left - repeats * 3))).toBeLessThanOrEqual(1);
+    }
   });
 });
