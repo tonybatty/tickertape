@@ -175,6 +175,40 @@ describe("Property 3: first load to a printed receipt", () => {
   }
 });
 
+describe("Fix: the shared header fits a 320 px phone (spec machine-frame, narrow header amendment)", () => {
+  for (const page of PAGES) {
+    for (const look of ["light", "dark"] as const) {
+      for (const width of [320, 390] as number[]) {
+        it(`${page.name} in the ${look} look at ${width} px: no sideways scroll, the header on one line`, async () => {
+          const { context } = await newContext({ name: "phone", width: width as 390, height: 844 }, { serviceWorkers: "block" });
+          const p = await context.newPage();
+          try {
+            await p.goto(server.origin + page.path);
+            await p.waitForSelector(".tt-header .tt-brand");
+            await p.evaluate((value) => document.documentElement.setAttribute("data-look", value), look);
+            await p.evaluate(() => document.fonts.ready);
+            const facts = await p.evaluate(() => {
+              const root = document.documentElement;
+              const boxes = Array.from(document.querySelectorAll(".tt-header__inner > *, .tt-nav__link")).filter((el) => el.getClientRects().length > 0);
+              const tops = new Set(boxes.map((el) => Math.round(el.getBoundingClientRect().top)));
+              return { overflow: root.scrollWidth - root.clientWidth, tops: tops.size, right: Math.max(...boxes.map((el) => el.getBoundingClientRect().right)) };
+            });
+            // Set TT_PICTURES to a folder to write a picture of the Morning Paper header at 320 px there.
+            if (process.env["TT_PICTURES"] !== undefined && page.name === "paper" && width === 320) {
+              await p.screenshot({ path: join(process.env["TT_PICTURES"], `${process.env["TT_NAME"] ?? "shot"}-paper-header-320-${look}.png`), clip: { x: 0, y: 0, width: 320, height: 120 } });
+            }
+            expect(facts.overflow, "scrollWidth minus clientWidth").toBeLessThanOrEqual(0);
+            expect(facts.tops, "distinct top edges in the header").toBe(1);
+            expect(facts.right).toBeLessThanOrEqual(width);
+          } finally {
+            await context.close();
+          }
+        }, 60_000);
+      }
+    }
+  }
+});
+
 /** Load the app online, wait for its worker to be active, and reload once so the worker controls the page. */
 async function installWorker(p: Page, url: string): Promise<void> {
   await p.goto(url);

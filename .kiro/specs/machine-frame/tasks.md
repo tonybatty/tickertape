@@ -12,6 +12,14 @@ Tests come before the code they test. Run `pnpm test` at every checkpoint. Commi
 - [x] 6. Checkpoint: run `pnpm test`.
 - [x] 7. Recount spec folders, take the pictures into `records/images/round6/p1/`, write `## Part 1 shared frame` in `records/2026-12-03-round-6.md`. _All._
 
+## Amendment: narrow header (round 6, finish)
+
+The shared header overflowed by 34 px at 320 px, and the site and the Story dispenser each carried their own rule below 360 px. The Morning Paper had none.
+
+- [x] 8. Add the test in `tools/prove/test/prove.browser.test.ts` ("Fix: the shared header fits a 320 px phone"): all three built pages, both looks, 320 and 390 px, `scrollWidth <= clientWidth` and one top edge in the header. It failed first on the Morning Paper. _Requirements 3.3, 4._
+- [x] 9. Move one `max-width: 360px` rule into `kit/web/src/newspaper.css`, delete the copies in `site/src/front.css` and `apps/stories/src/style.css`. _Requirements 3.3, 4._
+- [x] 10. Checkpoint: run `pnpm test`. Pictures in `records/images/round6/fin/`, section `## Finish: narrow header` in `records/2026-12-03-round-6.md`. No new spec folder, so the spec count stays 67.
+
 ## Task dependency graph
 
 ```json

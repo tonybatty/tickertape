@@ -335,6 +335,23 @@
   height: 2px;
   background: var(--tt-brass);
 }
+/* A 320 px phone: the name and the links share one line (the header needs about 340 px at its own sizes). */
+@media (max-width: 360px) {
+  .tt-header__inner {
+    padding-inline: 12px;
+    gap: 0;
+  }
+  .tt-brand {
+    font-size: 18px;
+  }
+  .tt-nav {
+    gap: 0;
+  }
+  .tt-nav__link {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}
 
 /* The footer: the build stamp, small and centred. */
 .tt-footer {

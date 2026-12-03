@@ -252,17 +252,3 @@ code {
     align-items: start;
   }
 }
-
-/* The shared header is 390 px wide at the narrowest it was designed for. Below 360 px the nav tightens so it still fits one line. */
-@media (max-width: 359px) {
-  .tt-header__inner {
-    gap: var(--tt-space-1);
-  }
-  .tt-nav {
-    gap: 0;
-  }
-  .tt-nav__link {
-    padding-inline: 4px;
-    font-size: 13px;
-  }
-}
