@@ -70,8 +70,6 @@ body {
   }
   .desk-machine {
     grid-area: machine;
-    position: sticky;
-    top: var(--tt-space-2);
   }
   .desk-fits {
     grid-area: fits;
@@ -344,14 +342,6 @@ textarea {
 
 .machine-paper {
   margin: 0;
-  /* The frame fits the window while it is in view, so it holds the press window while a job prints. 200 px is the
-     status row and the sticky offset. */
-  --paper-h: max(320px, calc(100vh - 380px));
-  max-height: var(--paper-h);
-  overflow: auto;
-}
-.machine-paper .tt-screen-printer.tt-press {
-  --tt-window-h: var(--paper-h);
 }
 
 /* Where the paper has not come out yet. */
@@ -494,17 +484,6 @@ body > .tt-footer {
 @media (min-width: 1100px) {
   body > .tt-footer {
     padding-bottom: var(--tt-space-3);
-  }
-}
-
-/* On a phone the page scrolls, not the paper box: the whole paper is read by scrolling the page. */
-@media (max-width: 1099px) {
-  .machine-paper {
-    max-height: none;
-    overflow: visible;
-  }
-  .machine-paper .tt-screen-printer.tt-press {
-    --tt-window-h: max(320px, calc(100vh - var(--bar-height) - 96px));
   }
 }
 

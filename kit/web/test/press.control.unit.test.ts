@@ -14,7 +14,7 @@ function mount(props: Record<string, unknown>): VNode {
 }
 
 const kids = (root: VNode): VNode[] => root.children as VNode[];
-const lampOf = (root: VNode): VNode => kids(root).find((k) => String(k.props?.["class"]).includes("tt-press-lamp"))!;
+const lampOf = (root: VNode): VNode => (kids(root)[0]!.children as VNode[]).find((k) => String(k.props?.["class"]).includes("tt-press-lamp"))!;
 const text = (node: VNode): string => String(node.children);
 
 const jobs: fc.Arbitrary<JobState> = fc.oneof(
@@ -47,7 +47,7 @@ describe("Property 2: the API is stable", () => {
       fc.property(fc.option(jobs, { nil: undefined }), fc.boolean(), fc.boolean(), (job, haunt, surfaceReady) => {
         const printer = { tearPoints: () => [{ style: "tear" as const, row: 10 }], tearOffAt: () => true };
         const root = mount({ ...(job === undefined ? {} : { job }), haunt, surfaceReady, printer });
-        const [proof, reader, ...rest] = kids(root);
+        const [, proof, reader, , ...rest] = kids(root);
         expect(String(proof!.props?.["class"])).toBe("tt-paper");
         expect(typeof proof!.props?.["onClick"]).toBe("function");
         expect(reader!.props?.["role"]).toBe("region");
@@ -74,15 +74,31 @@ describe("Property 3: haunt only changes the Room", () => {
 describe("no sound control", () => {
   const classes = (root: VNode): string[] => kids(root).map((k) => String(k.props?.["class"] ?? k.type));
 
-  test("the children are the paper, the reader text, the band, the lamp, then the tear buttons", () => {
+  test("the children are the body, the paper, the reader text, the lip, then the tear buttons", () => {
     const printer = { tearPoints: () => [{ style: "tear" as const, row: 10 }], tearOffAt: () => true };
     const root = mount({ printer, surfaceReady: true });
-    expect(classes(root)).toEqual(["tt-paper", "tt-reader-text", "tt-press-band", "tt-press-lamp", "tt-tear-stub", "button"]);
+    expect(classes(root)).toEqual(["tt-press-body", "tt-paper", "tt-reader-text", "tt-press-lip", "tt-tear-stub", "button"]);
   });
 
   test("no child names sound, with any props", () => {
     for (const props of [{}, { job: { kind: "drawing" } }, { window: true, cut: true }, { surfaceReady: true }]) {
       expect(JSON.stringify(classes(mount(props))).toLowerCase()).not.toContain("sound");
     }
+  });
+});
+
+// Feature: desk-printer. Property 2: the parts (Requirements 3.1, 3.3, 3.4).
+describe("the body parts", () => {
+  test("the plate reads Tickertape, the Feed key is aria-hidden and not a button, and the lamp keeps its words", () => {
+    const parts = kids(mount({}))[0]!.children as VNode[];
+    const named = (cls: string): VNode => parts.find((k) => String(k.props?.["class"]) === cls)!;
+    expect(text(named("tt-press-plate"))).toBe("Tickertape");
+    const key = named("tt-press-key");
+    expect(key.type).toBe("span");
+    expect(key.props?.["aria-hidden"]).toBe("true");
+    expect(text((key.children as VNode[])[0]!)).toBe("Feed");
+    expect(parts.some((k) => k.type === "button")).toBe(false);
+    const band = named("tt-press-band");
+    expect((band.children as VNode[]).map((k) => k.props?.["class"])).toEqual(["tt-press-screw", "tt-press-screw"]);
   });
 });

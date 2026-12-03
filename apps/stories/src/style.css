@@ -49,14 +49,12 @@ body.tt-desk {
 
 /* The page scrolls as normal: no height and no overflow on the Machine or the Paper_Area. */
 .machine {
-  /* The printer is 640 px wide and its paper 520 px, where the window has room. */
-  --tt-printer-w: 640px;
-  --tt-paper-w: min(520px, calc(100% - 48px));
   box-sizing: border-box;
   width: 100%;
   max-width: var(--tt-content-max);
   margin-inline: auto;
-  padding: 0 var(--tt-margin);
+  /* Room under the receipt, so its last line scrolls clear of the fixed key panel (downward-feed spec, Requirement 2.3). */
+  padding: 0 var(--tt-margin) 240px;
 }
 
 .paper-area {
@@ -121,10 +119,6 @@ body.tt-desk {
   display: block;
   margin-left: auto !important;
   margin-right: auto;
-  /* 80 mm paper is 576 dots. Where that is wider than the window, the paper shrinks to fit and keeps its shape.
-     The kit sets the height inline, so it must be overridden here. */
-  max-width: 100%;
-  height: auto !important;
 }
 
 @media (max-width: 600px) {
@@ -134,19 +128,6 @@ body.tt-desk {
 
   .machine > .paper-area > :not([data-testid="receipt"]) {
     margin-inline: var(--tt-margin);
-  }
-}
-
-/* A phone narrower than the print area shrinks the paper to fit. */
-@media (max-width: 383px) {
-  .tt-paper {
-    zoom: 0.9;
-  }
-}
-
-@media (max-width: 349px) {
-  .tt-paper {
-    zoom: 0.8;
   }
 }
 
@@ -297,11 +278,6 @@ body.tt-desk {
   .shelf-unit {
     font-size: 13px;
   }
-}
-
-/* The window of the press while a job prints (press-slot): 512 px, or 70% of the screen if that is smaller. */
-.paper-area .tt-screen-printer.tt-press {
-  --tt-window-h: min(512px, 70vh);
 }
 
 @media (prefers-reduced-motion: reduce) {

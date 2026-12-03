@@ -21,8 +21,8 @@ export interface SurfaceContainer {
   removeChild(child: never): unknown;
   setAttribute(name: string, value: string): void;
   removeAttribute(name: string): void;
-  /** When present, the surface sets `--tt-feed` on it: the bottom of the newest row (press-slot). */
-  style?: { setProperty(name: string, value: string): void };
+  /** The printer around the paper. When present, the surface sets `--tt-natural-w` on it: the paper's natural width in CSS px (desk-printer spec). */
+  parentElement?: { style: { setProperty(name: string, value: string): void } } | null;
 }
 export interface CanvasDocument {
   createElement(tag: "canvas"): CanvasLike;
@@ -32,13 +32,15 @@ export function canvasSurface(
   container: SurfaceContainer,
   doc: CanvasDocument = document as unknown as CanvasDocument,
   devicePixelRatio: number = globalThis.devicePixelRatio ?? 1,
-  /** Called after each paint with the bottom of the newest row, in CSS pixels from the top of the container. */
-  onFeed?: (bottomPx: number) => void,
 ): Surface {
   const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
   const tiles: { canvas: CanvasLike; context: ContextLike; painted: number }[] = [];
   let scale = 1;
   let marginLeft = 0;
+  /** Fit to the column (downward-feed spec, Requirement 3): 1, or less when the paper is wider than its box. Applied as CSS zoom, so the layout shrinks with it. */
+  let fit = 1;
+  let natural = 0;
+  let watcher: { observe(el: unknown): void; disconnect(): void } | undefined;
 
   /** A canvas for Tile `index`, `height` rows tall, added to the container. Undefined when the browser gives no 2d context. */
   function make(index: number, width: number, height: number): (typeof tiles)[number] | undefined {
@@ -50,7 +52,8 @@ export function canvasSurface(
     style.height = `${(height * scale) / ratio}px`;
     style.marginLeft = `${(marginLeft * scale) / ratio}px`;
     style.display = "block";
-    style.imageRendering = "pixelated";
+    style.imageRendering = fit < 1 || !Number.isInteger(scale) ? "auto" : "pixelated";
+    if (fit < 1) style.zoom = String(fit);
     const context = canvas.getContext("2d") as ContextLike | null;
     if (context === null) return undefined;
     container.appendChild(canvas as never);
@@ -59,12 +62,36 @@ export function canvasSurface(
     return held;
   }
 
+  /** Reads the box width and zooms every canvas to fit it. A smoothed picture replaces the dot-exact one when it is shrunk. */
+  function refit(): void {
+    const width = container.clientWidth;
+    fit = natural > 0 && width > 0 ? Math.min(1, width / natural) : 1;
+    for (const held of tiles) {
+      if (held === undefined) continue;
+      const style = held.canvas.style as Record<string, string>;
+      style.zoom = fit < 1 ? String(fit) : "";
+      style.imageRendering = fit < 1 || !Number.isInteger(scale) ? "auto" : "pixelated";
+    }
+  }
+
   return {
     begin({ widthDots, marginLeftDots, marginRightDots, totalRows }): void {
       // The largest whole number of device pixels to a dot that fits the paper, or 1.
       const paperDots = widthDots + marginLeftDots + marginRightDots;
-      scale = Math.max(1, Math.floor((container.clientWidth * ratio) / paperDots)) || 1;
+      const fits = (container.clientWidth * ratio) / paperDots;
+      scale = Math.max(1, Math.floor(fits)) || 1;
+      // On a dense screen (a phone) one device pixel a dot leaves the paper narrower than its column, so it fills the column and is smoothed.
+      if (Math.floor(fits) === 1 && ratio > 1) scale = fits;
       marginLeft = marginLeftDots;
+      natural = (paperDots * scale) / ratio;
+      container.parentElement?.style.setProperty("--tt-natural-w", `${natural}px`);
+      refit();
+      watcher?.disconnect();
+      const Observer = (globalThis as { ResizeObserver?: new (cb: () => void) => { observe(el: unknown): void; disconnect(): void } }).ResizeObserver;
+      if (Observer !== undefined) {
+        watcher = new Observer(refit);
+        watcher.observe(container);
+      }
       // The paper is made at its final height up front, so the page does not grow while it feeds (press-feeding, Requirement 4.1).
       if (totalRows !== undefined && totalRows > 0) {
         for (let i = 0; i * TILE_ROWS < totalRows; i++) make(i, widthDots, Math.min(TILE_ROWS, totalRows - i * TILE_ROWS));
@@ -89,17 +116,6 @@ export function canvasSurface(
       fresh.data.set(bitmapToRgba(tile, rows).subarray(held.painted * row));
       held.context.putImageData(fresh as never, 0, held.painted);
       held.painted = rows;
-      // The bottom of the newest row: the Tiles above it are whole, and this one is painted to `rows`.
-      let top = 0;
-      for (let i = 0; i < index; i++) top += (tiles[i]?.canvas.height ?? 0) * scale / ratio;
-      let bottom = top + (rows * scale) / ratio;
-      // A page may shrink the canvas to fit a narrow screen. Then the newest row is where the browser put it, not where the dots say (press-slot).
-      const shown = held.canvas as unknown as { offsetTop?: number; offsetHeight?: number };
-      if (typeof shown.offsetTop === "number" && typeof shown.offsetHeight === "number" && shown.offsetHeight > 0) {
-        bottom = shown.offsetTop + (rows / held.canvas.height) * shown.offsetHeight;
-      }
-      container.style?.setProperty("--tt-feed", `${bottom}px`);
-      onFeed?.(bottom);
     },
 
     detach(): void {
@@ -110,7 +126,6 @@ export function canvasSurface(
       for (const held of tiles) if (held !== undefined) container.removeChild(held.canvas as never);
       tiles.length = 0;
       container.removeAttribute("data-torn");
-      container.style?.setProperty("--tt-feed", "0px");
     },
 
     trim(count): void {

@@ -12,7 +12,7 @@ function mount(props: Record<string, unknown>): { root: VNode; emitted: unknown[
   return { root: render(), emitted };
 }
 
-const paperOf = (root: VNode): VNode => (root.children as VNode[])[0]!;
+const paperOf = (root: VNode): VNode => (root.children as VNode[])[1]!;
 
 describe("a tap on the paper (Requirement 5.8)", () => {
   const marks = [

@@ -90,14 +90,22 @@ export const ScreenPrinter = defineComponent({
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
       return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.window ? { "data-window": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
+        // The body of the desk printer (desk-printer spec). Its parts are decoration; the lamp keeps its words for screen readers.
+        h("div", { class: "tt-press-body" }, [
+          h("span", { class: "tt-press-lid", "aria-hidden": "true" }),
+          h("span", { class: "tt-press-plate", "aria-hidden": "true" }, words.plate),
+          h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
+          h("span", { class: "tt-press-key", "aria-hidden": "true" }, [h("span", { class: "tt-press-key-label" }, words.feedKey)]),
+          h("span", { class: "tt-press-band", "aria-hidden": "true" }, [h("span", { class: "tt-press-screw" }), h("span", { class: "tt-press-screw" })]),
+          h("span", { class: "tt-press-slot", "aria-hidden": "true" }),
+        ]),
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
           "div",
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
-        h("span", { class: "tt-press-band" }),
-        h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
+        h("span", { class: "tt-press-lip", "aria-hidden": "true" }),
         ...points.map((_point, index) =>
           h(
             "button",

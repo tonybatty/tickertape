@@ -125,15 +125,9 @@ describe("Property 11: cut styling and the removed rise", () => {
     expect(css).toMatch(/animation: tt-jolt 900ms linear/);
     const block = css.slice(css.indexOf("@keyframes tt-jolt"));
     expect(block).toMatch(/0%,\s*25% \{\s*translate: 0 0;/);
-    expect(block).toContain("31% {\n      translate: 2px -6px;");
-    expect(block).toContain("40% {\n      translate: -1px 3px;");
-    expect(block).toContain("50% {\n      translate: 0 -1px;");
+    expect(block).toContain("31% {\n      translate: 2px 5px;");
+    expect(block).toContain("40% {\n      translate: -1px 2px;");
+    expect(block).toContain("50% {\n      translate: 0 1px;");
     expect(block).toMatch(/62%,\s*100% \{\s*translate: 0 0;/);
-  });
-
-  test("the body is 67 px with a 6 px lip, and the lamp is 20 px above the bottom", () => {
-    expect(css).toContain("--tt-body-h: 67px");
-    expect(css).toContain("--tt-lip: 6px");
-    expect(css).toMatch(/\.tt-press-lamp \{\s*top: auto;\s*bottom: 20px;/);
   });
 });

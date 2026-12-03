@@ -145,32 +145,7 @@ main {
 #hello-paper {
   max-width: 100%;
 }
-@media (max-width: 440px) {
-  /* The kit draws each dot as a square with nearest-neighbour sampling (inline, hence !important). At a fractional zoom
-     that drops rows and columns of dots and breaks the letters, so a shrunk paper is smoothed instead. */
-  #hello-paper canvas {
-    image-rendering: auto !important;
-  }
-  #hello-paper {
-    zoom: 0.8;
-  }
-}
-@media (max-width: 380px) {
-  #hello-paper {
-    zoom: 0.7;
-  }
-}
-@media (max-width: 340px) {
-  #hello-paper {
-    zoom: 0.6;
-  }
-}
-#hello-paper .tt-paper canvas {
-  max-width: 100%;
-  height: auto !important;
-  margin-left: auto !important;
-  margin-right: auto;
-}
+/* The kit zooms the drawn paper down to its column (downward-feed spec), so the page does not scale it. */
 #hello-paper .tt-paper {
   /* The canvas is made at the height of the finished receipt (press-feeding), so the code below does not move while the paper feeds. */
   cursor: pointer;

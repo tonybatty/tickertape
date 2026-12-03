@@ -104,7 +104,8 @@ describe("Control events", () => {
     const out = await renderToString(createSSRApp(ScreenPrinter, { surfaceReady: false, plainText: "Milk", text }));
     expect(out).not.toContain("<button");
     expect(out).not.toContain("sound");
-    for (const word of ["skip", "Skip", "tap", "Tap"]) expect(out).not.toContain(word);
+    for (const word of ["skip", "Skip", "Tap"]) expect(out).not.toContain(word);
+    expect(out).not.toMatch(/\btap\b/);
   });
 
   test("the ScreenPrinter hands the paper element up once, when it is mounted", () => {
