@@ -123,7 +123,7 @@ describe("Property 6: no request to another host", () => {
   test("no import, no address, every url() a local font", () => {
     expect(css).not.toMatch(/@import/);
     expect(css).not.toMatch(/https?:/);
-    for (const match of css.matchAll(/url\(([^)]*)\)/g)) expect(match[1]).toMatch(/^"\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.ttf"$/);
+    for (const match of css.matchAll(/url\(([^)]*)\)/g)) expect(match[1]).toMatch(/^"\.\/fonts\/[a-z-]+\/[A-Za-z0-9-]+\.woff2"$/);
   });
 });
 

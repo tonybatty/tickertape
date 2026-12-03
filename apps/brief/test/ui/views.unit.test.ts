@@ -22,7 +22,7 @@ describe("the views", () => {
     const html = await render(App, { paper, onSurface: () => {}, siteHref: "/tickertape/" });
     clean(html);
     for (const id of ["print-button", "print-bar", "screen-paper"]) expect(html).toContain(`data-testid="${id}"`);
-    expect(html).toContain(TEXT.intro);
+    // The intro and the page title are in index.html (spec no-flash, requirement 2.1); kit/web/test/look-script.unit.test.ts checks them.
     expect(html).toContain("Phone the dentist");
     expect(html).toContain("Buy milk");
     expect(html).toContain("London");

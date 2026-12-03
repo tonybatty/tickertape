@@ -3,11 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d8d3ca" />
+    <script>(function(){var d=%HAUNT_DEFAULT%;try{var h=JSON.parse(localStorage.getItem("paper.haunt"));if(typeof h==="boolean")d=h}catch(e){}var r=document.documentElement,c=d?"#151317":"#d8d3ca",m=document.querySelector('meta[name="theme-color"]');r.setAttribute("data-look",d?"dark":"light");r.style.backgroundColor=c;if(m)m.setAttribute("content",c)})()</script>
+    <style>
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+      .tt-header { view-transition-name: tt-header; }
+      ::view-transition-group(tt-header) { animation-duration: 0s; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
+    <link rel="preload" href="../../kit/web/src/fonts/grenze-gotisch/GrenzeGotisch-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <title>The Morning Paper</title>
     <link rel="manifest" href="%APP_BASE%manifest.webmanifest" />
     <link rel="icon" href="%APP_BASE%icon-192.png" />
   </head>
   <body class="tt-desk">
+    <!-- The markup of FrameHeader (kit/web/src/vue/Frame.ts) and the page head, in the page itself so they are in the first paint. -->
+    <header class="tt-header">
+      <div class="tt-header__inner">
+        <a class="tt-brand" href="%HOME_HREF%">Tickertape</a>
+        <nav class="tt-nav" aria-label="Tickertape">
+          <a class="tt-nav__link tt-nav__site" href="%HOME_HREF%">Site</a>
+          <a class="tt-nav__link" href="%HOME_HREF%stories/">Story dispenser</a>
+          <a class="tt-nav__link" href="%HOME_HREF%paper/" aria-current="page">Morning Paper</a>
+        </nav>
+      </div>
+    </header>
+    <div class="tt-content">
+      <header class="desk-head">
+        <h1 class="tt-name tt-name--title" data-page-title>The Morning Paper</h1>
+        <script>if(document.documentElement.getAttribute("data-look")==="dark")document.querySelector("[data-page-title]").textContent="The Daily Haunt"</script>
+        <p class="intro">A small paper for your day, with the weather, the news, the sun, a sudoku, a story and your to-dos, printed on a receipt printer or on this screen.</p>
+      </header>
+    </div>
     <div id="app"></div>
     <noscript><p><a href="%HOME_HREF%">More from Tickertape</a></p></noscript>
     <footer class="tt-footer"><p class="build-version" data-build-version>%BUILD_VERSION%</p></footer>
