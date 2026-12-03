@@ -17,3 +17,4 @@ export type { RoundTripResult } from "./round-trip.js";
 export type { Driver, Job, DecodedReceipt, EncodeResult, DecodeResult } from "./driver.js";
 export { validateDeviceProfile, PROFILE_58MM, PROFILE_80MM } from "./profile.js";
 export type { DeviceProfile, NormalizedDeviceProfile, DriverId, CutterMode } from "./profile.js";
+export * from "./type/index.js";

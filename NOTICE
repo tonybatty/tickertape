@@ -30,6 +30,23 @@ vite 5.4.21
   Builds the browser printing demo, used by the demo build only. MIT licence.
   https://vite.dev
 
+Typefaces (receipt type and engraving)
+--------------------------------------
+Each font is under the SIL Open Font License 1.1. The font files and their full licence texts
+are in kit/core/src/raster/type/fonts/, one folder per font. The kit keeps the glyph outlines as
+simplified data (kit/core/src/raster/type/outlines.generated.ts) under the kit's own face names,
+so it does not use the reserved names UnifrakturCook or UnifrakturMaguntia.
+
+  UnifrakturMaguntia Book. Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturMaguntia.
+  UnifrakturCook Bold. Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturCook.
+  Bebas Neue Regular. Copyright (c) 2010 by Dharma Type.
+  Fjalla One Regular. Copyright 2012 The Fjalla One Project Authors (https://github.com/SorkinType/FjallaOne).
+  IM Fell English Roman and Italic. Copyright (c) 2010, Igino Marini (mail@iginomarini.com).
+
+opentype.js 2.0.0
+  Reads the font files when the glyph outlines are rebuilt, used by that script only. MIT licence.
+  https://github.com/opentypejs/opentype.js
+
 Data sources (Morning Paper)
 ----------------------------
 Open-Meteo (https://open-meteo.com/)
