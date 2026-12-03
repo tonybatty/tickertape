@@ -2,8 +2,9 @@ import type { ReceiptDocument } from "@tickertape/core";
 import { GENERIC_58MM, controlsVisible, type Clock, type PrintWidth, type Surface } from "@tickertape/web";
 import { BrowserNote, ErrorNotice, PaperPicker, PrinterConnect, PrinterStatus, ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import type { Shelf } from "@tickertape/story-library";
-import { defineComponent, h, nextTick, ref, watch, type Component } from "vue";
+import { defineComponent, h, nextTick, onMounted, ref, watch, type Component } from "vue";
 import { chooseStory, type Choice, type Memory, type Offer, type Outcome } from "./choose.js";
+import { printNowOutcome } from "./print-now.js";
 import { buildReceipt } from "./receipt/index.js";
 import { readerTextOf } from "./receipt/supplement.js";
 import { loadMemory, loadSettings, saveMemory, saveSettings, type StorageLike } from "./settings.js";
@@ -36,6 +37,8 @@ export interface StoriesAppOptions {
   scrollTo?: (top: number, behavior: "auto" | "smooth") => void;
   /** The top of the receipt on the screen, and the page's current scroll. */
   measure?: () => { receiptTop: number; scrollTop: number };
+  /** Print now (print-now spec). Set only when the address has print=now. `start` runs the job once and cleans the address. */
+  printNow?: { shelf: Shelf; start: (run: () => Promise<unknown>) => Promise<unknown> };
 }
 
 type PrintPage = ReturnType<typeof usePrinting>;
@@ -83,17 +86,19 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
 
       const isBusy = (): boolean => printing.job.value.kind === "drawing" || printing.job.value.kind === "sending";
 
-      function printStory(story: ShownStory): void {
+      function printStory(story: ShownStory, now = false): Promise<unknown> {
         const built = buildReceipt(story, printing.profile.value.printer);
         if (!built.ok) {
           failed.value = true;
-          return;
+          return Promise.resolve();
         }
         failed.value = false;
         cover.value = story;
         onReceipt.value = story;
         prepared = built.document;
-        void printing.print();
+        const job = now ? printing.printNow() : printing.print();
+        void job;
+        return job;
       }
 
       function run(outcome: Outcome): void {
@@ -103,8 +108,22 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         }
         memory = outcome.memory;
         saveMemory(storage, memory);
-        printStory(outcome.story);
+        void printStory(outcome.story);
       }
+
+      /** The shelf as if tapped, no click. An offer takes its first choice. Prints once with printNow. */
+      function printNowShelf(shelf: Shelf): Promise<unknown> {
+        const outcome = printNowOutcome({ stories, shelf, darkTales: darkTales.value, memory, random });
+        if (outcome.kind === "offer") return Promise.resolve();
+        memory = outcome.memory;
+        saveMemory(storage, memory);
+        return printStory(outcome.story, true);
+      }
+
+      onMounted(() => {
+        const auto = options.printNow;
+        if (auto !== undefined) void auto.start(() => printNowShelf(auto.shelf));
+      });
 
       function startShelf(shelf: Shelf): void {
         offer.value = null;
@@ -224,7 +243,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
               }),
             ]),
           ]),
-          h("footer", { class: "dock", "data-testid": "dock" }, [h(Dock, { darkTales: darkTales.value, text: SCREEN_TEXT, onShelf, onDark })]),
+          h("footer", { class: "dock", "data-testid": "dock" }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, text: SCREEN_TEXT, onShelf, onDark })]),
         ]);
       };
     },

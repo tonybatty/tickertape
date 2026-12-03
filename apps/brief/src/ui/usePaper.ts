@@ -84,6 +84,8 @@ export interface PaperState {
   setBudget(cm: number): void;
   useLocation(): Promise<void>;
   print(): Promise<JobState>;
+  /** Print now (print-now spec): waits until the paper is ready, then prints once with no click and no chooser. */
+  printNow(): Promise<JobState>;
   /** Builds now, with no wait. */
   rebuild(): PaperResult;
   /** Builds now and draws the preview, with no feed. */
@@ -320,6 +322,13 @@ export function usePaper(deps: PaperDeps): PaperState {
     },
     opened,
     fetches,
+    async printNow() {
+      // Ready means the feeds are fetched or their fallbacks settled, and the paper is built.
+      await opened;
+      const result = rebuild();
+      if (!result.ok) return printing.job.value;
+      return printing.printNow();
+    },
     async print() {
       await refreshData();
       const result = rebuild();

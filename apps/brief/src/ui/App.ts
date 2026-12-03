@@ -30,7 +30,10 @@ export const App = defineComponent({
               : null,
             h(PrintBar, { paper: p }),
           ]),
-          h("div", { class: "desk-machine" }, [h(Machine, { paper: p, onSurface: props.onSurface })]),
+          h("div", { class: "desk-machine" }, [
+            p.printing.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, TEXT.printerNotFound) : null,
+            h(Machine, { paper: p, onSurface: props.onSurface }),
+          ]),
           h("div", { class: "desk-fits" }, [h(FitsPanel, { paper: p.paper.value, budgetCm: p.budgetCm.value })]),
         ]),
         h("footer", { class: "desk-foot" }, [h("a", { href: props.siteHref }, TEXT.siteLink)]),

@@ -1,4 +1,5 @@
 import { registerWorker } from "@tickertape/deploy";
+import { createPrintNow, shelfFromSearch, wantsPrintNow } from "@tickertape/web";
 import { browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import stories from "virtual:stories";
 import { createApp } from "vue";
@@ -24,6 +25,12 @@ function followPaper(): void {
   if (y > edge) window.scrollBy({ top: y - edge });
 }
 
+// Print now: a scheduled link with print=now prints one story with no click (print-now spec). The flag is at module level.
+const printNowOnce = createPrintNow();
+const printNow = wantsPrintNow(window.location.search)
+  ? { shelf: shelfFromSearch(window.location.search), start: (run: () => Promise<unknown>) => printNowOnce({ address: window.location, history: window.history, run }) }
+  : undefined;
+
 const receiptElement = (): Element | null => document.querySelector('[data-testid="receipt"]');
 
 createApp(
@@ -39,6 +46,7 @@ createApp(
         newestRow = bottom;
       }),
     scrollToEnd: followPaper,
+    ...(printNow !== undefined ? { printNow } : {}),
     scrollTo: (top, behavior) => window.scrollTo({ top, behavior }),
     measure: () => ({ receiptTop: receiptElement()?.getBoundingClientRect().top ?? 0, scrollTop: window.scrollY }),
   }),

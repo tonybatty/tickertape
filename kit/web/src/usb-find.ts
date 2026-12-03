@@ -56,7 +56,7 @@ function checked(device: UsbDeviceLike): FindResult {
  *    cancelled chooser and a chooser with no match cannot be told apart (design, "Finding the printer").
  * Never throws.
  */
-export async function findDevice(usb: UsbLike, o: { anyDevice: boolean }): Promise<FindResult> {
+export async function findDevice(usb: UsbLike, o: { anyDevice: boolean; chooser?: boolean }): Promise<FindResult> {
   let known: UsbDeviceLike[] = [];
   try {
     known = await usb.getDevices();
@@ -74,6 +74,8 @@ export async function findDevice(usb: UsbLike, o: { anyDevice: boolean }): Promi
     }
   }
   if (best !== undefined) return checked(best);
+  // Print now: a browser opens the chooser only after a click, so a page with no click must not ask (print-now, Requirement 2.2).
+  if (o.chooser === false) return { ok: false, reason: "no-printer-chosen" };
 
   const filters = o.anyDevice ? [] : [{ classCode: PRINTER_CLASS }, ...USB_VENDORS.map((v) => ({ vendorId: v.vendorId }))];
   try {

@@ -16,6 +16,8 @@ The on-screen preview works with no printer: a receipt feeds out of a paper stri
 - [The playground](https://tonybatty.github.io/tickertape/playground/) lets you edit a receipt document and watch it print. Its page is [`site/playground/index.html`](site/playground/index.html).
 - [The gallery](https://tonybatty.github.io/tickertape/gallery/) shows every piece of the kit. Its page is [`site/gallery/index.html`](site/gallery/index.html).
 
+Kiro Crew runs a schedule that opens `paper/?print=now` every morning and `stories/?print=now&shelf=5` at bedtime, so the morning paper and a bedtime story print by themselves on a printer the browser already allows, or on the screen when there is none. The address is cleaned after the print, so a reload does not print again.
+
 To see the Morning Paper print:
 
 - Open the Morning Paper.
@@ -46,7 +48,7 @@ Tickertape is for people who own a thermal receipt printer and want a small dail
 
 Kiro Crew ran the unattended night builds and the rounds of 3 December. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
 
-The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 62 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
+The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 63 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
 
 - [The specs](.kiro/specs) set out the requirements, design and tasks before any code.
 - [The steering files](.kiro/steering) hold the rules every builder read first.

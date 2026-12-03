@@ -53,6 +53,10 @@ export interface Printing {
   afterCancel: Ref<boolean>;
   reading: ComputedRef<{ lengthCm: number; inkMetres: number } | null>;
   print(): Promise<JobState>;
+  /** Print now: the allowed printer, never the chooser, else the screen with `fallbackNote` set. */
+  printNow(): Promise<JobState>;
+  /** True when printNow could not use a real printer, so the page says so. */
+  fallbackNote: Ref<boolean>;
   connect(): Promise<JobState>;
   connectAny(): Promise<JobState>;
   tearOff(): boolean;
@@ -73,6 +77,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
   const slip = shallowRef<Slip | null>(null);
   const afterCancel = ref(false);
   const slipTorn = ref(false);
+  const fallbackNote = ref(false);
   const canPrint = computed(() => detectSupport(o.env).canPrint);
 
   let screen: ScreenPrinter | undefined;
@@ -124,6 +129,20 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     return state;
   }
 
+  async function printNow(): Promise<JobState> {
+    fallbackNote.value = false;
+    if (detectSupport(o.env).canPrint) {
+      // Any allowed device, no chooser. runJob closes the device when it ends, so nothing stays held.
+      const transport = createUsbTransport({ usb: o.env.usb as UsbLike, profile: profile.value, anyDevice: true, chooser: false });
+      active = transport;
+      const state = await run(transport);
+      usb = null;
+      if (state.kind === "done") return state;
+    }
+    fallbackNote.value = true;
+    return printOnScreen();
+  }
+
   const date = (): Date => (o.now ?? (() => new Date()))();
   const downloads = (): { downloader: Downloader; profile: WebDeviceProfile; now: Date } | undefined =>
     o.downloader === undefined ? undefined : { downloader: o.downloader, profile: profile.value, now: date() };
@@ -141,6 +160,8 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       return s === null ? null : rulerReading(s.bitmap, s.bitmap.height, profile.value.printer.dotsPerMm);
     }),
 
+    printNow,
+    fallbackNote,
     print: () => (usb === null ? printOnScreen() : run(usb)),
     connect: () => connectWith(false),
     connectAny: () => connectWith(true),

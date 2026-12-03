@@ -12,6 +12,7 @@ export const TEXT = {
   orderIntro: "Compositor: set the paper to these orders, then press Print paper.",
   paperFor: "Today's paper is for {place}.",
   printPaper: "Print paper",
+  printerNotFound: "Your printer was not found, so the paper printed on this screen.",
   printingPaper: "Printing",
   placeLabel: "Place",
   useLocation: "Use my location",

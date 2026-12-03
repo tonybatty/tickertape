@@ -8,7 +8,7 @@ import type { UsbDeviceLike, UsbLike } from "./usb-like.js";
 // the call that rejected. Nothing is logged and no raw error is kept, so no raw text can reach a
 // visitor.
 
-export function createUsbTransport(o: { usb: UsbLike; profile: WebDeviceProfile; anyDevice?: boolean }): Transport {
+export function createUsbTransport(o: { usb: UsbLike; profile: WebDeviceProfile; anyDevice?: boolean; chooser?: boolean }): Transport {
   let device: UsbDeviceLike | undefined;
   let endpointNumber = 0;
   let lost = false;
@@ -36,7 +36,7 @@ export function createUsbTransport(o: { usb: UsbLike; profile: WebDeviceProfile;
   async function open(): Promise<OpenResult> {
     lost = false;
     acceptedBytes = 0;
-    const found = await findDevice(o.usb, { anyDevice: o.anyDevice === true });
+    const found = await findDevice(o.usb, { anyDevice: o.anyDevice === true, chooser: o.chooser !== false });
     if (!found.ok) return found;
     const picked = found.device;
     const endpoint = findEndpoint(picked);

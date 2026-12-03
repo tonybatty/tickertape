@@ -41,3 +41,5 @@ export type { FindResult } from "./usb-find.js";
 export { createUsbTransport } from "./usb-transport.js";
 export { CONTROL_ORDER, connectView, controlsVisible, errorView, rulerView, statusView } from "./views.js";
 export type { ControlName, StatusKind } from "./views.js";
+export { createPrintNow, shelfFromSearch, wantsPrintNow, withoutPrintNow } from "./print-now.js";
+export type { PrintNowStart } from "./print-now.js";

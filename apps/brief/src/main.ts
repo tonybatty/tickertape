@@ -1,4 +1,4 @@
-import type { Surface } from "@tickertape/web";
+import { createPrintNow, type Surface } from "@tickertape/web";
 import { browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import { createApp, h, watch } from "vue";
 import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
@@ -60,6 +60,10 @@ createApp({
       },
     }),
 }).mount("#app");
+
+// Print now: a scheduled link with print=now prints the paper once, with no click (print-now spec). The flag is at module level.
+const printNowOnce = createPrintNow();
+void printNowOnce({ address: window.location, history: window.history, run: () => paper.printNow() });
 
 // When the paper has fed, the Frame comes to rest at the top, where the name plate is (Requirement 2.3).
 watch(paper.slip, (state) => {
