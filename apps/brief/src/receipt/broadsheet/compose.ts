@@ -15,7 +15,7 @@ import {
 import { countdownLine } from "../countdown.js";
 import { ageOf } from "../data.js";
 import { dateInWords, dayOfYear } from "../date.js";
-import { newsLines, onThisDayLine } from "../news.js";
+import { newsLines, onThisDayLine, stripCaptionWords } from "../news.js";
 import { moonLines } from "../moon.js";
 import { skyLines } from "../sun.js";
 import type { PaperInput } from "../types.js";
@@ -139,7 +139,8 @@ export function news(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
   const day = input.news!.data;
   const out: AnyPart[] = [pic(env, sectionLabel(d, WORDS.newsHeading), WORDS.newsHeading)];
-  day.headlines.forEach((sentence, i) => {
+  day.headlines.forEach((saved, i) => {
+    const sentence = stripCaptionWords(saved);
     const lead = i === 0;
     const h = headline(d, headlineOf(sentence), lead ? (d.wide ? 56 : 42) : d.wide ? 32 : 26, lead ? 26 : 22, lead ? 3 : 2);
     const line = italicBlock(d, sentence, lead ? 21 : 19, lead ? 3 : 2);

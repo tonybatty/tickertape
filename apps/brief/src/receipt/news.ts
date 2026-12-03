@@ -35,6 +35,24 @@ export function plainText(html: string): string {
     .trim();
 }
 
+const POSITION = "(?:and|to|from|far|top|bottom|upper|lower|front|back|middle|left|right|centre|center|second|third|row)";
+
+/**
+ * Takes the picture caption words out of a news sentence: "(pictured)", "(pictured left)", "(left)", "(right)",
+ * "in pictured", "pictured centre". The feed writes them for a picture the receipt does not have. Only bracketed
+ * position words go, so "Left Party" stays. No other word changes. Idempotent.
+ */
+export function stripCaptionWords(text: string): string {
+  return text
+    .replace(/\s*\(\s*pictured\b[^()]*\)/gi, "")
+    .replace(new RegExp(`\\s*\\(\\s*${POSITION}(?:[\\s,]+${POSITION})*\\s*\\)`, "gi"), "")
+    .replace(/\s+in pictured\b/gi, "")
+    .replace(/\s+pictured (?:left|right|centre|center)\b/gi, "")
+    .replace(/\s+([,.;:])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** The text whole when it fits two lines of `columns`, else cut at a word and ended with "…". */
 export function shortenHeadline(text: string, columns: number): string {
   const lines = wrapText(text, columns);
@@ -60,7 +78,7 @@ export function parseNews(json: unknown): { ok: true; day: NewsDay } | { ok: fal
     for (const item of news) {
       const story = (item as Record<string, unknown> | null)?.["story"];
       if (typeof story !== "string") continue;
-      const text = plainText(story);
+      const text = stripCaptionWords(plainText(story));
       if (text.length > 0) headlines.push(text);
       if (headlines.length === 3) break;
     }
