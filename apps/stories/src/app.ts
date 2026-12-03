@@ -5,6 +5,7 @@ import type { Shelf } from "@tickertape/story-library";
 import { defineComponent, h, nextTick, ref, watch, type Component } from "vue";
 import { chooseStory, type Choice, type Memory, type Offer, type Outcome } from "./choose.js";
 import { buildReceipt } from "./receipt/index.js";
+import { readerTextOf } from "./receipt/supplement.js";
 import { loadMemory, loadSettings, saveMemory, saveSettings, type StorageLike } from "./settings.js";
 import { settleTop } from "./settle.js";
 import type { ShownStory } from "./story.js";
@@ -49,6 +50,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
       const failed = ref(false);
       /** The story that is printing, shown as a cover until the job ends. */
       const cover = ref<ShownStory | null>(null);
+      /** The story on the receipt. Its words are dots, so the text copy for screen readers is made from it. */
+      const onReceipt = ref<ShownStory | null>(null);
       let prepared: ReceiptDocument | null = null;
       let pending: Pending = null;
       let current: Surface | undefined;
@@ -87,6 +90,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         }
         failed.value = false;
         cover.value = story;
+        onReceipt.value = story;
         prepared = built.document;
         void printing.print();
       }
@@ -177,7 +181,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
               h(ScreenPrinter, {
                 text: KIT_TEXT,
                 surfaceReady: false,
-                plainText: p.plainText.value,
+                plainText: p.plainText.value === "" || onReceipt.value === null ? p.plainText.value : `${readerTextOf(onReceipt.value)}\n${p.plainText.value}`,
                 job: p.job.value,
                 paper: {
                   widthDots: p.profile.value.printer.printHeadWidth,

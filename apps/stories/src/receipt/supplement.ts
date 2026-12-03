@@ -318,3 +318,16 @@ export function setSupplement(story: ShownStory, paper: PaperSize): Supplement {
   flush();
   return { parts, lines, pages };
 }
+
+/**
+ * The words of the receipt as text, for the screen reader copy of the page: the receipt is dots, so the layout has no text
+ * for them. Same words as the story, with line breaks inside a paragraph made into spaces.
+ */
+export function readerTextOf(story: ShownStory): string {
+  return [
+    story.title,
+    `by ${story.author}`,
+    ...(story.translator === null ? [] : [`Translated by ${story.translator}`]),
+    ...paragraphsOf(story.text).map((p) => p.replace(/\s+/g, " ")),
+  ].join("\n");
+}
