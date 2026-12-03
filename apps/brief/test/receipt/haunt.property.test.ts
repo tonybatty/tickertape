@@ -9,7 +9,7 @@ import type { PaperResult, SectionId } from "../../src/receipt/types.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { inputArb } from "../support.js";
 
-const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "story", "storyStub", "note", "todos"];
+const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "story", "storyStub", "note"];
 
 /** The words of each top-level Section, by id, read from the document's text runs. */
 function words(r: PaperResult): Map<string, string> {
@@ -48,13 +48,23 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
         const a = words(off);
         const b = words(on);
         for (const id of SAME) expect(b.get(id), id).toBe(a.get(id));
-        expect(off.page.plainText).not.toContain("The Dark Hours");
-        expect(off.page.plainText).not.toMatch(/nights? until|Tonight is/);
+        // The words set inside pictures are not in the document's text, and the Haunt sets the to-dos in coffin pictures.
+        for (const todo of input.todos) {
+          expect(off.text.toLowerCase()).toContain(todo.toLowerCase());
+          expect(on.text.toLowerCase()).toContain(todo.toLowerCase());
+        }
+        // The same story, word for word, in both.
+        const story = (t: string): string => t.slice(t.toLowerCase().indexOf("a minute").valueOf());
+        if (off.fits.find((f) => f.part === "story")!.state !== "left-out") {
+          expect(story(on.text.replace(/\s+/g, " ")).slice(0, 40)).toBe(story(off.text.replace(/\s+/g, " ")).slice(0, 40));
+        }
+        expect(off.text).not.toContain("The Dark Hours");
+        expect(off.text).not.toMatch(/nights? until|Tonight is/);
         expect(off.fits.find((f) => f.part === "moon")).toEqual({ part: "moon", state: "left-out", reason: "Only in the Daily Haunt." });
         // The Halloween skin sets titles in capitals, so compare without case.
-        expect(on.page.plainText.toLowerCase()).toContain("the daily haunt");
-        expect(on.page.plainText.toLowerCase()).toContain("the dark hours");
-        expect(on.page.plainText).toMatch(/nights? until|Tonight is/);
+        expect(on.text.toLowerCase()).toContain("the daily haunt");
+        expect(on.text.toLowerCase()).toContain("the dark hours");
+        expect(on.text).toMatch(/nights? until|Tonight is/);
         expect(on.fits.find((f) => f.part === "moon")!.state).toBe("full");
         // The Haunt never changes which story is chosen, or whether it fits.
         expect(on.fits.find((f) => f.part === "story")).toEqual(off.fits.find((f) => f.part === "story"));

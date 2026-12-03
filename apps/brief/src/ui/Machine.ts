@@ -36,7 +36,8 @@ export const Machine = defineComponent({
                 text: KIT_TEXT,
                 surfaceReady: printing.receiptShown.value,
                 slipTorn: printing.slipTorn.value,
-                plainText: printing.plainText.value,
+                // The broadsheet sets its headlines and labels as pictures, so the reader's copy takes the words from the builder.
+                plainText: printing.plainText.value === "" ? "" : p.paper.value?.ok === true ? p.paper.value.text : printing.plainText.value,
                 job: printing.job.value,
                 haunt: p.haunt.value,
                 // A tap on a to-do stub tears it off alone, where the kit has tear cuts (Requirement 19.4).

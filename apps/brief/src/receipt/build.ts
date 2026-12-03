@@ -1,9 +1,23 @@
 import { CURRENT_VERSION, type DeviceProfile, type ReceiptDocument } from "@tickertape/core";
 import type { Kit } from "../kit.js";
+import { MARGIN, dressFor } from "./broadsheet/pictures.js";
 import { applyDecisions, decisionsFrom } from "./budget.js";
 import { fitsFor } from "./fits.js";
 import { PRIORITY, SECTIONS_BUILT, SECTION_FUNCTIONS, SECTION_ORDER } from "./sections.js";
 import type { Capabilities, PaperInput, PaperResult, SectionId } from "./types.js";
+
+/** Parts that print something, and so are moved one cell in from the left margin. */
+const LEAVES = new Set(["textLine", "image", "qrCode"]);
+
+function indentLeaves<T>(node: T): T {
+  if (Array.isArray(node)) return node.map(indentLeaves) as unknown as T;
+  if (typeof node !== "object" || node === null) return node;
+  const part = node as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(part)) out[key] = key === "image" ? value : indentLeaves(value);
+  if (typeof part["name"] === "string" && LEAVES.has(part["name"])) out["indent"] = (typeof part["indent"] === "number" ? part["indent"] : 0) + 1;
+  return out as T;
+}
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
@@ -12,9 +26,15 @@ const round1 = (n: number): number => Math.round(n * 10) / 10;
  * Sections -> expand -> layout with the budget -> keep the Cut_Order Decisions -> apply -> layout again.
  */
 export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, caps: Capabilities): PaperResult {
-  const parsed = kit.contextFor(profile.printer);
+  // A margin of one character cell (12 dots) each side. The pieces are built for a content width 24 dots narrower, and every
+  // printing part is then moved right by one cell (`indentLeaves`), so the margins are equal. The kit cannot centre a narrower
+  // paper itself: paperWidth is limited to 384, 512 and 576 dots.
+  const full = profile.printer.contentWidth ?? profile.printer.paperWidth;
+  const printer = { ...profile.printer, contentWidth: full - MARGIN };
+  const parsed = kit.contextFor({ ...profile.printer, contentWidth: full - 2 * MARGIN });
   if (!parsed.ok) return { ok: false, field: parsed.field, message: parsed.message };
-  const env = { context: parsed.context, caps };
+  const sheet = { dress: dressFor(parsed.context.contentWidth, input.haunt), profile, words: new Map<string, string>(), qr: { data: null as string | null } };
+  const env = { context: parsed.context, caps, sheet };
 
   const ids: SectionId[] = [];
   const parts: unknown[] = [];
@@ -40,7 +60,8 @@ export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, 
   }
 
   const skin = input.haunt ? kit.halloweenSkin : kit.everydaySkin;
-  const expanded = kit.expand({ version: CURRENT_VERSION, parts }, kit.componentParts(skin), kit.standardRegistry, undefined, parsed.context);
+  const built = kit.expand({ version: CURRENT_VERSION, parts }, kit.componentParts(skin), kit.standardRegistry, undefined, parsed.context);
+  const expanded = built.ok ? { ...built, document: indentLeaves(built.document) } : built;
   if (!expanded.ok) {
     const first = expanded.errors[0];
     const index = first?.path[1];
@@ -48,14 +69,20 @@ export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, 
     return { ok: false, field: where, message: `The ${where} section could not be built: ${first?.message ?? "unknown"}` };
   }
 
-  const budgeted = kit.layout(expanded.document as ReceiptDocument, profile.printer, { lengthBudgetMm: input.budgetCm * 10 });
+  const budgeted = kit.layout(expanded.document as ReceiptDocument, printer, { lengthBudgetMm: input.budgetCm * 10 });
   if (!budgeted.ok) return { ok: false, field: budgeted.field, message: budgeted.message };
   const { decisions } = decisionsFrom(budgeted.page.layoutReport, ids);
   const document = applyDecisions(expanded.document as ReceiptDocument, decisions);
 
-  const final = kit.layout(document, profile.printer);
+  const final = kit.layout(document, printer);
   if (!final.ok) return { ok: false, field: final.field, message: final.message };
   const lengthCm = round1(final.page.totalLengthMm / 10);
   const overBudget = lengthCm > input.budgetCm ? round1(lengthCm - input.budgetCm) : null;
-  return { ok: true, document, page: final.page, fits: fitsFor(ids, absent, decisions, notes), lengthCm, overBudget };
+  // The words of the paper in page order: text rows, and the words set inside each picture.
+  const text = final.page.placedItems
+    .map((item) => (item.kind === "text" ? (item.text ?? "") : item.kind === "image" && item.image !== undefined ? (sheet.words.get(item.image.data) ?? "") : ""))
+    .filter((t) => t !== "")
+    .join("\n");
+  const qr = final.page.placedItems.some((i) => i.kind === "qr") ? input.storiesAddress : sheet.qr.data;
+  return { ok: true, document, page: final.page, fits: fitsFor(ids, absent, decisions, notes), lengthCm, overBudget, text, qr };
 }

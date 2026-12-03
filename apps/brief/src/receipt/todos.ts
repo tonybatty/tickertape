@@ -74,12 +74,19 @@ export function tearLine(caps: Capabilities, ctx: ComponentContext, partial: boo
  * tears off on its own. None follows the last stub. The tear above the top stub is from Tony's stage 3b
  * review note of 1 December 2026; Requirement 6.5 says only "between two stubs".
  */
-export function todosChildren(todos: readonly string[], caps: Capabilities, ctx: ComponentContext, partial: boolean): AnyPart[] | null {
+export function todosChildren(
+  todos: readonly string[],
+  caps: Capabilities,
+  ctx: ComponentContext,
+  partial: boolean,
+  /** A picture stub for the Haunt's coffins, or null to use the plain stub. */
+  make?: (text: string) => AnyPart | null,
+): AnyPart[] | null {
   if (todos.length === 0) return null;
   const out: AnyPart[] = [];
   for (let i = todos.length - 1; i >= 0; i--) {
     out.push(tearLine(caps, ctx, partial));
-    out.push(todoStub(todos[i]!, i, caps, ctx));
+    out.push(make?.(todos[i]!) ?? todoStub(todos[i]!, i, caps, ctx));
   }
   return out;
 }

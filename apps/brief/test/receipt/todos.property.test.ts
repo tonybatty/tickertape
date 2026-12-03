@@ -30,7 +30,7 @@ describe("Property 7: To-dos print first at the bottom, one stub each", () => {
         const r = buildPaper(baseInput({ todos }), profile, realKit, caps);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
-        const text = squash(r.page.plainText);
+        const text = squash(r.text);
         let from = text.length;
         for (const todo of todos) {
           const at = text.lastIndexOf(squash(todo), from);
