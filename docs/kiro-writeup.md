@@ -1,6 +1,25 @@
 # How Kiro was used to build Tickertape
 
-This is the write-up for the Kiroween 2026 hackathon. Each claim links to the file in this repository that shows it. The facts come from [the facts file](write-up-facts.md), the [records](../records) and the repository. Where the repository does not say, this write-up says "not recorded" or leaves the part out. Parts that Tony writes himself are empty and marked.
+This is the write-up for the Kiroween 2026 hackathon. Each claim links to the file in this repository that shows it. The facts come from [the facts file](write-up-facts.md), the [records](../records) and the repository. The three sections at the end are Tony's.
+
+## Summary for judges
+
+Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 3 December 2026 with 430 commits, 61 spec folders and 349 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
+
+Every Kiro feature, what it did, the file that shows it, and whether it ran, as [the facts file](write-up-facts.md) records it:
+
+| Feature | What it did | File | Ran |
+| --- | --- | --- | --- |
+| Specs | One folder for each piece of work, with EARS requirements, a design with correctness properties and a task list. Builders followed each task list in order. | [receipt-document requirements](../.kiro/specs/receipt-document/requirements.md), [night record](../records/2026-12-02-night-build.md) | ran live |
+| Steering | Eleven rules files that every builder read first: the hackathon rules, the specs rules, the unattended rules and the style. | [unattended rules](../.kiro/steering/unattended.md), [night record](../records/2026-12-02-night-build.md) | ran live |
+| Hooks | Three hooks: run the tests after a task, run a kit package's tests on save, ask for a review when a spec is finished. | [test-after-task](../.kiro/hooks/test-after-task.json), [hooks record](../records/2026-12-02-kiro-skills-hooks.md) | built, not yet run |
+| Reviewer agent | A custom agent that reviewed each spec and each built branch before it merged, with no write tool. | [agent file](../.kiro/agents/reviewer.md), [run audit](../records/2026-12-03-run-audit.md) | ran live |
+| Skills | Two skills, `compose-receipt` and `start-third-app`, that tell an agent how to write a receipt and start a third app. | [compose-receipt](../.kiro/skills/compose-receipt/SKILL.md), [skills record](../records/2026-12-02-kiro-skills-hooks.md) | built, not yet run |
+| MCP server | A stdio server with two tools, `check_document` and `preview_document`. A test starts it with the SDK's client. | [mcp-server](../kit/mcp-server), [mcp-server record](../records/2026-12-02-mcp-server.md) | built, not yet run |
+| Power | A Kiro Power that packs the MCP server and the two skills. | [power](../kit/power), [Power record](../records/2026-12-02-power.md) | built, not yet run |
+| Kiro Crew | Started the agents for the unattended nights and the rounds of 3 December, and wrote the usage ledger. | [run audit](../records/2026-12-03-run-audit.md), [night 2 record](../records/2026-12-03-night-build-2.md) | ran live |
+
+"Ran live" means a record or the run audit shows it running. "Built, not yet run" means the files and their tests exist and no record shows a live Kiro session loading them. See [the run audit](../records/2026-12-03-run-audit.md) for the runs.
 
 ## What Tickertape does
 
@@ -21,7 +40,7 @@ Kiro Crew ran the unattended nights. Kiro Crew starts the agents and records eac
 - Agent `kirocrew-worker` on backend `kas` (provider `acp`), model `auto`: 30 runs. See [the audit](../records/2026-12-03-run-audit.md).
 - Agent `reviewer` on backend `kas` (provider `acp`), model `claude-opus-5.5`: 2 runs. These are the only runs that asked for a model other than `auto`. See [the audit](../records/2026-12-03-run-audit.md).
 - The ledger does not record which model `auto` resolved to, so that is not recorded. It also keeps who started a run only in the saved run state, and for 107 of the 112 runs that state is gone, so who started them is not recorded. See [the audit](../records/2026-12-03-run-audit.md).
-- The night of 2 to 3 December had no finished run in the ledger when it was read. Three runs were going, all agent `kirocrew-worker` on `kas`, model asked `auto`, started by the orchestrator chat. Counts for that night are not in this write-up. See [the audit](../records/2026-12-03-run-audit.md).
+- The audit was read at about 01:00 UTC on 3 December, before any run of the second night had finished, so it lists none for that night. The night 2 record gives the ledger's credits for the whole of 3 December. See [the audit](../records/2026-12-03-run-audit.md) and [the night 2 record](../records/2026-12-03-night-build-2.md).
 - What was done in chat with Tony and what unattended: the roadmap, the cut order, the rules for pushing and merging and the hackathon rules were set in chat. The component library, deploy workflow, story library, Dark tales, browser printing, stub additions, Story dispenser, Morning Paper and site were built unattended on the night of 1 to 2 December, each from its spec. See [the facts file](write-up-facts.md) and [the night record](../records/2026-12-02-night-build.md).
 - The rules the unattended builders followed are in [`.kiro/steering/unattended.md`](../.kiro/steering/unattended.md): follow the task list in order, tests pass before every commit, never edit approved requirements or design, never weaken a test, never publish.
 - Nothing was published or deployed, and no workflow was run. See [the night record](../records/2026-12-02-night-build.md).
@@ -51,7 +70,7 @@ Kiro Crew ran the unattended nights. Kiro Crew starts the agents and records eac
 
 ## The real bugs the property tests caught
 
-Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test, and the tags are counted in [the facts file](write-up-facts.md). These are findings the records name. Where a record does not say which test found a bug, this write-up does not say either.
+Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test, and the tags are counted in [the facts file](write-up-facts.md). These are findings the records name.
 
 - Receipt layout: length budget reduction threw on documents with Variants, because a Variant's children had the same path as the full Part's children. It was fixed with a `contentPath` helper and a regression test. See [the receipt layout record](../records/2026-12-01-receipt-layout.md).
 - Component library: a bar chart at 512 dots left 164 dots for the bars, over the 160 dot limit, because 512 is not a whole number of 12 dot cells. The generated "no black slab" check failed there. See [the component library record](../records/2026-12-01-component-library.md).
@@ -63,13 +82,22 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 - Runs with more cases found more after the merges: a big-stub title of spaces only, found with 20,000 runs, and a ScreenPrinter line that spelled `null` and failed its own no-null check. See [the facts file](write-up-facts.md).
 - Story supplement, Property 6: the check of every size set against the 12 dot rule caught the running head at 20 dots, where small capitals gave 11, so the running head is 23. See [the story supplement record](../records/2026-12-03-story-supplement.md).
 - Not every finding came from a property test. The browser tests found a canvas that showed only its first 56 rows, and `pnpm prove` found three bugs in code that had passed all earlier tests: a Morning Paper that would have failed `pnpm deploy:check`, a service worker that never installed, and a Story dispenser that scrolled sideways by 186 px on a phone. See [the Morning Paper record](../records/2026-12-02-morning-paper.md) and [the prove apps record](../records/2026-12-02-prove-apps.md).
-- Receipt document: the record does not say which property found what, so nothing is claimed. See [the receipt document record](../records/2026-12-01-receipt-document.md).
+- Receipt document: the record does not say which property found what. See [the receipt document record](../records/2026-12-01-receipt-document.md).
+
+## Night 2 and the rounds of 3 December
+
+The same method ran again on 3 December: a spec first, tests before code, a review, then a merge after a full `pnpm test`, as [the spec rules](../.kiro/steering/specs.md) set out.
+
+- Night 2, 2 to 3 December: eight jobs, all merged. They were ten small fixes, stories left out and ready to go public, this write-up and the README, the receipt look (typefaces, engravings, the broadsheet and Haunt papers), story pictures, printing on screen, new pages and two columns. Each job except the audit had its own spec. The Kiro Crew ledger shows 398.43 credits for 3 December at that point, all on model `auto`. See [the night 2 record](../records/2026-12-03-night-build-2.md).
+- Round 3, 3 December: Property 18 failed about once in 43 runs because two checks in the test were wrong, and only the test changed. Five receipt fixes and two leftovers were merged. Riddles, tarot cards and sayings were built on a branch for Tony to read first. The round cost about 219 credits against a limit of 200. See [the round 3 record](../records/2026-12-03-round-3.md).
+- Polish round: the Daily Haunt prints its tarot card on a normal day, printing on screen was reworked, and the details and layout groups were done. The ledger rose from 624.62 to 728.35 credits, about 104 against a limit of 230. See [the polish record](../records/2026-12-03-polish.md) and [the card priority spec](../.kiro/specs/haunt-card-priority/requirements.md).
+- Finish-up round, 3 December: the test rules that would block publishing, calmer paper spacing, the page details, the README for judges, a tidy of the notice file, and this write-up. A full `pnpm test` gave 472 files and 3295 tests passed before Group 5 began. See [the finish-up record](../records/2026-12-03-finish-up.md) and [the paper calm spec](../.kiro/specs/paper-calm/requirements.md).
 
 ## Kiro IDE, CLI, Web and Crew
 
-- Kiro Crew ran the build, as the run records show. See [the run audit](../records/2026-12-03-run-audit.md).
-- No record in the repository says the Kiro IDE, CLI or Web was used, so none is claimed. Hooks, the Power and the mcp-server were never loaded in a live Kiro session, which is what the IDE would give. See [the hooks record](../records/2026-12-02-kiro-skills-hooks.md) and [the Power record](../records/2026-12-02-power.md).
-- No comparison of the products is recorded in [the facts file](write-up-facts.md), so none is made here.
+- Tony states that the Kiro IDE was used for the early planning and the specs. The earliest files that show that work are the steering files in commit `2f7341b` on 30 November, such as [the product notes](../.kiro/steering/product.md) and [the rules for specs](../.kiro/steering/specs.md), and the first spec in commit `b366077` on 1 December, [receipt-document](../.kiro/specs/receipt-document/requirements.md). No record names the editor, so this rests on Tony's statement.
+- Kiro Crew ran the unattended nights and the rounds of 3 December. The records are [the first night](../records/2026-12-02-night-build.md), [night 2](../records/2026-12-03-night-build-2.md), [round 3](../records/2026-12-03-round-3.md), [the polish round](../records/2026-12-03-polish.md) and [the finish-up round](../records/2026-12-03-finish-up.md), and [the run audit](../records/2026-12-03-run-audit.md) lists the runs.
+- The hooks, the Power and the MCP server were never loaded in a live Kiro session, which is what the IDE would give. See [the hooks record](../records/2026-12-02-kiro-skills-hooks.md) and [the Power record](../records/2026-12-02-power.md).
 
 ## Custom agents
 
@@ -80,7 +108,7 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 ## Agent hooks
 
 - Three hooks are in [`.kiro/hooks`](../.kiro/hooks). One runs `pnpm test` after a spec task, in [`test-after-task.json`](../.kiro/hooks/test-after-task.json). One runs the tests of a kit package when a `.ts` file there is saved, in [`test-kit-on-save.json`](../.kiro/hooks/test-kit-on-save.json). One asks the reviewer to review the branch when every task of a spec is ticked, in [`review-finished-spec.json`](../.kiro/hooks/review-finished-spec.json).
-- None has fired in a live Kiro session, and the hook command's payload field names are guesses. The tests check the files, not the behaviour. How much the hooks helped is therefore not recorded. See [the hooks record](../records/2026-12-02-kiro-skills-hooks.md) and [the night record](../records/2026-12-02-night-build.md).
+- None has fired in a live Kiro session, and the hook command's payload field names are guesses. The tests check the files, not the behaviour. See [the hooks record](../records/2026-12-02-kiro-skills-hooks.md) and [the night record](../records/2026-12-02-night-build.md).
 
 ## Spec-driven development
 
@@ -88,25 +116,22 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 - Requirements use EARS wording. Each design property names the requirement it checks. Test tasks come before code, and a task is done only when the full test command passes. See [`.kiro/steering/specs.md`](../.kiro/steering/specs.md) and [an example spec](../.kiro/specs/judge-pack-links/requirements.md).
 - Specs for the unattended runs end with a stage record task, a checkpoint that runs `pnpm test` and a JSON task dependency graph. See [an example task list](../.kiro/specs/power/tasks.md).
 - The night record says every spec was reviewed by the reviewer before it was built on, at most twice. See [the night record](../records/2026-12-02-night-build.md).
-- No comparison with building without specs is recorded in [the facts file](write-up-facts.md), so none is claimed here.
 
 ## Steering docs
 
 - [`.kiro/steering`](../.kiro/steering) holds the hackathon rules, the product, structure and tech notes, the rules for specs, receipt design, writing style, safety, the unattended rules, the release check and the roadmap. See [the facts file](write-up-facts.md).
 - Some files are always included, such as [`unattended.md`](../.kiro/steering/unattended.md) and [`writing-style.md`](../.kiro/steering/writing-style.md). [`receipt-design.md`](../.kiro/steering/receipt-design.md) and [`safety.md`](../.kiro/steering/safety.md) apply to matching files. [`release-check.md`](../.kiro/steering/release-check.md) is manual.
-- Which steering strategy mattered most is not recorded in [the facts file](write-up-facts.md).
 
 ## MCP
 
 - [`kit/mcp-server`](../kit/mcp-server) is a stdio server with two tools, `check_document` and `preview_document`. A test starts it with the SDK's client. See [the mcp-server record](../records/2026-12-02-mcp-server.md).
-- It is not registered in `.kiro/settings/mcp.json`, because a host policy blocked an agent from writing that file, and no live Kiro session has loaded it. What it enabled is therefore not recorded. See [the mcp-server record](../records/2026-12-02-mcp-server.md) and [the night record](../records/2026-12-02-night-build.md).
+- It is not registered in `.kiro/settings/mcp.json`, because a host policy blocked an agent from writing that file, and no live Kiro session has loaded it. See [the mcp-server record](../records/2026-12-02-mcp-server.md) and [the night record](../records/2026-12-02-night-build.md).
 
 ## Property-based testing
 
-- The tests use fast-check. The code holds 264 `// Feature: <spec>, Property <n>` tags across 15 specs, counted at the commit the facts file names. See [the facts file](write-up-facts.md).
+- The tests use fast-check. The code holds 349 `// Feature: <spec>, Property <n>` tags across 33 specs, counted at commit `402e10c`. See [the facts file](write-up-facts.md).
 - The bugs they caught are in [the part above](#the-real-bugs-the-property-tests-caught). The reviewer agent requires at least 100 cases for each property test, in [its rules](../.kiro/agents/reviewer.md).
 - Which requirements had a property test: every design property names its requirement, so the requirement lists are in each spec's `design.md`. See [the receipt layout design](../.kiro/specs/receipt-layout/design.md) for an example.
-- Which issues a unit test would have missed is not recorded for any single bug in [the facts file](write-up-facts.md), so no such claim is made.
 
 ## Kiro powers
 

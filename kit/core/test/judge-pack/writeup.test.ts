@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_BUDGET_CM } from "../../../../apps/brief/src/receipt/store.js";
 import { SITE_TEXT } from "../../../../site/src/copy.js";
-import { ROOT, facts, read, readme } from "./repo.js";
+import { ROOT, facts, folders, read, readme } from "./repo.js";
+import { readSnapshot } from "./history.js";
 
 // Feature: writeup-readme. The write-up, the top of the README and the one sentence on the site.
 
@@ -58,6 +59,8 @@ function claims(body: string): string[] {
   return items;
 }
 
+const SUMMARY = "Summary for judges";
+const ROUNDS = "Night 2 and the rounds of 3 December";
 const LEAD = ["The unattended night", "The reviewer agent", "What surprised us", "The real bugs the property tests caught"];
 const QUESTIONS = [
   "Kiro IDE, CLI, Web and Crew",
@@ -129,10 +132,12 @@ describe("Property 1: Every question has its heading", () => {
     for (const title of [...LEAD, ...QUESTIONS, "Category", ...EMPTY_SECTIONS]) expect(titles, title).toContain(title);
   });
 
-  it("opens with the four lead parts, after the features, in order", () => {
+  // Amended by writeup-today: the summary and table come first, and a part on the later rounds follows the four lead parts.
+  it("opens with the summary, the four lead parts and the rounds, in order", () => {
     const titles = sections().map((s) => s.title);
-    expect(titles.slice(0, 5)).toEqual(["What Tickertape does", ...LEAD]);
-    expect(titles.indexOf("Kiro IDE, CLI, Web and Crew")).toBe(5);
+    expect(titles.slice(0, 6)).toEqual([SUMMARY, "What Tickertape does", ...LEAD]);
+    expect(titles.indexOf(ROUNDS)).toBe(6);
+    expect(titles.indexOf("Kiro IDE, CLI, Web and Crew")).toBe(7);
   });
 });
 
@@ -310,5 +315,78 @@ describe("Property 9: Counts stay true", () => {
   it("names the write-up and this spec in the facts file", () => {
     expect(facts()).toContain("docs/kiro-writeup.md");
     expect(facts()).toContain(".kiro/specs/writeup-readme");
+  });
+});
+
+describe("Property 10: The table, the tools and the rounds", () => {
+  // Feature: writeup-today, Property 1: The table is complete and honest
+  const FEATURES = ["Specs", "Steering", "Hooks", "Reviewer agent", "Skills", "MCP server", "Power", "Kiro Crew"];
+  const rows = (): string[][] =>
+    section(SUMMARY)
+      .body.split("\n")
+      .filter((line) => line.startsWith("| ") && !/^\| (-+|Feature) /.test(line))
+      .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+
+  it("has one row for each Kiro feature, with what it did, a file and a status", () => {
+    expect(rows().map((row) => row[0])).toEqual(FEATURES);
+    for (const row of rows()) {
+      expect(row, row[0]).toHaveLength(4);
+      expect(row[1]!.length, row[0]).toBeGreaterThan(10);
+      expect(row[2], row[0]).toMatch(LINK);
+      expect(row[3], row[0]).toMatch(/^(ran live|built, not yet run)$/);
+    }
+  });
+
+  it("says 'ran live' only for a feature whose row links a record that shows a run", () => {
+    for (const row of rows()) {
+      if (row[3] !== "ran live") continue;
+      const targets = [...row[2]!.matchAll(LINK)].map((m) => m[1]!);
+      expect(targets.some((t) => /\.\.\/records\/2026-12-0[23]-[a-z0-9-]+\.md/.test(t)), row[0]).toBe(true);
+    }
+  });
+
+  it("does not claim a live run for the hooks, the MCP server, the Power or the skills", () => {
+    const status = Object.fromEntries(rows().map((row) => [row[0], row[3]]));
+    for (const name of ["Hooks", "MCP server", "Power", "Skills"]) expect(status[name], name).toBe("built, not yet run");
+  });
+
+  // Feature: writeup-today, Property 2: Each tool has its record
+  it("says the Kiro IDE did the early planning as Tony states, and links the files that show it", () => {
+    const body = section("Kiro IDE, CLI, Web and Crew").body;
+    expect(body).toMatch(/Tony states/);
+    expect(body).toMatch(/Kiro IDE[^\n]*early planning/);
+    expect(body).toContain("](../.kiro/steering/");
+    expect(body).toContain("](../.kiro/specs/receipt-document/");
+  });
+
+  it("links a record for the first night, night 2, round 3, the polish round and the finish-up round", () => {
+    const text = section("Kiro IDE, CLI, Web and Crew").body + section(ROUNDS).body;
+    for (const record of ["2026-12-02-night-build", "2026-12-03-night-build-2", "2026-12-03-round-3", "2026-12-03-polish", "2026-12-03-finish-up"]) {
+      expect(text, record).toContain(`](../records/${record}.md`);
+    }
+    expect(section(ROUNDS).body).toMatch(/night 2/i);
+    expect(section(ROUNDS).body).toMatch(/round 3/i);
+    expect(section(ROUNDS).body).toMatch(/polish/i);
+    expect(section(ROUNDS).body).toMatch(/finish-up/i);
+  });
+
+  // Feature: writeup-today, Property 3: The write-up states and does not hedge
+  it("opens without hedging about what the repository does not say", () => {
+    const opening = writeup().split(/^## /m)[0]!;
+    expect(opening).not.toMatch(/not recorded|leaves the part out|does not say/i);
+  });
+
+  // Feature: writeup-today, Property 4: The counts match
+  it("states the commits, spec folders and property tags of the snapshot and the tree", () => {
+    const snap = readSnapshot();
+    const body = section(SUMMARY).body;
+    expect(body).toContain(`${snap.opening.total} commits`);
+    expect(body).toContain(`${folders(".kiro/specs").length} spec folders`);
+    expect(body).toContain(`${snap.tags.count} properties`);
+    expect(section("Property-based testing").body).toContain(`${snap.tags.count} \`// Feature: <spec>, Property <n>\` tags across ${snap.tags.specs} specs`);
+  });
+
+  it("keeps Tony's three sections as the placeholder or his own text, in order, at the end", () => {
+    expect(sections().slice(-3).map((s) => s.title)).toEqual(EMPTY_SECTIONS);
   });
 });
