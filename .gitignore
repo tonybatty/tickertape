@@ -28,3 +28,7 @@ story-library/.cache/
 
 # Local git worktrees for parallel builds
 .worktrees/
+
+# Screen recordings for the round records are kept locally, not in git (about 40 MB a round).
+records-videos/
+*.webm

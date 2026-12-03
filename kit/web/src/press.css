@@ -1,19 +1,26 @@
-/* The printer on screen (machine-printer spec, round 6). One stylesheet for the ScreenPrinter Control: an enamel block with a
-   brass band and two screws, a slot for the paper, a status light top right. Light or lacquer by the page's tokens
-   (--tt-*, data-look on the page root); the fallbacks are the light look so the kit works alone.
+/* The printer on screen (desk-printer spec, round 7). One stylesheet for the ScreenPrinter Control: a small desktop thermal
+   receipt printer seen from the front and slightly above. A lid, a seam, a front face with a name plate, a power light and a
+   Feed key, a brass band with two screws, a slot, and a tear lip. The paper hangs straight down out of the slot.
+   Light or dark by the page's tokens (--tt-*, data-look on the page root); the fallbacks are the light look so the kit works alone.
    CSS only: no image, no font file, no network request. All motion is in the last block, behind prefers-reduced-motion: no-preference. */
 
 .tt-screen-printer.tt-press {
-  /* The slot lip while printing: darker than the body in both looks. */
-  --tt-lip-colour: #1f1b18;
-  /* The window while a job prints (press-slot): its height, the body at its foot and the lip. A page sets --tt-window-h. */
-  --tt-window-h: min(420px, 70vh);
-  --tt-body-h: 67px;
-  --tt-lip: 6px;
-  --margin: 24px;
-  /* A page may set --tt-printer-w (the Story dispenser: 640px) and --tt-paper-w (520px on the Story dispenser at 1920 by 1080).
-     shortcut: the natural paper width is the 80 mm width of 576 px, because CSS cannot read the canvas; upgrade if a wider paper is added. */
-  --tt-paper-w: min(576px, calc(100% - 2 * var(--margin)));
+  /* --tt-u scales every part: 1 px on a laptop, 112/150 px on a phone, so the body is 150 or 112 px tall. */
+  --tt-u: 1px;
+  --tt-body-h: calc(150 * var(--tt-u));
+  /* The body is the paper plus this much wide. On a phone it is the column. */
+  --tt-side: 96px;
+  --tt-slot-inset: 80px;
+  /* The paper's natural width in CSS px: one CSS pixel a dot, set by the Control from the paper it is given, so the printer has its size
+     before anything prints and never changes size during a print. A page may set --tt-paper-w itself. */
+  --tt-paper-w: min(var(--tt-natural-w, 576px), calc(100% - var(--tt-side)));
+  --tt-lid-hi: rgba(255, 255, 255, 0.55);
+  --tt-lid-lo: rgba(255, 255, 255, 0.22);
+  --tt-face-shade: rgba(0, 0, 0, 0.1);
+  --tt-lamp-ready: #43c47a;
+  --tt-lamp-busy: #f0a070;
+  --tt-lip-brass: var(--tt-brass, #b8924f);
+  --tt-lip-brass-hi: var(--tt-brass-hi, #e6cd93);
 
   position: relative;
   /* A stacking context of its own, so the body never rises over a page's fixed bar. */
@@ -22,173 +29,202 @@
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  width: min(100%, var(--tt-printer-w, 100%));
-  max-width: 100%;
+  width: 100%;
   min-width: 0;
   margin-inline: auto;
-  /* Room for the 80 px body above the paper, and for the paper shadow below it. */
-  padding: 80px 0 24px;
+  /* Room for the desk shadow under the body. */
+  padding: 0 0 24px;
+  /* The desk shadow is wider than the body; it must not make the page scroll sideways. */
+  overflow-x: clip;
   color: var(--tt-text, #23211d);
   font-family: var(--tt-font-sans, system-ui, sans-serif);
 }
 
 [data-look="dark"] .tt-screen-printer.tt-press,
 .tt-screen-printer.tt-press[data-haunt="on"] {
-  --tt-lip-colour: #050405;
+  --tt-lid-hi: rgba(255, 255, 255, 0.2);
+  --tt-lid-lo: rgba(255, 255, 255, 0.07);
+  --tt-face-shade: rgba(0, 0, 0, 0.35);
+  --tt-lip-brass: var(--tt-brass, #8f7b52);
+  --tt-lip-brass-hi: var(--tt-brass-hi, #b9a476);
 }
 
-/* The body: enamel (or lacquer), sheen on top, a thin brass band two thirds down, a brass screw in each top corner. */
-.tt-screen-printer.tt-press::before {
+@media (max-width: 600px) {
+  .tt-screen-printer.tt-press {
+    --tt-u: 0.7467px;
+    --tt-side: 32px;
+    --tt-slot-inset: 20px;
+  }
+}
+
+/* The body: a rounded block. The face is the whole block; the lid is drawn over its top 30 percent. */
+.tt-press-body {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(100%, calc(var(--tt-paper-w) + var(--tt-side)));
+  height: var(--tt-body-h);
+  border-radius: calc(22 * var(--tt-u)) calc(22 * var(--tt-u)) calc(14 * var(--tt-u)) calc(14 * var(--tt-u));
+  background: linear-gradient(to bottom, var(--tt-enamel, #f3eee3), color-mix(in srgb, var(--tt-enamel-low, #e0d7c5) 70%, var(--tt-face-shade)));
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.18),
+    0 5px 9px rgba(0, 0, 0, 0.14),
+    0 16px 26px rgba(0, 0, 0, 0.14);
+}
+
+/* The desk shadow, wider than the body so the printer sits on the desk. */
+.tt-press-body::after {
   content: "";
   position: absolute;
-  z-index: 2;
+  z-index: -1;
+  left: calc(-18 * var(--tt-u));
+  right: calc(-18 * var(--tt-u));
+  bottom: calc(-12 * var(--tt-u));
+  height: calc(28 * var(--tt-u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+}
+
+/* The lid: lighter than the face, a 1 px highlight along its top edge, a 2 px seam under it. */
+.tt-press-lid {
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 80px;
-  box-sizing: border-box;
-  border-radius: 24px 24px 14px 14px;
-  background:
-    radial-gradient(circle at 50% 50%, var(--tt-brass-hi, #e6cd93), var(--tt-brass, #b8924f) 60%, var(--tt-brass-edge, #7a5f30) 100%),
-    radial-gradient(circle at 50% 50%, var(--tt-brass-hi, #e6cd93), var(--tt-brass, #b8924f) 60%, var(--tt-brass-edge, #7a5f30) 100%),
-    linear-gradient(to bottom, transparent 0 66%, var(--tt-brass-hi, #e6cd93) 66% 67%, var(--tt-brass, #b8924f) 67% 71%, var(--tt-brass-edge, #7a5f30) 71% 72%, transparent 72%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 38%),
-    linear-gradient(to bottom, var(--tt-enamel, #f3eee3), var(--tt-enamel-low, #e0d7c5));
-  /* The two screw heads are 8 px; the other layers fill the body. */
-  background-repeat: no-repeat;
-  background-size: 8px 8px, 8px 8px, 100% 100%, 100% 100%, 100% 100%;
-  background-position: 12px 12px, calc(100% - 12px) 12px, 0 0, 0 0, 0 0;
-  /* Soft layered shadow onto the desk. */
-  box-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.12),
-    0 4px 8px rgba(0, 0, 0, 0.14),
-    0 14px 28px rgba(0, 0, 0, 0.16);
+  height: 30%;
+  border-radius: calc(22 * var(--tt-u)) calc(22 * var(--tt-u)) 0 0;
+  background: linear-gradient(to bottom, var(--tt-lid-hi), var(--tt-lid-lo));
+  box-shadow: inset 0 1px 0 var(--tt-lid-hi);
 }
 
-/* The resting slot: 5 px tall, rounded ends, along the bottom of the body. Not drawn while printing. */
-.tt-screen-printer.tt-press:not([data-window="on"])::after {
+.tt-press-lid::after {
   content: "";
   position: absolute;
-  z-index: 3;
-  top: 69px;
-  left: 24px;
-  right: 24px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--tt-lip-colour);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.38) 0 1px, var(--tt-lid-hi) 1px 2px);
 }
 
-/* The status light: an 8 px glowing dot and READY or PRINTING in 11 px semibold secondary text. */
+/* The embossed name plate at the left of the face. */
+.tt-press-plate {
+  position: absolute;
+  left: calc(24 * var(--tt-u));
+  top: calc(62 * var(--tt-u));
+  padding: calc(3 * var(--tt-u)) calc(12 * var(--tt-u));
+  border-radius: calc(5 * var(--tt-u));
+  background: color-mix(in srgb, #fff 16%, transparent);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: color-mix(in srgb, var(--tt-text, #23211d) 62%, transparent);
+  font: 400 calc(13 * var(--tt-u)) / 1.2 var(--tt-font-name, serif);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* The power light: an 8 px lamp with a soft glow. The words stay for screen readers. */
 .tt-press-lamp {
   position: absolute;
-  z-index: 3;
-  top: 16px;
-  right: 24px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--tt-text-2, #5b554b);
-  font: 600 11px/1.2 var(--tt-font-sans, system-ui, sans-serif);
-  letter-spacing: 0.06em;
+  right: calc(76 * var(--tt-u));
+  top: calc(69 * var(--tt-u));
+  width: calc(8 * var(--tt-u));
+  height: calc(8 * var(--tt-u));
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
 }
 
 .tt-press-lamp::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  display: block;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  background: var(--tt-ready, #43c47a);
-  box-shadow: 0 0 6px var(--tt-ready, #43c47a);
+  background: var(--tt-lamp-ready);
+  box-shadow: 0 0 calc(6 * var(--tt-u)) var(--tt-lamp-ready);
 }
 
 .tt-press-lamp[data-lamp="printing"]::before {
-  background: var(--tt-printing, #ffad42);
-  box-shadow: 0 0 6px var(--tt-printing, #ffad42);
+  background: var(--tt-lamp-busy);
+  box-shadow: 0 0 calc(6 * var(--tt-u)) var(--tt-lamp-busy);
 }
 
-/* The sound plate (printer-sound spec): on the left of the body where the lamp is on the right, the lamp's type. Pressing it
-   switches SOUND OFF and SOUND ON. On it takes the amber busy colour. It is a button, so it keeps a visible focus ring. */
-.tt-press-sound {
+/* The Feed key: decoration only. 36 by 20 px, recessed, the word under it. */
+.tt-press-key {
   position: absolute;
-  z-index: 3;
-  top: 2px;
-  left: 24px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  /* A 44 px hit area; the plate you see is the content box (background-clip), 24 px tall. */
-  min-width: 44px;
-  min-height: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 10px 0;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tt-text, #23211d) 8%, transparent);
-  background-clip: content-box;
+  right: calc(24 * var(--tt-u));
+  top: calc(62 * var(--tt-u));
+  width: calc(36 * var(--tt-u));
+  height: calc(20 * var(--tt-u));
+  border-radius: calc(6 * var(--tt-u));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.05));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.tt-press-key-label {
+  position: absolute;
+  top: calc(100% + 3 * var(--tt-u));
+  left: 50%;
+  transform: translateX(-50%);
   color: var(--tt-text-2, #5b554b);
-  font: 600 11px/1.2 var(--tt-font-sans, system-ui, sans-serif);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  /* A page may style every button as a block with a thick edge. The plate is a lamp-like plate, so it resets that. */
-  box-shadow: none;
-  transform: none;
+  font: 600 calc(10 * var(--tt-u)) / 1 var(--tt-font-sans, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+  user-select: none;
 }
 
-.tt-press-sound:active {
-  transform: none;
-  box-shadow: none;
-}
-
-.tt-press-sound::before {
-  content: "";
-  margin-left: 10px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--tt-text, #23211d) 30%, transparent);
-}
-
-.tt-press-sound::after {
-  content: "";
-  width: 2px;
-}
-
-.tt-press-sound[data-sound="on"] {
-  background: color-mix(in srgb, var(--tt-printing, #ffad42) 28%, transparent);
-  background-clip: content-box;
-  color: var(--tt-text, #23211d);
-}
-
-.tt-press-sound[data-sound="on"]::before {
-  background: var(--tt-printing, #ffad42);
-  box-shadow: 0 0 6px var(--tt-printing, #ffad42);
-}
-
-.tt-press-sound:focus-visible {
-  outline: 2px solid var(--tt-focus, var(--tt-text, #23211d));
-  outline-offset: 2px;
-}
-
-/* The plate is not a tear button: the rule for the buttons under the paper must not move it. */
-.tt-screen-printer.tt-press > button.tt-press-sound {
-  align-self: auto;
-  margin-top: 0;
-}
-
-/* The fixed band above the slot (window only). */
+/* The brass band above the slot, with a screw head near each end. */
 .tt-press-band {
-  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(120 * var(--tt-u));
+  height: calc(8 * var(--tt-u));
+  background: linear-gradient(to bottom, var(--tt-brass-hi, #e6cd93), var(--tt-brass, #b8924f) 55%, var(--tt-brass-edge, #7a5f30));
+  opacity: 0.9;
 }
 
-/* The paper: soft lifted shadow, no border. With no canvas yet (a resting printer before any job) nothing hangs out of the slot. */
+.tt-press-screw {
+  position: absolute;
+  top: 0;
+  width: calc(8 * var(--tt-u));
+  height: calc(8 * var(--tt-u));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--tt-brass-hi, #e6cd93), var(--tt-brass, #b8924f) 60%, var(--tt-brass-edge, #7a5f30));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.tt-press-screw:first-child {
+  left: calc(12 * var(--tt-u));
+}
+
+.tt-press-screw:last-child {
+  right: calc(12 * var(--tt-u));
+}
+
+/* The slot: the paper plus 16 px wide, 12 px tall, near-black, with an inner shadow at its top. */
+.tt-press-slot {
+  position: absolute;
+  bottom: calc(6 * var(--tt-u));
+  left: 50%;
+  width: calc(100% - var(--tt-slot-inset));
+  height: calc(12 * var(--tt-u));
+  transform: translateX(-50%);
+  border-radius: calc(2 * var(--tt-u));
+  background: #050405;
+  box-shadow: inset 0 calc(4 * var(--tt-u)) calc(4 * var(--tt-u)) rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* The paper hangs straight down. Its top edge starts inside the slot (6 px above the foot of the body, in the 12 px slot), so
+   none of it is ever above the slot. With no canvas yet nothing hangs out of the slot. */
 .tt-screen-printer.tt-press > .tt-paper {
+  position: relative;
+  z-index: 2;
   box-sizing: border-box;
   width: var(--tt-paper-w);
   min-width: 0;
   max-width: 100%;
+  margin-top: calc(-12 * var(--tt-u));
   padding: 0;
   background: var(--tt-paper, #faf7f0);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
@@ -205,7 +241,45 @@
 /* The kit's canvases are white. Multiply lets the paper colour show through them. */
 .tt-screen-printer.tt-press > .tt-paper canvas {
   display: block;
+  /* The kit gives each canvas an inline margin for the blank edge of the paper. The box is the printable width, so it has none. */
+  margin-left: 0 !important;
   mix-blend-mode: multiply;
+}
+
+/* The tear lip: a 6 px strip over the paper, saw-tooth along its lower edge, with a soft shadow about 10 px deep on the paper. */
+.tt-press-lip {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--tt-body-h) - 6 * var(--tt-u));
+  left: 50%;
+  width: calc(var(--tt-paper-w) + 28 * var(--tt-u));
+  max-width: 100%;
+  height: calc(4 * var(--tt-u));
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, var(--tt-lip-brass-hi), var(--tt-lip-brass));
+  pointer-events: none;
+}
+
+.tt-press-lip::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(14 * var(--tt-u));
+  right: calc(14 * var(--tt-u));
+  height: calc(12 * var(--tt-u));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+}
+
+.tt-press-lip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(2 * var(--tt-u));
+  background:
+    linear-gradient(135deg, var(--tt-lip-brass) 50%, transparent 50%) 0 0 / calc(4 * var(--tt-u)) 100% repeat-x,
+    linear-gradient(225deg, var(--tt-lip-brass) 50%, transparent 50%) 0 0 / calc(4 * var(--tt-u)) 100% repeat-x;
 }
 
 /* A tear button the page gives the Control sits under the paper. */
@@ -214,83 +288,22 @@
   margin-top: 12px;
 }
 
-/* The window (press-slot): while a job prints and through the cut, the printer is a fixed window. The body at its foot has the
-   slot for its top edge. The paper sits behind the body and moves only up: the bottom of the newest row is on the slot.
-   --tt-feed is set by the Surface at each paint. */
-.tt-screen-printer.tt-press[data-window="on"] {
-  display: block;
-  height: var(--tt-window-h);
-  padding: 0;
-  overflow: hidden;
-}
-
-.tt-screen-printer.tt-press[data-window="on"]::before {
-  top: auto;
-  bottom: 0;
-  height: var(--tt-body-h);
-  border-radius: 4px 4px 0 0;
-  border-top: var(--tt-lip) solid var(--tt-lip-colour);
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.tt-screen-printer.tt-press[data-window="on"] .tt-press-lamp {
-  top: auto;
-  bottom: 20px;
-}
-
-.tt-screen-printer.tt-press[data-window="on"] .tt-press-sound {
-  top: auto;
-  bottom: 6px;
-}
-
-.tt-screen-printer.tt-press[data-window="on"] > .tt-paper {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  transform: translateY(calc(var(--tt-window-h) - var(--tt-body-h) - var(--tt-feed, 0px)));
-}
-
-/* The band: about 35 px, the width of the paper, still while the paper moves. Clear at the top, paper colour at 55 percent,
-   then over its lowest fifth black at about 32 percent, so the paper looks as if it comes out of a dark slot. */
-.tt-screen-printer.tt-press[data-window="on"] > .tt-press-band {
-  display: block;
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  width: var(--tt-paper-w);
-  max-width: 100%;
-  bottom: var(--tt-body-h);
-  height: 35px;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 0,
-    color-mix(in srgb, var(--tt-paper, #faf7f0) 55%, transparent) 80%,
-    rgba(0, 0, 0, 0.32) 100%
-  );
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* The cut (press-slot): in the first 220 ms a dashed knife line sweeps the paper at the slot, speeding up. */
-  .tt-screen-printer.tt-press[data-window="on"][data-cut="on"]::after {
+  /* The cut: in the first 220 ms a dashed knife line sweeps the paper just under the lip, speeding up. */
+  .tt-screen-printer.tt-press[data-cut="on"]::after {
     content: "";
     position: absolute;
-    z-index: 1;
-    left: var(--margin);
-    top: calc(var(--tt-window-h) - var(--tt-body-h) - 3px);
+    z-index: 4;
+    left: calc((100% - var(--tt-paper-w)) / 2);
+    top: calc(var(--tt-body-h) + 1px);
     width: 0;
     height: 3px;
     background: repeating-linear-gradient(90deg, var(--tt-text, #23211d) 0 6px, transparent 6px 10px);
     animation: tt-knife 220ms ease-in forwards;
   }
 
-  /* Then the paper jolts once as the blade lets go. Straight moves: linear, no easing. */
-  .tt-screen-printer.tt-press[data-window="on"][data-cut="on"] > .tt-paper {
+  /* Then the paper jolts once as the blade lets go: sideways and down only, never up past the slot. Straight moves: linear, no easing. */
+  .tt-screen-printer.tt-press[data-cut="on"] > .tt-paper {
     animation: tt-jolt 900ms linear both;
   }
 
@@ -299,7 +312,7 @@
       width: 0;
     }
     to {
-      width: calc(100% - 2 * var(--margin));
+      width: var(--tt-paper-w);
     }
   }
 
@@ -309,13 +322,13 @@
       translate: 0 0;
     }
     31% {
-      translate: 2px -6px;
+      translate: 2px 5px;
     }
     40% {
-      translate: -1px 3px;
+      translate: -1px 2px;
     }
     50% {
-      translate: 0 -1px;
+      translate: 0 1px;
     }
     62%,
     100% {
@@ -335,4 +348,18 @@
       opacity: 1;
     }
   }
+}
+
+/* The reverse feed (downward-feed spec): the paper box is as tall as the rows shown so far, and the canvases hang from its bottom, so the
+   rows not yet fed are clipped above. When the last row is shown the box holds the whole receipt, exactly as it reads. */
+.tt-screen-printer.tt-press > .tt-paper[data-reveal] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+}
+
+.tt-screen-printer.tt-press > .tt-paper[data-reveal] canvas {
+  flex: none;
 }

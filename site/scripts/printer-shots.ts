@@ -50,13 +50,13 @@ try {
       await page.waitForTimeout(600);
       await shot("rest");
       await page.locator('[data-testid="print-button"] button').click();
-      await page.waitForSelector('[data-window="on"]', { timeout: 10_000 });
+      await page.waitForSelector('[data-feeding="on"]', { timeout: 10_000 });
       await page.waitForTimeout(1200);
       await shot("printing");
       await page.waitForSelector('[data-cut="on"]', { timeout: 40_000 });
       await page.waitForTimeout(300);
       await shot("cut");
-      await page.waitForSelector('[data-window="on"]', { state: "detached", timeout: 10_000 });
+      await page.waitForSelector('[data-feeding="on"]', { state: "detached", timeout: 10_000 });
       await page.waitForTimeout(300);
       await shot("done");
       await context.close();

@@ -87,3 +87,20 @@ export function browserReducedMotion(win: { matchMedia?: (query: string) => { ma
     return false;
   }
 }
+
+/**
+ * Scrolls the page once, smoothly, so the printer is at the top of the screen, when it is out of view as a print starts
+ * (the Morning Paper on a phone, where the printer sits below the form). A printer already in the upper half of the screen does not move
+ * the page. Reduced motion jumps instead of gliding. The page never follows the paper after this (downward-feed spec, Requirement 2.2).
+ */
+export function showPrinter(
+  doc: { querySelector(selector: string): { getBoundingClientRect(): { top: number; bottom: number }; scrollIntoView(o: { behavior: "auto" | "smooth"; block: "start" }): void } | null },
+  win: { matchMedia(query: string): { matches: boolean }; innerHeight: number },
+): void {
+  const printer = doc.querySelector(".tt-press");
+  if (printer === null) return;
+  const { top, bottom } = printer.getBoundingClientRect();
+  if (top >= 0 && top < win.innerHeight / 2 && bottom > 0) return;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  printer.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}

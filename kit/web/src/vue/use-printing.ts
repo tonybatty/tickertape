@@ -3,7 +3,6 @@ import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 import { CUT_MS, stepShares } from "../feed-step.js";
 import { initialJob, type JobState } from "../job.js";
 import { withPrintWidth, type WebDeviceProfile } from "../profile.js";
-import { printerSound, type PrinterSound } from "./printer-sound.js";
 import { runJob } from "../run-job.js";
 import { rulerReading } from "../ruler.js";
 import { saveBytes, savePng, type Downloader, type SaveResult } from "../save.js";
@@ -35,8 +34,6 @@ export interface UsePrintingOptions {
   now?: () => Date;
   /** Passed unchanged to the Screen_Printer. The page gives `browserReducedMotion`. */
   reducedMotion?: () => boolean;
-  /** The printer sound (printer-sound spec). Absent means the page's shared setting, off until the visitor turns it on. */
-  sound?: Pick<PrinterSound, "step" | "cut">;
 }
 
 interface Slip {
@@ -62,7 +59,7 @@ export interface Printing {
   /** True when printNow could not use a real printer, so the page says so. */
   fallbackNote: Ref<boolean>;
   /** True while a job prints on the screen and through its cut: the press shows as a window (press-slot). Never for reduced motion, a real printer or a failed job. */
-  windowing: Ref<boolean>;
+  feeding: Ref<boolean>;
   /** True for the 900 ms cut that ends a successful screen job. */
   cutting: Ref<boolean>;
   connect(): Promise<JobState>;
@@ -80,15 +77,13 @@ export interface Printing {
 }
 
 export function usePrinting(o: UsePrintingOptions): Printing {
-  // The shared sound setting is kept where the page keeps its settings (printer-sound, Requirement 1.5).
-  if (o.sound === undefined) printerSound().useStorage(o.storage);
   const profile = ref<WebDeviceProfile>(o.storage === undefined ? o.profile : loadSettings(o.storage, o.appName, o.profile)) as Ref<WebDeviceProfile>;
   const job = ref<JobState>(initialJob()) as Ref<JobState>;
   const slip = shallowRef<Slip | null>(null);
   const afterCancel = ref(false);
   const slipTorn = ref(false);
   const fallbackNote = ref(false);
-  const windowing = ref(false);
+  const feeding = ref(false);
   const cutting = ref(false);
   /** Counts the jobs, so the end of an old cut does not close the window of a new job. */
   let jobs = 0;
@@ -107,19 +102,18 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       profile: profile.value,
       transport,
       onState: (state) => {
-        if (transport === screen && state.kind === "done") sound().cut();
         // Set before the job state, so a page that watches the job sees the cut already running.
-        if (transport === screen && windowing.value) {
+        if (transport === screen && feeding.value) {
           if (state.kind === "done") {
             cutting.value = true;
             const mine = jobs;
             void o.clock.sleep(CUT_MS).then(() => {
               if (mine !== jobs) return;
               cutting.value = false;
-              windowing.value = false;
+              feeding.value = false;
             });
           } else if (state.kind !== "drawing" && state.kind !== "sending") {
-            windowing.value = false;
+            feeding.value = false;
           }
         }
         job.value = state;
@@ -132,28 +126,12 @@ export function usePrinting(o: UsePrintingOptions): Printing {
           // The final height goes to the screen too, so the paper is made at that height and a long receipt feeds within the longest feed.
           screen.setTotalRows(ready.bitmap.height);
           screen.setBlackShares(stepShares(ready.bitmap));
+          // The screen feeds the finished receipt from the bottom up. The bytes the printer sends stay top to bottom.
+          screen.setFinalBitmap(ready.bitmap);
         }
       },
     });
   }
-
-  // A sound that throws never stops a job.
-  const sound = (): Pick<PrinterSound, "step" | "cut"> => ({
-    step: (share, ms) => {
-      try {
-        (o.sound ?? printerSound()).step(share, ms);
-      } catch {
-        // no sound
-      }
-    },
-    cut: () => {
-      try {
-        (o.sound ?? printerSound()).cut();
-      } catch {
-        // no sound
-      }
-    },
-  });
 
   const reduced = (): boolean => {
     try {
@@ -169,13 +147,12 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     cutting.value = false;
     // Asked once per job, so the window and the printer agree.
     const still = reduced();
-    windowing.value = !still;
+    feeding.value = !still;
     screen = createScreenPrinter({
       surface: o.surface(),
       profile: profile.value,
       clock: o.clock,
       reducedMotion: () => still,
-      onStep: (share, ms) => sound().step(share, ms),
     });
     return run(screen);
   }
@@ -224,7 +201,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
 
     printNow,
     fallbackNote,
-    windowing,
+    feeding,
     cutting,
     print: () => (usb === null ? printOnScreen() : run(usb)),
     connect: () => connectWith(false),

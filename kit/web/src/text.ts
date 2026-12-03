@@ -55,8 +55,8 @@ export type StubText = { [K in keyof typeof STUB_TEXT]: string };
 export const PRESS_TEXT = {
   lampPrinting: "PRINTING",
   lampReady: "READY",
-  soundOff: "SOUND OFF",
-  soundOn: "SOUND ON",
+  plate: "Tickertape",
+  feedKey: "Feed",
 };
 
 export type PressText = { [K in keyof typeof PRESS_TEXT]: string };

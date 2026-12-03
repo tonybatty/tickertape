@@ -95,7 +95,7 @@ describe("the Story dispenser in a real browser", () => {
     await printing(page, FIVE);
     expect(await status(page).innerText()).not.toBe(READY);
     // A tap on the paper finishes the feed with no time passed: the clock is never run.
-    await page.locator('[data-testid="receipt"] [aria-hidden="true"]').dispatchEvent("click");
+    await page.locator('[data-testid="receipt"] .tt-paper').dispatchEvent("click");
     await done(page, 10_000);
     expect(await blackPixels(page)).toBeGreaterThan(0);
     await page.context().close();
@@ -106,8 +106,10 @@ describe("the Story dispenser in a real browser", () => {
     await printing(page, FIVE);
     await done(page, 1_000);
     expect(await blackPixels(page)).toBeGreaterThan(0);
-    const top = await page.evaluate(() => document.querySelector('[data-testid="receipt"]')!.getBoundingClientRect().top);
-    expect(Math.abs(top - 12)).toBeLessThanOrEqual(2);
+    // The printer stays in view and the page does not scroll (downward-feed spec).
+    const top = await page.evaluate(() => document.querySelector(".tt-press-body")!.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await page.context().close();
   }, 60_000);
 
@@ -115,18 +117,8 @@ describe("the Story dispenser in a real browser", () => {
     const page = await open(main.url);
     await printing(page, FIVE);
     await done(page);
-    // The top of the receipt ends in view: at most 14 px below the window top, and not above it (at least 0).
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() => {
-            const top = document.querySelector('[data-testid="receipt"]')!.getBoundingClientRect().top;
-            return top >= 0 && top <= 14;
-          }),
-        { timeout: 5_000 },
-      )
-      .toBe(true);
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    // The page does not follow the paper or settle on it: the printer is in view and the scroll has not moved.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
     const dock = await page.evaluate(() => {
       const r = document.querySelector('[data-testid="dock"]')!.getBoundingClientRect();
       return { top: r.top, bottom: r.bottom, height: innerHeight };
@@ -158,7 +150,7 @@ describe("the Story dispenser in a real browser", () => {
       const machine = document.querySelector(".machine")!.getBoundingClientRect();
       const dock = document.querySelector('[data-testid="dock"]')!.getBoundingClientRect();
       const card = document.querySelector(".dock-inner")!;
-      const printer = document.querySelector(".tt-screen-printer")!.getBoundingClientRect();
+      const printer = document.querySelector(".tt-press-body")!.getBoundingClientRect();
       return {
         left: machine.left,
         right: innerWidth - machine.right,
@@ -176,7 +168,7 @@ describe("the Story dispenser in a real browser", () => {
     expect(Math.abs(facts.dockCentre)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.dockGap - 16)).toBeLessThanOrEqual(1);
     expect(facts.radius).toBe("20px");
-    expect(Math.abs(facts.printerWidth - 640)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
     // Dark tales opens on, so the page opens in the dark look. Turning it off gives the light look at once.
     expect(facts.look).toBe("dark");

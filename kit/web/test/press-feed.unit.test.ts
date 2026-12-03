@@ -110,23 +110,6 @@ describe("Property 3: The Surface gets the total", () => {
     expect(canvases).toHaveLength(2);
     expect(canvases[0]!.height).toBe(2000);
   });
-
-  test("onFeed gets the bottom of the newest row in CSS pixels", () => {
-    const bottoms: number[] = [];
-    const doc = {
-      createElement: () => ({
-        width: 0,
-        height: 0,
-        style: {} as Record<string, string>,
-        getContext: () => ({ createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => undefined }),
-      }),
-    };
-    const container = { clientWidth: 640, appendChild: () => undefined, removeChild: () => undefined, setAttribute: () => undefined, removeAttribute: () => undefined };
-    const surface = canvasSurface(container, doc as never, 1, (bottom) => bottoms.push(bottom));
-    surface.begin({ widthDots: 576, marginLeftDots: 32, marginRightDots: 32, totalRows: 2800 });
-    surface.paintTile(1, { width: 576, height: 100, data: new Uint8Array(72 * 100) }, 100);
-    expect(bottoms).toEqual([2100]);
-  });
 });
 
 describe("Property 4: Reduced motion shows all", () => {

@@ -32,57 +32,103 @@ const rule = (selector: string): string => {
   return css.slice(css.indexOf("{", start), css.indexOf("}", start));
 };
 
+// Feature: desk-printer. Property 1 (sizes) and Property 2 (parts), Requirements 1 to 5, read from the stylesheet.
 describe("colours come from the tokens", () => {
-  test("body, brass, status light and paper use --tt variables", () => {
-    const body = rule(".tt-screen-printer.tt-press::before {");
-    for (const name of ["tt-enamel", "tt-enamel-low", "tt-brass", "tt-brass-hi", "tt-brass-edge"]) expect(body).toContain(`var(--${name},`);
-    expect(css).toContain("var(--tt-ready,");
-    expect(css).toContain("var(--tt-printing,");
+  test("body, brass, lamp and paper use --tt variables, with the light look as fallback", () => {
+    expect(rule(".tt-press-body {")).toContain("var(--tt-enamel,");
+    expect(rule(".tt-press-body {")).toContain("var(--tt-enamel-low,");
+    for (const name of ["tt-brass", "tt-brass-hi", "tt-brass-edge"]) expect(css).toContain(`var(--${name},`);
     expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("var(--tt-paper,");
+    expect(rule(".tt-screen-printer.tt-press {")).toContain("var(--tt-text,");
   });
 
-  test("the lip is #1f1b18 in the light look and #050405 in the dark look", () => {
-    expect(css).toMatch(/--tt-lip-colour:\s*#1f1b18/);
-    expect(css).toMatch(/\[data-look="dark"\][^{]*\{\s*--tt-lip-colour:\s*#050405/);
-    expect(rule(`[data-window="on"]::before {`)).toContain("var(--tt-lip-colour)");
+  test("the lamp is #43c47a when ready and #f0a070 while printing, and the lip is brass in both looks", () => {
+    expect(css).toMatch(/--tt-lamp-ready:\s*#43c47a/);
+    expect(css).toMatch(/--tt-lamp-busy:\s*#f0a070/);
+    expect(css).toMatch(/--tt-brass,\s*#b8924f/);
+    expect(css).toMatch(/--tt-brass-hi,\s*#e6cd93/);
+    expect(css).toMatch(/--tt-brass,\s*#8f7b52/);
+    expect(css).toMatch(/--tt-brass-hi,\s*#b9a476/);
   });
 });
 
-describe("the resting printer", () => {
-  test("80 px body, 24 and 14 px corners, 5 px slot with rounded ends, status text 11 px semibold", () => {
-    const body = rule(".tt-screen-printer.tt-press::before {");
-    expect(body).toContain("height: 80px");
-    expect(body).toContain("border-radius: 24px 24px 14px 14px");
-    const slot = rule(`.tt-press:not([data-window="on"])::after {`);
-    expect(slot).toContain("height: 5px");
-    expect(slot).toContain("border-radius: 3px");
-    expect(rule(".tt-press-lamp {")).toContain("font: 600 11px");
+describe("the body", () => {
+  test("150 px tall on a laptop, 112 px on a phone, paper plus 96 px wide", () => {
+    expect(css).toContain("--tt-body-h: calc(150 * var(--tt-u))");
+    expect(css).toContain("--tt-side: 96px");
+    expect(rule(".tt-press-body {")).toContain("calc(var(--tt-paper-w) + var(--tt-side))");
+    const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
+    expect(phone.slice(0, phone.indexOf("\n}\n"))).toContain("--tt-u: 0.7467px");
+    expect(150 * 0.7467).toBeCloseTo(112, 0);
   });
 
-  test("a paper with no canvas hangs nothing out of the slot", () => {
+  test("22 px lid corners and 14 px face corners", () => {
+    expect(rule(".tt-press-body {")).toContain("calc(22 * var(--tt-u)) calc(22 * var(--tt-u)) calc(14 * var(--tt-u)) calc(14 * var(--tt-u))");
+    expect(rule(".tt-press-lid {")).toContain("calc(22 * var(--tt-u)) calc(22 * var(--tt-u)) 0 0");
+  });
+
+  test("the lid is the top 30 percent with a 1 px highlight, over a 2 px seam of a dark and a light line", () => {
+    expect(rule(".tt-press-lid {")).toContain("height: 30%");
+    expect(rule(".tt-press-lid {")).toContain("inset 0 1px 0");
+    const seam = rule(".tt-press-lid::after {");
+    expect(seam).toContain("height: 2px");
+    expect(seam).toContain("0 1px,");
+    expect(seam).toContain("1px 2px");
+  });
+
+  test("a desk shadow wider than the body, in layers", () => {
+    expect(rule(".tt-press-body::after {")).toContain("left: calc(-18 * var(--tt-u))");
+    expect((rule(".tt-press-body {").match(/rgba\(0, 0, 0/g) ?? []).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("the parts of the face", () => {
+  test("a 13 px plate in the app-name font at the left, the lamp 8 px, the key 36 by 20 with a 10 px word", () => {
+    const plate = rule(".tt-press-plate {");
+    expect(plate).toContain("left:");
+    expect(plate).toContain("13 * var(--tt-u)");
+    expect(plate).toContain("var(--tt-font-name,");
+    const lamp = rule(".tt-press-lamp {");
+    expect(lamp).toContain("width: calc(8 * var(--tt-u))");
+    expect(lamp).toContain("height: calc(8 * var(--tt-u))");
+    const key = rule(".tt-press-key {");
+    expect(key).toContain("width: calc(36 * var(--tt-u))");
+    expect(key).toContain("height: calc(20 * var(--tt-u))");
+    expect(key).toContain("inset 0 1px 2px");
+    expect(rule(".tt-press-key-label {")).toContain("10 * var(--tt-u)");
+  });
+
+  test("the brass band is 8 px with two 8 px screws", () => {
+    expect(rule(".tt-press-band {")).toContain("height: calc(8 * var(--tt-u))");
+    expect(rule(".tt-press-screw {")).toContain("width: calc(8 * var(--tt-u))");
+  });
+
+  test("the slot is paper + 16 px by 12 px, #050405, with an inner shadow at its top", () => {
+    const slot = rule(".tt-press-slot {");
+    expect(slot).toContain("height: calc(12 * var(--tt-u))");
+    expect(slot).toContain("#050405");
+    expect(slot).toContain("inset 0 calc(4 * var(--tt-u))");
+    expect(css).toContain("--tt-slot-inset: 80px");
+  });
+
+  test("the lip is 6 px with a saw-tooth edge and a 35 percent shadow about 10 px deep", () => {
+    const lip = rule(".tt-press-lip {");
+    expect(lip).toContain("height: calc(4 * var(--tt-u))");
+    expect(rule(".tt-press-lip::after {")).toContain("calc(2 * var(--tt-u))");
+    expect(rule(".tt-press-lip::before {")).toContain("rgba(0, 0, 0, 0.35)");
+  });
+
+  test("the paper starts inside the slot and an empty paper hangs nothing out", () => {
+    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: calc(-12 * var(--tt-u))");
     const empty = rule(".tt-paper:not(:has(canvas)) {");
     expect(empty).toContain("height: 0");
     expect(empty).toContain("filter: none");
   });
-});
 
-describe("while printing", () => {
-  test("no resting slot strip: that rule excludes the window", () => {
-    expect(css).toContain(`.tt-screen-printer.tt-press:not([data-window="on"])::after`);
-  });
-
-  test("the band is 35 px, paper at 55 percent, black at 32 percent, shown only in the window, outside the paper", () => {
-    const band = rule(`[data-window="on"] > .tt-press-band {`);
-    expect(band).toContain("height: 35px");
-    expect(band).toContain("55%");
-    expect(band).toContain("rgba(0, 0, 0, 0.32) 100%");
-    expect(band).not.toContain("transform");
-    expect(rule(".tt-press-band {")).toContain("display: none");
-  });
-
-  test("the body is 67 px with a 6 px lip", () => {
-    expect(css).toContain("--tt-body-h: 67px");
-    expect(css).toContain("--tt-lip: 6px");
+  test("the jolt never lifts the paper: every y is zero or down", () => {
+    const jolt = css.slice(css.indexOf("@keyframes tt-jolt"), css.indexOf("@keyframes tt-bulb-glow"));
+    for (const m of jolt.matchAll(/translate:\s*(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?/g)) expect(Number(m[2])).toBeGreaterThanOrEqual(0);
+    for (const at of ["25%", "31%", "40%", "50%", "62%"]) expect(jolt).toContain(at);
   });
 });
 
@@ -104,6 +150,7 @@ describe("reduced motion moves nothing", () => {
     expect(outside).not.toMatch(/\banimation(-name)?\s*:/);
     expect(outside).not.toMatch(/\btransition\s*:/);
     expect(css.slice(open)).toMatch(/\.tt-press-lamp\[data-lamp="printing"\]::before\s*\{\s*animation:/);
+    expect(css.slice(open)).toContain("tt-knife 220ms");
   });
 });
 
@@ -115,19 +162,9 @@ describe("no new typeface", () => {
   });
 });
 
-// Feature: printer-sound. Property 12 (Requirements 1.3, 1.6).
-describe("the sound plate", () => {
-  test("it has the lamp's type, sits on the left, and turns amber when on", () => {
-    const plate = rule(".tt-press-sound {");
-    expect(plate).toContain("left: 24px");
-    expect(plate).toContain("font: 600 11px");
-    expect(rule(`.tt-press-sound[data-sound="on"] {`)).toContain("var(--tt-printing,");
-    expect(plate).toContain("min-height: 44px");
-    expect(css).not.toMatch(/\.tt-press-sound[^{]*\{[^}]*animation/);
-  });
-
-  test("in the window it moves to the foot with the lamp, and it is not moved as a tear button", () => {
-    expect(rule(`[data-window="on"] .tt-press-sound {`)).toContain("bottom: 6px");
-    expect(rule("> button.tt-press-sound {")).toContain("margin-top: 0");
+// Feature: no-sound. Property 2 (Requirement 1.2).
+describe("no sound control", () => {
+  test("the stylesheet has no sound rule", () => {
+    expect(css).not.toMatch(/sound/i);
   });
 });

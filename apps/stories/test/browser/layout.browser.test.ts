@@ -38,7 +38,7 @@ const FIVE = "Print a 5 minute story";
 const cutFinished = (page: Page) =>
   page.waitForFunction(() => {
     const press = document.querySelector(".tt-press");
-    return press !== null && press.getAttribute("data-cut") !== "on" && press.getAttribute("data-window") === null;
+    return press !== null && press.getAttribute("data-cut") !== "on" && press.getAttribute("data-feeding") === null;
   });
 
 describe("the Story dispenser layout (design pass)", () => {

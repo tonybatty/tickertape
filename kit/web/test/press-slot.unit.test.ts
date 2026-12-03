@@ -47,16 +47,16 @@ describe("Property 10: layout restored", () => {
     const clock = cutClock();
     const printing = hook({ clock });
     const job = printing.print();
-    expect(printing.windowing.value).toBe(true);
+    expect(printing.feeding.value).toBe(true);
     await job;
     expect(printing.job.value.kind).toBe("done");
-    expect(printing.windowing.value).toBe(true);
+    expect(printing.feeding.value).toBe(true);
     expect(printing.cutting.value).toBe(true);
     expect(clock.sleeps).toContain(900);
     clock.endCut();
     await nextTick();
     await Promise.resolve();
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     expect(printing.cutting.value).toBe(false);
   });
 
@@ -70,9 +70,9 @@ describe("Property 8: reduced motion", () => {
     const clock = cutClock();
     const printing = hook({ clock, reducedMotion: () => true });
     const job = printing.print();
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     await job;
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     expect(printing.cutting.value).toBe(false);
     expect(clock.sleeps).toEqual([]);
   });
@@ -88,7 +88,7 @@ describe("Property 9: a failed job has no cut", () => {
     const printing = hook({ clock, surface });
     await printing.print();
     expect(printing.job.value.kind).toBe("failed");
-    expect(printing.windowing.value).toBe(false);
+    expect(printing.feeding.value).toBe(false);
     expect(printing.cutting.value).toBe(false);
     expect(clock.sleeps).not.toContain(900);
   });
@@ -99,14 +99,12 @@ describe("Control: the tear buttons wait for the window to close", () => {
 
   test("a window hides the tear button and marks the press", async () => {
     const shown = await render({ surfaceReady: true });
-    // The sound plate (printer-sound spec) is a button too and stays; the tear button is the one that waits.
-    expect(shown.match(/<button/g)).toHaveLength(2);
-    const windowed = await render({ surfaceReady: true, window: true, cut: true });
-    expect(windowed.match(/<button/g)).toHaveLength(1);
-    expect(windowed).toContain("tt-press-sound");
-    expect(windowed).toContain('data-window="on"');
+    expect(shown.match(/<button/g)).toHaveLength(1);
+    const windowed = await render({ surfaceReady: true, feeding: true, cut: true });
+    expect(windowed).not.toContain("<button");
+    expect(windowed).toContain('data-feeding="on"');
     expect(windowed).toContain('data-cut="on"');
-    expect(shown).not.toContain("data-window");
+    expect(shown).not.toContain("data-feeding");
   });
 });
 
@@ -127,15 +125,9 @@ describe("Property 11: cut styling and the removed rise", () => {
     expect(css).toMatch(/animation: tt-jolt 900ms linear/);
     const block = css.slice(css.indexOf("@keyframes tt-jolt"));
     expect(block).toMatch(/0%,\s*25% \{\s*translate: 0 0;/);
-    expect(block).toContain("31% {\n      translate: 2px -6px;");
-    expect(block).toContain("40% {\n      translate: -1px 3px;");
-    expect(block).toContain("50% {\n      translate: 0 -1px;");
+    expect(block).toContain("31% {\n      translate: 2px 5px;");
+    expect(block).toContain("40% {\n      translate: -1px 2px;");
+    expect(block).toContain("50% {\n      translate: 0 1px;");
     expect(block).toMatch(/62%,\s*100% \{\s*translate: 0 0;/);
-  });
-
-  test("the body is 67 px with a 6 px lip, and the lamp is 20 px above the bottom", () => {
-    expect(css).toContain("--tt-body-h: 67px");
-    expect(css).toContain("--tt-lip: 6px");
-    expect(css).toMatch(/\.tt-press-lamp \{\s*top: auto;\s*bottom: 20px;/);
   });
 });

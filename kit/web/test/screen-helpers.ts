@@ -94,6 +94,8 @@ export async function printDocument(o: {
   prepare?: (printer: ScreenPrinter, surface: MemorySurface) => void;
   /** Gives the printer the final rows when the job is ready, as `usePrinting` does (press-feeding). */
   totalRows?: boolean;
+  /** Gives the printer the finished receipt, as `usePrinting` does, so the screen feeds in reverse (downward-feed spec). */
+  finalBitmap?: boolean;
   /** Replaces the Transport that `runJob` sees. */
   wrap?: (printer: ScreenPrinter) => Transport;
 }): Promise<Printed> {
@@ -128,6 +130,7 @@ export async function printDocument(o: {
     onState: (s) => void stateLog.push(s),
     onReady: (r) => {
       ready = r;
+      if (o.finalBitmap === true) printer.setFinalBitmap(r.bitmap);
       if (o.totalRows === true) {
         printer.setTotalRows(r.bitmap.height);
         printer.setBlackShares(stepShares(r.bitmap));

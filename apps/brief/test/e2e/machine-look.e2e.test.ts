@@ -40,7 +40,7 @@ async function open(width: number, height: number, reducedMotion: "reduce" | "no
 const box = (page: Page, selector: string) => page.locator(selector).first().boundingBox();
 
 describe("the Morning Paper in the machine look, on a laptop", () => {
-  it("has the header, the title, a 400 px form, a 48 px gap, a sticky printer and one primary key", async () => {
+  it("has the header, the title, a 400 px form, a 48 px gap, a printer that does not move and one primary key", async () => {
     const page = await open(1920, 1080);
     try {
       expect(await page.locator(".tt-header .tt-brand").count()).toBe(1);
@@ -53,7 +53,8 @@ describe("the Morning Paper in the machine look, on a laptop", () => {
       const machine = (await box(page, ".desk-machine"))!;
       expect(Math.round(form.width)).toBe(400);
       expect(Math.round(machine.x - (form.x + form.width))).toBe(48);
-      expect(await page.locator(".desk-machine").evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+      // The printer never moves (downward-feed spec), so it is not sticky.
+      expect(await page.locator(".desk-machine").evaluate((el) => getComputedStyle(el).position)).toBe("static");
       const card = await page.locator(".paper-form").evaluate((el) => ({ radius: getComputedStyle(el).borderRadius, padding: getComputedStyle(el).padding, border: getComputedStyle(el).borderTopWidth }));
       expect(card).toEqual({ radius: "20px", padding: "24px", border: "0px" });
       const print = (await box(page, '[data-testid="print-button"] button'))!;
@@ -81,26 +82,20 @@ describe("the Morning Paper in the machine look, on a laptop", () => {
     }
   }, 60_000);
 
-  it("does not scroll by itself while printing, and the frame scrolls after the cut", async () => {
+  it("does not scroll by itself while printing, and the page has no scrolling box for the paper", async () => {
     const page = await open(1366, 768, "no-preference");
     try {
       await page.locator('[data-testid="print-button"] button').click();
       const seen: number[] = [];
       for (let i = 0; i < 40; i++) {
-        seen.push(await page.evaluate(() => window.scrollY + document.querySelector(".machine-paper")!.scrollTop));
+        seen.push(await page.evaluate(() => window.scrollY));
         await page.waitForTimeout(100);
         if ((await page.locator(".tt-press-lamp").first().textContent()) === "READY") break;
       }
       expect(new Set(seen).size).toBe(1);
-      await page.waitForFunction(() => document.querySelector('[data-window="on"]') === null, undefined, { timeout: 15_000 });
-      await page.waitForTimeout(1200);
-      const frame = page.locator(".machine-paper");
-      const scrolled = await frame.evaluate((el) => {
-        el.scrollTo({ top: 200, behavior: "auto" });
-        return { top: el.scrollTop, room: el.scrollHeight - el.clientHeight };
-      });
-      expect(scrolled.room).toBeGreaterThan(0);
-      expect(scrolled.top).toBeGreaterThan(0);
+      await page.waitForFunction(() => document.querySelector('[data-feeding="on"]') === null, undefined, { timeout: 15_000 });
+      expect(await page.locator(".machine-paper").evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
+      expect(await page.evaluate(() => window.scrollY)).toBe(seen[0]);
     } finally {
       await page.context().close();
     }

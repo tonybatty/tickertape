@@ -55,7 +55,8 @@ describe("the root component", () => {
     expect(app).toMatch(/reducedMotion: options\.reducedMotion/);
     expect(app).toMatch(/onSkip: \(\) => p\.finishFeed\(\)/);
     expect(app).toContain("printing.tearOff()");
-    expect(app).toContain("settleTop(");
+    expect(app).not.toContain("settleTop");
+    expect(app).not.toContain("scrollTo");
     expect(app).not.toContain("PrintButton");
     const main = source("main.ts");
     expect(main).toContain("browserReducedMotion");

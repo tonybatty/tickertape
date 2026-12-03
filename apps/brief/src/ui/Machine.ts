@@ -1,6 +1,7 @@
 import type { PrintWidth } from "@tickertape/web";
 import { ErrorNotice, PaperPicker, PrintButton, PrinterConnect, PrinterStatus, ScreenPrinter } from "@tickertape/web/vue";
 import { controlsVisible } from "@tickertape/web";
+import { showPrinter } from "@tickertape/web/dom";
 import { defineComponent, h, type PropType } from "vue";
 import type { PaperState } from "./usePaper.js";
 import { KIT_TEXT, TEXT } from "./text.js";
@@ -39,7 +40,7 @@ export const Machine = defineComponent({
                 // The broadsheet sets its headlines and labels as pictures, so the reader's copy takes the words from the builder.
                 plainText: printing.plainText.value === "" ? "" : p.paper.value?.ok === true ? p.paper.value.text : printing.plainText.value,
                 job: printing.job.value,
-                window: printing.windowing.value,
+                feeding: printing.feeding.value,
                 cut: printing.cutting.value,
                 haunt: p.haunt.value,
                 // A tap on a to-do stub tears it off alone, where the kit has tear cuts (Requirement 19.4).
@@ -84,20 +85,14 @@ export const Machine = defineComponent({
 });
 
 /**
- * Takes the visitor to the paper. On a phone the paper sits below the form, so a press of Print would seem to
- * do nothing. When the top of the paper is already in the upper half of the screen (a laptop), the page does not move.
- * Reduced motion jumps instead of gliding.
+ * Takes the visitor to the printer, once, as a print starts (downward-feed spec, Requirement 2.2). On a phone the printer sits below the
+ * form. When it is already in view the page does not move. The page never follows the paper after this.
  */
 export function showPaper(
   doc: Pick<Document, "querySelector"> = document,
   win: Pick<Window, "matchMedia" | "innerHeight"> = window,
 ): void {
-  const paper = doc.querySelector('[data-testid="screen-paper"]');
-  if (paper === null) return;
-  const { top, bottom } = paper.getBoundingClientRect();
-  if (top >= 0 && top < win.innerHeight / 2 && bottom > 0) return;
-  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  paper.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  showPrinter(doc, win);
 }
 
 /** The Print button in its bar. Fixed to the foot of the screen on a phone (machine.css). */

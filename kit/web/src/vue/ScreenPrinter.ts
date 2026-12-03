@@ -5,7 +5,6 @@ import { readerLines } from "../reader-text.js";
 import { stubAtRow, tapRow } from "../stubs.js";
 import type { JobState } from "../job.js";
 import { PRESS_TEXT, STUB_TEXT, fillText, type PressText, type StubText } from "../text.js";
-import { printerSound, type PrinterSound } from "./printer-sound.js";
 import { textProp } from "./shared.js";
 
 // Hidden from the eye and kept for screen readers (Requirement 8).
@@ -48,13 +47,11 @@ export const ScreenPrinter = defineComponent({
     job: { type: Object as PropType<JobState | null>, default: null },
     /** The Daily Haunt: the room around the press goes dark and the press stays lit. */
     haunt: { type: Boolean, default: false },
-    /** The press is a fixed window while a job prints and through the cut (press-slot). The tear buttons wait until it ends. */
-    window: { type: Boolean, default: false },
+    /** True while a job feeds on the screen and through the cut. The tear buttons wait until it ends. */
+    feeding: { type: Boolean, default: false },
     /** The 900 ms cut: the knife and the jolt. */
     cut: { type: Boolean, default: false },
     pressText: { type: Object as PropType<PressText>, default: () => PRESS_TEXT },
-    /** The printer sound setting the plate switches (printer-sound spec). Absent means the page's shared setting; false means no plate. */
-    sound: { type: [Object, Boolean] as PropType<Pick<PrinterSound, "enabled" | "toggle"> | false | null>, default: null },
   },
   // `surface` carries the element that holds the Tiles. The page gives it to the DOM entry.
   emits: ["surface", "tear", "skip", "tearStub"],
@@ -88,30 +85,27 @@ export const ScreenPrinter = defineComponent({
     };
     return () => {
       void stubsTorn.value;
-      const points = props.slipTorn || props.window ? [] : (props.printer?.tearPoints() ?? []);
+      const points = props.slipTorn || props.feeding ? [] : (props.printer?.tearPoints() ?? []);
       const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
-      const sound = props.sound === false ? null : (props.sound ?? printerSound());
-      const soundOn = sound?.enabled.value === true;
-      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.window ? { "data-window": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
+      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.paper ? { style: { "--tt-natural-w": `${props.paper.widthDots}px` } } : {}), ...(props.feeding ? { "data-feeding": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
+        // The body of the desk printer (desk-printer spec). Its parts are decoration; the lamp keeps its words for screen readers.
+        h("div", { class: "tt-press-body" }, [
+          h("span", { class: "tt-press-lid", "aria-hidden": "true" }),
+          h("span", { class: "tt-press-plate", "aria-hidden": "true" }, words.plate),
+          h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
+          h("span", { class: "tt-press-key", "aria-hidden": "true" }, [h("span", { class: "tt-press-key-label" }, words.feedKey)]),
+          h("span", { class: "tt-press-band", "aria-hidden": "true" }, [h("span", { class: "tt-press-screw" }), h("span", { class: "tt-press-screw" })]),
+          h("span", { class: "tt-press-slot", "aria-hidden": "true" }),
+        ]),
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
           "div",
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
-        h("span", { class: "tt-press-band" }),
-        h("span", { class: "tt-press-lamp", "data-lamp": lamp }, busy ? words.lampPrinting : words.lampReady),
-        ...(sound === null
-          ? []
-          : [
-        h(
-          "button",
-          { type: "button", class: "tt-press-sound", "aria-pressed": soundOn ? "true" : "false", "data-sound": soundOn ? "on" : "off", onClick: () => void sound.toggle() },
-          soundOn ? (words.soundOn ?? PRESS_TEXT.soundOn) : (words.soundOff ?? PRESS_TEXT.soundOff),
-        ),
-            ]),
+        h("span", { class: "tt-press-lip", "aria-hidden": "true" }),
         ...points.map((_point, index) =>
           h(
             "button",
@@ -119,7 +113,7 @@ export const ScreenPrinter = defineComponent({
             fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
           ),
         ),
-        ...(props.surfaceReady && !props.window
+        ...(props.surfaceReady && !props.feeding
           ? [
               props.slipTorn
                 ? h("button", { type: "button", disabled: true }, (props.stubText ?? STUB_TEXT).slipTornButton)

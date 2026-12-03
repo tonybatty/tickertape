@@ -11,7 +11,7 @@ import { toEscposProfile, type OpenResult, type SendResult, type Transport } fro
 // and every row it shows is read back from those bytes by the real ESC/POS decoder, so a stalled
 // or failed job stops the paper by construction.
 
-import { STEP_ROWS, planFeed, stepShares } from "./feed-step.js";
+import { STEP_ROWS, planFeed, stepShares, tailShares } from "./feed-step.js";
 
 export interface ScreenPrinter extends Transport {
   readonly id: "screen";
@@ -28,6 +28,12 @@ export interface ScreenPrinter extends Transport {
   setTotalRows(rows: number): void;
   /** The share of black dots of each 32-row step of the final receipt, from `stepShares`. It makes the longest feed exact. Kept until the next call. */
   setBlackShares(shares: readonly number[]): void;
+  /**
+   * The finished receipt, from `runJob`. With it the screen feeds in reverse (downward-feed spec): the bottom of the receipt comes out first and the
+   * masthead last, so the finished paper reads top to bottom with nothing flipping. The bytes, the steps and the waits do not change. Kept until the next call.
+   * shortcut: without it the screen feeds top to bottom, as before; `usePrinting` always gives it.
+   */
+  setFinalBitmap(bitmap: Bitmap): void;
   /** The marks the paper has fed to and that are not torn, in order, with rows as the paper shows them now. */
   tearPoints(): readonly CutMark[];
   /** Tears off the stub below tear point `index`. Works only when the paper has stopped. */
@@ -40,8 +46,6 @@ export function createScreenPrinter(o: {
   clock: Clock;
   /** Read at each `open()`. Absent means false. */
   reducedMotion?: () => boolean;
-  /** Called right before the wait of each feed step: the step's share of black dots and its wait in ms. Changes no byte, row or result. */
-  onStep?: (blackShare: number, waitMs: number) => void;
 }): ScreenPrinter {
   const { surface, profile, clock } = o;
   let device: NormalizedDeviceProfile | undefined;
@@ -61,6 +65,9 @@ export function createScreenPrinter(o: {
   let marks: readonly CutMark[] = [];
   let totalRows: number | undefined;
   let blackShares: readonly number[] | undefined;
+  let finalBitmap: Bitmap | undefined;
+  /** The lowest Tile painted so far in a reverse feed. */
+  let lowestTile = Number.POSITIVE_INFINITY;
   /** Rows taken out by torn stubs, in the rows of `paper`: [from, to). They never overlap. */
   let removed: [number, number][] = [];
 
@@ -69,9 +76,10 @@ export function createScreenPrinter(o: {
     removed.reduce((sum, [from, to]) => sum + Math.max(0, Math.min(to, row) - from), 0);
   const isRemoved = (row: number): boolean => removed.some(([from, to]) => row >= from && row < to);
 
-  /** The marks shown and not torn, with their index in `marks`. */
+  /** The marks shown and not torn, with their index in `marks`. In a reverse feed the rows shown are the last ones. */
   function shownMarks(): { index: number; mark: CutMark }[] {
-    return marks.flatMap((mark, index) => (mark.row <= shown && !isRemoved(mark.row) ? [{ index, mark }] : []));
+    const isShown = (row: number): boolean => (finalBitmap === undefined ? row <= shown : row >= finalBitmap.height - shown);
+    return marks.flatMap((mark, index) => (isShown(mark.row) && !isRemoved(mark.row) ? [{ index, mark }] : []));
   }
 
   function tell(): void {
@@ -91,6 +99,21 @@ export function createScreenPrinter(o: {
       const tile = tileBitmap(bitmap, i);
       surface.paintTile(i, tile, Math.max(0, Math.min(tile.height, to - i * TILE_ROWS)));
     }
+  }
+
+  /** Shows rows `from` to `to` of the feed: forward, the Tiles they touch; in reverse, the last `to` rows of the finished receipt. */
+  function show(bitmap: Bitmap, from: number, to: number): void {
+    if (finalBitmap === undefined) {
+      paint(bitmap, from, to);
+      return;
+    }
+    const first = Math.floor((finalBitmap.height - to) / TILE_ROWS);
+    for (let i = Math.min(lowestTile - 1, tileCount(finalBitmap.height) - 1); i >= first && i >= 0; i--) {
+      const tile = tileBitmap(finalBitmap, i);
+      surface.paintTile(i, tile, tile.height);
+    }
+    lowestTile = Math.min(lowestTile, Math.max(0, first));
+    surface.reveal?.(to);
   }
 
   const reduced = (): boolean => {
@@ -113,8 +136,11 @@ export function createScreenPrinter(o: {
         const head = device.printer.printHeadWidth;
         const { marginLeftDots, marginRightDots } = paperGeometry(head, profile.web.paperMm, device.printer.dotsPerMm, head);
         surface.begin({ widthDots: head, marginLeftDots, marginRightDots, ...(totalRows !== undefined ? { totalRows } : {}) });
+        // A reverse feed starts with no paper out: the full-height box is made, and nothing of it shows.
+        if (finalBitmap !== undefined) surface.reveal?.(0);
         received = new Uint8Array(0);
         shown = 0;
+        lowestTile = Number.POSITIVE_INFINITY;
         paper = null;
         removed = [];
         opened = true;
@@ -158,7 +184,7 @@ export function createScreenPrinter(o: {
           const dotsPerSecond = totalRows !== undefined ? Math.max(base, totalRows / PRESS_FEED_LONGEST_SECONDS) : base;
           // shortcut: without setBlackShares the plan sees only the rows decoded so far, so the longest feed is not exact. runJob callers always give the shares.
           const rows = Math.max(totalRows ?? 0, target);
-          const shares = blackShares ?? stepShares(bitmap);
+          const shares = finalBitmap !== undefined ? tailShares(finalBitmap) : (blackShares ?? stepShares(bitmap));
           const plan = planFeed({
             shares: Array.from({ length: Math.ceil(rows / STEP_ROWS) }, (_, i) => shares[i] ?? 0),
             rows,
@@ -168,7 +194,7 @@ export function createScreenPrinter(o: {
           feeding = shown < target;
           while (shown < target) {
             if (skipping) {
-              paint(bitmap, shown, target);
+              show(bitmap, shown, target);
               shown = target;
               break;
             }
@@ -176,18 +202,13 @@ export function createScreenPrinter(o: {
             const end = Math.min((step + 1) * STEP_ROWS, target);
             const stepRows = Math.min(STEP_ROWS, rows - step * STEP_ROWS);
             const ms = dotsPerSecond > 0 ? (plan[step] ?? 0) * ((end - shown) / stepRows) : 0;
-            try {
-              o.onStep?.(shares[step] ?? 0, ms);
-            } catch {
-              // A listener that throws does not stop the paper.
-            }
             await Promise.race([clock.sleep(ms), skipped]);
             if (skipping) {
-              paint(bitmap, shown, target);
+              show(bitmap, shown, target);
               shown = target;
               break;
             }
-            paint(bitmap, shown, end);
+            show(bitmap, shown, end);
             shown = end;
           }
           feeding = false;
@@ -224,6 +245,11 @@ export function createScreenPrinter(o: {
 
     setTotalRows(rows: number): void {
       totalRows = Number.isFinite(rows) && rows > 0 ? Math.floor(rows) : undefined;
+    },
+
+    setFinalBitmap(bitmap: Bitmap): void {
+      finalBitmap = bitmap;
+      totalRows = bitmap.height;
     },
 
     setBlackShares(shares: readonly number[]): void {
