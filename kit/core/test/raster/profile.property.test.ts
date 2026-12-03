@@ -85,7 +85,7 @@ test("Property 20: a valid profile passes, and an omitted escpos gets the defaul
   );
   const { escpos: _omitted, ...bare } = { name: "x", printer: deviceProfileArbitraryExample(), driver: "png", cutter: "none" } as DeviceProfile;
   const result = validateDeviceProfile(bare as DeviceProfile);
-  expect(result.ok && result.profile.escpos).toEqual({ bandRows: 255, tearFeedMm: 10, drawerOff: [] });
+  expect(result.ok && result.profile.escpos).toEqual({ bandRows: 255, tearFeedMm: 10, drawerOff: [], headFeedMm: 0, tailFeedMm: 0 });
 });
 
 function deviceProfileArbitraryExample(): DeviceProfile["printer"] {

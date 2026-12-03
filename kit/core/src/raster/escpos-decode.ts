@@ -9,8 +9,8 @@ import type { NormalizedDeviceProfile } from "./profile.js";
 //   1B 40                          ESC @, once, first
 //   <drawerOff bytes>              straight after ESC @, when the profile has any
 //   1D 76 30 m xL xH yL yH d...    a Band, m = 0, xL + 256 xH bytes a row, yL + 256 yH rows
-//   1D 56 00 | 1D 56 01            full or partial cut: ends a Receipt
-//   1B 4A n                        feed n dots: a run of these ends a Receipt
+//   1D 56 00 | 1D 56 01            full or partial cut: ends a Receipt, after an optional feed (the tail)
+//   1B 4A n                        feed n dots: before the first Band it is the head blank, after a Band a run of these ends a Receipt
 //
 // Anything else is an error with the byte offset. It never throws.
 
@@ -41,6 +41,7 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
 
   let rows: Uint8Array[] = [];
   let feedDots = 0;
+  let headFeedDots = 0;
   let feeding = false;
   let midCuts: number[] = [];
 
@@ -52,10 +53,14 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
       position += chunk.length;
     }
     const bitmap: Bitmap = { width: headBytes * 8, height: data.length / headBytes, data };
-    receipts.push(midCuts.length > 0 ? { bitmap, ended, feedDots, partialCutRows: midCuts } : { bitmap, ended, feedDots });
+    const one: DecodedReceipt = { bitmap, ended, feedDots };
+    if (headFeedDots > 0) one.headFeedDots = headFeedDots;
+    if (midCuts.length > 0) one.partialCutRows = midCuts;
+    receipts.push(one);
     midCuts = [];
     rows = [];
     feedDots = 0;
+    headFeedDots = 0;
     feeding = false;
   };
 
@@ -80,7 +85,6 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
       at = start + x * y;
     } else if (b0 === 0x1d && b1 === 0x56 && (b2 === 0x00 || b2 === 0x01)) {
       if (rows.length === 0) return malformed(at, "A cut came with no picture before it.");
-      if (feeding) return malformed(at, "A cut came straight after a feed.");
       finish("cut");
       at += 3;
     } else if (b0 === 0x1d && b1 === 0x56 && b2 === 0x42) {
@@ -93,7 +97,12 @@ function decodeUnsafe(bytes: Uint8Array, profile: NormalizedDeviceProfile): Deco
       midCuts.push(rows.reduce((sum, chunk) => sum + chunk.length, 0) / headBytes);
       at += 4;
     } else if (b0 === 0x1b && b1 === 0x4a && b2 !== undefined) {
-      if (rows.length === 0) return malformed(at, "A feed came with no picture before it.");
+      if (rows.length === 0) {
+        // A feed before the first Band is the head blank of the receipt (real-paper, Requirement 3).
+        headFeedDots += b2;
+        at += 3;
+        continue;
+      }
       feeding = true;
       feedDots += b2;
       at += 3;
