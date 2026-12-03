@@ -81,7 +81,7 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 
 ## Specs, steering, hooks, skills, the mcp-server and the Power
 
-- Specs: 23 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
+- Specs: 24 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
 - Spec order: the receipt-document, receipt-layout and raster-encoding specs came first, then the component library, browser printing, stub additions, story library, dark tales, deploy workflow, story dispenser, Morning Paper and site specs, then the finish-early specs. [source: .kiro/specs, records/2026-12-01-component-library.md]
 - Specs for the unattended runs ended with a stage record task, a checkpoint that runs `pnpm test`, and a JSON task dependency graph. Requirements and designs were not edited by builders, and each record says so. [source: .kiro/specs/power/tasks.md, records/2026-12-02-power.md]
 - Steering: 11 files in `.kiro/steering/`. Five are always included, two apply to matching files and one is manual (`release-check.md`). They hold the hackathon rules, product, structure, tech, safety, specs, receipt design, writing style, unattended rules and the roadmap. [source: .kiro/steering]
@@ -97,6 +97,27 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 - Story library: 44 stories stored, 30 first choice (10 on each shelf), 14 in reserve. None is reviewed, so a release build holds none. [source: records/2026-12-01-dark-tales.md, records/2026-12-02-story-dispenser.md]
 - Kiro documentation read for the build: skills, hooks, hook triggers and actions, MCP configuration, and the Powers pages (overview, create, installation). [source: records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-power.md, records/2026-12-02-mcp-server.md]
 - Imported skills and saved rules: the night plan lists no imported skill used. It names saved rules applied (run `git status --short` before each commit, no AI attribution in commits, name the exact test command) and one not applied (reviewers on Opus). [source: night plan] [unchecked: from the orchestrator's night plan]
+
+## Run audit from Kiro Crew's saved run records
+
+Read from the usage ledger in Crew's data home, not from memory. The full per-run list is in `records/2026-12-03-run-audit.md`. Times are UTC. The ledger holds agent, backend (`kas`, provider `acp`), model and credits for each finished run. It does not hold which model `auto` resolved to, so that is not recorded.
+
+Night of 1 to 2 December (18:00 UTC on 1 December to 08:00 UTC on 2 December), runs counted by distinct run id:
+
+| Agent | Backend | Model | Runs | Credits |
+| --- | --- | --- | --- | --- |
+| kirocrew (the default agent) | kas | auto | 43 | 771.24 |
+| reviewer | kas | auto | 37 | 97.54 |
+| kirocrew-worker | kas | auto | 30 | 170.12 |
+| reviewer | kas | claude-opus-5.5 | 2 | 31.78 |
+| Total | | | 112 | 1070.68 |
+
+- The ledger shows 112 runs in the night of 1 to 2 December, which finished 118 times because 6 runs were continued. First finish 21:09 UTC on 1 December, last 02:38 UTC on 2 December. [source: records/2026-12-03-run-audit.md]
+- Every run on that night used backend `kas` and provider `acp`. Two runs, both reviewers, asked for `claude-opus-5.5`. The other 110 asked for `auto`. [source: records/2026-12-03-run-audit.md]
+- The orchestrator chat that started the night ran on `claude-opus-5.5` for all 123 of its turns in that window. The night record says every other run used `auto`, which is true of the 110 subagent runs and leaves out the chat. [source: records/2026-12-03-run-audit.md, records/2026-12-02-night-build.md]
+- The night record says 103 runs and 1090.27 credits. The ledger says 112 runs (118 finishes) and 1070.68 credits. The ledger is right for what ran, because it is written by the gateway when each run ends, and no way of slicing it gives 103: 112 less the 21 runs the record says workers started is 91, which is the figure in the night plan's table, and 118 less 21 is 97. The 103 and the 1090.27 came from workers' own completion reports. [source: records/2026-12-03-run-audit.md, records/2026-12-02-night-build.md]
+- Who started each run is kept only in the saved run state, and 23 of those survive, so for 107 of the 112 runs it is not recorded. The ledger cannot confirm the 21 worker-started runs. [source: records/2026-12-03-run-audit.md]
+- Night of 2 to 3 December: no run had finished when this was read (about 01:00 UTC on 3 December), so the ledger holds no run for it yet. Three runs were going, all agent `kirocrew-worker`, backend `kas`, model asked `auto`, resolved model not recorded, all started by the orchestrator chat at 00:56 UTC. Counts for that night must be read again after it ends. [source: records/2026-12-03-run-audit.md]
 
 ## Credits by stage
 

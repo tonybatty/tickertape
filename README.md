@@ -6,6 +6,14 @@ You do not need a printer to try it. Everything below runs on a screen printer, 
 
 This is an entry in the Skeleton Crew category of the Kiroween hackathon. The repository holds the kit and two apps in separate folders, `apps/stories` and `apps/brief`.
 
+<!-- live-site-link:start -->
+Live site: (add link)
+<!-- live-site-link:end -->
+
+<!-- video-link:start -->
+Video: (add link)
+<!-- video-link:end -->
+
 ## What is in it
 
 **The kit** is in `kit/`. `kit/core` turns a receipt document into dots. It has ten pieces to build receipts from, such as a masthead, a tick list and a drop cap, and an everyday look and a Halloween look. `kit/web` prints from the browser and draws the screen printer. `kit/deploy` holds the pieces that publish the site. `kit/mcp-server` and `kit/power` give Kiro tools to check and preview a receipt. The kit is not published as a package. You use it from a copy of this repository.

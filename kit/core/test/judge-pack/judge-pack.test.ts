@@ -189,25 +189,40 @@ describe("Property 3: Every command is a real script", () => {
   });
 });
 
-describe("Property 4: No untrue claim", () => {
-  // Feature: judge-pack, Property 4: No untrue claim
+describe("Property 4: No untrue claim (amended by judge-pack-links)", () => {
+  // Feature: judge-pack-links, Properties 1 to 3
   const notBuilt = (): string => {
     const text = readme();
     const at = text.indexOf("## Not built yet");
     return at === -1 ? "" : text.slice(at);
   };
-  const beforeNotBuilt = (): string => readme().replace(notBuilt(), "");
+  const marked = (name: string): string => {
+    const start = `<!-- ${name}:start -->`;
+    const end = `<!-- ${name}:end -->`;
+    const text = readme();
+    expect(text.split(start).length, start).toBe(2);
+    expect(text.split(end).length, end).toBe(2);
+    return text.slice(text.indexOf(start) + start.length, text.indexOf(end)).trim();
+  };
+  const withoutMarkers = (): string =>
+    readme().replace(/<!-- (live-site-link|video-link):start -->[\s\S]*?<!-- \1:end -->/g, "");
 
-  it("gives no link to a live site and no link to a video", () => {
-    const links = [...readme().matchAll(/https?:\/\/[^\s)>`]+/g)].map((m) => m[0]);
-    for (const link of links) {
-      expect(link, link).not.toMatch(/github\.io|youtu\.?be/);
-    }
-    expect(beforeNotBuilt()).not.toMatch(/video/i);
+  it("Property 1: each place exists once and is well formed", () => {
+    expect(marked("live-site-link")).toMatch(/^Live site: (\(add link\)|https:\/\/\S+)$/);
+    expect(marked("video-link")).toMatch(/^Video: (\(add link\)|https:\/\/\S+)$/);
   });
 
-  it("says there is no live link yet, and that the kit is not published", () => {
-    expect(readme()).toMatch(/no live link yet/i);
+  it("Property 2: no link outside its place", () => {
+    const outside = withoutMarkers();
+    for (const link of outside.matchAll(/https?:\/\/[^\s)>`]+/g)) {
+      expect(link[0], link[0]).not.toMatch(/github\.io|youtube\.com|youtu\.?be|vimeo\.com/);
+    }
+    expect(withoutMarkers().replace(notBuilt(), "")).not.toMatch(/video/i);
+  });
+
+  it("Property 3: the missing-link line matches the marker", () => {
+    const placeholder = marked("live-site-link").includes("(add link)");
+    expect(/no live link yet/i.test(readme())).toBe(placeholder);
     expect(readme()).toMatch(/not published|not a published package/i);
   });
 
@@ -341,7 +356,7 @@ describe("Property 7: Every fact has a source", () => {
     expect(text).toContain(`${names(".kiro/skills").length} in \`.kiro/skills/\``);
   });
 
-  it("has the six parts in order", () => {
+  it("has the seven parts in order", () => {
     const headings = [...facts().matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
     expect(headings).toEqual([
       "What each stage's property tests caught",
@@ -349,6 +364,7 @@ describe("Property 7: Every fact has a source", () => {
       "What was built unattended and what in chat",
       "The reviewer agent and the parallel workers",
       "Specs, steering, hooks, skills, the mcp-server and the Power",
+      "Run audit from Kiro Crew's saved run records",
       "Credits by stage",
     ]);
   });
