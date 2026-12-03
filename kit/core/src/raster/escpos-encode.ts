@@ -21,11 +21,29 @@ export const TEAR_LINE_ROWS = 8;
 const TEAR_LINE_INK_ROWS: readonly number[] = [3, 4];
 const TEAR_DASH = 8;
 
-/** The dashed line printed when there is no cutter: dashes 8 dots on and 8 dots off, from ink. */
+/** The blank before the first dash that makes the blank after the last dash the same, within one dot. */
+function tearShift(width: number): number {
+  const period = 2 * TEAR_DASH;
+  const blankAfter = (shift: number): number => {
+    const r = (width - shift) % period;
+    return r === 0 ? TEAR_DASH : r > TEAR_DASH ? r - TEAR_DASH : 0;
+  };
+  let best = 0;
+  for (let shift = 0; shift < period && shift < width; shift++) {
+    if (Math.abs(shift - blankAfter(shift)) < Math.abs(best - blankAfter(best))) best = shift;
+  }
+  return best;
+}
+
+/**
+ * The dashed line printed when there is no cutter: dashes 8 dots on and 8 dots off. The dashes are shifted so the
+ * blank at each end is the same within one dot, so the line sits in the middle of the paper (spec fix-centre-paper).
+ */
 export function tearLineBitmap(width: number): Bitmap {
   const bitmap = createBitmap(width, TEAR_LINE_ROWS);
+  const shift = tearShift(width);
   for (const y of TEAR_LINE_INK_ROWS) {
-    for (let x = 0; x < width; x++) if (Math.floor(x / TEAR_DASH) % 2 === 0) setDot(bitmap, x, y, true);
+    for (let x = shift; x < width; x++) if (Math.floor((x - shift) / TEAR_DASH) % 2 === 0) setDot(bitmap, x, y, true);
   }
   return bitmap;
 }

@@ -35,6 +35,13 @@ export interface TypeOptions {
 /** Real small capitals are not in these fonts, so they are the capitals shrunk to this share. */
 export const SMALL_CAP_SCALE = 0.8;
 
+/**
+ * Faces whose own figures are old style, and the face their figures come from in small capitals. IM Fell's old style
+ * "1" is a short stroke with serifs, the same shape as a small capital "I", so "A 1 MINUTE READ" read "A I MINUTE READ".
+ * Spec fix-lining-figures.
+ */
+const LINING_FIGURES: Partial<Record<TypeFaceId, TypeFaceId>> = { serif: "headline-sturdy", "serif-italic": "headline-sturdy" };
+
 const parsed = new Map<string, readonly (readonly number[])[]>();
 
 /** The outline of a character in font units (y up), or undefined when the face has no such glyph. */
@@ -72,13 +79,19 @@ function place(face: TypeFaceId, text: string, options: TypeOptions): Result<{ p
   let x = 0;
   let top = 0;
   let bottom = 0;
+  const lining = smallCaps ? LINING_FIGURES[face] : undefined;
   for (const character of Array.from(text)) {
     const small = smallCaps && character !== character.toUpperCase();
-    const glyph = glyphOf(face, small ? character.toUpperCase() : character) ?? (small ? glyphOf(face, character) : undefined);
+    const figure = lining !== undefined && character >= "0" && character <= "9" ? glyphOf(lining, character) : undefined;
+    const glyph = figure ?? glyphOf(face, small ? character.toUpperCase() : character) ?? (small ? glyphOf(face, character) : undefined);
     if (glyph === undefined) {
       return fail("unsupported-glyph", `The character ${JSON.stringify(character)} has no glyph in the ${face} face.`);
     }
-    const k = (size / 1000) * (small ? SMALL_CAP_SCALE : 1);
+    // A lining figure stands as tall as a small capital of this face.
+    const k =
+      figure !== undefined
+        ? (size / 1000) * SMALL_CAP_SCALE * (OUTLINES[face].capHeight / OUTLINES[lining!].capHeight)
+        : (size / 1000) * (small ? SMALL_CAP_SCALE : 1);
     for (const outline of glyph.contours) {
       const points: number[] = [];
       for (let i = 0; i + 1 < outline.length; i += 2) {
