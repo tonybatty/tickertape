@@ -13,7 +13,8 @@ import { CITIES } from "../src/receipt/cities.js";
 import { parseNews } from "../src/receipt/news.js";
 import { parseWeather } from "../src/receipt/weather.js";
 import type { PaperInput } from "../src/receipt/types.js";
-import { loadStories } from "@tickertape/story-library";
+import { loadPaperStories } from "../src/stories.js";
+import { storiesAddress } from "../src/site.js";
 
 const [outArg, tag] = process.argv.slice(2);
 if (outArg === undefined || tag === undefined) throw new Error("Usage: paper-pictures.ts <outDir> <tag>");
@@ -26,7 +27,7 @@ const NOW = Date.UTC(2026, 11, 1, 9, 0);
 const weather = parseWeather(JSON.parse(readFileSync(here("../test/fixtures/open-meteo-london-2026-12-01.json"), "utf8")), DATE);
 const news = parseNews(JSON.parse(readFileSync(here("../test/fixtures/wikipedia-featured-2026-12-01.json"), "utf8")));
 if (!weather.ok || !news.ok) throw new Error("The sample data did not parse.");
-const stories = loadStories({ release: false });
+const stories = loadPaperStories((load) => load({ release: false }));
 
 for (const haunt of [false, true]) {
   const input: PaperInput = {
@@ -38,7 +39,7 @@ for (const haunt of [false, true]) {
     weather: { data: weather.day, fetchedAtMs: NOW },
     news: { data: news.day, fetchedAtMs: NOW },
     stories,
-    storiesAddress: "https://tonybatty.github.io/tickertape/stories/",
+    storiesAddress: storiesAddress(),
     budgetCm: 35,
     partialCut: false,
     nowMs: NOW,
