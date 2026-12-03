@@ -1,5 +1,5 @@
 import { appBase } from "@tickertape/deploy";
-import { countWords, loadStories } from "@tickertape/story-library";
+import { cleanForPrint, countWords, loadStories } from "@tickertape/story-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { timerClock } from "../src/clock.js";
 import { storiesConfig } from "../vite/plugin.js";
@@ -20,8 +20,16 @@ describe("the Vite plugin and config", () => {
     expect(back).toHaveLength(3);
     back.forEach((story, i) => {
       expect(story.words).toBe(countWords(stories[i]!.text));
-      expect(story.text).toBe(stories[i]!.text);
+      expect(story.text).toBe(cleanForPrint(stories[i]!.text));
     });
+  });
+
+  it("cleans the printed text and counts the words of the stored text (fix-clean-print-text)", () => {
+    const hearn = loadStories({ release: false }).find((s) => s.id === "hearn-mujina")!;
+    expect(hearn.text).toMatch(/_|\[\d\]/);
+    const [back] = parse(renderStoriesModule([hearn]));
+    expect(back!.text).not.toMatch(/_|\[\d\]/);
+    expect(back!.words).toBe(countWords(hearn.text));
   });
 
   it("lists the story library release plugin, for a local and a release build", () => {

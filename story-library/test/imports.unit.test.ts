@@ -40,7 +40,7 @@ describe("the import graph of src/index.ts", () => {
   const storyFiles = readdirSync(join(SRC, "data/stories")).map((f) => `data/stories/${f}`);
 
   it("reaches exactly the allowed files", () => {
-    const allowed = ["index.ts", "types.ts", "words.ts", "held.ts", "select.ts", "load.ts", "data/index.ts", "data/reviews.ts", "data/rejections.ts", ...storyFiles].sort();
+    const allowed = ["index.ts", "types.ts", "words.ts", "held.ts", "select.ts", "load.ts", "printText.ts", "data/index.ts", "data/reviews.ts", "data/rejections.ts", ...storyFiles].sort();
     expect(reach().files).toEqual(allowed);
     expect(storyFiles).toHaveLength(44);
   });
