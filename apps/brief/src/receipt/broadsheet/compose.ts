@@ -3,6 +3,7 @@ import {
   createBitmap,
   engraveCoffinBox,
   getDot,
+  measureType,
   setDot,
   pictureOf,
   typeSupports,
@@ -113,7 +114,12 @@ function rightEar(input: PaperInput, env: BroadsheetEnv, w: number, h: number): 
   const d = env.dress;
   if (d.haunt) return frame(centred(engraveBat({ width: w - 6, height: h - 6 }), w, h));
   const issue = setLine("headline-sturdy", `No. ${dayOfYear(input.date)}`, { size: 16 }).bitmap;
-  const price = setBlock("serif", ["PRICE", "ONE PENNY"], w - 2 * U, { size: 12, smallCaps: true, align: "center", line: 16 });
+  // setBlock cuts a line wider than its box at the box edge, so a box too narrow for "ONE PENNY" (107 dots; the 96 dot ear
+  // of wide paper) takes the words on three lines. The letters never go below 9 dots, so a smaller size would not help.
+  const inner = w - 2 * U;
+  const one = measureType("serif", "ONE PENNY", { size: 12, smallCaps: true });
+  const lines = one.ok && one.width <= inner ? ["PRICE", "ONE PENNY"] : ["PRICE", "ONE", "PENNY"];
+  const price = setBlock("serif", lines, inner, { size: 12, smallCaps: true, align: "center", line: 16 });
   return frame(centred(stack([issue, price], w - 2 * U, 4), w, h));
 }
 
