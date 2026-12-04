@@ -36,3 +36,7 @@ The on-screen printer is drawn as a small desktop receipt printer seen from the 
 1. BOTH looks SHALL come from `--tt-*` tokens, with fallbacks for the kit alone.
 2. THE finish SHALL be subtle: gentle gradients and soft shadows, no hard bevels, no outlines.
 3. THE ScreenPrinter Control's children SHALL be the body (lamp inside it), the paper, the reader text, then the tear buttons.
+
+## Amended by front-exit-printer (4 December 2026)
+
+Requirement 4 (the slot and the lip): the slot is now in the front face, 28 px above the bottom of the body, 10 px tall, with a rim, and the lip is a metal tear bar. See `.kiro/specs/front-exit-printer/requirements.md`, requirements 1 and 2.

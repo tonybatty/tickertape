@@ -29,3 +29,7 @@ Polish 2, items 2, 3, 5, 6 and 11, for the on-screen printer in `kit/web/src/pre
 | 7 | `kit/web/test/press.control.unit.test.ts`, `site/scripts/press-finish-checks.ts` |
 | 6, 13 and the measured parts of the rest | `site/scripts/press-finish-checks.ts` (Playwright, three pages, 1920 and 390 wide, light and dark) |
 | 10 | `kit/web/test/press.finish.unit.test.ts` |
+
+## Amended by front-exit-printer (4 December 2026)
+
+Requirements 1 to 4 and 12 (the slot, the lip, the paper start and the tongue) now follow `.kiro/specs/front-exit-printer/requirements.md`, requirements 1 and 2. Requirements 5 to 11, 13 and 14 stand.
