@@ -29,3 +29,13 @@ Groups E and ROUND7B-REQUEST.md item 3. The printer is connected from the first 
 2. THE page SHALL offer an optional "2 cm width test" that prints a short strip marking both edges of the print area. It SHALL print only when pressed.
 3. THE choice SHALL be remembered per printer, under the key `vendorId:productId` in four hex digits each, on the device (`localStorage`). A later connection of the same printer SHALL use it without asking.
 4. A storage that throws or holds a bad value SHALL give "ask", never an error.
+
+## Request traceability
+
+| Request | Requirement |
+| --- | --- |
+| Group E items 1, 2: Connect a printer from the first paint; name, green light, Connected | 1.1, 1.2 |
+| Group E item 3: keep the hint after an on-screen print | 1.4 |
+| ROUND7B item 3: Printer line with Change, no disclosure | 2.1, 2.2 |
+| ROUND7B item 3: USB IDs, one known-printer list, Recognised line | 3.1 to 3.4 |
+| ROUND7B item 3: ask the paper, 2 cm width test, remember per printer | 4.1 to 4.4 |

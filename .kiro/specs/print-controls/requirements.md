@@ -32,3 +32,12 @@ Nothing prints until a visitor presses a print button (ROUND7B-REQUEST.md item 2
 
 1. AT 1920 by 1080, 1440 by 900, 1366 by 768 and 390 wide, THE printer, the top of the receipt preview and the main print button SHALL be inside the first screen without scrolling, before and during printing.
 2. ON the Morning Paper at laptop widths THE Print paper button SHALL stay in view next to the printer column, directly under the printer, and not under the long form.
+
+## Request traceability
+
+| Request | Requirement |
+| --- | --- |
+| ROUND7B item 2: Connect only connects; keys choose, Print story prints; print=now kept | 1.1 to 1.6 |
+| Group H items 1, 2: one quiet status row above the printer, one status line | 2.1 to 2.3 |
+| Group H items 3, 4, 5, 7, 8: form width and level, headings, phone foot space, home link, 44 px, spacing | 3.1 to 3.6 |
+| ROUND7B item 11: printer and print button in the first screen at four sizes | 4.1, 4.2 |

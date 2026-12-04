@@ -66,7 +66,7 @@ createApp({
 document.addEventListener("focusin", (event) => {
   const field = event.target;
   const bar = document.querySelector('[data-testid="print-bar"]');
-  if (!(field instanceof HTMLElement) || bar === null || getComputedStyle(bar).position !== "fixed") return;
+  if (!(field instanceof HTMLElement) || bar === null || getComputedStyle(bar).position !== "fixed" || bar.contains(field)) return;
   const under = field.getBoundingClientRect().bottom + 16 - bar.getBoundingClientRect().top;
   if (under > 0) window.scrollBy({ top: under });
 });

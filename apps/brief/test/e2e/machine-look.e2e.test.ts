@@ -105,12 +105,12 @@ describe("the Morning Paper in the machine look, on a laptop", () => {
 });
 
 describe("the Morning Paper in the machine look, on a phone", () => {
-  it("has one column, form first, no scrolling box, and Print fixed on a blurred strip", async () => {
+  it("has one column, the printer first (print-controls spec, Requirement 4.1), no scrolling box, and Print fixed on a blurred strip", async () => {
     const page = await open(390, 844);
     try {
       const form = (await box(page, ".paper-form"))!;
       const machine = (await box(page, ".desk-machine"))!;
-      expect(machine.y).toBeGreaterThan(form.y + form.height - 1);
+      expect(form.y).toBeGreaterThan(machine.y);
       expect(await page.locator(".machine-paper").evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
       const bar = await page.getByTestId("print-bar").evaluate((el) => ({ position: getComputedStyle(el).position, blur: getComputedStyle(el).backdropFilter }));
       expect(bar.position).toBe("fixed");

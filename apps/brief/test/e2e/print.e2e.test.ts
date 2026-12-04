@@ -100,12 +100,13 @@ for (const [name, viewport] of [
         const paperTop = (): Promise<{ top: number; height: number }> =>
           page.locator('[data-testid="screen-paper"]').evaluate((el) => ({ top: el.getBoundingClientRect().top, height: window.innerHeight }));
         const before = await paperTop();
-        if (name === "phone") expect(before.top, "the paper starts at the foot of the first screen").toBeGreaterThan(before.height / 2);
+        // The printer is in the first screen before a print (print-controls spec, Requirement 4.1), on a phone too.
+        expect(before.top + 48, "the paper starts inside the first screen").toBeLessThanOrEqual(before.height);
         await page.getByRole("button", { name: "Print paper" }).click();
         await page.waitForSelector('[data-testid="screen-paper"][data-slip="done"]', { timeout: 30_000 });
         // Smooth scrolling is off here (reduced motion), so the page has already moved.
         const after = await paperTop();
-        expect(after.top, "the top of the paper is in the upper half of the screen").toBeLessThan(after.height / 2);
+        expect(after.top + 48, "the top of the paper is in the screen").toBeLessThanOrEqual(after.height);
         expect(after.top).toBeGreaterThanOrEqual(-1);
       } finally {
         await context.close();

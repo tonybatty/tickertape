@@ -11,3 +11,12 @@ ROUND7B-REQUEST.md item 10. The picture of the paper shows real paper: the print
 5. THE printer body SHALL be the paper width plus 96 px.
 6. ON a phone THE paper SHALL fit the column, as group B does.
 7. A picture `records/images/round7/eh/paper-scale-compare.png` SHALL set the drawing beside a scale drawing of real 80 mm paper at the same px per mm.
+
+## Request traceability
+
+| Request | Requirement |
+| --- | --- |
+| ROUND7B item 10: real proportions at 80 and 58 mm | 1, 2 |
+| ROUND7B item 10: believable size, crisp dots | 3, 4 |
+| ROUND7B item 10: body follows the paper; phone fits | 5, 6 |
+| ROUND7B item 10: side-by-side scale picture | 7 |

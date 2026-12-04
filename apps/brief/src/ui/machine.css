@@ -56,6 +56,13 @@ body {
 .desk-fits {
   min-width: 0;
 }
+/* On a phone and a narrow laptop the printer comes first, so it is in the first screen with the fixed Print paper bar
+   (print-controls spec, Requirement 4.1). The form follows it. */
+@media (max-width: 1099px) {
+  .desk-machine {
+    order: -1;
+  }
+}
 
 /* A laptop: a 440 px form column (480 px on a wide screen, so the place picker shows the whole name), a 48 px gap, the printer on the
    right. The Print paper bar sits above the printer's status row, so it is in the first screen next to the printer (print-controls

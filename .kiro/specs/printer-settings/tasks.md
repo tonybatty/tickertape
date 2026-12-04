@@ -9,4 +9,47 @@ Tests come before the code. Run `pnpm test` at every checkpoint.
 - [x] 3. Show the row on the Story dispenser, the Morning Paper and the site, and drop the disclosure (Requirements 1.1, 2.1).
 - [x] 4. Checkpoint: run `pnpm test`.
 - [x] 5. Write the browser checks: Connect visible before any print on each page, the recognised flow, the ask flow (Requirements 1.1, 3.3, 4.1).
-- [ ] 6. Append the group to `records/2026-12-03-round-7.md`.
+- [x] 6. Append the group to `records/2026-12-03-round-7.md`.
+
+## Task dependency graph
+
+```json
+{
+  "tasks": [
+    {
+      "id": "1",
+      "dependsOn": []
+    },
+    {
+      "id": "2",
+      "dependsOn": [
+        "1"
+      ]
+    },
+    {
+      "id": "3",
+      "dependsOn": [
+        "2"
+      ]
+    },
+    {
+      "id": "4",
+      "dependsOn": [
+        "3"
+      ]
+    },
+    {
+      "id": "5",
+      "dependsOn": [
+        "4"
+      ]
+    },
+    {
+      "id": "6",
+      "dependsOn": [
+        "5"
+      ]
+    }
+  ]
+}
+```
