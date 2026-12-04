@@ -66,6 +66,8 @@ const CLAIMS: Claim[] = [
 /** The README with code, links and image paths taken out. */
 function prose(text: string): string {
   return text
+    // video-link spec: the marked link places hold addresses, which may carry digits; they are checked by their own property.
+    .replace(/<!-- (live-site-link|video-link):start -->[\s\S]*?<!-- \1:end -->/g, " ")
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`[^`\n]*`/g, " ")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")

@@ -41,7 +41,7 @@ Live site: https://tonybatty.github.io/tickertape/
 <!-- live-site-link:end -->
 
 <!-- video-link:start -->
-Video: (add link)
+Video: https://youtu.be/-6_UsmNL_dw
 <!-- video-link:end -->
 
 These pictures are `1920 by 1080`, made by `site/scripts/readme-shots.ts` from the finished build.
@@ -60,7 +60,7 @@ Tickertape is for people who own a thermal receipt printer and want a small dail
 
 Kiro Crew ran the unattended night builds and the rounds of 3 December and 4 December. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
 
-The work ran from 30 November to 4 December. At commit `b4eaeeb` the repository held 469 commits, 98 spec folders and 353 properties, and a full `pnpm test` passed 499 test files and 3517 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
+The work ran from 30 November to 4 December. At commit `b4eaeeb` the repository held 469 commits, 99 spec folders and 353 properties, and a full `pnpm test` passed 499 test files and 3517 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
 
 - [The specs](.kiro/specs) set out the requirements, design and tasks before any code.
 - [The steering files](.kiro/steering) hold the rules every builder read first.

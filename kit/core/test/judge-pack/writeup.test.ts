@@ -90,7 +90,12 @@ function withOwn(text: string, body: string): string {
 }
 
 /** The write-up text without Tony's sections. The link, outside-source and style checks read only this. */
+// video-link spec: the write-up names the public video once, on its own line above "Summary for judges". That line is the one
+// outside address the write-up may hold, so the link, outside-source and style checks skip it, as they skip Tony's sections.
+const VIDEO_LINE = /^Video: \[[^\]]+\]\(https:\/\/(youtu\.be|www\.youtube\.com)\/[^)\s]+\)\.\n/m;
+
 function withoutOwn(text: string): string {
+  text = text.replace(VIDEO_LINE, "");
   return sectionsOf(text).reduce((acc, { title, body }) => (EMPTY_SECTIONS.includes(title) ? acc.replace(`## ${title}\n\n${body}`, () => `## ${title}\n`) : acc), text);
 }
 
@@ -388,5 +393,14 @@ describe("Property 10: The table, the tools and the rounds", () => {
 
   it("keeps Tony's three sections as the placeholder or his own text, in order, at the end", () => {
     expect(sections().slice(-3).map((s) => s.title)).toEqual(EMPTY_SECTIONS);
+  });
+});
+
+describe("video-link spec: the video line", () => {
+  it("names the public video once, above Summary for judges", () => {
+    const text = writeup();
+    const lines = text.split("\n").filter((l) => VIDEO_LINE.test(`${l}\n`));
+    expect(lines).toHaveLength(1);
+    expect(text.indexOf(lines[0]!)).toBeLessThan(text.indexOf("## Summary for judges"));
   });
 });
