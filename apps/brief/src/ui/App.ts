@@ -1,5 +1,4 @@
 import { defineComponent, h, type PropType } from "vue";
-import { FitsPanel } from "./FitsPanel.js";
 import { Form } from "./Form.js";
 import { Machine, PrintBar } from "./Machine.js";
 import { TEXT, fill } from "./text.js";
@@ -32,7 +31,6 @@ export const App = defineComponent({
             p.printing.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, TEXT.printerNotFound) : null,
             h(Machine, { paper: p, onSurface: props.onSurface }),
           ]),
-          h("div", { class: "desk-fits" }, [h(FitsPanel, { paper: p.paper.value, budgetCm: p.budgetCm.value })]),
         ]),
         ]),
       ]);

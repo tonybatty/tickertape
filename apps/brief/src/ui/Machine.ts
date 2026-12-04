@@ -1,7 +1,8 @@
 import { ErrorNotice, PrintButton, PrinterRow, ScreenPrinter } from "@tickertape/web/vue";
 import { controlsVisible } from "@tickertape/web";
 import { showPrinter } from "@tickertape/web/dom";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h, ref, watch, type PropType } from "vue";
+import type { JobState } from "@tickertape/web";
 import type { PaperState } from "./usePaper.js";
 import { KIT_TEXT, TEXT } from "./text.js";
 
@@ -77,23 +78,56 @@ export function showPaper(
   showPrinter(doc, win);
 }
 
-/** The Print button in its bar. Fixed to the foot of the screen on a phone (machine.css). */
+/** How long the button keeps saying "Printing" after the cut (paper-page-finish spec, Requirement 1.4). */
+export const PRINT_HOLD_MS = 300;
+
+/** The percent of the job sent, for the strip along the foot of the Print button. */
+export function percentSent(job: JobState, holding: boolean): number {
+  if (job.kind === "sending") return Math.round((job.accepted / job.total) * 100);
+  return holding ? 100 : 0;
+}
+
+/**
+ * The Print button in its bar. Fixed to the foot of the screen on a phone (machine.css). It keeps saying "Printing" through the cut
+ * and for 300 ms after it, with its strip full.
+ */
 export const PrintBar = defineComponent({
   name: "PrintBar",
   props: { paper: { type: Object as PropType<PaperState>, required: true } },
   setup(props) {
-    return () =>
-      h("div", { class: "print-bar", "data-testid": "print-bar" }, [
-        h("span", { "data-testid": "print-button", class: "print-button" }, [
-          h(PrintButton, {
-            job: props.paper.printing.job.value,
-            text: KIT_TEXT,
-            onPrint: () => {
-              showPaper();
-              void props.paper.print();
-            },
-          }),
-        ]),
-      ]);
+    const hold = ref(false);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    watch(
+      () => props.paper.printing.cutting.value,
+      (now, was) => {
+        if (now) hold.value = true;
+        if (was && !now) {
+          clearTimeout(timer);
+          timer = setTimeout(() => (hold.value = false), PRINT_HOLD_MS);
+        }
+      },
+    );
+    return () => {
+      const real = props.paper.printing.job.value;
+      const holding = hold.value && (real.kind === "done" || real.kind === "idle");
+      // While held, the button gets a sending job so it reads "Printing" and stays disabled.
+      const shown: JobState = holding ? { kind: "sending", accepted: 1, total: 1 } : real;
+      return h(
+        "div",
+        { class: "print-bar", "data-testid": "print-bar", style: { "--tt-sent": `${percentSent(real, holding)}%` } },
+        [
+          h("span", { "data-testid": "print-button", class: "print-button" }, [
+            h(PrintButton, {
+              job: shown,
+              text: KIT_TEXT,
+              onPrint: () => {
+                showPaper();
+                void props.paper.print();
+              },
+            }),
+          ]),
+        ],
+      );
+    };
   },
 });

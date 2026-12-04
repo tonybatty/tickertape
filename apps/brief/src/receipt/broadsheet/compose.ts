@@ -117,6 +117,18 @@ function rightEar(input: PaperInput, env: BroadsheetEnv, w: number, h: number): 
   return frame(centred(stack([issue, price], w - 2 * U, 4), w, h));
 }
 
+/** The two boxes of the masthead, each as drawn on the paper. Exported so a check can measure the text inside them. */
+export function mastheadBoxes(input: PaperInput, env: BroadsheetEnv): { left: Bitmap; right: Bitmap } {
+  const d = env.dress;
+  if (d.wide) {
+    const ear = 96;
+    const h = Math.max(ear, namePlate(d, input.haunt ? WORDS.hauntTitle : WORDS.paperTitle, d.width - 2 * ear - 16).height + 8);
+    return { left: leftEar(input, env, ear, h), right: rightEar(input, env, ear, h) };
+  }
+  const ear = Math.floor((d.width - 8) / 2);
+  return { left: leftEar(input, env, ear, 76), right: rightEar(input, env, ear, 76) };
+}
+
 /** Name plate with an ear each side (above it on narrow paper), and the date line between double rules. */
 export function masthead(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;

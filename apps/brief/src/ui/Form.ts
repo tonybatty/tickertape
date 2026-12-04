@@ -2,6 +2,7 @@ import { defineComponent, h, type PropType } from "vue";
 import { CITIES, cityById } from "../receipt/cities.js";
 import { BUDGET_CHOICES } from "../receipt/store.js";
 import { CHOOSABLE } from "../receipt/types.js";
+import { FitsPanel } from "./FitsPanel.js";
 import { TEXT, fill } from "./text.js";
 import type { PaperState } from "./usePaper.js";
 
@@ -73,7 +74,7 @@ export const Form = defineComponent({
           }),
         ]),
         h("fieldset", { class: "form-part sections" }, [
-          h("legend", TEXT.sectionsHeading),
+          h("legend", { class: "field-label" }, TEXT.sectionsHeading),
           h("p", { class: "sections-intro" }, TEXT.sectionsIntro),
           ...CHOOSABLE.map((id) =>
             h("label", { class: "haunt-switch section-switch", key: id }, [
@@ -107,6 +108,8 @@ export const Form = defineComponent({
             { id: "paper-length", onChange: (e: Event) => p.setBudget(Number(value(e))) },
             BUDGET_CHOICES.map((cm) => h("option", { value: cm, selected: cm === p.budgetCm.value }, fill(TEXT.lengthOption, { cm }))),
           ),
+          // Inside the card, under the picker (paper-page-finish, Requirement 9.4).
+          h(FitsPanel, { paper: p.paper.value, budgetCm: p.budgetCm.value }),
         ]),
       ]);
     };
