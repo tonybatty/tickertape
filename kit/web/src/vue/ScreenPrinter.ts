@@ -121,7 +121,6 @@ export const ScreenPrinter = defineComponent({
           h("span", { class: "tt-press-key", "aria-hidden": "true" }, [h("span", { class: "tt-press-key-label" }, words.feedKey)]),
           h("span", { class: "tt-press-band", "aria-hidden": "true" }, [h("span", { class: "tt-press-screw" }), h("span", { class: "tt-press-screw" })]),
           h("span", { class: "tt-press-slot", "aria-hidden": "true" }),
-          h("span", { class: "tt-press-lip", "aria-hidden": "true" }),
         ]),
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(

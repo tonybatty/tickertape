@@ -12,6 +12,12 @@ Tests come before the code they test. Every test task is required. Run `pnpm tes
 - [x] 6. Recount spec folders in `README.md`, `docs/write-up-facts.md` and `docs/kiro-writeup.md`, and write `## 1 and 2. Front-exit printer and the connect prompt` in `records/2026-12-04-morning-1b.md`. _All._
 - [x] 7. Checkpoint: run `pnpm test`.
 
+## Morning fix 1d: no cutter on screen
+
+- [ ] 8. Rewrite the checks that pin the tear bar: `kit/web/test/press.css.unit.test.ts` (the `--tt-bar-*` colours test and Property 3 test) and `kit/web/test/press.control.unit.test.ts` (the lip child); extend `site/scripts/front-exit-checks.ts`. _Requirement 2.4._
+- [ ] 9. Remove the bar from `press.css` and `ScreenPrinter.ts`. _Requirements 2.3 to 2.5._
+- [ ] 10. Checkpoint: run `pnpm test`, then the pictures with `site/scripts/front-exit-checks.ts`, and write `## 1d. No cutter on screen` in `records/2026-12-04-morning-1c.md`. _All._
+
 ## Task dependency graph
 
 ```json
@@ -22,6 +28,9 @@ Tests come before the code they test. Every test task is required. Run `pnpm tes
   "4": ["3"],
   "5": ["4"],
   "6": ["5"],
-  "7": ["6"]
+  "7": ["6"],
+  "8": ["7"],
+  "9": ["8"],
+  "10": ["9"]
 }
 ```
