@@ -384,7 +384,14 @@ function detectSupport(env: { usb?: unknown; isSecureContext?: boolean }): { can
 | `printButtonBusy` | Printing |
 | `connectButton` | Connect a printer |
 | `connectAnyButton` | Show all USB devices |
-| `connectHint` | Your receipt is on the screen. To print it on paper, connect a printer. |
+| `connectHint` | The receipt can also go to a real printer. |
+| `connectedWord` | Connected |
+| `printerLine` | Printer: {paper} mm paper, {dots} dots |
+| `changeButton` | Change |
+| `recognisedLine` | Recognised: {name}, {paper} mm |
+| `askPaper` | Which paper is in your printer? |
+| `widthTestButton` | 2 cm width test |
+| `widthTestHint` | Prints a short strip that marks both edges. |
 | `connectAfterCancel` | No printer was chosen. If yours is not in the list, show all USB devices. |
 | `savePngButton` | Save as PNG |
 | `saveBytesButton` | Save print file |

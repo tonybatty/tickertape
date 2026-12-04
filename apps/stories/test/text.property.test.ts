@@ -25,10 +25,11 @@ describe("Property 21: The words follow the style rules", () => {
     }
   });
 
-  it("starts every button label with Print", () => {
+  it("starts every printing label with Print, and every key label with Choose (a key only chooses, print-controls spec)", () => {
     fc.assert(
       fc.property(fc.constantFrom(1, 3, 5), (minutes) => {
-        for (const label of [shelfLabel(minutes), choiceDarkLabel(minutes), choiceAnyLabel(minutes)]) {
+        expect(shelfLabel(minutes).startsWith("Choose")).toBe(true);
+        for (const label of [choiceDarkLabel(minutes), choiceAnyLabel(minutes)]) {
           expect(label.startsWith("Print")).toBe(true);
         }
       }),
@@ -37,6 +38,6 @@ describe("Property 21: The words follow the style rules", () => {
   });
 
   it("words the three shelf labels exactly", () => {
-    expect([1, 3, 5].map(shelfLabel)).toEqual(["Print a 1 minute story", "Print a 3 minute story", "Print a 5 minute story"]);
+    expect([1, 3, 5].map(shelfLabel)).toEqual(["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"]);
   });
 });

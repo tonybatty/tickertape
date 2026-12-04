@@ -25,11 +25,11 @@ async function open(width: number, height: number): Promise<Page> {
   const { context } = await newGuardedContext(browser, { viewport: { width, height } });
   const page = await context.newPage();
   await page.goto(server.url);
-  await page.getByRole("button", { name: "Print a 5 minute story" }).waitFor();
+  await page.getByRole("button", { name: "Choose a 5 minute story" }).waitFor();
   return page;
 }
 
-const KEYS = ["Print a 1 minute story", "Print a 3 minute story", "Print a 5 minute story"];
+const KEYS = ["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"];
 
 describe("the Story dispenser at 1920 by 1080", () => {
   it("stands as a printer on a desk: centred 480 px printer (384 dots plus 96), no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
@@ -43,30 +43,36 @@ describe("the Story dispenser at 1920 by 1080", () => {
         printerWidth: printer.width,
         printerCentre: printer.left + printer.width / 2 - innerWidth / 2,
         statusCentre: status.left + status.width / 2 - innerWidth / 2,
-        statusTop: status.top,
-        printerBottom: root.bottom,
+        statusBottom: status.bottom,
+        printerTop: root.top,
+        rowLeft: box(".tt-row")!.left,
+        statusLeft: status.left,
         statusText: document.querySelector(".tt-status")?.textContent ?? "",
         statusColour: getComputedStyle(document.querySelector(".tt-status")!).fontSize,
         canvases: document.querySelectorAll(".tt-press canvas").length,
         blocks: document.querySelectorAll(".shelf-block, .shelf-scene").length,
         title: getComputedStyle(document.querySelector("h1")!).fontFamily,
         titleCentre: (() => { const r = document.querySelector("h1")!.getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; })(),
-        settings: document.querySelector(".printer-settings summary")!.textContent,
+        settings: document.querySelector('[data-testid="printer-line"]')?.textContent ?? "",
+        disclosures: document.querySelectorAll("details").length,
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         pageScrolls: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       };
     });
     expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
-    expect(Math.abs(facts.statusCentre)).toBeLessThanOrEqual(1);
-    expect(facts.statusText).toBe("Pick a shelf to print a story.");
-    expect(facts.statusColour).toBe("16px");
-    expect(facts.statusTop - facts.printerBottom).toBeLessThanOrEqual(16);
+    // One quiet row directly above the printer, the status line at its left (print-controls spec, requirement 2).
+    expect(Math.abs(facts.statusLeft - facts.rowLeft)).toBeLessThanOrEqual(1);
+    expect(facts.statusText).toBe("Pick how long you have, and a story prints here.");
+    expect(facts.statusColour).toBe("14px");
+    expect(facts.printerTop - facts.statusBottom).toBeGreaterThanOrEqual(0);
+    expect(facts.printerTop - facts.statusBottom).toBeLessThanOrEqual(24);
     expect(facts.canvases).toBe(0);
     expect(facts.blocks).toBe(0);
     expect(facts.title).toContain("Grenze");
     expect(Math.abs(facts.titleCentre)).toBeLessThanOrEqual(1);
-    expect(facts.settings).toBe("Printer settings");
+    expect(facts.settings).toBe("Printer: 58 mm paper, 384 dotsChange");
+    expect(facts.disclosures).toBe(0);
     expect(facts.sideways).toBe(0);
     expect(facts.pageScrolls).toBe(0);
     for (const name of KEYS) {
@@ -78,13 +84,15 @@ describe("the Story dispenser at 1920 by 1080", () => {
 
   it("nothing is shown above the printer when a story prints, and the receipt carries the picture", async () => {
     const page = await open(1920, 1080);
-    await page.getByRole("button", { name: "Print a 5 minute story" }).click();
+    await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+    await page.getByRole("button", { name: "Print story" }).click();
     await page.waitForSelector('.tt-press[data-feeding="on"]');
     expect(await page.locator('[data-testid="cover"], .cover, img').count()).toBe(0);
     const above = await page.evaluate(() => {
       const printer = document.querySelector(".tt-screen-printer")!.getBoundingClientRect();
       return Array.from(document.querySelector('[data-testid="paper-area"]')!.children)
-        .filter((el) => el.getBoundingClientRect().bottom <= printer.top + 1 && el.getBoundingClientRect().height > 0 && !el.contains(document.querySelector(".tt-screen-printer")))
+        // The status row is the one thing above the printer (print-controls spec, requirement 2).
+        .filter((el) => !el.classList.contains("tt-row") && el.getBoundingClientRect().bottom <= printer.top + 1 && el.getBoundingClientRect().height > 0 && !el.contains(document.querySelector(".tt-screen-printer")))
         .map((el) => el.className);
     });
     expect(above).toEqual([]);

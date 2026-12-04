@@ -28,10 +28,12 @@ describe("the press on a 320 px phone", () => {
       const { context } = await newGuardedContext(browser, { viewport: { width: 320, height: 640 }, reducedMotion });
       const page = await context.newPage();
       await page.goto(server.url);
-      await page.getByText("Printer settings").click();
+      await page.getByRole("button", { name: "Change" }).click();
       await page.locator("select").nth(0).selectOption("80");
       await page.locator("select").nth(1).selectOption("576");
-      await page.getByRole("button", { name: "Print a 5 minute story" }).click();
+      await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+      await page.getByRole("button", { name: "Print story" }).click();
+      await page.getByRole("button", { name: "Print story" }).click();
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
       // Press-slot: the press is a window until the cut is over, then it is back in its layout.
       await page.waitForFunction(() => document.querySelector('[data-feeding="on"]') === null, undefined, { timeout: 10_000 });

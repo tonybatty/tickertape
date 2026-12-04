@@ -8,8 +8,11 @@ export const Dock = defineComponent({
   props: {
     darkTales: { type: Boolean, default: true },
     text: { type: Object as PropType<AppText>, default: () => SCREEN_TEXT },
+    /** The length the keys chose. It stays pressed (print-controls spec, Requirement 1.2). */
+    chosen: { type: Number as PropType<1 | 3 | 5>, default: 5 },
+    busy: { type: Boolean, default: false },
   },
-  emits: ["shelf", "dark"],
+  emits: ["shelf", "print", "dark"],
   setup(props, { emit }) {
     return () =>
       h("div", { class: "dock-inner" }, [
@@ -39,12 +42,13 @@ export const Dock = defineComponent({
           "div",
           { class: "shelves" },
           SHELF_BUTTONS.map((button) =>
-            h("button", { type: "button", class: "tt-button shelf-button", "aria-label": button.label, onClick: () => emit("shelf", button.shelf) }, [
+            h("button", { type: "button", class: "tt-button shelf-button", "aria-label": button.label, "aria-pressed": String(button.shelf === (props.chosen ?? 5)), onClick: () => emit("shelf", button.shelf) }, [
               h("span", { class: "shelf-number", "aria-hidden": "true" }, String(button.minutes)),
               h("span", { class: "shelf-unit", "aria-hidden": "true" }, button.minutes === 1 ? "minute" : "minutes"),
             ]),
           ),
         ),
+        h("button", { type: "button", class: "tt-button print-story", "data-testid": "print-story", onClick: () => emit("print") }, props.busy ? props.text.printStoryBusy : props.text.printStory),
       ]);
   },
 });

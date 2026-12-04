@@ -1,6 +1,6 @@
 import type { ReceiptDocument } from "@tickertape/core";
-import { GENERIC_58MM, controlsVisible, type Clock, type PrintWidth, type Surface } from "@tickertape/web";
-import { BrowserNote, ErrorNotice, PaperPicker, PrinterConnect, PrinterStatus, ScreenPrinter, usePrinting } from "@tickertape/web/vue";
+import { GENERIC_58MM, controlsVisible, type Clock, type Surface } from "@tickertape/web";
+import { BrowserNote, ErrorNotice, PrinterRow, ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import type { Shelf } from "@tickertape/story-library";
 import { defineComponent, h, nextTick, onMounted, ref, watch, type Component } from "vue";
 import { chooseStory, type Choice, type Memory, type Offer, type Outcome } from "./choose.js";
@@ -44,6 +44,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
       options.setLook?.(darkTales.value);
       watch(darkTales, (dark) => options.setLook?.(dark));
       let memory: Memory = loadMemory(storage, stories);
+      /** The length the keys chose. Choosing prints nothing; the Print story button does (print-controls spec, Requirement 1.2). */
+      const chosen = ref<Shelf>(5);
       const offer = ref<Offer | null>(null);
       const failed = ref(false);
       /** The story on the receipt. Its words are dots, so the text copy for screen readers is made from it. */
@@ -122,7 +124,12 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         run(chooseStory({ stories, shelf, darkTales: darkTales.value, memory, random }));
       }
 
-      function onShelf(shelf: Shelf): void {
+      function onPick(shelf: Shelf): void {
+        chosen.value = shelf;
+      }
+
+      function onPrint(): void {
+        const shelf = chosen.value;
         const next = nextAfterTap(isBusy(), shelf);
         if ("queue" in next) {
           // The last tap wins: the feed ends now, and that shelf prints as soon as the job is over.
@@ -175,6 +182,8 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
         const empty = !p.receiptShown.value && offer.value === null && !failed.value;
         return h("div", { class: "machine" }, [
           h("main", { class: "paper-area", "data-testid": "paper-area" }, [
+            // One quiet row above the printer: the status line, then Connect and the Printer line (print-controls spec, requirement 2).
+            h(PrinterRow, { printing: p, text: KIT_TEXT }),
             empty ? h("p", { class: "empty-hint" }, SCREEN_TEXT.emptyHint) : null,
             h("div", { "data-testid": "receipt" }, [
               h(ScreenPrinter, {
@@ -195,30 +204,12 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
                 onSkip: () => p.finishFeed(),
               }),
             ]),
-            h(PrinterStatus, { job: p.job.value, text: KIT_TEXT }),
             offer.value === null ? null : h(OfferNotice, { offer: offer.value, onChoose }),
             failed.value ? h(FailureNotice, { text: SCREEN_TEXT }) : null,
             h(ErrorNotice, { job: p.job.value, text: KIT_TEXT }),
             h(BrowserNote, { visible: visible.BrowserNote, text: KIT_TEXT }),
-            h(PrinterConnect, {
-              text: KIT_TEXT,
-              visible: visible.PrinterConnect,
-              afterCancel: p.afterCancel.value,
-              onConnect: () => void p.connect(),
-              onConnectAny: () => void p.connectAny(),
-            }),
-            h("details", { class: "printer-settings" }, [
-              h("summary", SCREEN_TEXT.settingsTitle),
-              h(PaperPicker, {
-                text: KIT_TEXT,
-                paperMm: p.profile.value.web.paperMm,
-                printWidth: p.profile.value.printer.printHeadWidth as PrintWidth,
-                // A change of paper takes effect at the next tap, which builds a new Receipt for it.
-                onChange: (c: { paperMm: 58 | 80; printWidth: number }) => p.setPaper(c.paperMm, c.printWidth),
-              }),
-            ]),
           ]),
-          h("div", { class: "dock", "data-testid": "dock" }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, text: SCREEN_TEXT, onShelf, onDark })]),
+          h("div", { class: "dock", "data-testid": "dock" }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, chosen: chosen.value, busy: isBusy(), text: SCREEN_TEXT, onShelf: onPick, onPrint, onDark })]),
         ]);
       };
     },

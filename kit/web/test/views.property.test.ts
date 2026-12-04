@@ -68,11 +68,11 @@ describe("Property 24: Only a browser that can print is offered a printer", () =
 });
 
 describe("Property 26: The Controls show what they should and nothing else", () => {
-  test("PrinterConnect only with a receipt shown and canPrint, ErrorNotice only for failed, saves only with a Slip", () => {
+  test("PrinterConnect whenever canPrint, from the first paint; ErrorNotice only for failed, saves only with a Slip", () => {
     fc.assert(
       fc.property(arbInput, (input) => {
         const visible = controlsVisible(input);
-        expect(visible.PrinterConnect).toBe(input.receiptShown && input.canPrint);
+        expect(visible.PrinterConnect).toBe(input.canPrint);
         expect(visible.ErrorNotice).toBe(input.job.kind === "failed");
         expect(visible.SavePng).toBe(input.slipExists);
         expect(visible.SaveBytes).toBe(input.slipExists);

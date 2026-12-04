@@ -83,9 +83,10 @@ async function expectTextCopy(page: Page): Promise<void> {
 }
 
 async function noControls(page: Page): Promise<void> {
-  expect(await page.locator("button").count()).toBe(0);
+  // The only buttons are in the status row above the printer: Connect a printer (where USB works) and Change (print-controls spec).
+  expect(await page.locator("button:not(.tt-row button)").count()).toBe(0);
   const inside = page.locator(
-    '[data-hello-paper] :is(button, input, select, textarea, [role="status"], [role="progressbar"], [class*="status"], [class*="ruler"])',
+    '[data-hello-paper] :is(button, input, select, textarea, [role="status"], [role="progressbar"], [class*="status"], [class*="ruler"]):not(.tt-row, .tt-row *)',
   );
   expect(await inside.count()).toBe(0);
 }

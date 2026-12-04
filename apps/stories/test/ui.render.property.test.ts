@@ -26,9 +26,10 @@ describe("rendered states", () => {
       expect(text.match(/role="switch"/g)).toHaveLength(1);
       expect(text).toContain(`aria-checked="${darkTales}"`);
       expect(text).not.toContain('class="slot"');
-      expect(text).toContain("Print a story");
+      expect(text).toContain("How long do you have?");
+      expect(text).toContain("Print story");
       expect(text).toContain(darkTales ? ">On<" : ">Off<");
-      for (const label of ["Print a 1 minute story", "Print a 3 minute story", "Print a 5 minute story"]) expect(text).toContain(label);
+      for (const label of ["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"]) expect(text).toContain(label);
     }
   });
 

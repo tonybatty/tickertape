@@ -44,3 +44,5 @@ export { CONTROL_ORDER, connectView, controlsVisible, errorView, rulerView, stat
 export type { ControlName, StatusKind } from "./views.js";
 export { createPrintNow, shelfFromSearch, wantsPrintNow, withoutPrintNow } from "./print-now.js";
 export type { PrintNowStart } from "./print-now.js";
+export { KNOWN_PRINTERS, choiceFor, loadChoice, lookupPrinter, printerKey, saveChoice } from "./known-printers.js";
+export type { KnownPrinter, PaperChoice } from "./known-printers.js";

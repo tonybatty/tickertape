@@ -30,24 +30,36 @@ const click = (node: VNode): void => (node.props as { onClick: (e: unknown) => v
 describe("the Dock", () => {
   it("puts the heading and the switch before the keys, in the order 1, 3, 5", async () => {
     const text = await renderToString(createSSRApp({ render: () => h(Dock as never, { darkTales: true }) }));
-    expect(text.indexOf("Print a story")).toBeLessThan(text.indexOf('role="switch"'));
+    expect(text.indexOf("How long do you have?")).toBeLessThan(text.indexOf('role="switch"'));
     expect(text).toContain('aria-label="Dark tales"');
-    expect(text.indexOf('role="switch"')).toBeLessThan(text.indexOf("Print a 1 minute story"));
-    expect(text.indexOf("Print a 1 minute story")).toBeLessThan(text.indexOf("Print a 3 minute story"));
-    expect(text.indexOf("Print a 3 minute story")).toBeLessThan(text.indexOf("Print a 5 minute story"));
-    expect(text.match(/type="button"/g)).toHaveLength(4);
+    expect(text.indexOf('role="switch"')).toBeLessThan(text.indexOf("Choose a 1 minute story"));
+    expect(text.indexOf("Choose a 1 minute story")).toBeLessThan(text.indexOf("Choose a 3 minute story"));
+    expect(text.indexOf("Choose a 3 minute story")).toBeLessThan(text.indexOf("Choose a 5 minute story"));
+    expect(text.match(/type="button"/g)).toHaveLength(5);
+    // Print story comes after the keys (print-controls spec, Requirement 1.3).
+    expect(text.indexOf("Choose a 5 minute story")).toBeLessThan(text.indexOf("Print story"));
     expect(text).toContain("On: dark tales first.");
     const off = await renderToString(createSSRApp({ render: () => h(Dock as never, { darkTales: false }) }));
     expect(off).toContain("Off: any story can come out.");
     expect(off).toContain('aria-checked="false"');
   });
 
-  it("emits the shelf and the new switch value", () => {
+  it("emits the shelf, the print and the new switch value: a key chooses, only Print story prints", () => {
     const events: unknown[][] = [];
     const nodes = buttons(Dock, { darkTales: true, text: SCREEN_TEXT }, (...args) => events.push(args));
-    expect(nodes).toHaveLength(4);
+    expect(nodes).toHaveLength(5);
     nodes.forEach(click);
-    expect(events).toEqual([["dark", false], ["shelf", 1], ["shelf", 3], ["shelf", 5]]);
+    expect(events).toEqual([["dark", false], ["shelf", 1], ["shelf", 3], ["shelf", 5], ["print"]]);
+  });
+
+  it("keeps the chosen key pressed, 5 by default (print-controls spec, Requirement 1.2)", () => {
+    const pressed = (props: Record<string, unknown>): string[] =>
+      buttons(Dock, { darkTales: true, text: SCREEN_TEXT, ...props }, () => {})
+        .filter((n) => n.props?.["aria-pressed"] !== undefined)
+        .map((n) => String(n.props?.["aria-pressed"]));
+    expect(pressed({})).toEqual(["false", "false", "true"]);
+    expect(pressed({ chosen: 1 })).toEqual(["true", "false", "false"]);
+    expect(pressed({ chosen: 3 })).toEqual(["false", "true", "false"]);
   });
 
   it("gives the Offer one button for each Choice, and emits the Choice", () => {
