@@ -36,7 +36,7 @@ function grey(b: Bitmap, zoom: number): { width: number; height: number; data: U
 
 function headAndTail(mm: 58 | 80): void {
   const base: DeviceProfile = mm === 80 ? PROFILE_80MM : PROFILE_58MM;
-  const escpos = after ? { headFeedMm: 5, tailFeedMm: 20 } : {};
+  const escpos = after ? { headFeedMm: 5, tailFeedMm: 30 } : {};
   const checked = validateDeviceProfile({ ...base, name: "shot", driver: "escpos-raster", cutter: "full", escpos });
   if (!checked.ok) throw new Error(checked.error.message);
   const laid = layout(document, base.printer);

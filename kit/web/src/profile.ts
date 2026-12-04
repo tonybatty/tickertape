@@ -33,9 +33,9 @@ export type PrintWidth = (typeof PRINT_WIDTHS)[number];
 
 /**
  * The knife of the MUNBYN sits about 15 mm above the print head, so the last lines of a receipt were cut off and came out at
- * the top of the next print. 5 mm of blank paper starts each receipt, and 20 mm is fed before the cut (spec real-paper).
+ * the top of the next print. 5 mm of blank paper starts each receipt, and 30 mm is fed before the cut, so the last printed line clears the knife (specs real-paper, feed-30).
  */
-const REAL_PAPER_FEEDS = { headFeedMm: 5, tailFeedMm: 20 } as const;
+const REAL_PAPER_FEEDS = { headFeedMm: 5, tailFeedMm: 30 } as const;
 
 /** The MUNBYN ITPP047: 80 mm paper, 576 dots by default (512 is a setting), a full cutter. */
 export const MUNBYN_ITPP047: WebDeviceProfile = {

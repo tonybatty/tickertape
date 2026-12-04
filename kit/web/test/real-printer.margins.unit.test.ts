@@ -29,15 +29,15 @@ describe.each([
   ["80 mm MUNBYN", MUNBYN_ITPP047, 576],
   ["58 mm generic", GENERIC_58MM, 384],
 ])("%s", (_name, profile, width) => {
-  it("asks for 5 mm of head and 20 mm of tail", () => {
-    expect(profile.escpos).toMatchObject({ headFeedMm: 5, tailFeedMm: 20 });
+  it("asks for 5 mm of head and 30 mm of tail", () => {
+    expect(profile.escpos).toMatchObject({ headFeedMm: 5, tailFeedMm: 30 });
   });
 
-  it("starts with ESC @, a 40 dot feed and a Band, and ends with a 160 dot feed and the cut", async () => {
+  it("starts with ESC @, a 40 dot feed and a Band, and ends with a 240 dot feed and the cut", async () => {
     const bytes = await sent(profile);
     expect(bytes.slice(0, 5)).toEqual([0x1b, 0x40, 0x1b, 0x4a, 40]);
     expect(bytes.slice(5, 9)).toEqual([0x1d, 0x76, 0x30, 0x00]);
     expect(bytes[9]).toBe(width / 8);
-    expect(bytes.slice(-6)).toEqual([0x1b, 0x4a, 160, 0x1d, 0x56, 0x00]);
+    expect(bytes.slice(-6)).toEqual([0x1b, 0x4a, 240, 0x1d, 0x56, 0x00]);
   });
 });
