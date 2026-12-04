@@ -42,13 +42,9 @@ describe("colours come from the tokens", () => {
     expect(rule(".tt-screen-printer.tt-press {")).toContain("var(--tt-text,");
   });
 
-  test("the lamp is #43c47a when ready and #f0a070 while printing, and the tear bar is metal in both looks", () => {
+  test("the lamp is #43c47a when ready and #f0a070 while printing, ", () => {
     expect(css).toMatch(/--tt-lamp-ready:\s*#43c47a/);
     expect(css).toMatch(/--tt-lamp-busy:\s*#f0a070/);
-    expect(css).toMatch(/--tt-bar-hi:\s*#e4e6e8/);
-    expect(css).toMatch(/--tt-bar-lo:\s*#8d9399/);
-    expect(css).toMatch(/--tt-bar-hi:\s*#b4b9be/);
-    expect(css).toMatch(/--tt-bar-lo:\s*#6a7076/);
   });
 });
 
@@ -127,18 +123,12 @@ describe("the parts of the face", () => {
   });
 
   // Feature: front-exit-printer, Property 3 (Requirements 2.3, 2.4).
-  test("the tear bar is a metal strip at the slot exit with a 12 px shadow and 4 by 2 px teeth, and nothing else crosses the paper", () => {
-    const bar = rule(".tt-press-lip {");
-    expect(bar).toContain("height: calc(5 * var(--tt-u))");
-    expect(bar).toContain("bottom: calc(24 * var(--tt-u))");
-    expect(bar).toContain("z-index: 3");
-    expect(bar).not.toContain("brass");
-    expect(rule(".tt-press-lip::before {")).toContain("rgba(0, 0, 0, 0.35)");
-    expect(rule(".tt-press-lip::before {")).toContain("height: 12px");
-    const teeth = rule(".tt-press-lip::after {");
-    expect(teeth).toContain("height: 2px");
-    expect(teeth).toContain("4px 100%");
+  test("there is no tear bar: no lip rule, no bar colour, and the only pseudo-element drawn on the paper is its torn foot", () => {
+    expect(css).not.toContain("tt-press-lip");
+    expect(css).not.toContain("--tt-bar-");
     expect(css).not.toContain(".tt-paper::before");
+    const paperPseudo = [...css.matchAll(/^([^\n{,]*\.tt-paper(?::has\(canvas\))?::(?:before|after))\s*[{,]/gm)].map((m) => m[1]!.trim());
+    expect(paperPseudo).toEqual([".tt-screen-printer.tt-press > .tt-paper:has(canvas)::after"]);
   });
 
   // Feature: printer-stop, Property 2 (Requirements 2, 3).

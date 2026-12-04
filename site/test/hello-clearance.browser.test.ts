@@ -4,7 +4,8 @@ import { buildSite, servePreview, type BuiltSite } from "./helpers/build-site";
 import { launchOrExplain } from "./helpers/launch";
 
 // Feature: readme-hero-and-titles, Property 6: the hello receipt's first printed line clears the slot and the tear bar. Validates: Requirement 6.2
-// The first row of black dots of the hello paper, in page pixels, lies at or below the bottom of the tear bar, measured after the feed.
+// The first row of black dots of the hello paper, in page pixels, lies below the bottom of the slot, measured after the feed.
+// Morning fix 1d removed the tear bar, so the slot is the edge the first line must clear.
 let browser: Browser;
 let built: BuiltSite;
 let server: { url: string; close(): Promise<void> };
@@ -31,7 +32,7 @@ const SIZES = [
   { width: 390, height: 844 },
 ] as const;
 
-/** Gap in pixels between the bottom of the tear bar and the first row of ink on the hello paper. */
+/** Gap in pixels between the bottom of the slot and the first row of ink on the hello paper. */
 async function gap(width: number, height: number, dark: boolean): Promise<{ gap: number; paperTop: number; barBottom: number }> {
   const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", colorScheme: dark ? "dark" : "light" });
   try {
@@ -42,7 +43,7 @@ async function gap(width: number, height: number, dark: boolean): Promise<{ gap:
     await page.waitForSelector("#hello-paper .tt-press:not([data-feeding])", { timeout: 20_000 });
     await page.waitForTimeout(800);
     return await page.evaluate(() => {
-      const bar = document.querySelector("#hello-paper .tt-press-lip")!.getBoundingClientRect();
+      const bar = document.querySelector("#hello-paper .tt-press-slot")!.getBoundingClientRect();
       const canvases = [...document.querySelectorAll<HTMLCanvasElement>("#hello-paper .tt-paper canvas")];
       let inkY = Number.POSITIVE_INFINITY;
       for (const canvas of canvases) {
@@ -69,7 +70,7 @@ async function gap(width: number, height: number, dark: boolean): Promise<{ gap:
 describe("the hello receipt clears the slot", () => {
   for (const size of SIZES) {
     for (const dark of [false, true]) {
-      test(`${size.width} wide, ${dark ? "dark" : "light"}: the first printed line is at least 8 px below the tear bar`, { timeout: 60_000 }, async () => {
+      test(`${size.width} wide, ${dark ? "dark" : "light"}: the first printed line is at least 8 px below the slot`, { timeout: 60_000 }, async () => {
         const result = await gap(size.width, size.height, dark);
         expect(result.gap).toBeGreaterThanOrEqual(8);
       });

@@ -76,11 +76,11 @@ describe("Property 3: haunt only changes the Room", () => {
 describe("no sound control", () => {
   const classes = (root: VNode): string[] => kids(root).map((k) => String(k.props?.["class"] ?? k.type));
 
-  test("the children are the body, the paper, the reader text, then the tear buttons, and the lip is in the body", () => {
+  test("the children are the body, the paper, the reader text, then the tear buttons, and the body has no tear bar", () => {
     const printer = { tearPoints: () => [{ style: "tear" as const, row: 10 }], tearOffAt: () => true };
     const root = mount({ printer, surfaceReady: true });
     // Feature: printer-stop, Property 1 (Requirement 1).
-    expect(classes(kids(root)[0]!)).toContain("tt-press-lip");
+    expect(classes(kids(root)[0]!)).not.toContain("tt-press-lip");
     expect(classes(root)).toEqual(["tt-press-body", "tt-paper", "tt-reader-text", "tt-press-tears"]);
     // Feature: printer-finish, Property 4 (Requirement 7): every tear button is in the one row, in the shared secondary style.
     const row = kids(root)[3]!.children as VNode[];

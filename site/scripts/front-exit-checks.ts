@@ -1,4 +1,4 @@
-// Checks and pictures for spec front-exit-printer: the slot in the front face, the paper coming out of it, the tear bar, and the
+// Checks and pictures for spec front-exit-printer: the slot in the front face, the paper coming out of it with no tear bar, and the
 // connect prompt above the printer. Three pages (site, Story dispenser, Morning Paper), light and dark, 1920 by 1080 and 390 wide,
 // with a fake navigator.usb so the browser counts as USB-capable. Pictures before, during and after a print.
 // Run from the repo root: node --import ./kit/core/scripts/register.mjs site/scripts/front-exit-checks.ts [outDir] [label]
@@ -36,7 +36,22 @@ const probe = (): Record<string, any> => {
   return {
     body: rect(".tt-press-body"),
     slot: rect(".tt-press-slot"),
-    bar: rect(".tt-press-lip"),
+    lip: document.querySelector(".tt-press-lip") !== null,
+    band: (() => {
+      // Nothing but the paper (and what is inside it) may lie over the paper in a band 4 to 16 px under the slot.
+      const slot = document.querySelector(".tt-press-slot")?.getBoundingClientRect();
+      const p = document.querySelector(".tt-press > .tt-paper");
+      const b = p?.getBoundingClientRect();
+      if (!slot || !p || !b) return { others: [] as string[], paperColour: "" };
+      const others = new Set<string>();
+      for (const dy of [4, 8, 12, 16]) for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+        for (const el of document.elementsFromPoint(b.left + b.width * f, slot.bottom + dy)) {
+          if (el === p || p.contains(el)) break;
+          others.add(el.className ? String(el.className) : el.tagName);
+        }
+      }
+      return { others: [...others], paperColour: getComputedStyle(p).backgroundColor };
+    })(),
     paper: paper !== null && paper.querySelector("canvas") !== null ? rect(".tt-press > .tt-paper") : null,
     status: rect(".tt-row .tt-status"),
     statusText: document.querySelector(".tt-row .tt-status")?.textContent ?? "",
@@ -175,7 +190,7 @@ try {
         const bad = frames.filter((f) => !(f.offset >= 0.5 && f.offset <= f.mask - 0.5));
         if (frames.length === 0) fail("no frames sampled");
         if (bad.length > 0) fail(`paper top outside the slot mask in ${bad.length} of ${frames.length} frames, e.g. ${JSON.stringify(bad[0])}`);
-        const slot = done.slot, body = done.body, bar = done.bar, paper = done.paper;
+        const slot = done.slot, body = done.body, paper = done.paper;
         const u = size.name === "phone" ? 0.7467 : 1;
         if (slot && body) {
           const above = body.bottom - slot.bottom;
@@ -185,7 +200,21 @@ try {
           if (paper && Math.abs(slot.right - paper.right - 10 * u) > 2) fail(`slot ${(slot.right - paper.right).toFixed(1)} px wider than the paper on the right`);
           if (paper && paper.bottom <= body.bottom) fail("paper does not hang past the body");
         } else fail("no slot or body");
-        if (bar && slot && (bar.top < slot.bottom - 6 * u || bar.top > slot.bottom + 1)) fail(`tear bar not at the slot exit: bar top ${bar.top}, slot bottom ${slot.bottom}`);
+        if (done.lip) fail("a tear bar element is in the page");
+        if (slot && paper) {
+          // Only the paper is on top below the slot: anything above it in the stack is a failure.
+          const over = (done.band.others as string[]).filter((c) => c.length > 0);
+          if (over.length > 0) fail(`elements over the paper below the slot: ${over.join(", ")}`);
+          // The paper's pixels in the band are the blank lead, so they are the paper colour all across, with no strip, teeth or shadow.
+          const want = (done.band.paperColour.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+          const read2 = await pixelReader(page);
+          for (const dy of [3, 5, 8, 11, 14, 17]) {
+            for (const f of [0.02, 0.2, 0.5, 0.8, 0.98]) {
+              const px = await read2(paper.left + paper.width * f, slot.bottom + dy);
+              if (want.length === 3 && px.some((c, i) => Math.abs(c - want[i]!) > 8)) fail(`paper pixel under the slot is ${px.join(",")}, not the paper ${want.join(",")} (dy ${dy}, at ${f})`);
+            }
+          }
+        }
         if (done.scrollWidth > done.clientWidth) fail("page scrolls sideways");
         // The connect prompt: inside the first screen, one line, with the button.
         const inScreen = (r: { top: number; bottom: number } | null): boolean => r !== null && r.top >= 0 && r.bottom <= done.innerHeight;
