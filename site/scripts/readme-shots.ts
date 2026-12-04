@@ -1,5 +1,5 @@
 // Pictures for the finish-up round (spec: finish-pages-readme), all at 1920 by 1080 from the real apps.
-//   readme: the two README pictures, written to docs/images/ (morning-paper-printing.png, story-dispenser-story-out.png).
+//   readme: the README pictures, written to docs/images/ (site-first.png, morning-paper-printing.png, daily-haunt-printing.png, story-dispenser-story-out.png).
 //   before | after: the Morning Paper in the Daily Haunt, on first load (the waiting line) and the switch close up, written to
 //   <outDir>/haunt-waiting-<phase>.png and <outDir>/haunt-switch-<phase>.png (default records/images/finish/g34).
 // Run from the repo root: node --import ./kit/core/scripts/register.mjs site/scripts/readme-shots.ts <readme|before|after> [outDir]
@@ -37,6 +37,7 @@ async function serve(configFile: string): Promise<{ url: string; stop(): Promise
 
 const brief = await serve(here("../../apps/brief/vite.config.ts"));
 const stories = phase === "readme" ? await serve(here("../../apps/stories/vite.config.ts")) : null;
+const site = phase === "readme" ? await serve(here("../vite.config.ts")) : null;
 const browser: Browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, serviceWorkers: "block" });
@@ -59,20 +60,41 @@ try {
     await page.goto(brief.url);
     await page.waitForSelector('[data-testid="machine-waiting"]', { timeout: 20_000 });
     await page.locator('[data-testid="print-button"] button').click();
-    await page.waitForSelector('[data-testid="screen-paper"] canvas', { timeout: 30_000 });
+    await page.waitForSelector('.tt-paper canvas', { timeout: 30_000 });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(outDir, "morning-paper-printing.png") });
     await page.close();
 
-    // The Story dispenser with a story out.
+    // The Daily Haunt a moment after Print paper is pressed. A local build opens with it off, so the switch is turned on first.
+    page = await context.newPage();
+    await page.goto(brief.url);
+    const haunt = page.getByRole("switch", { name: /Daily Haunt/ });
+    await haunt.waitFor();
+    if ((await haunt.getAttribute("aria-checked")) !== "true") await haunt.click();
+    await page.waitForSelector(".desk.haunt");
+    await page.waitForSelector('[data-testid="machine-waiting"]', { timeout: 20_000 });
+    await page.locator('[data-testid="print-button"] button').click();
+    await page.waitForSelector('.tt-paper canvas', { timeout: 30_000 });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(outDir, "daily-haunt-printing.png") });
+    await page.close();
+
+    // The Story dispenser part way through a print: the paper is still coming down out of the slot, so nobody taps it to finish.
     page = await context.newPage();
     await page.goto(stories!.url);
     await page.waitForSelector(".shelf-button");
     await page.locator(".shelf-button").first().click();
-    await page.waitForSelector('[data-testid="receipt"] canvas', { timeout: 15_000 });
-    await page.click('[data-testid="receipt"] .tt-paper').catch(() => undefined);
-    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: "Print story" }).click();
+    await page.waitForSelector('.tt-paper canvas', { timeout: 15_000 });
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: join(outDir, "story-dispenser-story-out.png") });
+    await page.close();
+
+    // The site on first load.
+    page = await context.newPage();
+    await page.goto(site!.url);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(outDir, "site-first.png") });
     await page.close();
   } else {
     // The Morning Paper with the Daily Haunt on, before anything has printed. A local build opens with it off, so the switch is turned on.
@@ -94,6 +116,7 @@ try {
   await browser.close();
   await brief.stop();
   await stories?.stop();
+  await site?.stop();
 }
 console.log(`Pictures (${phase}) are in ${outDir}`);
 process.exit(0);

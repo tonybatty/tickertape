@@ -39,9 +39,12 @@ describe("Property 3: The README opens with two real pictures", () => {
 
   it("shows the Morning Paper printing and the Story dispenser with a story out, after For judges and before How Kiro built this", () => {
     const found = pictures();
-    expect(found.map((p) => p.path)).toEqual(["docs/images/morning-paper-printing.png", "docs/images/story-dispenser-story-out.png"]);
-    expect(found[0]!.alt).toMatch(/Morning Paper/);
+    // Amended by docs-round7, Requirement 6: four pictures, the site and the Daily Haunt added.
+    expect(found.map((p) => p.path)).toEqual(["docs/images/site-first.png", "docs/images/story-dispenser-story-out.png", "docs/images/morning-paper-printing.png", "docs/images/daily-haunt-printing.png"]);
+    expect(found[0]!.alt).toMatch(/site/);
     expect(found[1]!.alt).toMatch(/Story dispenser/);
+    expect(found[2]!.alt).toMatch(/Morning Paper/);
+    expect(found[3]!.alt).toMatch(/Daily Haunt/);
   });
 
   it("takes each picture at 1920 by 1080", () => {

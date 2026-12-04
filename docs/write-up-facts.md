@@ -2,11 +2,11 @@
 
 Facts only. Each fact ends with its source in square brackets: a record in `records/`, a path in the repository, a commit, or `night plan` (the orchestrator's file `NIGHT-PLAN.md` in the `.worktrees/` folder, which git ignores, so it is not in the repository). A test checks that every named record, path and commit exists. The words are Tony's.
 
-The build ran from 30 November 2026 to 3 December 2026. The repository had 430 commits on master at its last commit when the counts were taken: 2 on 30 November, 228 on 1 December, 100 on 2 December and 100 on 3 December. [source: f73f980, 402e10c]
+The build ran from 30 November 2026 to 4 December 2026. The repository had 469 commits on master at its last commit when the counts were taken: 2 on 30 November, 228 on 1 December, 100 on 2 December, 133 on 3 December and 6 on 4 December. [source: f73f980, b4eaeeb]
 
 ## What each stage's property tests caught
 
-Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test. The code holds 349 such tags across 33 specs. [source: kit/core/test, kit/web/test, apps/stories/test, apps/brief/test, story-library/test, site/test, kit/deploy/test]
+Each property in a design is tagged `// Feature: <spec>, Property <n>` in its test. The code holds 353 such tags across 36 specs. [source: kit/core/test, kit/web/test, apps/stories/test, apps/brief/test, story-library/test, site/test, kit/deploy/test]
 
 - Receipt document (15 properties): not recorded. The record was written afterwards from the commit history and does not say which property found what. [source: records/2026-12-01-receipt-document.md]
 - Receipt layout (39 properties): the record does not name a property that failed. It records that length budget reduction threw on documents with Variants, because a Variant's children had the same path as the full Part's children. That was fixed with a `contentPath` helper and a regression test. [source: records/2026-12-01-receipt-layout.md, e5a51de]
@@ -62,8 +62,9 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 - Unattended, by taskrunner plans on 1 December: receipt document (24 tasks), receipt layout (13 tasks, finished over later runs) and raster encoding (19 tasks). [source: records/2026-12-01-receipt-document.md, records/2026-12-01-receipt-layout.md, records/2026-12-01-raster-encoding.md]
 - Unattended, the night build of 1 to 2 December: component library (18 tasks), deploy workflow (23 tasks), story library (20 tasks), dark tales, browser printing (19 tasks), stub additions (13 tasks), the Story dispenser (16 tasks), the Morning Paper (31 tasks), the site, and the finish-early list. [source: records/2026-12-01-component-library.md, records/2026-12-01-deploy-workflow.md, records/2026-12-01-story-library.md, records/2026-12-01-dark-tales.md, records/2026-12-02-browser-printing.md, records/2026-12-02-stub-additions.md, records/2026-12-02-story-dispenser.md, records/2026-12-02-morning-paper.md, records/2026-12-02-site.md]
 - Unattended, the finish-early list: the design pass (three screens, three or four rounds each), first print preparation, kit skills and hooks, the mcp-server, the Power, prove apps, and this judge pack. [source: records/2026-12-02-design-pass-paper.md, records/2026-12-02-design-pass-site.md, records/2026-12-02-design-pass-stories.md, records/2026-12-02-first-print-prep.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-mcp-server.md, records/2026-12-02-power.md, records/2026-12-02-prove-apps.md]
-- The first real print on the MUNBYN ITPP047 is not done. It is Tony's, on Wednesday evening. [source: .kiro/steering/roadmap.md, records/2026-12-02-first-print-prep.md]
-- Not tried: the real printer, real USB, the look on a real phone, a live Kiro session for the hooks, the Power and the mcp-server, and the publish workflow, which was never run. [source: records/2026-12-02-story-dispenser.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-01-deploy-workflow.md]
+- The Story dispenser and the Daily Haunt printed on a real MUNBYN 80 mm printer from Chrome on macOS on 3 December 2026. This is Tony's statement. No record file proves it, and the round 7b record says nothing was printed by a worker and that Tony reports what the MUNBYN printed. [source: records/2026-12-03-round-7b.md]
+- The MUNBYN USB IDs are still a TODO in `kit/web/src/known-printers.ts`. No public source gave them, so the printer is recognised by the name it reports, and a printer that reports none goes through the paper question. [source: kit/web/src/known-printers.ts, records/2026-12-03-round-7b.md]
+- Not tried: other printers, 58 mm paper on real paper, the look on a real phone, a live Kiro session for the hooks, the Power and the mcp-server, and the publish workflow, which was never run. [source: records/2026-12-02-story-dispenser.md, records/2026-12-02-kiro-skills-hooks.md, records/2026-12-01-deploy-workflow.md]
 
 ## The reviewer agent and the parallel workers
 
@@ -76,8 +77,8 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 
 ## Specs, steering, hooks, skills, the mcp-server and the Power
 
-- Tests: a full `pnpm test` at 402e10c passed 472 test files and 3295 tests, and skipped 3 test files and 8 tests. [source: records/2026-12-03-finish-up.md, 402e10c]
-- Specs: 84 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
+- Tests: a full `pnpm test` at b4eaeeb passed 499 test files and 3517 tests, and skipped 3 test files and 12 tests. [source: records/2026-12-04-overnight.md, b4eaeeb]
+- Specs: 85 folders in `.kiro/specs/`, each with requirements, design, tasks and `.config.kiro`. The requirements use EARS wording, each design property names the requirement it checks, and test tasks come before code. [source: .kiro/specs, .kiro/steering/specs.md]
 - The write-up is `docs/kiro-writeup.md`. It uses this file, the records and the repository, and a test checks that each claim links a file that exists and that the run counts equal the run audit. The outside-help answer, the bonus category and any part about other tools are empty for Tony. [source: docs/kiro-writeup.md, .kiro/specs/writeup-readme]
 - Spec order: the receipt-document, receipt-layout and raster-encoding specs came first, then the component library, browser printing, stub additions, story library, dark tales, deploy workflow, story dispenser, Morning Paper and site specs, then the finish-early specs. [source: .kiro/specs, records/2026-12-01-component-library.md]
 - Specs for the unattended runs ended with a stage record task, a checkpoint that runs `pnpm test`, and a JSON task dependency graph. Requirements and designs were not edited by builders, and each record says so. [source: .kiro/specs/power/tasks.md, records/2026-12-02-power.md]
@@ -93,6 +94,15 @@ Each property in a design is tagged `// Feature: <spec>, Property <n>` in its te
 - Test counts at merge points: 87 files and 625 tests before raster encoding, 124 and 834 after it, 152 and 999 after the component library, 188 and 1710 after the deploy workflow. [source: records/2026-12-01-raster-encoding.md, records/2026-12-01-component-library.md, records/2026-12-01-deploy-workflow.md]
 - Story library: 44 stories stored, 30 first choice (10 on each shelf), 14 in reserve. None is reviewed, so a release build holds none. [source: records/2026-12-01-dark-tales.md, records/2026-12-02-story-dispenser.md]
 - Kiro documentation read for the build: skills, hooks, hook triggers and actions, MCP configuration, and the Powers pages (overview, create, installation). [source: records/2026-12-02-kiro-skills-hooks.md, records/2026-12-02-power.md, records/2026-12-02-mcp-server.md]
+- The screen printer is drawn as a desktop thermal printer: a body with a lid, a plate, a lamp, a Feed key and a slot. It never moves, and the paper comes down out of the slot, so the receipt feeds downward. [source: records/2026-12-03-round-7.md, .kiro/specs/desk-printer, .kiro/specs/downward-feed]
+- The look has light and dark variants, and the pages set them before the first paint so nothing flashes between pages. A one-frame brightening in the light look was found and fixed on 4 December. [source: records/2026-12-03-round-7.md, records/2026-12-04-overnight.md, .kiro/specs/no-flash, .kiro/specs/no-flash-flake]
+- `?print=now` prints a page when it opens, on the connected printer or on the screen, and the address is cleaned afterwards. Kiro Crew runs a schedule that opens `paper/?print=now` each morning and `stories/?print=now&shelf=5` at bedtime. [source: .kiro/specs/print-now, README.md]
+- The Morning Paper has a Sections part with one switch for each of weather, news, on this day, sun times and dark hours, moon, card of the day, riddle, saying, sudoku, to-dos and the QR code. All are on by default. It prints no story, and its news is chosen to be gentle. [source: records/2026-12-03-round-7b.md, apps/brief/src/receipt/sections.ts]
+- The riddle is one of 30 plain riddles, 25 traditional and 5 new, with its answer upside down at the foot and yesterday's answer on the paper. The Daily Haunt has the moon and a card of the day. Without it the paper has a saying of the day. [source: records/2026-12-03-round-7b.md, docs/riddles.md, docs/sayings.md]
+- The print buttons: Connect a printer only connects, the keys choose a length, and Print story or Print paper prints. [source: records/2026-12-03-round-7b.md, .kiro/specs/print-controls]
+- Printer recognition: a known printer is recognised by its USB IDs or the name it reports, and for any other printer the page asks which paper it holds. [source: kit/web/src/known-printers.ts, .kiro/specs/printer-check, .kiro/specs/printer-settings]
+- Real paper: each receipt starts with a 5 mm head and ends with a 20 mm tail fed before the cut, so the cut lands 5 mm below the last row. [source: records/2026-12-03-round-7b.md, kit/web/src/profile.ts, .kiro/specs/real-paper]
+- On 4 December the pictures in the README were retaken at 1920 by 1080 from the finished build: the site, the Story dispenser, the Morning Paper and the Daily Haunt, each part way through a print. [source: site/scripts/readme-shots.ts, records/2026-12-04-overnight.md]
 
 ## Run audit from Kiro Crew's saved run records
 

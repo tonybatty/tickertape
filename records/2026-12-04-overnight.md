@@ -27,3 +27,25 @@ The paper prints no story since round 7b (`storyStub` is a QR code to the Story 
 Spec folders 79 to 80 in `README.md`, `docs/write-up-facts.md`, `docs/kiro-writeup.md`. Merged with section 1 the count is 81.
 
 `pnpm test`: 494 files passed, 3 skipped; 3490 tests passed, 12 skipped. No judge-pack check was loosened.
+
+## 3. Round 7 group I: docs refresh
+
+Branch `docs/round7-final`, from master `b4eaeeb`. Spec: `.kiro/specs/docs-round7/` (amends the judge-pack tests; nothing else loosened).
+
+**Pictures (I.1).** `site/scripts/readme-shots.ts readme` now writes four 1920 by 1080 pictures to `docs/images/`: `site-first.png` (new), `story-dispenser-story-out.png` and `morning-paper-printing.png` (replaced in place), `daily-haunt-printing.png` (new). The Story dispenser picture now presses a shelf key and then Print story, and is taken mid-print, not tapped to finish. I viewed each one: the site shows the hello receipt coming down out of the slot (light look); the Story dispenser shows a story in the dark look with "Printing, 38% sent" and the paper below the slot; the Morning Paper shows the sudoku answer, two to-dos and the upside-down riddle answer part way out (light look, "Printing, 20% sent"); the Daily Haunt shows the same in the dark Haunt look with coffin ticks ("Printing, 15% sent"). All four have the paper coming down from the slot and the printer fixed.
+
+**Text (I.2, item 9).** `README.md`, `docs/kiro-writeup.md` and `docs/write-up-facts.md` now cover the desktop printer and downward feed, `print=now` and the Kiro Crew schedule, the 30 riddles, the saying of the day, the light and dark look, the Sections switches, gentle news, no story in the paper, the print buttons, printer recognition and the paper question, and the 5 mm head and 20 mm tail. No mention of sound is left. The MUNBYN real print on 3 December is written as Tony's statement, with a link to `records/2026-12-03-round-7b.md` and a plain note that no record file proves it. The MUNBYN USB IDs are stated as a TODO in `kit/web/src/known-printers.ts`. The hooks, skills, MCP server and Power rows stay "built, not yet run". Bonus category, Outside help and Other tools are untouched.
+
+**Counts (I.3).** At master `b4eaeeb` (`pnpm facts:snapshot`): 469 commits (2 on 30 November, 228, 100, 133 on 3 December, 6 on 4 December), 353 properties across 36 specs, 85 spec folders (with `docs-round7`), `pnpm test` 499 test files and 3517 tests passed, 3 files and 12 tests skipped. The README sentence now says "At commit `b4eaeeb`".
+
+**Checks changed.** `kit/core/test/judge-pack/history.ts` (opening sentence takes a fifth day), `judge-pack.test.ts` (days of the work allow 4; "paper widths" skips "mm head" and "mm tail"; new "head and tail" claim 5 and 20), `finish-readme.test.ts` (four README pictures in order, each 1920 by 1080 as before).
+
+**Final checks (I.5).**
+- `pnpm test`: 499 test files passed, 3 skipped; 3517 tests passed, 12 skipped. No rerun needed. (A first run before the README named the new pictures failed one judge-pack test, as expected.)
+- `pnpm release:check`: items 1 to 4 PASS; items 5, 6, 7 MANUAL (live site, video, README numbers).
+- `pnpm stories:check --release`: exit 0, "The library is sound", notices only.
+- `pnpm --filter ./site --if-present build`, the same for `./apps/stories` and `./apps/brief`: built.
+- `pnpm deploy:assemble`: wrote 35 files to `out/pages`. `pnpm deploy:check`: "The Artifact in out/pages has no defects."
+- The publish workflow was not run, and no `gh workflow run`.
+
+Not checked: the live site, the video link, and the README numbers by hand.

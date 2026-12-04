@@ -4,7 +4,7 @@ This is the write-up for the Kiroween 2026 hackathon. Each claim links to the fi
 
 ## Summary for judges
 
-Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 3 December 2026 with 430 commits, 84 spec folders and 349 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
+Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 4 December 2026 with 469 commits, 85 spec folders and 353 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December and 4 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
 
 Every Kiro feature, what it did, the file that shows it, and whether it ran, as [the facts file](write-up-facts.md) records it:
 
@@ -25,9 +25,10 @@ Every Kiro feature, what it did, the file that shows it, and whether it ran, as 
 
 - Tickertape is a kit that prints from a web page to thermal receipt printers. A page describes a receipt as a document, the kit lays it out for the paper, draws it in dots and sends the dots to the printer over USB. It is in [`kit/`](../kit) and described in [the README](../README.md).
 - The Story dispenser prints a short public domain story as a receipt, sized to read in one, three or five minutes. It is in [`apps/stories`](../apps/stories), and the stories are in [`story-library`](../story-library).
-- The Morning Paper prints a small paper for the day: weather, news chosen to be gentle, what happened on this day, the sun times and dark hours, a riddle with its answer upside down at the foot, a sudoku and to-dos, with a switch for each part and a QR code that opens the Story dispenser. It has a Halloween look called the Daily Haunt, which adds the moon and a card of the day. The paper has no story in it. It is in [`apps/brief`](../apps/brief).
+- The Morning Paper prints a small paper for the day: weather, news chosen to be gentle, what happened on this day, the sun times and dark hours, a riddle (one of 30 plain riddles) with its answer upside down at the foot, a sudoku and to-dos, with a switch for each part in a Sections list and a QR code that opens the Story dispenser. It has a Halloween look called the Daily Haunt, which adds the moon and a card of the day, and without it the paper has a saying of the day. The paper has no story in it. It is in [`apps/brief`](../apps/brief).
+- The screen printer is drawn as a desktop thermal printer, and the paper comes down out of its slot. The look has a light and a dark variant. Connect a printer only connects, the keys choose a length and Print story or Print paper prints. A known printer is recognised, and for any other the page asks which paper it holds. On real paper each receipt has a 5 mm head and a 20 mm tail. A page opened with `?print=now` prints by itself, and Kiro Crew has a schedule that opens the Morning Paper each morning and a story at bedtime. See [the facts file](write-up-facts.md).
 - Both apps work with no printer, on a screen printer drawn in the page. The site in [`site/`](../site) prints a hello receipt and links to both apps.
-- Nothing has run on a real printer yet. The first real print is Tony's, and it is not done. See [the first print record](../records/2026-12-02-first-print-prep.md) and [the night record](../records/2026-12-02-night-build.md).
+- The Story dispenser and the Daily Haunt printed on a real MUNBYN 80 mm printer from Chrome on macOS on 3 December 2026. This is Tony's statement, and no record file proves it. See [the round 7b record](../records/2026-12-03-round-7b.md), which says Tony reports what the MUNBYN printed. The MUNBYN USB IDs are still a TODO in [`kit/web/src/known-printers.ts`](../kit/web/src/known-printers.ts), so that printer is recognised by the name it reports. The first print preparation is in [its record](../records/2026-12-02-first-print-prep.md).
 
 ## The unattended night
 
@@ -92,6 +93,7 @@ The same method ran again on 3 December: a spec first, tests before code, a revi
 - Round 3, 3 December: Property 18 failed about once in 43 runs because two checks in the test were wrong, and only the test changed. Five receipt fixes and two leftovers were merged. Riddles, tarot cards and sayings were built on a branch for Tony to read first. The round cost about 219 credits against a limit of 200. See [the round 3 record](../records/2026-12-03-round-3.md).
 - Polish round: the Daily Haunt prints its tarot card on a normal day, printing on screen was reworked, and the details and layout groups were done. The ledger rose from 624.62 to 728.35 credits, about 104 against a limit of 230. See [the polish record](../records/2026-12-03-polish.md) and [the card priority spec](../.kiro/specs/haunt-card-priority/requirements.md).
 - Finish-up round, 3 December: the test rules that would block publishing, calmer paper spacing, the page details, the README for judges, a tidy of the notice file, and this write-up. A full `pnpm test` gave 472 files and 3295 tests passed before Group 5 began. See [the finish-up record](../records/2026-12-03-finish-up.md) and [the paper calm spec](../.kiro/specs/paper-calm/requirements.md).
+- Round 7 and round 7b, 3 and 4 December: the desktop printer and its downward feed, no flash between the pages, the print buttons, printer recognition and the paper question, real paper margins, the Sections switches, gentle news, no story in the Morning Paper and 30 plain riddles. The facts file lists them with their sources, and the README pictures were retaken from the finished build. See [the round 7 record](../records/2026-12-03-round-7.md), [the round 7b record](../records/2026-12-03-round-7b.md), [the overnight record](../records/2026-12-04-overnight.md) and [the facts file](write-up-facts.md).
 
 ## Kiro IDE, CLI, Web and Crew
 
@@ -129,7 +131,7 @@ The same method ran again on 3 December: a spec first, tests before code, a revi
 
 ## Property-based testing
 
-- The tests use fast-check. The code holds 349 `// Feature: <spec>, Property <n>` tags across 33 specs, counted at commit `402e10c`. See [the facts file](write-up-facts.md).
+- The tests use fast-check. The code holds 353 `// Feature: <spec>, Property <n>` tags across 36 specs, counted at commit `b4eaeeb`. See [the facts file](write-up-facts.md).
 - The bugs they caught are in [the part above](#the-real-bugs-the-property-tests-caught). The reviewer agent requires at least 100 cases for each property test, in [its rules](../.kiro/agents/reviewer.md).
 - Which requirements had a property test: every design property names its requirement, so the requirement lists are in each spec's `design.md`. See [the receipt layout design](../.kiro/specs/receipt-layout/design.md) for an example.
 

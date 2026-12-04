@@ -18,6 +18,10 @@ The on-screen preview works with no printer: a receipt feeds out of a paper stri
 
 Kiro Crew runs a schedule that opens `paper/?print=now` every morning and `stories/?print=now&shelf=5` at bedtime, so the morning paper and a bedtime story print by themselves on a printer the browser already allows, or on the screen when there is none. The address is cleaned after the print, so a reload does not print again.
 
+The screen printer is drawn as a desktop thermal printer. The paper comes down out of the slot and the printer stays where it is. The look has a light and a dark variant. In the apps, Connect a printer only connects. The keys choose a length, and Print story or Print paper prints. A printer the kit knows is recognised when it connects. For any other printer, the page asks which paper it holds. On real paper, each receipt starts with a 5 mm head and ends with a 20 mm tail before the cut.
+
+The Story dispenser and the Daily Haunt printed on a real MUNBYN 80 mm printer from Chrome on macOS on 3 December. That is Tony's report. There is no record file that proves it, and [the record of that round](records/2026-12-03-round-7b.md) is where it is written down. The MUNBYN USB IDs are still a TODO in `kit/web/src/known-printers.ts`, so the page recognises that printer by the name it reports.
+
 To see the Morning Paper print:
 
 - Open the Morning Paper.
@@ -38,17 +42,23 @@ Live site: https://tonybatty.github.io/tickertape/
 Video: (add link)
 <!-- video-link:end -->
 
-![The Morning Paper in the browser at laptop size, with the paper feeding out of the press](docs/images/morning-paper-printing.png)
+These pictures are `1920 by 1080`, made by `site/scripts/readme-shots.ts` from the finished build.
 
-![The Story dispenser in the browser at laptop size, with a story receipt printed](docs/images/story-dispenser-story-out.png)
+![The site on first load, with the hello receipt coming down out of the printer](docs/images/site-first.png)
+
+![The Story dispenser part way through a print, with the paper coming down out of the slot](docs/images/story-dispenser-story-out.png)
+
+![The Morning Paper part way through a print, with the paper coming down out of the slot](docs/images/morning-paper-printing.png)
+
+![The Daily Haunt part way through a print, in the dark look](docs/images/daily-haunt-printing.png)
 
 ## How Kiro built this
 
 Tickertape is for people who own a thermal receipt printer and want a small daily paper and a story to print from it.
 
-Kiro Crew ran the unattended night builds and the rounds of 3 December. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
+Kiro Crew ran the unattended night builds and the rounds of 3 December and 4 December. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
 
-The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 84 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
+The work ran from 30 November to 4 December. At commit `b4eaeeb` the repository held 469 commits, 85 spec folders and 353 properties, and a full `pnpm test` passed 499 test files and 3517 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
 
 - [The specs](.kiro/specs) set out the requirements, design and tasks before any code.
 - [The steering files](.kiro/steering) hold the rules every builder read first.
@@ -172,7 +182,7 @@ Tickertape is inspired by BERG's Little Printer and by [Short Edition's story di
 
 - The station that would sit beside a printer and lay out receipts for every app is not built, and `kit/station` is empty.
 - The Morning Paper keeps the last good weather only for the same date, so older data is not shown.
-- No page has run on a real printer, and MUNBYN `ITPP047` over USB is untried.
+- Only a MUNBYN 80 mm printer in Chrome on macOS has printed from the apps, by Tony's report above, and other printers, other browsers and 58 mm paper are untried on real paper.
 - The partial cut command is a guess until a real print, so the printer profile keeps it off.
 - The three agent hooks in `.kiro/hooks` pass their tests but have not fired in a live Kiro session.
 - The Power in `kit/power` has not been installed in a live Kiro session.

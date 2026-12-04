@@ -32,7 +32,7 @@ export function historyKind(): HistoryKind {
 }
 
 const OPENING =
-  /The repository had (\d+) commits on master at its last commit when the counts were taken: (\d+) on 30 November, (\d+) on 1 December, (\d+) on 2 December and (\d+) on 3 December\. \[source: ([0-9a-f]+), ([0-9a-f]+)\]/;
+  /The repository had (\d+) commits on master at its last commit when the counts were taken: (\d+) on 30 November, (\d+) on 1 December, (\d+) on 2 December, (\d+) on 3 December and (\d+) on 4 December\. \[source: ([0-9a-f]+), ([0-9a-f]+)\]/;
 
 /** The numbers and hashes the facts file states. Reads the file only, never git. */
 export function statedFacts(text: string = facts()) {
@@ -50,9 +50,9 @@ export function statedFacts(text: string = facts()) {
         ? null
         : {
             total: Number(opening[1]),
-            perDay: { "2026-11-30": Number(opening[2]), "2026-12-01": Number(opening[3]), "2026-12-02": Number(opening[4]), "2026-12-03": Number(opening[5]) },
-            first: opening[6]!,
-            last: opening[7]!,
+            perDay: { "2026-11-30": Number(opening[2]), "2026-12-01": Number(opening[3]), "2026-12-02": Number(opening[4]), "2026-12-03": Number(opening[5]), "2026-12-04": Number(opening[6]) },
+            first: opening[7]!,
+            last: opening[8]!,
           },
     tags: tags === null ? null : { count: Number(tags[1]), specs: Number(tags[2]) },
     cited: [...cited].sort(),

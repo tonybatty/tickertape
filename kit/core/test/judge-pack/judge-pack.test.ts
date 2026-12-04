@@ -47,7 +47,9 @@ const CLAIMS: Claim[] = [
   { name: "kit pieces", pattern: new RegExp(`${NUMBER} pieces`, "gi"), truth: [COMPONENTS.length] },
   { name: "apps", pattern: new RegExp(`${NUMBER} apps`, "gi"), truth: [appCount] },
   { name: "Node version", pattern: /Node (\d+)/g, truth: [Number(/\d+/.exec(rootPackage.engines.node)![0])] },
-  { name: "paper widths", pattern: /(\d+) mm/g, truth: paperWidths },
+  // Amended by docs-round7, Requirement 7: "5 mm head" and "20 mm tail" are margins, not paper widths.
+  { name: "paper widths", pattern: /(\d+) mm(?! (?:head|tail))/g, truth: paperWidths },
+  { name: "head and tail", pattern: /(\d+) mm (?:head|tail)/g, truth: [5, 20] }, // kit/web/src/profile.ts: 5 mm before the receipt, 20 mm before the cut
   { name: "default paper length", pattern: /(\d+) cm/g, truth: [DEFAULT_BUDGET_CM] },
   // shortcut: the years come from Tony's request and Wikimedia's Wikifeeds page, not from code. Check them against a record when one exists.
   { name: "years Wikimedia retires its featured feed", pattern: /(?:July|June) (\d{4})/g, truth: [2026, 2027] },
@@ -58,7 +60,7 @@ const CLAIMS: Claim[] = [
   { name: "spec folders", pattern: /(\d+) spec folders/g, truth: [folders(".kiro/specs").length] },
   { name: "test files", pattern: /(\d+) test files/g, truth: [Number(/passed (\d+) test files/.exec(facts())![1])] },
   { name: "tests", pattern: /(\d+) tests/g, truth: [Number(/test files and (\d+) tests/.exec(facts())![1])] },
-  { name: "days of the work", pattern: /(\d+) (?:November|December)/g, truth: [30, 3] },
+  { name: "days of the work", pattern: /(\d+) (?:November|December)/g, truth: [30, 3, 4] },
 ];
 
 /** The README with code, links and image paths taken out. */
