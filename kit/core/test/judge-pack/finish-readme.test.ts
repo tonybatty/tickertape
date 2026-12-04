@@ -47,6 +47,17 @@ describe("Property 3: The README opens with two real pictures", () => {
     expect(found[3]!.alt).toMatch(/Daily Haunt/);
   });
 
+  // Amended by readme-hero-and-titles, Requirement 1: one more picture, at the very top under the title, outside For judges.
+  it("shows the hero picture right under the title, and no other picture before For judges", () => {
+    const text = readme();
+    const before = text.slice(0, text.indexOf("## For judges"));
+    expect([...before.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)].map((m) => [m[1], m[2]])).toEqual([
+      ["Tickertape: a story printed on a receipt printer from a web page", "docs/images/tickertape-readme-hero-1600x800.png"],
+    ]);
+    expect(text.startsWith("# Tickertape\n\n![")).toBe(true);
+    expect(pngSize("docs/images/tickertape-readme-hero-1600x800.png")).toEqual([1600, 800]);
+  });
+
   it("takes each picture at 1920 by 1080", () => {
     for (const p of pictures()) expect(pngSize(p.path), p.path).toEqual([1920, 1080]);
   });
