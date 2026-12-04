@@ -9,7 +9,7 @@ const EXPECTED_SCREEN_TEXT: Record<string, string> = {
   printButtonBusy: "Printing",
   connectButton: "Connect a printer",
   connectAnyButton: "Show all USB devices",
-  connectHint: "The receipt can also go to a real printer.",
+  connectHint: "Printed on screen. Connect a printer to print it on paper.",
   connectedWord: "Connected",
   printerLine: "Printer: {paper} mm paper, {dots} dots",
   changeButton: "Change",

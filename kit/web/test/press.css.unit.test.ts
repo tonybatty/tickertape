@@ -42,13 +42,13 @@ describe("colours come from the tokens", () => {
     expect(rule(".tt-screen-printer.tt-press {")).toContain("var(--tt-text,");
   });
 
-  test("the lamp is #43c47a when ready and #f0a070 while printing, and the lip is brass in both looks", () => {
+  test("the lamp is #43c47a when ready and #f0a070 while printing, and the tear bar is metal in both looks", () => {
     expect(css).toMatch(/--tt-lamp-ready:\s*#43c47a/);
     expect(css).toMatch(/--tt-lamp-busy:\s*#f0a070/);
-    expect(css).toMatch(/--tt-brass,\s*#b8924f/);
-    expect(css).toMatch(/--tt-brass-hi,\s*#e6cd93/);
-    expect(css).toMatch(/--tt-brass,\s*#8f7b52/);
-    expect(css).toMatch(/--tt-brass-hi,\s*#b9a476/);
+    expect(css).toMatch(/--tt-bar-hi:\s*#e4e6e8/);
+    expect(css).toMatch(/--tt-bar-lo:\s*#8d9399/);
+    expect(css).toMatch(/--tt-bar-hi:\s*#b4b9be/);
+    expect(css).toMatch(/--tt-bar-lo:\s*#6a7076/);
   });
 });
 
@@ -103,36 +103,63 @@ describe("the parts of the face", () => {
     expect(rule(".tt-press-screw {")).toContain("width: calc(8 * var(--tt-u))");
   });
 
-  test("the slot is paper + 16 px by 12 px, #050405, with an inner shadow at its top", () => {
+  // Feature: front-exit-printer, Property 1 (Requirements 1.1 to 1.4).
+  test("the slot is in the front face: 10 px tall, 28 px above the foot, paper + 20 px wide, near-black, with a rim in both looks", () => {
     const slot = rule(".tt-press-slot {");
-    expect(slot).toContain("height: calc(12 * var(--tt-u))");
+    expect(slot).toContain("bottom: calc(28 * var(--tt-u))");
+    expect(slot).toContain("height: calc(10 * var(--tt-u))");
     expect(slot).toContain("#050405");
-    expect(slot).toContain("inset 0 3px 3px");
-    expect(rule(".tt-press-slot::after {")).toContain("height: 3px");
-    expect(css).toContain("--tt-slot-inset: 80px");
+    expect(slot).toContain("0 0 0 1px var(--tt-slot-rim)");
+    expect(css).toContain("--tt-slot-inset: 76px");
+    expect(css).toContain("--tt-slot-inset: 17px");
+    expect(css.match(/--tt-slot-rim:/g)).toHaveLength(2);
+    expect(rule(".tt-press-band {")).toContain("top: calc(98 * var(--tt-u))");
   });
 
-  // Feature: printer-finish, Property 1 (Requirements 1 to 3).
-  test("the lip is a 4 px strip over the paper at the foot of the body, with a 10 px shadow and 4 by 2 px teeth", () => {
-    const lip = rule(".tt-press-lip {");
-    expect(lip).toContain("height: 4px");
-    expect(lip).toContain("bottom: 0");
-    expect(lip).toContain("z-index: 3");
+  // Feature: front-exit-printer, Property 2 (Requirements 2.1, 2.5).
+  test("an opaque cover over the top of the slot hides the paper's top edge", () => {
+    const cover = rule(".tt-press-slot::after {");
+    expect(cover).toContain("z-index: 3");
+    expect(cover).toContain("height: calc(5 * var(--tt-u))");
+    expect(cover).toContain("background: #050405");
+    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: calc(2 * var(--tt-u) - 36 * var(--tt-u));");
+    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("padding: 30px ");
+  });
+
+  // Feature: front-exit-printer, Property 3 (Requirements 2.3, 2.4).
+  test("the tear bar is a metal strip at the slot exit with a 12 px shadow and 4 by 2 px teeth, and nothing else crosses the paper", () => {
+    const bar = rule(".tt-press-lip {");
+    expect(bar).toContain("height: calc(5 * var(--tt-u))");
+    expect(bar).toContain("bottom: calc(24 * var(--tt-u))");
+    expect(bar).toContain("z-index: 3");
+    expect(bar).not.toContain("brass");
     expect(rule(".tt-press-lip::before {")).toContain("rgba(0, 0, 0, 0.35)");
-    expect(rule(".tt-press-lip::before {")).toContain("12px");
+    expect(rule(".tt-press-lip::before {")).toContain("height: 12px");
     const teeth = rule(".tt-press-lip::after {");
     expect(teeth).toContain("height: 2px");
     expect(teeth).toContain("4px 100%");
+    expect(css).not.toContain(".tt-paper::before");
   });
 
   // Feature: printer-stop, Property 2 (Requirements 2, 3).
-  test("the paper's top edge is 1 px under the top of the slot, and an empty paper hangs nothing out", () => {
-    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: calc(1px - 18 * var(--tt-u));");
+  test("an empty paper hangs nothing out", () => {
     const empty = rule(".tt-paper:not(:has(canvas)) {");
     expect(empty).toContain("height: 0");
     expect(empty).toContain("filter: none");
   });
 
+});
+
+// Feature: front-exit-printer, Property 6 (Requirements 3.1, 4.1). The measured parts are in site/scripts/front-exit-checks.ts.
+describe("Property 6: the connect button", () => {
+  test("it is 44 px tall in the secondary style, with an icon beside the words", () => {
+    const button = rule(".tt-row .tt-connect-button {");
+    expect(button).toContain("height: 44px");
+    expect(button).toContain("display: inline-flex");
+    const source = readFileSync(new URL("../src/vue/PrinterRow.ts", import.meta.url), "utf8");
+    expect(source).toContain("tt-button tt-button--secondary tt-connect-button");
+    expect(source).toContain('"aria-hidden": "true"');
+  });
 });
 
 describe("status text is readable", () => {

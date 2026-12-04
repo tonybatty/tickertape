@@ -10,7 +10,7 @@
   --tt-body-h: calc(150 * var(--tt-u));
   /* The body is the paper plus this much wide. On a phone it is the column. */
   --tt-side: 96px;
-  --tt-slot-inset: 80px;
+  --tt-slot-inset: 76px;
   /* The paper's natural width in CSS px: 5.5 px a millimetre (440 px for 80 mm paper), set by the Control with the share of it the
      print area takes (0.9 for 576 dots on 80 mm), so the printer has its size before anything prints and never changes size during a
      print (receipt-paper-size spec). A page may set --tt-paper-w itself. */
@@ -25,8 +25,10 @@
   --tt-key-edge: #b9b0a0;
   --tt-plate-face: #e9e2d4;
   --tt-plate-text: #6d6352;
-  --tt-lip-brass: var(--tt-brass, #b8924f);
-  --tt-lip-brass-hi: var(--tt-brass-hi, #e6cd93);
+  /* The slot's rim and the tear bar's metal (front-exit-printer spec). */
+  --tt-slot-rim: rgba(120, 112, 98, 0.9);
+  --tt-bar-hi: #e4e6e8;
+  --tt-bar-lo: #8d9399;
 
   position: relative;
   /* A stacking context of its own, so the body never rises over a page's fixed bar. */
@@ -56,15 +58,16 @@
   --tt-key-edge: rgba(255, 255, 255, 0.1);
   --tt-plate-face: #3a3540;
   --tt-plate-text: #cfc7b8;
-  --tt-lip-brass: var(--tt-brass, #8f7b52);
-  --tt-lip-brass-hi: var(--tt-brass-hi, #b9a476);
+  --tt-slot-rim: rgba(255, 255, 255, 0.28);
+  --tt-bar-hi: #b4b9be;
+  --tt-bar-lo: #6a7076;
 }
 
 @media (max-width: 600px) {
   .tt-screen-printer.tt-press {
     --tt-u: 0.7467px;
     --tt-side: 32px;
-    --tt-slot-inset: 20px;
+    --tt-slot-inset: 17px;
   }
 }
 
@@ -197,7 +200,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(120 * var(--tt-u));
+  top: calc(98 * var(--tt-u));
   height: calc(8 * var(--tt-u));
   background: linear-gradient(to bottom, var(--tt-brass-hi, #e6cd93), var(--tt-brass, #b8924f) 55%, var(--tt-brass-edge, #7a5f30));
   opacity: 0.9;
@@ -221,19 +224,21 @@
   right: calc(12 * var(--tt-u));
 }
 
-/* The slot: the paper plus 16 px wide, 12 px tall, near-black, with an inner shadow at its top. */
+/* The slot (front-exit-printer spec): in the front face, 10 px tall, its bottom 28 px above the foot of the body, 10 px wider than the paper on
+   each side, near-black inside, with a thin lighter rim so it shows in both looks. The face continues under it. */
 .tt-press-slot {
   position: absolute;
-  bottom: calc(6 * var(--tt-u));
+  bottom: calc(28 * var(--tt-u));
   left: calc(var(--tt-slot-inset) / 2);
   right: calc(var(--tt-slot-inset) / 2);
-  height: calc(12 * var(--tt-u));
+  height: calc(10 * var(--tt-u));
   border-radius: calc(2 * var(--tt-u));
   background: #050405;
-  /* No transform and no z-index: the ::after below is drawn over the paper, so the paper's top edge is hidden under it (printer-finish spec). */
-  box-shadow: inset 0 3px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* No transform and no z-index: the ::after below is drawn over the paper, so the paper's top edge is hidden under it. */
+  box-shadow: 0 0 0 1px var(--tt-slot-rim);
 }
 
+/* The top half of the opening, drawn over the paper: opaque, so the paper starts inside the slot and its top edge is never seen. */
 .tt-press-slot::after {
   content: "";
   position: absolute;
@@ -241,13 +246,13 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: calc(5 * var(--tt-u));
   border-radius: calc(2 * var(--tt-u)) calc(2 * var(--tt-u)) 0 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+  background: #050405;
 }
 
-/* The paper hangs straight down from the foot of the body, so nothing of the printer is ever over it (printer-stop spec). With no
-   canvas yet nothing hangs out of the slot. */
+/* The paper comes out of the slot and hangs down in front of the lower front face and past the body. Only the top of the slot and the tear
+   bar lie over it (front-exit-printer spec). With no canvas yet nothing hangs out of the slot. */
 .tt-screen-printer.tt-press > .tt-paper {
   position: relative;
   z-index: 2;
@@ -255,10 +260,10 @@
   width: var(--tt-paper-w);
   min-width: 0;
   max-width: 100%;
-  /* The top edge is 1 px under the top of the slot, in its shadow. The lip, teeth and shadow lie over blank paper (printer-finish spec). */
-  margin-top: calc(1px - 18 * var(--tt-u));
+  /* The top edge is 2 u under the top of the slot, under the slot's cover. The bar, teeth and shadow lie over blank paper. */
+  margin-top: calc(2 * var(--tt-u) - 36 * var(--tt-u));
   /* The blank paper at each side of the print area: 4 mm on 80 mm paper. */
-  /* The top is 30 px of blank lead: the lip, its teeth and its shadow lie on it, never on a printed row (printer-finish spec). */
+  /* The top is 30 px of blank lead: the bar, its teeth and its shadow lie on it, never on a printed row (printer-finish spec). */
   padding: 30px calc(var(--tt-paper-w) * (1 - var(--tt-print-share, 0.9)) / 2) 0;
   background: var(--tt-paper, #faf7f0);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
@@ -293,35 +298,35 @@
   mix-blend-mode: multiply;
 }
 
-/* The tear lip: a 4 px brass strip at the foot of the body, under the slot. It is part of the body, so its bottom edge is the body's
-   and never reaches the paper (printer-stop spec). */
+/* The tear bar: a thin metal strip across the paper right at the slot exit. It is part of the body but lies over the paper
+   (front-exit-printer spec). Nothing else crosses the paper below it. */
 .tt-press-lip {
   position: absolute;
   z-index: 3;
-  bottom: 0;
+  bottom: calc(24 * var(--tt-u));
   left: 0;
   right: 0;
   margin-inline: auto;
-  width: calc(var(--tt-paper-w) + 28 * var(--tt-u));
-  max-width: calc(100% - 24 * var(--tt-u));
-  height: 4px;
-  background: linear-gradient(to bottom, var(--tt-lip-brass-hi), var(--tt-lip-brass));
+  width: calc(var(--tt-paper-w) + 12 * var(--tt-u));
+  max-width: calc(100% - 12 * var(--tt-u));
+  height: calc(5 * var(--tt-u));
+  background: linear-gradient(to bottom, var(--tt-bar-hi), var(--tt-bar-lo));
   pointer-events: none;
 }
 
-/* A 10 px shadow on the paper under the lip, from black at 35 percent to clear (printer-finish spec). */
+/* A 12 px shadow on the paper under the teeth, from black at 35 percent at the slot to clear. */
 .tt-press-lip::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 100%;
+  top: calc(100% + 2px);
   left: 0;
   right: 0;
   height: 12px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0 2px, rgba(0, 0, 0, 0) 12px);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
 }
 
-/* The lower edge of the lip: a saw-tooth, teeth 4 px wide and 2 px deep, in both looks. */
+/* The lower edge of the bar: a saw-tooth, teeth 4 px wide and 2 px deep, in both looks. */
 .tt-press-lip::after {
   content: "";
   position: absolute;
@@ -329,7 +334,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--tt-lip-brass);
+  background: var(--tt-bar-lo);
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 4px 100%;
 }
 
@@ -339,11 +344,11 @@
   content: "";
   position: absolute;
   z-index: 1;
-  top: calc(var(--tt-body-h) + 1px - 18 * var(--tt-u));
+  top: calc(var(--tt-body-h) - 36 * var(--tt-u));
   left: 50%;
   width: var(--tt-paper-w);
   max-width: 100%;
-  height: calc(18 * var(--tt-u) - 1px + 24px);
+  height: calc(36 * var(--tt-u) + 24px);
   margin-left: calc(var(--tt-paper-w) / -2);
   background: var(--tt-paper, #faf7f0);
   mask:
@@ -475,6 +480,21 @@
   color: var(--tt-text, inherit);
   font: 500 14px var(--tt-font-sans, inherit);
   cursor: pointer;
+}
+/* Connect a printer: the second most important control after the print button (front-exit-printer spec, Requirement 3.1). */
+.tt-row .tt-connect-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-color: var(--tt-text-2, #5b554b);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tt-row .tt-connect-icon {
+  flex: none;
 }
 .tt-row .tt-change {
   min-width: 44px;

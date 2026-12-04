@@ -39,3 +39,7 @@ Groups E and ROUND7B-REQUEST.md item 3. The printer is connected from the first 
 | ROUND7B item 3: Printer line with Change, no disclosure | 2.1, 2.2 |
 | ROUND7B item 3: USB IDs, one known-printer list, Recognised line | 3.1 to 3.4 |
 | ROUND7B item 3: ask the paper, 2 cm width test, remember per printer | 4.1 to 4.4 |
+
+## Amended by front-exit-printer (4 December 2026)
+
+Requirement 1.4 (the hint after an on-screen print) is now the line "Printed on screen. Connect a printer to print it on paper." with a clear Connect a printer button next to it. See `.kiro/specs/front-exit-printer/requirements.md`, requirements 3 and 4.
