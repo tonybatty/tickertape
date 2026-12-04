@@ -313,7 +313,7 @@ export function imprint(input: PaperInput, env: BroadsheetEnv): { children: AnyP
   const printer = `Printed daily on a Tickertape for ${input.place.name}.`;
   const textWidth = qr === null ? d.width : d.width - qr.width - 10;
   const head = setLine("headline-sturdy", WORDS.storyStubTitle.toUpperCase(), { size: 22 }).bitmap;
-  const code = smallText(d, `${WORDS.storyStubCode}. ${WORDS.storyStubNote}.`, textWidth, qr === null ? "center" : "left");
+  const code = smallText(d, WORDS.storyStubLine, textWidth, qr === null ? "center" : "left");
   const line = smallText(d, printer, textWidth, qr === null ? "center" : "left", true);
   const block = stack([head, code.bitmap, line.bitmap], textWidth, 3, qr === null ? "center" : "left");
   const words = `${WORDS.storyStubTitle} ${code.lines.join(" ")} ${line.lines.join(" ")}`;
@@ -408,7 +408,7 @@ function copiedText(env: BroadsheetEnv, text: string, size = STORY_SIZE, line = 
   return [pic(env, setBlock("serif", wrapped, d.width, { size, line }), wrapped.join(" "))];
 }
 
-/** Today's riddle. Its answer is printed at the foot of the paper (`riddleAnswer`). Spec paper-choices. */
+/** Today's riddle. Its answer is printed at the end of the body, above the to-dos (`riddleAnswer`). Spec paper-choices. */
 export function riddle(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   return [label(env, WORDS.riddleHeading), ...copiedText(env, riddleFor(input.date).text), gap(env, RULE_PAD)];
 }
@@ -421,14 +421,14 @@ export function rotate180(b: Bitmap): Bitmap {
 }
 
 /**
- * Today's answer at the very bottom of the paper, upside down, as old newspapers did. Serif at 19 dots (capitals 12 or
+ * Today's answer at the end of the paper's body, above the first to-do tear line (the foot when no to-dos), upside down, as old newspapers did. Serif at 19 dots (capitals 12 or
  * more), solid black. The words are recorded as written so tests can read them.
  */
 export function riddleAnswer(input: PaperInput, env: BroadsheetEnv): AnyPart[] {
   const d = env.dress;
   const answer = riddleFor(input.date).answer;
   const made = smallText(d, answer, d.width, "center");
-  const turned = rotate180(stack([space(d.width, RULE_PAD), made.bitmap, space(d.width, RULE_PAD)], d.width, 0));
+  const turned = rotate180(stack([space(d.width, SECTION_GAP), made.bitmap, space(d.width, RULE_PAD)], d.width, 0));
   return [pic(env, turned, made.lines.join(" "))];
 }
 

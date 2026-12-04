@@ -44,8 +44,8 @@ export const SECTION_ORDER: readonly SectionId[] = [
   "note",
   "storyStub",
   "sudoku",
-  "todos",
   "riddleAnswer",
+  "todos",
 ];
 
 export const PRIORITY: Record<SectionId, number> = {

@@ -55,7 +55,10 @@ describe("paper-extras sections", () => {
         expect(text, `${date} riddle`).toContain(words(today.text));
         expect(text, `${date} yesterday's riddle`).not.toContain(words(yesterday.text));
         expect(text, `${date} answer`).toContain(words(today.answer));
-        expect(text.endsWith(words(today.answer)), `${date} the answer is last`).toBe(true);
+        // Spec answer-and-stub-words: above the to-dos (baseInput has to-dos), last when there are none.
+        expect(text.indexOf(words(today.answer)), `${date} the answer is above the to-dos`).toBeLessThan(text.indexOf(words("Buy milk")));
+        const bare = buildPaper(input({ date, haunt, todos: [] }), PROFILE_80MM, realKit, CAPS_NONE);
+        expect(bare.ok && squash(bare.text).endsWith(words(today.answer)), `${date} the answer is last with no to-dos`).toBe(true);
         expect(r.fits.find((f) => f.part === "riddle")?.state).toBe("full");
       }
     }

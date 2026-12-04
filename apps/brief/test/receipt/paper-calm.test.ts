@@ -151,7 +151,9 @@ describe("45 cm paper", () => {
       expect(inkReport(bitmap).withinLimit).toBe(true);
       const text = made.text.replace(/\s+/g, " ");
       expect(text).toContain(riddleFor("2026-12-01").text);
-      expect(text.trim().endsWith(riddleFor("2026-12-01").answer)).toBe(true);
+      // Spec answer-and-stub-words: the answer is above the to-dos.
+      expect(text.indexOf(riddleFor("2026-12-01").answer)).toBeGreaterThan(-1);
+      expect(text.indexOf(riddleFor("2026-12-01").answer)).toBeLessThan(text.indexOf("Buy milk"));
       expect(text).toContain(haunt ? "The Last Judgment" : "Lost time is never found again");
     });
   }

@@ -75,7 +75,7 @@ describe("Properties 1, 3 and 4: Sections switches", () => {
     const off = build({ sections: { sudoku: false, riddle: false, todos: false, storyStub: false } });
     expect(off.text).not.toContain("Sudoku");
     expect(off.text).not.toContain("A riddle");
-    expect(off.text).not.toContain("Another story?");
+    expect(off.text).not.toContain("Fancy a story?");
     expect(off.qr).toBeNull();
     expect(off.lengthCm).toBeLessThan(full.lengthCm);
     expect(off.fits.find((f) => f.part === "sudoku")).toMatchObject({ state: "left-out", reason: "Turned off in the order form." });
@@ -106,21 +106,26 @@ describe("Property 6: the riddles", () => {
 
 describe("Properties 7 and 8: the answer is last, upside down, black, and there is no yesterday", () => {
   for (const [name, profile] of [["80 mm", PROFILE_80MM], ["58 mm", PROFILE_58MM]] as const) {
-    it(`prints today's answer as the last picture and never yesterday's riddle (${name})`, () => {
+    it(`prints today's answer above the to-dos, last with none, and never yesterday's riddle (${name})`, () => {
       const r = build({ date: "2026-12-01", todos: ["Buy milk"] }, profile);
       const items = r.page.placedItems;
-      const last = items[items.length - 1]!;
-      expect(last.kind).toBe("image");
       const todayAnswer = riddleFor("2026-12-01").answer;
-      expect(r.text.trim().endsWith(todayAnswer)).toBe(true);
+      const text = r.text.trim();
       expect(r.text).not.toContain("Yesterday's riddle");
-      const yesterday = riddleFor("2026-11-30");
-      expect(r.text).not.toContain(yesterday.text);
-      // The picture is at least 9 dots tall and every dot of the page is black or white.
+      expect(r.text).not.toContain(riddleFor("2026-11-30").text);
+      // Spec answer-and-stub-words: with to-dos, the answer comes before them, so a tear never takes it.
+      expect(text.indexOf(todayAnswer)).toBeGreaterThan(-1);
+      expect(text.indexOf(todayAnswer)).toBeLessThan(text.indexOf("Buy milk"));
+      expect(text.indexOf("Fancy a story?")).toBeLessThan(text.indexOf(todayAnswer));
+      // The pictures after the answer are the stub alone, and the answer is at least 9 dots tall.
+      const noTodos = build({ date: "2026-12-01", todos: [] }, profile);
+      expect(noTodos.text.trim().endsWith(todayAnswer)).toBe(true);
+      const last = noTodos.page.placedItems[noTodos.page.placedItems.length - 1]!;
+      expect(last.kind).toBe("image");
       expect(last.height).toBeGreaterThanOrEqual(9);
-      // Below the to-dos.
-      const todo = items.filter((i) => i.kind === "image" && i !== last).pop()!;
-      expect(last.y).toBeGreaterThan(todo.y);
+      // The to-dos make the paper longer by the stub, and the answer sits above the first tear: the answer's picture is
+      // at the same height in both papers.
+      expect(items.some((i) => i.kind === "image" && i.y === last.y)).toBe(true);
     });
   }
   it("is gone when the riddle is off", () => {
@@ -152,3 +157,14 @@ describe("rotate180", () => {
   });
 });
 
+
+describe("Spec answer-and-stub-words: the QR block words", () => {
+  it("reads Fancy a story? over Scan for the Story dispenser., with the code to the dispenser", () => {
+    const r = build({});
+    const flat = r.text.replace(/\s+/g, " ");
+    expect(flat).toContain("Fancy a story?");
+    expect(flat).toContain("Scan for the Story dispenser.");
+    expect(flat).not.toContain("Another story?");
+    expect(r.qr).toBe("https://example.org/tickertape/stories/");
+  });
+});

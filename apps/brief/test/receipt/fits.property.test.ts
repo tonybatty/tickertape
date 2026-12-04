@@ -22,7 +22,7 @@ const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   riddle: (i) => riddleFor(i.date).text.split("\n")[0] ?? null,
   saying: (i) => (i.haunt ? null : sayingFor(i.date).text),
   sudoku: () => "Sudoku",
-  storyStub: () => "Another story?",
+  storyStub: () => "Fancy a story?",
   note: (i) => (i.note.trim() === "" ? null : i.note.trim()),
   todos: (i) => i.todos[0] ?? null,
 };
