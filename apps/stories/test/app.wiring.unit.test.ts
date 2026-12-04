@@ -39,7 +39,7 @@ describe("the root component", () => {
     expect(html).not.toContain("cover");
     expect(html).not.toContain("Print receipt");
     expect(html).toContain('data-testid="dock"');
-    expect(html).toContain("Pick how long you have, and a story prints here.");
+    expect(html).toContain("Pick a length, then Print story.");
     expect(html).toContain('data-testid="print-story"');
   });
 

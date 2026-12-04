@@ -66,7 +66,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
     // The row is as wide as the printer, the status line at its left edge (calm-row spec, Requirements 1.1 and 2.1).
     expect(Math.abs(facts.statusLeft - facts.rowLeft)).toBeLessThanOrEqual(1);
     expect(facts.rowLeft).toBeGreaterThan(facts.printerCentre + 960 - 208 - 1);
-    expect(facts.statusText).toBe("Pick how long you have, and a story prints here.");
+    expect(facts.statusText).toBe("Pick a length, then Print story.");
     expect(facts.statusColour).toBe("14px");
     expect(facts.printerTop - facts.statusBottom).toBeGreaterThanOrEqual(0);
     expect(facts.printerTop - facts.statusBottom).toBeLessThanOrEqual(120);

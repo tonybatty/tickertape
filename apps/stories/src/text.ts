@@ -28,7 +28,7 @@ export type AppText = typeof SCREEN_TEXT;
 
 /** Changes to the status lines of the kit's PrinterStatus Control. */
 export const OVERRIDES = {
-  statusIdle: "Pick how long you have, and a story prints here.",
+  statusIdle: "Pick a length, then Print story.",
   statusDone: "Your story is ready to read.",
 };
 

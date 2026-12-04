@@ -53,3 +53,7 @@ It amends `printer-settings` (the Printer line and Change button become a settin
 | Shared setting keeps working | 4.3 |
 | Phone: two lines at most | 5.1 |
 | Printer does not move | 6.1 |
+
+## Amendment, 4 December 2026 (Tony's ruling)
+
+7. THE Story dispenser's idle status SHALL read "Pick a length, then Print story." This replaces the words of print-controls requirement 2.3 ("Pick how long you have, and a story prints here."). The longer line needed three lines beside the two controls on Linux (GitHub run 47365284128), so for a short time the Story dispenser put its status on its own line above the controls (`57fdd45`). With the shorter line the calm row stays one line on a computer on all three pages, as requirement 1 asks, and that separate layout is removed.

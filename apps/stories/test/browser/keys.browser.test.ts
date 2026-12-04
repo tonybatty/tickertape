@@ -22,7 +22,7 @@ afterAll(async () => {
 });
 
 const LABELS = ["1 minute", "3 minutes", "5 minutes"];
-const IDLE = "Pick how long you have, and a story prints here.";
+const IDLE = "Pick a length, then Print story.";
 
 /** Colour of the first opaque background at or above the element, and its own text colour, as numbers. */
 const facesOf = (page: Page) =>
