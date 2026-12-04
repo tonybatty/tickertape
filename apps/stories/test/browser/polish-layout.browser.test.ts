@@ -25,11 +25,11 @@ async function open(width: number, height: number): Promise<Page> {
   const { context } = await newGuardedContext(browser, { viewport: { width, height } });
   const page = await context.newPage();
   await page.goto(server.url);
-  await page.getByRole("button", { name: "Choose a 5 minute story" }).waitFor();
+  await page.getByRole("radio", { name: "5 minutes" }).waitFor();
   return page;
 }
 
-const KEYS = ["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"];
+const KEYS = ["1 minute", "3 minutes", "5 minutes"];
 
 describe("the Story dispenser at 1920 by 1080", () => {
   it("stands as a printer on a desk: centred 415 px printer (58 mm paper at 5.5 px a mm, 319 px, plus 96; receipt-paper-size spec), no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
@@ -81,7 +81,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
     expect(facts.sideways).toBe(0);
     expect(facts.pageScrolls).toBe(0);
     for (const name of KEYS) {
-      const box = await page.getByRole("button", { name }).boundingBox();
+      const box = await page.getByRole("radio", { name }).boundingBox();
       expect(box!.y + box!.height).toBeLessThanOrEqual(1081);
     }
     await page.context().close();
@@ -89,7 +89,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
 
   it("nothing is shown above the printer when a story prints, and the receipt carries the picture", async () => {
     const page = await open(1920, 1080);
-    await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+    await page.getByRole("radio", { name: "5 minutes" }).click();
     await page.getByRole("button", { name: "Print story" }).click();
     await page.waitForSelector('.tt-press[data-feeding="on"]');
     expect(await page.locator('[data-testid="cover"], .cover, img').count()).toBe(0);
@@ -115,7 +115,7 @@ describe("laptop and phone", () => {
       const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(sideways).toBe(0);
       for (const label of KEYS) {
-        const box = await page.getByRole("button", { name: label }).boundingBox();
+        const box = await page.getByRole("radio", { name: label }).boundingBox();
         expect(box!.width).toBeGreaterThanOrEqual(44);
         expect(box!.height).toBeGreaterThanOrEqual(44);
         expect(box!.y + box!.height).toBeLessThanOrEqual(height + 1);

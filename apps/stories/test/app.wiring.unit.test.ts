@@ -26,7 +26,7 @@ const render = (over?: Partial<StoriesAppOptions>): Promise<string> =>
 describe("the root component", () => {
   it("renders the Machine: Dock, ScreenPrinter, the status row and the empty line", async () => {
     const html = await render();
-    expect(html.match(/class="tt-button shelf-button"/g)).toHaveLength(3);
+    expect(html.match(/class="length-option"/g)).toHaveLength(3);
     expect(html).toContain('data-testid="receipt"');
     expect(html).toContain("tt-screen-printer");
     // The printer settings are in plain view in the status row, not in a disclosure (printer-settings spec, Requirement 2.1).

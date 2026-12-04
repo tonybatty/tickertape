@@ -25,7 +25,7 @@ async function open(): Promise<Page> {
   const { context } = await newGuardedContext(browser, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto(server.url);
-  await page.getByRole("button", { name: "Choose a 5 minute story" }).waitFor();
+  await page.getByRole("radio", { name: "5 minutes" }).waitFor();
   return page;
 }
 

@@ -32,34 +32,58 @@ describe("the Dock", () => {
     const text = await renderToString(createSSRApp({ render: () => h(Dock as never, { darkTales: true }) }));
     expect(text.indexOf("How long do you have?")).toBeLessThan(text.indexOf('role="switch"'));
     expect(text).toContain('aria-label="Dark tales"');
-    expect(text.indexOf('role="switch"')).toBeLessThan(text.indexOf("Choose a 1 minute story"));
-    expect(text.indexOf("Choose a 1 minute story")).toBeLessThan(text.indexOf("Choose a 3 minute story"));
-    expect(text.indexOf("Choose a 3 minute story")).toBeLessThan(text.indexOf("Choose a 5 minute story"));
-    expect(text.match(/type="button"/g)).toHaveLength(5);
+    expect(text.indexOf('role="switch"')).toBeLessThan(text.indexOf('role="radiogroup"'));
+    expect(text.match(/<input type="radio"/g)).toHaveLength(3);
+    expect(text.match(/ checked/g)).toHaveLength(1);
+    expect(text.indexOf(">1<")).toBeLessThan(text.indexOf(">3<"));
+    expect(text.indexOf(">3<")).toBeLessThan(text.indexOf(">5<"));
+    expect(text.match(/type="button"/g)).toHaveLength(2);
     // Print story comes after the keys (print-controls spec, Requirement 1.3).
-    expect(text.indexOf("Choose a 5 minute story")).toBeLessThan(text.indexOf("Print story"));
+    expect(text.indexOf(">5<")).toBeLessThan(text.indexOf("Print story"));
     expect(text).toContain("On: dark tales first.");
     const off = await renderToString(createSSRApp({ render: () => h(Dock as never, { darkTales: false }) }));
     expect(off).toContain("Off: any story can come out.");
     expect(off).toContain('aria-checked="false"');
   });
 
-  it("emits the shelf, the print and the new switch value: a key chooses, only Print story prints", () => {
+  it("emits the shelf from a radio change and the print only from Print story: a length only chooses", () => {
     const events: unknown[][] = [];
+    const render = (Dock as unknown as { setup: Setup }).setup({ darkTales: true, text: SCREEN_TEXT }, { emit: (...args) => events.push(args) });
+    const radios: VNode[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (typeof node !== "object" || node === null) return;
+      const vnode = node as VNode;
+      if (vnode.type === "input") radios.push(vnode);
+      walk(vnode.children);
+    };
+    walk(render());
+    expect(radios).toHaveLength(3);
+    radios.forEach((r) => (r.props as { onChange: () => void }).onChange());
+    expect(events).toEqual([["shelf", 1], ["shelf", 3], ["shelf", 5]]);
     const nodes = buttons(Dock, { darkTales: true, text: SCREEN_TEXT }, (...args) => events.push(args));
-    expect(nodes).toHaveLength(5);
+    expect(nodes).toHaveLength(2);
     nodes.forEach(click);
-    expect(events).toEqual([["dark", false], ["shelf", 1], ["shelf", 3], ["shelf", 5], ["print"]]);
+    expect(events.slice(3)).toEqual([["dark", false], ["print"]]);
   });
 
-  it("keeps the chosen key pressed, 5 by default (print-controls spec, Requirement 1.2)", () => {
-    const pressed = (props: Record<string, unknown>): string[] =>
-      buttons(Dock, { darkTales: true, text: SCREEN_TEXT, ...props }, () => {})
-        .filter((n) => n.props?.["aria-pressed"] !== undefined)
-        .map((n) => String(n.props?.["aria-pressed"]));
-    expect(pressed({})).toEqual(["false", "false", "true"]);
-    expect(pressed({ chosen: 1 })).toEqual(["true", "false", "false"]);
-    expect(pressed({ chosen: 3 })).toEqual(["false", "true", "false"]);
+  it("checks exactly one radio, 5 by default (length-choice spec, Requirements 1.4, 2.2)", () => {
+    const checked = (props: Record<string, unknown>): boolean[] => {
+      const out: boolean[] = [];
+      const render = (Dock as unknown as { setup: Setup }).setup({ darkTales: true, text: SCREEN_TEXT, ...props }, { emit: () => {} });
+      const walk = (node: unknown): void => {
+        if (Array.isArray(node)) return node.forEach(walk);
+        if (typeof node !== "object" || node === null) return;
+        const vnode = node as VNode;
+        if (vnode.type === "input") out.push(Boolean(vnode.props?.["checked"]));
+        walk(vnode.children);
+      };
+      walk(render());
+      return out;
+    };
+    expect(checked({})).toEqual([false, false, true]);
+    expect(checked({ chosen: 1 })).toEqual([true, false, false]);
+    expect(checked({ chosen: 3 })).toEqual([false, true, false]);
   });
 
   it("gives the Offer one button for each Choice, and emits the Choice", () => {

@@ -223,19 +223,85 @@ body.tt-desk {
   font-size: 15px;
 }
 
-.shelves {
+/* One choice from three (length-choice spec): a flat track of joined options, no shadow. The input covers its option and is invisible. */
+.length {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
   margin: 14px 0 -4px;
 }
 
-.shelf-button {
-  width: 100%;
-  min-height: 64px;
+.length-option {
+  position: relative;
+  display: block;
   height: 64px;
-  padding: 0 var(--tt-space-1);
+  margin-left: -1px;
+  cursor: pointer;
+}
+
+.length-option:first-child {
+  margin-left: 0;
+}
+
+.length-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.length-face {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: var(--tt-space-1);
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--tt-text-2);
+  background: transparent;
+  color: var(--tt-text);
+  box-shadow: none;
+  font-family: var(--tt-font-sans);
+}
+
+.length-option:first-child .length-face {
+  border-radius: 14px 0 0 14px;
+}
+
+.length-option:last-child .length-face {
+  border-radius: 0 14px 14px 0;
+}
+
+.length-dot {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  margin-top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.length-input:checked + .length-face {
+  border-color: var(--tt-key);
+  background: var(--tt-key);
+  color: var(--tt-key-text);
+}
+
+.length-input:checked + .length-face .length-dot {
+  display: block;
+}
+
+.length-input:focus-visible + .length-face {
+  outline: 2px solid var(--tt-text);
+  outline-offset: -5px;
 }
 
 .shelf-number {
@@ -264,9 +330,12 @@ body.tt-desk {
     font-size: 16px;
   }
 
-  .shelf-button {
-    min-height: 56px;
+  .length-option {
     height: 56px;
+  }
+
+  .length-face {
+    flex-wrap: wrap;
     flex-direction: column;
     gap: 2px;
   }
@@ -299,11 +368,6 @@ body.tt-desk {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 0 var(--tt-key-edge);
   font: 600 18px var(--tt-font-sans);
   cursor: pointer;
-}
-
-.shelf-button[aria-pressed="true"] {
-  outline: 2px solid var(--tt-key);
-  outline-offset: 2px;
 }
 
 /* Before the first print on a computer, the key panel sits right under the printer, so no empty space is left between them
