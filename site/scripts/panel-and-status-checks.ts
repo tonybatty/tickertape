@@ -180,9 +180,13 @@ try {
             if (frames.length === 0) fail("no frames sampled");
             if (hits.length > 0) fail(`panel overlaps the paper in ${hits.length} of ${frames.length} frames, e.g. ${JSON.stringify(hits[0])}`);
             if (idle.dock.right > size.w || idle.dock.left < 0) fail(`panel outside the window: ${JSON.stringify(idle.dock)}`);
-          } else {
-            // Unchanged below 1280: fixed at the foot after a print.
+          } else if (size.w <= 600) {
+            // A phone: fixed at the foot after a print, as before.
             if (done.dockFixed !== "fixed") fail(`panel is ${done.dockFixed} after a print, want fixed`);
+          } else {
+            // 601 to 1279 px (story-panel-place spec): the panel stands above the printer, in the page, and never moves.
+            if (done.dockFixed !== "static") fail(`panel is ${done.dockFixed} after a print, want static above the printer`);
+            if (!same(idle.dock, during.dock) || !same(idle.dock, done.dock)) fail(`panel moved: idle ${JSON.stringify(idle.dock)}, done ${JSON.stringify(done.dock)}`);
           }
           runs.push({ slug, idle: idle.dock, during: during.dock, done: done.dock, frames: frames.length, position: done.dockFixed });
         } else runs.push({ slug, status: done.text });

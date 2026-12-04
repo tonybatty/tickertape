@@ -374,10 +374,21 @@ body.tt-desk {
    (print-controls spec, Requirement 2.3). Once paper is out, it is fixed to the foot of the window again, over the paper.
    From 1280 px wide the panel has its own place, see below. */
 @media (min-width: 601px) and (max-width: 1279px) {
-  .machine:not(:has(.tt-paper canvas)) .dock {
+  /* story-panel-place spec: on a computer too narrow for the panel beside the printer, the panel stands above the printer,
+     in the page, before, during and after a print. It never moves and never lies over the printer or the paper. */
+  .machine,
+  .machine:has(.tt-paper canvas) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--tt-space-4);
+  }
+
+  .machine .dock,
+  .machine:has(.tt-paper canvas) .dock {
+    order: -1;
     position: static;
     transform: none;
-    margin: var(--tt-space-4) auto 0;
+    margin: 0 auto var(--tt-space-3);
   }
 }
 
