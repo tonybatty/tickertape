@@ -44,6 +44,26 @@ export function canvasSurface(
   let revealed: number | undefined;
   let watcher: { observe(el: unknown): void; disconnect(): void } | undefined;
 
+  /** The width inside the paper's side margins (receipt-paper-size spec): the print area. Without a style reader, the whole width. */
+  function contentWidth(): number {
+    const read = (globalThis as { getComputedStyle?: (el: unknown) => { paddingLeft: string; paddingRight: string } }).getComputedStyle;
+    if (read === undefined) return container.clientWidth;
+    try {
+      const s = read(container);
+      return container.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0);
+    } catch {
+      return container.clientWidth;
+    }
+  }
+
+  /**
+   * Hard dot edges whenever a dot covers one device pixel or more, as on a Retina screen where 576 dots take 792 device pixels.
+   * Smoothed when dots are squeezed below one device pixel, where nearest-neighbour would drop whole rows and columns of dots.
+   */
+  function rendering(): string {
+    return scale * fit >= 1 ? "pixelated" : "auto";
+  }
+
   /** A canvas for Tile `index`, `height` rows tall, added to the container. Undefined when the browser gives no 2d context. */
   function make(index: number, width: number, height: number): (typeof tiles)[number] | undefined {
     const canvas = doc.createElement("canvas");
@@ -54,7 +74,7 @@ export function canvasSurface(
     style.height = `${(height * scale) / ratio}px`;
     style.marginLeft = `${(marginLeft * scale) / ratio}px`;
     style.display = "block";
-    style.imageRendering = fit < 1 || !Number.isInteger(scale) ? "auto" : "pixelated";
+    style.imageRendering = rendering();
     if (fit < 1) style.zoom = String(fit);
     const context = canvas.getContext("2d") as ContextLike | null;
     if (context === null) return undefined;
@@ -71,13 +91,13 @@ export function canvasSurface(
   }
 
   function refit(): void {
-    const width = container.clientWidth;
+    const width = contentWidth();
     fit = natural > 0 && width > 0 ? Math.min(1, width / natural) : 1;
     for (const held of tiles) {
       if (held === undefined) continue;
       const style = held.canvas.style as Record<string, string>;
       style.zoom = fit < 1 ? String(fit) : "";
-      style.imageRendering = fit < 1 || !Number.isInteger(scale) ? "auto" : "pixelated";
+      style.imageRendering = rendering();
     }
     setRevealHeight();
   }
@@ -86,10 +106,10 @@ export function canvasSurface(
     begin({ widthDots, marginLeftDots, marginRightDots, totalRows }): void {
       // The largest whole number of device pixels to a dot that fits the paper, or 1.
       const paperDots = widthDots + marginLeftDots + marginRightDots;
-      const fits = (container.clientWidth * ratio) / paperDots;
+      const fits = (contentWidth() * ratio) / paperDots;
       scale = Math.max(1, Math.floor(fits)) || 1;
       // On a dense screen (a phone) one device pixel a dot leaves the paper narrower than its column, so it fills the column and is smoothed.
-      if (Math.floor(fits) === 1 && ratio > 1) scale = (container.clientWidth * ratio) / widthDots;
+      if (Math.floor(fits) === 1 && ratio > 1) scale = (contentWidth() * ratio) / widthDots;
       marginLeft = marginLeftDots;
       // The paper box is the printable width (576 dots on 80 mm paper); the blank edges are not drawn, see press.css.
       natural = (widthDots * scale) / ratio;

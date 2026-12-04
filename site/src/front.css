@@ -215,14 +215,13 @@ code {
   }
 }
 
-/* Two columns on a laptop: the text on the left, a 560 px column on the right with the printer and then the code. The printer spans the
-   name and the tiles, so its status row (print-controls spec) does not push the tiles out of the first screen. */
+/* Two columns on a laptop: the text on the left, a 560 px column on the right with the printer and then the code. The paper is drawn
+   at real size (receipt-paper-size spec), so the printer and its status row fit beside the name. */
 @media (min-width: 900px) {
   .page {
     grid-template-columns: minmax(0, 1fr) 560px;
     grid-template-areas:
       "head paper"
-      "apps paper"
       "apps code"
       "brow code"
       "use  code";

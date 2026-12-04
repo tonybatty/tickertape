@@ -1,6 +1,6 @@
 import type { CutMark } from "@tickertape/core";
 import { defineComponent, h, ref, type PropType } from "vue";
-import { paperGeometry } from "../geometry.js";
+import { paperCssWidth, paperGeometry } from "../geometry.js";
 import { readerLines } from "../reader-text.js";
 import { stubAtRow, tapRow } from "../stubs.js";
 import type { JobState } from "../job.js";
@@ -28,6 +28,12 @@ interface TapEvent {
   clientY?: number;
   offsetY?: number;
   currentTarget?: { clientWidth?: number; getBoundingClientRect?: () => { top: number } } | null;
+}
+
+/** The paper at real proportions (receipt-paper-size spec): its width, and the share of it the print area takes. */
+function paperStyle(paper: PaperFacts): Record<string, string> {
+  const { paperPx, printPx } = paperCssWidth(paper.paperMm, paper.widthDots, paper.dotsPerMm);
+  return { "--tt-natural-w": `${paperPx}px`, "--tt-print-share": String(Math.min(1, printPx / paperPx)) };
 }
 
 export const ScreenPrinter = defineComponent({
@@ -89,7 +95,7 @@ export const ScreenPrinter = defineComponent({
       const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
-      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.paper ? { style: { "--tt-natural-w": `${props.paper.widthDots}px` } } : {}), ...(props.feeding ? { "data-feeding": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
+      return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.paper ? { style: paperStyle(props.paper) } : {}), ...(props.feeding ? { "data-feeding": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
         // The body of the desk printer (desk-printer spec). Its parts are decoration; the lamp keeps its words for screen readers.
         h("div", { class: "tt-press-body" }, [
           h("span", { class: "tt-press-lid", "aria-hidden": "true" }),

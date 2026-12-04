@@ -173,7 +173,7 @@ describe("the Story dispenser in a real browser", () => {
     // Before a print the key panel sits right under the printer (print-controls spec, Requirement 2.3), so it is in the window, not at its foot.
     expect(facts.dockGap).toBeGreaterThanOrEqual(16);
     expect(facts.radius).toBe("20px");
-    expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerWidth - 415)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
     // Dark tales opens on, so the page opens in the dark look. Turning it off gives the light look at once.
     expect(facts.look).toBe("dark");

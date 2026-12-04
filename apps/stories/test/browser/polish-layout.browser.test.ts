@@ -32,7 +32,7 @@ async function open(width: number, height: number): Promise<Page> {
 const KEYS = ["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"];
 
 describe("the Story dispenser at 1920 by 1080", () => {
-  it("stands as a printer on a desk: centred 480 px printer (384 dots plus 96), no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
+  it("stands as a printer on a desk: centred 415 px printer (58 mm paper at 5.5 px a mm, 319 px, plus 96; receipt-paper-size spec), no blank slip, waiting line under it, no blocks, no sideways scroll", async () => {
     const page = await open(1920, 1080);
     const facts = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
@@ -60,7 +60,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
         pageScrolls: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       };
     });
-    expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerWidth - 415)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
     // One quiet row directly above the printer, the status line at its left (print-controls spec, requirement 2).
     expect(Math.abs(facts.statusLeft - facts.rowLeft)).toBeLessThanOrEqual(1);
