@@ -17,11 +17,11 @@ const clean = (text: string): void => {
 
 describe("rendered states", () => {
   // Feature: story-dispenser, Property 22: Rendered states hold no null and no dead button
-  it("Property 22: the Dock holds three live buttons and one switch", async () => {
+  it("Property 22: the Dock holds three radios, one switch and one button", async () => {
     for (const darkTales of [true, false]) {
       const text = await html(Dock, { darkTales });
       clean(text);
-      expect(text.match(/class="tt-button shelf-button"/g)).toHaveLength(3);
+      expect(text.match(/class="length-option"/g)).toHaveLength(3);
       expect(text).not.toContain("disabled");
       expect(text.match(/role="switch"/g)).toHaveLength(1);
       expect(text).toContain(`aria-checked="${darkTales}"`);
@@ -29,7 +29,8 @@ describe("rendered states", () => {
       expect(text).toContain("How long do you have?");
       expect(text).toContain("Print story");
       expect(text).toContain(darkTales ? ">On<" : ">Off<");
-      for (const label of ["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"]) expect(text).toContain(label);
+      expect(text.match(/<input type="radio"/g)).toHaveLength(3);
+      for (const unit of [">minute<", ">minutes<"]) expect(text).toContain(unit);
     }
   });
 

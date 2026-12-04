@@ -32,7 +32,7 @@ async function open(size: SizeName | { width: number; height: number }): Promise
   return { page, blocked };
 }
 
-const FIVE = "Choose a 5 minute story";
+const FIVE = "5 minutes";
 
 /** The cut moves the paper up to 2 px sideways for 900 ms, so the paper is measured after it (machine-stories 13). */
 const cutFinished = (page: Page) =>
@@ -44,7 +44,7 @@ const cutFinished = (page: Page) =>
 describe("the Story dispenser layout (design pass)", () => {
   it("laptop: the machine keeps its wide column, wider than a phone's (fix-keep-wide)", async () => {
     const { page } = await open("laptop");
-    await page.getByRole("button", { name: FIVE }).waitFor();
+    await page.getByRole("radio", { name: FIVE }).waitFor();
     const width = await page.locator(".machine").evaluate((el) => el.getBoundingClientRect().width);
     expect(width).toBeGreaterThanOrEqual(640);
     await page.context().close();
@@ -53,7 +53,7 @@ describe("the Story dispenser layout (design pass)", () => {
   for (const size of ["laptop", "phone"] as const) {
     it(`${size}: first load fits, buttons are 44 px, Dock clears the heading (Requirements 4.1, 4.2, 4.3, 4.5)`, async () => {
       const { page, blocked } = await open(size);
-      await page.getByRole("button", { name: FIVE }).waitFor();
+      await page.getByRole("radio", { name: FIVE }).waitFor();
       const facts = await measureLayout(page);
       expect(facts.sidewaysOverflow).toBe(0);
       expect(facts.smallestButton!.width).toBeGreaterThanOrEqual(44);
@@ -61,8 +61,8 @@ describe("the Story dispenser layout (design pass)", () => {
       expect(facts.dock!.top).toBeGreaterThanOrEqual(facts.headBottom);
       expect(facts.dock!.bottom).toBeLessThanOrEqual(facts.windowHeight + 1);
       // The three shelf buttons are in view with no scrolling.
-      for (const label of ["Choose a 1 minute story", "Choose a 3 minute story", FIVE]) {
-        const box = await page.getByRole("button", { name: label }).boundingBox();
+      for (const label of ["1 minute", "3 minutes", FIVE]) {
+        const box = await page.getByRole("radio", { name: label }).boundingBox();
         expect(box!.y + box!.height).toBeLessThanOrEqual(facts.windowHeight + 1);
       }
       expect(blocked).toEqual([]);
@@ -71,7 +71,7 @@ describe("the Story dispenser layout (design pass)", () => {
 
     it(`${size}: after printing, nothing is wider than the window and the paper is whole (Requirements 4.1, 3.3)`, async () => {
       const { page } = await open(size);
-      await page.getByRole("button", { name: FIVE }).click();
+      await page.getByRole("radio", { name: FIVE }).click();
       await page.getByRole("button", { name: "Print story" }).click();
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
       await cutFinished(page);
@@ -96,7 +96,7 @@ describe("the Story dispenser layout (design pass)", () => {
     await page.getByRole("button", { name: "Change" }).click();
     await page.locator("select").nth(0).selectOption("80");
     await page.locator("select").nth(1).selectOption("576");
-    await page.getByRole("button", { name: FIVE }).click();
+    await page.getByRole("radio", { name: FIVE }).click();
     await page.getByRole("button", { name: "Print story" }).click();
     await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
     await cutFinished(page);
@@ -117,7 +117,7 @@ describe("the Story dispenser layout (design pass)", () => {
 
   it("a 360 px phone has no sideways scroll after printing (Requirement 4.1)", async () => {
     const { page } = await open({ width: 360, height: 780 });
-    await page.getByRole("button", { name: FIVE }).click();
+    await page.getByRole("radio", { name: FIVE }).click();
     await page.getByRole("button", { name: "Print story" }).click();
     await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });
     expect((await measureLayout(page)).sidewaysOverflow).toBe(0);
