@@ -423,3 +423,22 @@ body.tt-desk {
     z-index: 20;
   }
 }
+
+/* The Story dispenser's idle line is longer than the other statuses, and its printer is narrow (58 mm paper), so on a computer the
+   status takes its own line, two lines tall, above the two controls (calm-row spec, Requirement 2: never cut). On Linux the line
+   needs three lines beside the controls, measured on GitHub's runner, 161 px wide. */
+@media (min-width: 601px) {
+  .paper-area .tt-row__main {
+    flex-wrap: wrap;
+  }
+  .paper-area .tt-row .tt-status {
+    flex: 0 0 100%;
+    height: 40px;
+    justify-content: center;
+    text-align: center;
+  }
+  .paper-area .tt-row__printer {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}

@@ -8,6 +8,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
+import { gentleDay } from "../../src/receipt/news.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { addDays, dateInWords } from "../../src/receipt/date.js";
 import { drawSolution, drawSudoku, toImageData } from "../../src/receipt/sudoku-image.js";
@@ -155,12 +156,19 @@ describe("Property 2: The Sections come in Tony's order (news)", () => {
           expect(otd).toEqual({ part: "onThisDay", state: "left-out", reason: "No data for today." });
           return;
         }
+        // Gentle news (paper-choices spec): headlines with a blocked word are left out. When none is left, no news section prints.
+        // The generator can draw such a day ("Aa war."), so the property follows the same filter the paper uses.
+        if (gentleDay(input.news.data).headlines.length === 0) {
+          expect(text.indexOf(squash("The news"))).toBe(-1);
+          return;
+        }
         const at = text.indexOf(squash("The news"));
         expect(at).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper")));
         if (input.weather !== null) expect(at).toBeGreaterThan(text.indexOf(squash("Weather in")));
         expect(text).toContain(squash("News from Wikipedia, CC BY-SA 4.0. Headlines are shortened."));
-        if (input.news.data.onThisDay !== null) {
-          const o = text.indexOf(squash(`On this day in ${input.news.data.onThisDay.year}`));
+        const gentleOtd = gentleDay(input.news.data).onThisDay;
+        if (gentleOtd !== null) {
+          const o = text.indexOf(squash(`On this day in ${gentleOtd.year}`));
           expect(o).toBeGreaterThan(at);
           expect(o).toBeLessThan(text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky")));
         }
