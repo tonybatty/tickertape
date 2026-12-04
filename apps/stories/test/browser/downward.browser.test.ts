@@ -90,7 +90,8 @@ for (const [width, height, name] of [[1920, 1080, "laptop"], [390, 844, "phone"]
           const clear = await page.evaluate(() => {
             const paper = document.querySelector(".tt-press .tt-paper")!.getBoundingClientRect();
             const dock = document.querySelector('[data-testid="dock"]')!.getBoundingClientRect();
-            return dock.top - paper.bottom;
+            // On a wide screen the panel is beside the paper, so it clears it sideways (panel-and-status spec, Requirement 1.2).
+            return getComputedStyle(document.querySelector('[data-testid="dock"]')!).position === "absolute" ? dock.left - paper.right : dock.top - paper.bottom;
           });
           expect(clear).toBeGreaterThanOrEqual(0);
         } finally {
