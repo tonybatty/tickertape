@@ -101,7 +101,7 @@ describe("the page's claims and structure", () => {
 
   test("each command step is the whole text of one code element, in order, in the steps list", () => {
     const list = /<ol>([\s\S]*?)<\/ol>/.exec(html)![1]!;
-    const codes = [...list.matchAll(/<code>([\s\S]*?)<\/code>/g)].map((m) => decodeEntities(m[1]!));
+    const codes = [...list.matchAll(/<code(?: tabindex="0")?>([\s\S]*?)<\/code>/g)].map((m) => decodeEntities(m[1]!));
     expect(codes).toEqual(REPO_STEPS.filter((s) => s.kind === "command").map((s) => s.text));
   });
 

@@ -135,7 +135,14 @@ main {
   line-height: 1.5;
 }
 .app-card .tt-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 44px;
   margin-top: var(--tt-space-1);
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* The press: the kit's press.css draws it. The page only sizes it and keeps the paper inside it. */
@@ -159,10 +166,10 @@ main {
 }
 pre {
   max-width: 100%;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  /* Long lines scroll inside the block: wrapping breaks the indentation (spec ticket-and-site-finish). */
+  white-space: pre;
   margin: 0;
-  padding: var(--tt-space-2);
+  padding: 16px;
   overflow-x: auto;
   border-radius: 12px;
   background: #2b2723;
@@ -173,8 +180,16 @@ pre {
 code {
   font-family: var(--tt-font-mono);
 }
-.use-it code {
-  overflow-wrap: anywhere;
+.use-it li code {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  padding: 16px;
+  border-radius: 12px;
+  background: #2b2723;
+  color: #efe7da;
+  font-size: 13px;
 }
 
 .use-it h2 {

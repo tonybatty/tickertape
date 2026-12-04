@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { checkGolden } from "../../../kit/core/test/raster/golden.helpers.js";
 import { buildReceipt } from "../src/receipt/index.js";
 import { setSupplement } from "../src/receipt/supplement.js";
+import { ticketText } from "../src/receipt/ticket.js";
 import { P384, P576 } from "./helpers/profiles.js";
 import { makeStory } from "./helpers/stories.js";
 
@@ -50,11 +51,13 @@ describe("the receipt of a fixed story", () => {
   it("holds its fixed words in order", () => {
     const text = bitmapFor(P576).page.plainText.replace(/\s+/g, " ");
     let at = 0;
-    for (const needle of ["1887 edition. Public domain.", "Story ticket", "1,042 words"]) {
+    for (const needle of ["1887 edition. Public domain."]) {
       const found = text.indexOf(needle, at);
       expect(found, `${needle} is missing or out of order`).toBeGreaterThanOrEqual(at);
       at = found;
     }
+    // The ticket is a picture (spec ticket-and-site-finish), so its words are read from ticketText.
+    expect(ticketText(FIXED)).toEqual(["Story ticket", "1,042 words", "Ghost story, 5 min"]);
     // The head and the story are set as dots (spec story-supplement), so their words are read from the text field of the set pages.
     const set = setSupplement(FIXED, { width: 576, columns: 72 }).text.join(" ").replace(/\s+/g, " ");
     let from = 0;

@@ -32,10 +32,14 @@
       "indent": 2
     },
     {
-      "name": "stub",
-      "title": "Story ticket",
-      "code": "87 words",
-      "note": "Dark tale, 1 min"
+      "name": "image",
+      "image": {
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAWAAAAB6AQAAAACpILSoAAAC6UlEQVR4Xu3YPWvbQBgHcBkNaZY63WwwFZRC6dSUDJXh0A3tl+hYCsmaNENjYnwOhtLNazs0/hBdA0kIxEuwPkCTxqkhWtpEQtCcsKKnd3KS3p1s2aYvS/Q/bFn3/DjrZKyTrcEUmQ5roEU53kI91OkMb26et67B2w7ewXXCG4PTYfWt0pJhMRkW87/wZ2kvEQmHuriXjIQDX9xLRsZ9cuHxFxF77LHHJRyLdRmDNnNYy9HlmnbHME8a9ZJmiHUFmw42UBiE/kGt5tnOUa8l1iVMIfhJWqi6fumfVaFy7HxxRh9GaAQRNFFtFfyoCuvbDjhiWcZRPgjBRvCW4Qr0SSqGGY5NeBJjCg4bW4yMexzrkGd4DSjp4jTsByGxn0Irxn2cPnKMzSsctFLxhR9EhE2Q4yqp2KkT9BnGLYvE2Ko4qdhrUzCwhZvgRZYWeL3znlhWPkGji3fC/F0d6muG7lItXxfLygTHJMNiMizmL+G+2pGGT9SOYXijTuJtfDmVk8S5q2/HRLgQDraTYTrYDlkF/hQH4dzz3UtoJE9HEn/0ItNBbql3pFaG4IYH5jlaLvqf1MoQvOFD6axWCXxpOYmTxKYPH76ScuDztU1OEqNejD1/kgkiB95ZHF+dQiFJbDqwbxF2zHyZlZPEhTZ0sFWh/qZaGYJzDJMSDV9NcuoaNthk163NTXI2UpJhMRkWc+vwxmBjA79K49/9cVS8TyBky4TNbi5hLO7geEwbXPY8DtvXuCv3x1Fx02A3+ufsnjF58UrilhEdsXEnxPdLs1hvbBEKD9DpYEW8SQIXC2tG81EZ0+heYU+ZoYqN4tbK9ubSG0xhAfXGjGwtIJeUnGV2zKvlcYeBniEPUGcJaLRYOUvHEVp8eQKP3zsMn64eyEUVh/Pd4o9o9sXDplvdnz+Uiyqm+rfydwsdvG671c7KGHyTttrBMwrbagfPKCz9tLvOKDw0GRaTYTHT4an+CZwKq2+Vln+HfwFiXdJJYYK01gAAAABJRU5ErkJggg==",
+        "width": 352,
+        "height": 122,
+        "byteSize": 802
+      },
+      "alignment": "center"
     },
     {
       "name": "cut"
