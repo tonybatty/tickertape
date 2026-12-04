@@ -447,23 +447,28 @@
 .tt-row__main {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 16px;
-  min-height: 44px;
 }
-/* The row keeps one height while the line changes, so the printer under it never moves (downward-feed spec). */
+/* The status line has its own line above the buttons and is never cut: it wraps, and its height is fixed, so the printer under the row
+   never moves while the words change (panel-and-status spec, Requirement 2). Two lines tall under 700 px, one from 700 px. */
 .tt-row .tt-status {
   margin: 0;
   text-align: left;
   font-size: 14px;
   line-height: 20px;
-  flex: 1 1 0;
+  flex: 0 0 100%;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  height: 40px;
+}
+@media (min-width: 700px) {
+  .tt-row .tt-status {
+    height: 20px;
+  }
 }
 .tt-row__printer {
+  flex: 0 0 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -562,18 +567,6 @@
   text-align: right;
 }
 @media (max-width: 600px) {
-  .tt-row__main {
-    flex-wrap: wrap;
-  }
-  /* Two lines on a phone, always two tall, so the printer stays put while the words change. */
-  .tt-row .tt-status {
-    flex-basis: 100%;
-    height: 40px;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
   .tt-row__printer {
     flex-basis: 100%;
     justify-content: flex-start;

@@ -197,3 +197,15 @@ describe("no sound control", () => {
     expect(css).not.toMatch(/sound/i);
   });
 });
+
+// Feature: panel-and-status, Property 5 (requirement 2.1 to 2.3): the status line is never cut and has a fixed height.
+describe("the status line rules", () => {
+  const rules = [...css.matchAll(/\.tt-row \.tt-status \{([^}]*)\}/g)].map((m) => m[1]).join("\n");
+  test("no ellipsis, no clamp, no nowrap, no hidden overflow, its own line, a fixed height", () => {
+    expect(css).not.toMatch(/text-overflow:\s*ellipsis/);
+    expect(css).not.toMatch(/line-clamp/);
+    expect(rules).not.toMatch(/nowrap|overflow/);
+    expect(rules).toMatch(/flex:\s*0 0 100%/);
+    expect(rules).toMatch(/height:\s*40px/);
+  });
+});

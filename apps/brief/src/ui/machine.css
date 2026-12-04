@@ -65,7 +65,7 @@ body {
 
 /* A laptop: a 440 px form column (480 px on a wide screen, so the place picker shows the whole name), a 48 px gap, the printer on the
    right. The Print paper bar sits above the printer's status row, so it is in the first screen next to the printer (print-controls
-   spec, Requirement 4.2). The form card starts level with the printer's top: the bar (60 px), 12 px, the row (44 px) and 8 px. */
+   spec, Requirement 4.2). The form card starts level with the printer's top: the bar (60 px), 12 px, the row (20 px status, 8 px gap and 44 px buttons) and 8 px. */
 @media (min-width: 1100px) {
   .desk-main {
     grid-template-columns: 440px minmax(0, 1fr);
@@ -76,7 +76,7 @@ body {
   }
   .desk-form {
     grid-area: form;
-    margin-top: 124px;
+    margin-top: 152px;
   }
   .desk-machine .print-bar {
     position: static;

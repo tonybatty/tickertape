@@ -307,11 +307,52 @@ body.tt-desk {
 }
 
 /* Before the first print on a computer, the key panel sits right under the printer, so no empty space is left between them
-   (print-controls spec, Requirement 2.3). Once paper is out, it is fixed to the foot of the window again, over the paper. */
-@media (min-width: 601px) {
+   (print-controls spec, Requirement 2.3). Once paper is out, it is fixed to the foot of the window again, over the paper.
+   From 1280 px wide the panel has its own place, see below. */
+@media (min-width: 601px) and (max-width: 1279px) {
   .machine:not(:has(.tt-paper canvas)) .dock {
     position: static;
     transform: none;
     margin: var(--tt-space-4) auto 0;
+  }
+}
+
+/* A wide screen (panel-and-status spec, Requirement 1): the panel stands to the right of the printer, in the same place before, during
+   and after a print, and never over the paper. Its left edge is half the 415 px printer plus a 32 px gap right of the centre; its
+   width is what is left of the window, up to 480 px, with a 24 px margin at the right. 1366 px wide leaves 396 px. */
+@media (min-width: 1280px) {
+  body.tt-desk {
+    padding-bottom: 32px;
+  }
+
+  .machine,
+  .machine:has(.tt-paper canvas) {
+    position: relative;
+    padding-bottom: 48px;
+  }
+
+  .dock,
+  .machine:not(:has(.tt-paper canvas)) .dock {
+    position: absolute;
+    top: 0;
+    bottom: auto;
+    left: calc(50% + 207.5px + 32px);
+    width: min(480px, calc(50vw - 207.5px - 32px - 24px));
+    margin: 0;
+    transform: none;
+  }
+
+  /* The status row is as wide as the printer, so it does not run under the panel. The status line is two lines tall, as on a phone. */
+  .paper-area .tt-row {
+    max-width: 415px;
+  }
+
+  .paper-area .tt-row .tt-status {
+    height: 40px;
+    text-align: center;
+  }
+
+  .paper-area .tt-row__printer {
+    justify-content: center;
   }
 }
