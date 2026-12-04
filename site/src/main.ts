@@ -1,5 +1,5 @@
-import { GENERIC_58MM, type Surface } from "@tickertape/web";
-import { applyLook, browserEnv, browserReducedMotion, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
+import { GENERIC_58MM, loadSettings, type Surface } from "@tickertape/web";
+import { applyLook, browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import { PrinterRow, ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import { createApp, defineComponent, h, nextTick, onMounted } from "vue";
 import { SITE_TEXT } from "./copy";
@@ -9,7 +9,7 @@ import "@tickertape/web/newspaper.css";
 import "./front.css";
 
 // The browser glue. The receipt is the kit's output for hello-document.ts, drawn on the same screen printer as the apps.
-// The page has no storage, no button and no network call. A tap on the paper finishes the feed.
+// The page keeps only the shared printer setting in storage. It has no button and no network call. A tap on the paper finishes the feed.
 
 // The look. The site has no Dark tales state (no storage, no network), so it opens in the light look and stays there.
 applyLook(document.documentElement, false);
@@ -23,7 +23,10 @@ if (dateLine !== null) {
 }
 
 const mount = document.getElementById("hello-paper");
-const hello = makeHello(GENERIC_58MM);
+// The paper and print width are the printer setting shared with the other pages (the 58 mm default when none is saved).
+const storage = browserStorage();
+const device = loadSettings(storage, GENERIC_58MM);
+const hello = makeHello(device);
 
 if (mount !== null) {
   if (!hello.ok) {
@@ -42,13 +45,18 @@ if (mount !== null) {
     };
 
     // A few seconds for this receipt, whatever its height, so a visitor sees it feed out.
-    const profile = helloProfile(GENERIC_58MM, hello.bitmap.height);
+    const profile = helloProfile(device, hello.bitmap.height);
     const App = defineComponent({
       setup() {
         const printing = usePrinting({
-          document: hello.expanded,
+          // Made again for the paper at each print, so a change on another page reaches the next print.
+          document: (paper) => {
+            const again = makeHello(paper);
+            return (again.ok ? again : hello).expanded;
+          },
           profile,
           appName: "tickertape-site",
+          storage,
           env: browserEnv(),
           surface: () => surface,
           clock: { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) },
@@ -61,7 +69,7 @@ if (mount !== null) {
           h(ScreenPrinter, {
             plainText: printing.plainText.value,
             job: printing.job.value,
-            paper: { widthDots: profile.printer.printHeadWidth, paperMm: profile.web.paperMm, dotsPerMm: profile.printer.dotsPerMm },
+            paper: { widthDots: printing.profile.value.printer.printHeadWidth, paperMm: printing.profile.value.web.paperMm, dotsPerMm: printing.profile.value.printer.dotsPerMm },
             feeding: printing.feeding.value,
             cut: printing.cutting.value,
             onSurface: (element: unknown) => {

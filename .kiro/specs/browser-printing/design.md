@@ -130,7 +130,7 @@ kit/web/
     job.ts                JobState, JobEvent, initialJob, step
     run-job.ts            runJob
     profile.ts            WebDeviceProfile, munbyn-itpp047, generic-58mm, withPrintWidth
-    settings.ts           storageKey, loadSettings, saveSettings, StorageLike
+    settings.ts           PRINTER_KEY, LEGACY_KEYS, loadSettings, saveSettings, StorageLike
     support.ts            detectSupport
     paper.ts              paperFromBytes, bitmapToRgba
     geometry.ts           paperGeometry, TILE_ROWS, tileCount, tileBitmap
@@ -233,12 +233,13 @@ function withPrintWidth(p: WebDeviceProfile, dots: number): Result<{ profile: We
 interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }
 interface SavedSettings { profile: string; paperMm: 58 | 80; printWidth: 384 | 512 | 576 }
 
-function storageKey(appName: string): Result<{ key: string }>;     // "<appName>:device"
-function loadSettings(storage: StorageLike, appName: string, fallback: WebDeviceProfile): WebDeviceProfile;
-function saveSettings(storage: StorageLike, appName: string, profile: WebDeviceProfile): void;
+const PRINTER_KEY = "tickertape:printer:1";                       // one key for every page (morning fix 1e)
+const LEGACY_KEYS = ["paper:device", "stories:device"];            // carried over in this order, then removed
+function loadSettings(storage: StorageLike, fallback: WebDeviceProfile): WebDeviceProfile;
+function saveSettings(storage: StorageLike, profile: WebDeviceProfile): void;
 ```
 
-The saved value is JSON with exactly the `SavedSettings` fields. `loadSettings` applies `withPrintWidth` to the fallback and ignores anything it cannot use. The app name is in the key because the apps share one web address (`structure.md`).
+The saved value is JSON with exactly the `SavedSettings` fields. `loadSettings` applies `withPrintWidth` to the fallback and ignores anything it cannot use. The three pages share one printer, so they share one key. `loadSettings` reads `PRINTER_KEY`. WHEN it is empty it reads `paper:device`, then `stories:device`, copies the first usable one to `PRINTER_KEY`, and removes both older keys. `usePrinting` saves on every paper change, and reads the key again at each print and on the `storage` event, so a page open in another tab follows a change. The `appName` option of `usePrinting` stays for callers but no longer picks a key. `localStorage` is per origin: in dev (ports 5173, 5174, 5175) the pages cannot share, and the published site and release preview serve all three from one origin. The per-printer paper memory (`tickertape.printer.<vendor:product>`, printer-settings) never had an app name in its key, so it is already one shared place.
 
 ### Paper from bytes (Requirement 5)
 
@@ -604,11 +605,11 @@ For random jobs and `slowMs` from 0 to 50 on the fake Clock, the bytes the Fake_
 
 **Validates: Requirements 13.1, 13.8**
 
-### Property 22: Settings stay under their own name
+### Property 22: One shared setting
 
-For random app names and profiles, `saveSettings` then `loadSettings` returns the same print width and paper width, two different app names use two different keys, and an invalid app name is refused. For random text in the key (not JSON, wrong types, a width of 500), `loadSettings` returns the fallback and does not throw. A storage that throws on `setItem` does not stop `saveSettings`.
+For random profiles, `saveSettings` then `loadSettings` returns the same print width and paper width, and a second storage handle on the same data (another page) sees it. With only `paper:device` and `stories:device` saved, the Morning Paper's value is carried over; with only `stories:device`, that one; and both old keys are gone afterwards. With a shared key and an old key, the shared key wins. For random text in the key (not JSON, wrong types, a width of 500), `loadSettings` returns the fallback and does not throw. A storage that throws on `setItem` does not stop `saveSettings`.
 
-**Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9**
+**Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11**
 
 ### Property 23: Every profile validates at every width
 

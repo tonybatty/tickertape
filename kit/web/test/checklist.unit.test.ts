@@ -13,7 +13,7 @@ describe("the first-real-print checklist", () => {
 
   test("holds the words the owner needs", () => {
     const text = readFileSync(path, "utf8");
-    for (const word of ["576", "512", "Save print file", "drawer", ":device", "Paper picker", "self-test"]) {
+    for (const word of ["576", "512", "Save print file", "drawer", "tickertape:printer", "Paper picker", "self-test"]) {
       expect(text, word).toContain(word);
     }
   });

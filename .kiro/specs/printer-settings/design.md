@@ -8,6 +8,10 @@
 - `kit/web/src/vue/PrinterRow.ts`: the row. `PrinterConnect` shows from the first paint when `canPrint`.
 - `kit/web/src/text.ts`: the new words.
 
+## One shared setting (morning fix 1e)
+
+`kit/web/src/settings.ts` holds one key, `tickertape:printer:1`, and the migration from `paper:device` and `stories:device` (see browser-printing design). The site now passes `browserStorage()` to `usePrinting`, so it reads and writes the key too. `usePrinting` re-reads the key at each print and on the `storage` event. The memory per printer (`tickertape.printer.<vendor:product>`) has no app name, so it was already shared and needs no migration. `localStorage` is per origin, so the cross-page check runs on the assembled release pages, where one server serves all three.
+
 ## Correctness properties
 
 1. **One list.** No other file holds a USB vendor and product pair for a named printer. _Requirement 3.1._

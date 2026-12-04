@@ -48,7 +48,7 @@ Run `pnpm test` from the repo root for every checkpoint.
 - [x] 3. Add the device profiles, the saved settings and the browser check
   - [x] 3.1 Write the profile, settings and support tests
     - File: `kit/web/test/profile.property.test.ts`: for both Web_Device_Profiles and widths 384, 512 and 576, `withPrintWidth` succeeds, sets `paperWidth` and `printHeadWidth` to the width, and `validateDeviceProfile` accepts the result with its `web` block removed; any other width fails naming `printWidth`; `munbyn-itpp047` has `escpos-raster`, `usb`, a `full` cutter, `paperMm` 80, width 576, `chunkBytes` 4096 and `feedDotsPerSecond` 2400. **Property 23: Every profile validates at every width. Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5**
-    - File: `kit/web/test/settings.property.test.ts`: random valid app names and profiles round-trip through an in-memory `StorageLike`; two names never share a key; names that are empty or hold other characters are refused; stored text that is not JSON, has wrong types or a width of 500 gives the fallback; a storage whose `setItem` throws does not throw out of `saveSettings`. **Property 22: Settings stay under their own name. Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9**
+    - File: `kit/web/test/settings.property.test.ts`: random profiles round-trip through an in-memory `StorageLike` under `tickertape:printer:1`; a second handle on the same data sees the value; an old `paper:device` is carried over first, then `stories:device`, and both are removed; a shared key beats an old key; stored text that is not JSON, has wrong types or a width of 500 gives the fallback; a storage whose `setItem` throws does not throw out of `saveSettings`. **Property 22: One shared setting. Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11**
     - File: `kit/web/test/support.property.test.ts`: random `env` objects; `canPrint` is true only with `usb` present and `isSecureContext` true; never throws. **Property 24: Only a browser that can print is offered a printer. Validates: Requirement 14.1.** The `controlsVisible` part is tested in task 13
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1, 20.1_
 
@@ -57,7 +57,7 @@ Run `pnpm test` from the repo root for every checkpoint.
     - _Requirements: 4.1, 4.2, 4.4, 4.5_
 
   - [x] 3.3 Implement the saved settings
-    - `kit/web/src/settings.ts`: `StorageLike`, `SavedSettings`, `storageKey`, `loadSettings`, `saveSettings`
+    - `kit/web/src/settings.ts`: `StorageLike`, `SavedSettings`, `PRINTER_KEY`, `LEGACY_KEYS`, `loadSettings`, `saveSettings`
     - _Requirements: 4.3, 4.6, 4.7, 4.8, 4.9_
 
   - [x] 3.4 Implement the browser check
@@ -218,11 +218,11 @@ Run `pnpm test` from the repo root for every checkpoint.
 
 - [x] 15. Write the first-real-print checklist
   - [x] 15.1 Write the checklist test
-    - File: `kit/web/test/checklist.unit.test.ts`: `kit/web/docs/first-real-print.md` exists, is under 60 lines, and contains `576`, `512`, `Save print file`, `drawer` and the Storage_Key form `:device`; it has no em dash and no `!`; it says the fake-device tests do not prove the MUNBYN ITPP047
+    - File: `kit/web/test/checklist.unit.test.ts`: `kit/web/docs/first-real-print.md` exists, is under 60 lines, and contains `576`, `512`, `Save print file`, `drawer` and the Storage_Key `tickertape:printer`; it has no em dash and no `!`; it says the fake-device tests do not prove the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
   - [x] 15.2 Write `kit/web/docs/first-real-print.md`
-    - Short, British English, numbered steps: print the printer's self-test page; read the print width from it as 576 or 512 dots; set it with the Paper picker (or the saved setting `<appName>:device`); print the demo receipt. If the print is garbage: first the width, then the driver (is it ESC/POS raster, not PNG), then the drawer bytes. The cheapest fallback is Save print file, which gives the exact bytes to try another way. A last line says the fake-device tests prove the code and not the MUNBYN ITPP047
+    - Short, British English, numbered steps: print the printer's self-test page; read the print width from it as 576 or 512 dots; set it with the Paper picker (or the saved setting `tickertape:printer:1`); print the demo receipt. If the print is garbage: first the width, then the driver (is it ESC/POS raster, not PNG), then the drawer bytes. The cheapest fallback is Save print file, which gives the exact bytes to try another way. A last line says the fake-device tests prove the code and not the MUNBYN ITPP047
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
 - [x] 16. Build the demo page

@@ -38,7 +38,7 @@ Conventions used in this document:
 - **Fake_Usb**: The pretend USB device in `kit/web/test/`.
 - **Web_Device_Profile**: A core `DeviceProfile` plus a `web` block: `paperMm`, `chunkBytes` and `feedDotsPerSecond`.
 - **Print_Width_Setting**: The stored choice of 384, 512 or 576 dots for a device.
-- **Storage_Key**: The `localStorage` key for saved settings. It contains an app name.
+- **Storage_Key**: The one `localStorage` key for the printer setting, `tickertape:printer:1`. All pages share it.
 - **Screen_Text**: Every string a control shows, held as data in one file.
 - **Developer_Ruler**: The length and ink readout for developers. It is off unless an option turns it on.
 - **Control**: One of the ten Vue components.
@@ -99,10 +99,13 @@ Conventions used in this document:
 3. THE SYSTEM SHALL provide `withPrintWidth(profile, dots)`, which returns a copy whose `printer.paperWidth` and `printer.printHeadWidth` both equal `dots`, for `dots` of 384, 512 or 576. For any other value it SHALL return a failure naming `printWidth`.
 4. THE SYSTEM SHALL give every Web_Device_Profile a `chunkBytes` (default 4096) and a `feedDotsPerSecond` (default 2400, about 300 mm of paper a second at 8 dots per mm, see Requirement 20). The design SHALL say that both defaults are estimates.
 5. THE SYSTEM SHALL pass every Web_Device_Profile, with its `web` block removed, through `validateDeviceProfile` without failure, for each allowed print width.
-6. THE SYSTEM SHALL save settings under the Storage_Key `<appName>:device`, which starts with the app name as the roadmap's Stage 6 answer requires, and SHALL reject an app name that is empty or holds a character other than a letter, a digit or `-`. Two app names SHALL never share a key.
+6. THE SYSTEM SHALL save the printer setting under the one Storage_Key `tickertape:printer:1` (the `1` is the version of the saved shape), shared by the site, the Story dispenser and the Morning Paper. It SHALL NOT use a key per app. (Changed in morning fix 1e; it was `<appName>:device`.)
 7. THE SYSTEM SHALL save only the Print_Width_Setting, `paperMm` and the profile name, as JSON, through an injected `StorageLike` with `getItem` and `setItem`.
 8. WHEN nothing is saved, or the saved text is not valid JSON, or a saved value is not allowed, THE SYSTEM SHALL load the profile's own defaults. It SHALL NOT throw and SHALL NOT show the saved text.
 9. WHEN `setItem` throws, THE SYSTEM SHALL keep the setting for the session and carry on.
+10. WHEN the paper or the print width changes on any page, THE SYSTEM SHALL save it at once, with no Save or Apply step. THE SYSTEM SHALL read the saved setting again at each print, and on the browser's `storage` event, so a page that was already open in another tab uses the new value the next time it prints.
+11. WHEN the Storage_Key holds nothing and an older per-page key holds a usable setting, THE SYSTEM SHALL copy that setting to the Storage_Key. It SHALL try `paper:device` (the Morning Paper) first and `stories:device` (the Story dispenser) second. THE SYSTEM SHALL then remove both older keys, so only the Storage_Key stays.
+12. THE SYSTEM SHALL say in the README's dev section that `localStorage` belongs to one origin, so the three dev servers (ports 5173, 5174 and 5175) do not share the setting, and the published site and the release preview, which serve all three pages from one origin, do.
 
 ### Requirement 5: Paper from consumed bytes
 
@@ -281,7 +284,7 @@ Conventions used in this document:
 
 1. THE SYSTEM SHALL provide `kit/web/docs/first-real-print.md`, no longer than one page.
 2. THE SYSTEM SHALL say in it what to check on the printer's self-test page, and how to read the print width from it as 576 or 512 dots.
-3. THE SYSTEM SHALL say in it how to set the width with the `PaperPicker`, or in the saved setting, and name the Storage_Key form.
+3. THE SYSTEM SHALL say in it how to set the width with the `PaperPicker`, or in the saved setting, and name the Storage_Key.
 4. THE SYSTEM SHALL say in it the first thing to try WHEN the print is garbage: check the width, then the driver, then the drawer bytes.
 5. THE SYSTEM SHALL say in it that the cheapest fallback is Save print file, and what to do with the file.
 6. THE SYSTEM SHALL say in it that the fake-device tests do not prove the MUNBYN ITPP047.

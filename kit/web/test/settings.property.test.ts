@@ -5,14 +5,14 @@ import {
   MUNBYN_ITPP047,
   loadSettings,
   saveSettings,
-  storageKey,
+  PRINTER_KEY,
   withPrintWidth,
   type StorageLike,
   type WebDeviceProfile,
 } from "../src/index.js";
 
-// Feature: browser-printing, Property 22: Settings stay under their own name
-// Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9
+// Feature: browser-printing, Property 22: One shared setting
+// Validates: Requirements 4.3, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11
 
 function memoryStorage(): StorageLike & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -20,10 +20,10 @@ function memoryStorage(): StorageLike & { map: Map<string, string> } {
     map,
     getItem: (key) => map.get(key) ?? null,
     setItem: (key, value) => void map.set(key, value),
+    removeItem: (key) => void map.delete(key),
   };
 }
 
-const appName = fc.stringMatching(/^[A-Za-z0-9-]{1,24}$/);
 const widthArb = fc.constantFrom(384, 512, 576);
 const baseArb = fc.constantFrom(MUNBYN_ITPP047, GENERIC_58MM);
 const profileArb: fc.Arbitrary<WebDeviceProfile> = fc.tuple(baseArb, widthArb).map(([base, width]) => {
@@ -32,23 +32,13 @@ const profileArb: fc.Arbitrary<WebDeviceProfile> = fc.tuple(baseArb, widthArb).m
   return sized.profile;
 });
 
-describe("Property 22: Settings stay under their own name", () => {
-  test("the key holds the app name", () => {
-    fc.assert(
-      fc.property(appName, (name) => {
-        const key = storageKey(name);
-        expect(key).toEqual({ ok: true, key: `${name}:device` });
-      }),
-      { numRuns: 100 },
-    );
-  });
-
+describe("Property 22: One shared setting", () => {
   test("a saved profile loads back with the same print width and paper width", () => {
     fc.assert(
-      fc.property(appName, profileArb, baseArb, (name, profile, fallback) => {
+      fc.property(profileArb, baseArb, (profile, fallback) => {
         const storage = memoryStorage();
-        saveSettings(storage, name, profile);
-        const loaded = loadSettings(storage, name, fallback);
+        saveSettings(storage, profile);
+        const loaded = loadSettings(storage, fallback);
         expect(loaded.printer.paperWidth).toBe(profile.printer.paperWidth);
         expect(loaded.printer.printHeadWidth).toBe(profile.printer.printHeadWidth);
         expect(loaded.web.paperMm).toBe(profile.web.paperMm);
@@ -59,10 +49,10 @@ describe("Property 22: Settings stay under their own name", () => {
 
   test("what is saved is exactly the profile name, paperMm and printWidth as JSON", () => {
     fc.assert(
-      fc.property(appName, profileArb, (name, profile) => {
+      fc.property(profileArb, (profile) => {
         const storage = memoryStorage();
-        saveSettings(storage, name, profile);
-        const raw = storage.map.get(`${name}:device`);
+        saveSettings(storage, profile);
+        const raw = storage.map.get(PRINTER_KEY);
         expect(raw).toBeDefined();
         expect(JSON.parse(raw!)).toEqual({
           profile: profile.name,
@@ -74,39 +64,54 @@ describe("Property 22: Settings stay under their own name", () => {
     );
   });
 
-  test("two different app names never share a key, and one app does not read another's setting", () => {
+  test("a second page on the same storage sees the saved paper", () => {
     fc.assert(
-      fc.property(appName, appName, profileArb, (a, b, profile) => {
-        fc.pre(a !== b);
-        const ka = storageKey(a);
-        const kb = storageKey(b);
-        expect(ka.ok && kb.ok && ka.key !== kb.key).toBe(true);
+      fc.property(profileArb, (profile) => {
         const storage = memoryStorage();
-        saveSettings(storage, a, profile);
-        expect(loadSettings(storage, b, MUNBYN_ITPP047)).toEqual(MUNBYN_ITPP047);
+        saveSettings(storage, profile);
+        const other = loadSettings(storage, MUNBYN_ITPP047);
+        expect(other.printer.paperWidth).toBe(profile.printer.paperWidth);
+        expect(other.web.paperMm).toBe(profile.web.paperMm);
+        expect([...storage.map.keys()]).toEqual([PRINTER_KEY]);
       }),
-      { numRuns: 100 },
+      { numRuns: 50 },
     );
   });
 
-  test("names that are empty or hold other characters are refused", () => {
-    const bad = fc.oneof(
-      fc.constant(""),
-      fc.string({ minLength: 1, maxLength: 12 }).filter((s) => !/^[A-Za-z0-9-]+$/.test(s)),
-      fc.constantFrom("a:b", "a b", "a_b", "../x", "é"),
-    );
-    fc.assert(
-      fc.property(bad, profileArb, (name, profile) => {
-        const key = storageKey(name);
-        expect(key.ok).toBe(false);
-        if (!key.ok) expect(key.error.field).toBe("appName");
-        const storage = memoryStorage();
-        saveSettings(storage, name, profile);
-        expect(storage.map.size).toBe(0);
-        expect(loadSettings(storage, name, MUNBYN_ITPP047)).toEqual(MUNBYN_ITPP047);
-      }),
-      { numRuns: 100 },
-    );
+  const old = (paperMm: number, printWidth: number): string => JSON.stringify({ profile: "x", paperMm, printWidth });
+
+  test("with no shared key, the Morning Paper's old key is carried over before the Story dispenser's, and both old keys go", () => {
+    const storage = memoryStorage();
+    storage.setItem("stories:device", old(80, 576));
+    storage.setItem("paper:device", old(58, 384));
+    const loaded = loadSettings(storage, MUNBYN_ITPP047);
+    expect([loaded.web.paperMm, loaded.printer.paperWidth]).toEqual([58, 384]);
+    expect([...storage.map.keys()]).toEqual([PRINTER_KEY]);
+    expect(loadSettings(storage, MUNBYN_ITPP047).printer.paperWidth).toBe(384);
+  });
+
+  test("with only the Story dispenser's old key, that one is carried over", () => {
+    const storage = memoryStorage();
+    storage.setItem("stories:device", old(58, 384));
+    expect(loadSettings(storage, MUNBYN_ITPP047).printer.paperWidth).toBe(384);
+    expect([...storage.map.keys()]).toEqual([PRINTER_KEY]);
+  });
+
+  test("an unusable Morning Paper key falls through to the Story dispenser's", () => {
+    const storage = memoryStorage();
+    storage.setItem("paper:device", "not json");
+    storage.setItem("stories:device", old(58, 384));
+    expect(loadSettings(storage, MUNBYN_ITPP047).printer.paperWidth).toBe(384);
+    expect([...storage.map.keys()]).toEqual([PRINTER_KEY]);
+  });
+
+  test("a shared key beats the old keys, which are still removed", () => {
+    const storage = memoryStorage();
+    storage.setItem(PRINTER_KEY, old(80, 576));
+    storage.setItem("paper:device", old(58, 384));
+    storage.setItem("stories:device", old(58, 384));
+    expect(loadSettings(storage, GENERIC_58MM).printer.paperWidth).toBe(576);
+    expect([...storage.map.keys()]).toEqual([PRINTER_KEY]);
   });
 
   test("stored text that is not JSON, has wrong types or a width of 500 gives the fallback", () => {
@@ -134,17 +139,17 @@ describe("Property 22: Settings stay under their own name", () => {
       ),
     );
     fc.assert(
-      fc.property(appName, junk, baseArb, (name, text, fallback) => {
+      fc.property(junk, baseArb, (text, fallback) => {
         const storage = memoryStorage();
-        storage.setItem(`${name}:device`, text);
-        expect(loadSettings(storage, name, fallback)).toEqual(fallback);
+        storage.setItem(PRINTER_KEY, text);
+        expect(loadSettings(storage, fallback)).toEqual(fallback);
       }),
       { numRuns: 100 },
     );
   });
 
   test("nothing saved gives the fallback", () => {
-    expect(loadSettings(memoryStorage(), "stories", GENERIC_58MM)).toEqual(GENERIC_58MM);
+    expect(loadSettings(memoryStorage(), GENERIC_58MM)).toEqual(GENERIC_58MM);
   });
 
   test("a storage that throws does not throw out of saveSettings or loadSettings", () => {
@@ -157,9 +162,9 @@ describe("Property 22: Settings stay under their own name", () => {
       },
     };
     fc.assert(
-      fc.property(appName, profileArb, (name, profile) => {
-        expect(() => saveSettings(broken, name, profile)).not.toThrow();
-        expect(loadSettings(broken, name, MUNBYN_ITPP047)).toEqual(MUNBYN_ITPP047);
+      fc.property(profileArb, (profile) => {
+        expect(() => saveSettings(broken, profile)).not.toThrow();
+        expect(loadSettings(broken, MUNBYN_ITPP047)).toEqual(MUNBYN_ITPP047);
       }),
       { numRuns: 100 },
     );
