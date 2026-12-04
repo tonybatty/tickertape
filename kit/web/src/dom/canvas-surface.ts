@@ -87,7 +87,7 @@ export function canvasSurface(
   }
 
   /** Reads the box width and zooms every canvas to fit it. A smoothed picture replaces the dot-exact one when it is shrunk. */
-  /** The blank paper above the first row, which the page's CSS gives the box as padding (printer-finish spec): the lip and its shadow lie on it. */
+  /** The blank paper above the first row, which the page's CSS gives the box as padding (printer-finish spec): nothing lies on it. */
   function leadPx(): number {
     const read = (globalThis as { getComputedStyle?: (el: unknown) => { paddingTop: string } }).getComputedStyle;
     if (read === undefined) return 0;

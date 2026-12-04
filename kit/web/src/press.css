@@ -293,8 +293,9 @@
   mix-blend-mode: multiply;
 }
 
-/* The tongue (printer-finish spec, Requirements 12 to 14): before the first print a 24 px tongue of blank paper hangs from the slot, with the
-   saw-tooth tear at its bottom, so the printer looks loaded. It lies under the paper, which pushes it out of the way. */
+/* The tongue: before the first print a 24 px tongue of blank paper hangs from the slot, so the printer looks loaded. Its foot is straight: no
+   saw-tooth anywhere on the printer (front-exit-printer spec, requirement 5). It goes the moment the paper holds canvases, in one frame and
+   without moving. A tongue that slid or faded away under the short new paper, or stood below its torn foot, read as a second receipt. */
 .tt-screen-printer.tt-press::before {
   content: "";
   position: absolute;
@@ -306,39 +307,11 @@
   height: calc(36 * var(--tt-u) + 24px);
   margin-left: calc(var(--tt-paper-w) / -2);
   background: var(--tt-paper, #faf7f0);
-  mask:
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 3px) no-repeat,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / 6px 3px repeat-x;
   pointer-events: none;
 }
 
-/* The print has begun when the paper holds canvases. Under reduced motion the tongue is gone at once. */
 .tt-screen-printer.tt-press:has(> .tt-paper canvas)::before {
   visibility: hidden;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tt-screen-printer.tt-press:has(> .tt-paper canvas)::before {
-    visibility: visible;
-    animation: tt-tongue-out 240ms ease-in forwards;
-  }
-
-  /* Down and out of view in 280 ms. The paper's top edge does not move. */
-  @keyframes tt-tongue-out {
-    from {
-      transform: translateY(0);
-      opacity: 1;
-      visibility: visible;
-    }
-    99% {
-      visibility: visible;
-    }
-    to {
-      transform: translateY(60px);
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
 }
 
 /* The tear buttons: one centred row 16 px under the paper, 8 px apart, wrapping on a phone, in the shared secondary style, 44 px tall
@@ -381,7 +354,7 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  /* Clips the rows not yet fed at the top only; the sides and the foot stay open for the paper's shadow and the teeth of the tear. */
+  /* Clips the rows not yet fed at the top only; the sides and the foot stay open for the paper's shadow and the torn foot. */
   clip-path: inset(0 -40px -40px -40px);
 }
 
