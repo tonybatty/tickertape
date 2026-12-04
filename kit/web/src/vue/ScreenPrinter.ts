@@ -49,7 +49,7 @@ export const ScreenPrinter = defineComponent({
     haunt: { type: Boolean, default: false },
     /** True while a job feeds on the screen and through the cut. The tear buttons wait until it ends. */
     feeding: { type: Boolean, default: false },
-    /** The 900 ms cut: the knife and the jolt. */
+    /** The 900 ms the press stays in its feeding window after the last line. Nothing moves in it (printer-stop spec). */
     cut: { type: Boolean, default: false },
     pressText: { type: Object as PropType<PressText>, default: () => PRESS_TEXT },
   },
@@ -98,6 +98,7 @@ export const ScreenPrinter = defineComponent({
           h("span", { class: "tt-press-key", "aria-hidden": "true" }, [h("span", { class: "tt-press-key-label" }, words.feedKey)]),
           h("span", { class: "tt-press-band", "aria-hidden": "true" }, [h("span", { class: "tt-press-screw" }), h("span", { class: "tt-press-screw" })]),
           h("span", { class: "tt-press-slot", "aria-hidden": "true" }),
+          h("span", { class: "tt-press-lip", "aria-hidden": "true" }),
         ]),
         h("div", { class: "tt-paper", "aria-hidden": "true", ref: holder, onClick: onTap }),
         h(
@@ -105,7 +106,6 @@ export const ScreenPrinter = defineComponent({
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
-        h("span", { class: "tt-press-lip", "aria-hidden": "true" }),
         ...points.map((_point, index) =>
           h(
             "button",

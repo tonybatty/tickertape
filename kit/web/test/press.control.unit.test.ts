@@ -47,7 +47,7 @@ describe("Property 2: the API is stable", () => {
       fc.property(fc.option(jobs, { nil: undefined }), fc.boolean(), fc.boolean(), (job, haunt, surfaceReady) => {
         const printer = { tearPoints: () => [{ style: "tear" as const, row: 10 }], tearOffAt: () => true };
         const root = mount({ ...(job === undefined ? {} : { job }), haunt, surfaceReady, printer });
-        const [, proof, reader, , ...rest] = kids(root);
+        const [, proof, reader, ...rest] = kids(root);
         expect(String(proof!.props?.["class"])).toBe("tt-paper");
         expect(typeof proof!.props?.["onClick"]).toBe("function");
         expect(reader!.props?.["role"]).toBe("region");
@@ -74,10 +74,12 @@ describe("Property 3: haunt only changes the Room", () => {
 describe("no sound control", () => {
   const classes = (root: VNode): string[] => kids(root).map((k) => String(k.props?.["class"] ?? k.type));
 
-  test("the children are the body, the paper, the reader text, the lip, then the tear buttons", () => {
+  test("the children are the body, the paper, the reader text, then the tear buttons, and the lip is in the body", () => {
     const printer = { tearPoints: () => [{ style: "tear" as const, row: 10 }], tearOffAt: () => true };
     const root = mount({ printer, surfaceReady: true });
-    expect(classes(root)).toEqual(["tt-press-body", "tt-paper", "tt-reader-text", "tt-press-lip", "tt-tear-stub", "button"]);
+    // Feature: printer-stop, Property 1 (Requirement 1).
+    expect(classes(kids(root)[0]!)).toContain("tt-press-lip");
+    expect(classes(root)).toEqual(["tt-press-body", "tt-paper", "tt-reader-text", "tt-tear-stub", "button"]);
   });
 
   test("no child names sound, with any props", () => {

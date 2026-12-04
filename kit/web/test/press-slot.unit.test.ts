@@ -108,26 +108,16 @@ describe("Control: the tear buttons wait for the window to close", () => {
   });
 });
 
-describe("Property 11: cut styling and the removed rise", () => {
+// Feature: printer-stop, Property 3 (Requirements 4, 5): the paper stops, there is no cut animation on screen.
+describe("Property 3: the paper stops", () => {
   const css = readFileSync(new URL("../src/press.css", import.meta.url), "utf8");
 
   test("the old short rise is gone", () => {
     expect(css).not.toContain("tt-proof-rise");
   });
 
-  test("the knife is 3 px, dashed, 220 ms and accelerating", () => {
-    expect(css).toMatch(/height: 3px/);
-    expect(css).toMatch(/animation: tt-knife 220ms ease-in/);
-    expect(css).toMatch(/repeating-linear-gradient\(90deg/);
-  });
-
-  test("the jolt has its keyframes at 25, 31, 40, 50 and 62 percent, linear, 900 ms", () => {
-    expect(css).toMatch(/animation: tt-jolt 900ms linear/);
-    const block = css.slice(css.indexOf("@keyframes tt-jolt"));
-    expect(block).toMatch(/0%,\s*25% \{\s*translate: 0 0;/);
-    expect(block).toContain("31% {\n      translate: 2px 5px;");
-    expect(block).toContain("40% {\n      translate: -1px 2px;");
-    expect(block).toContain("50% {\n      translate: 0 1px;");
-    expect(block).toMatch(/62%,\s*100% \{\s*translate: 0 0;/);
+  test("no knife, no jolt, no rule on the cut mark and no animation on the paper", () => {
+    expect(css).not.toMatch(/knife|jolt|data-cut/);
+    expect(css).not.toMatch(/\.tt-paper[^{]*\{[^}]*animation/);
   });
 });
