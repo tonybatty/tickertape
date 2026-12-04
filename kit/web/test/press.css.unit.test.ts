@@ -111,25 +111,22 @@ describe("the parts of the face", () => {
     expect(css).toContain("--tt-slot-inset: 80px");
   });
 
-  test("the lip is 6 px with a saw-tooth edge and a 35 percent shadow about 10 px deep", () => {
+  test("the lip is a 4 px strip at the foot of the body, with no shadow or tooth below it", () => {
     const lip = rule(".tt-press-lip {");
     expect(lip).toContain("height: calc(4 * var(--tt-u))");
-    expect(rule(".tt-press-lip::after {")).toContain("calc(2 * var(--tt-u))");
-    expect(rule(".tt-press-lip::before {")).toContain("rgba(0, 0, 0, 0.35)");
+    expect(lip).toContain("bottom: 0");
+    expect(css).not.toContain(".tt-press-lip::before");
+    expect(css).not.toContain(".tt-press-lip::after");
   });
 
-  test("the paper starts inside the slot and an empty paper hangs nothing out", () => {
-    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: calc(-12 * var(--tt-u))");
+  // Feature: printer-stop, Property 2 (Requirements 2, 3).
+  test("the paper starts at the foot of the body and an empty paper hangs nothing out", () => {
+    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: 0;");
     const empty = rule(".tt-paper:not(:has(canvas)) {");
     expect(empty).toContain("height: 0");
     expect(empty).toContain("filter: none");
   });
 
-  test("the jolt never lifts the paper: every y is zero or down", () => {
-    const jolt = css.slice(css.indexOf("@keyframes tt-jolt"), css.indexOf("@keyframes tt-bulb-glow"));
-    for (const m of jolt.matchAll(/translate:\s*(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?/g)) expect(Number(m[2])).toBeGreaterThanOrEqual(0);
-    for (const at of ["25%", "31%", "40%", "50%", "62%"]) expect(jolt).toContain(at);
-  });
 });
 
 describe("status text is readable", () => {
@@ -150,7 +147,6 @@ describe("reduced motion moves nothing", () => {
     expect(outside).not.toMatch(/\banimation(-name)?\s*:/);
     expect(outside).not.toMatch(/\btransition\s*:/);
     expect(css.slice(open)).toMatch(/\.tt-press-lamp\[data-lamp="printing"\]::before\s*\{\s*animation:/);
-    expect(css.slice(open)).toContain("tt-knife 220ms");
   });
 });
 
