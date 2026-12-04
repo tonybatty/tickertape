@@ -8,6 +8,9 @@
     <style>
       @view-transition { navigation: auto; }
       ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+      ::view-transition-old(root) { animation: none; }
+      ::view-transition-new(root) { animation-name: tt-fade-in; mix-blend-mode: normal; }
+      @keyframes tt-fade-in { from { opacity: 0; } to { opacity: 1; } }
       .tt-header { view-transition-name: tt-header; }
       ::view-transition-group(tt-header) { animation-duration: 0s; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
