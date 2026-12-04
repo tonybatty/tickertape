@@ -99,6 +99,11 @@ fast-check 4.11.0
   Property testing, used by tests only. MIT licence.
   https://fast-check.dev/
 
+README picture
+--------------
+docs/images/tickertape-readme-hero-1600x800.png was made by Codex, outside Kiro, from Tony's own photo of his
+printer, with a generated backdrop.
+
 Spleen 2.3.0 (bitmap font, used for receipt text)
   BSD 2-Clause licence. https://github.com/fcambus/spleen
   The licence text is also in kit/core/src/raster/fonts/data/LICENSE-spleen.

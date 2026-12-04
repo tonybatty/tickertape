@@ -4,7 +4,7 @@ This is the write-up for the Kiroween 2026 hackathon. Each claim links to the fi
 
 ## Summary for judges
 
-Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 4 December 2026 with 469 commits, 92 spec folders and 353 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December and 4 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
+Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 4 December 2026 with 469 commits, 93 spec folders and 353 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December and 4 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
 
 Every Kiro feature, what it did, the file that shows it, and whether it ran, as [the facts file](write-up-facts.md) records it:
 
@@ -140,6 +140,10 @@ The same method ran again on 3 December: a spec first, tests before code, a revi
 - [`kit/power`](../kit/power) is a Kiro Power. It holds `plugin.json`, `mcp.json`, `INSTRUCTIONS.md` and copies of the two skills. It adds no new code, and 17 tests check its files. See [the Power record](../records/2026-12-02-power.md).
 - It has not been installed in a live Kiro session. See [the Power record](../records/2026-12-02-power.md).
 - Two skills, `compose-receipt` and `start-third-app`, are in [`.kiro/skills`](../.kiro/skills). Tests check the skill text against the kit's list of pieces. See [the skills record](../records/2026-12-02-kiro-skills-hooks.md).
+
+## Picture credits
+
+- The picture at the top of the README, `docs/images/tickertape-readme-hero-1600x800.png`, was made by Codex outside Kiro, from Tony's own photo of his printer, with a generated backdrop. See [the NOTICE file](../NOTICE).
 
 ## Category
 
