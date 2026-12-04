@@ -175,7 +175,7 @@ describe("builds that change one input", () => {
     const other = await buildSite({ env: ENV, briefSectionsPath: file });
     try {
       const page = other.files.get("index.html")!.toString("utf8");
-      expect(page).toContain("with the weather and the news.");
+      expect(page).toContain("with the weather and gentle news.");
       expect(page).not.toContain("sudoku");
     } finally {
       await other.remove();

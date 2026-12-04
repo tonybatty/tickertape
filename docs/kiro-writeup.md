@@ -4,7 +4,7 @@ This is the write-up for the Kiroween 2026 hackathon. Each claim links to the fi
 
 ## Summary for judges
 
-Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 3 December 2026 with 430 commits, 80 spec folders and 349 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
+Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 3 December 2026 with 430 commits, 81 spec folders and 349 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
 
 Every Kiro feature, what it did, the file that shows it, and whether it ran, as [the facts file](write-up-facts.md) records it:
 
@@ -25,7 +25,7 @@ Every Kiro feature, what it did, the file that shows it, and whether it ran, as 
 
 - Tickertape is a kit that prints from a web page to thermal receipt printers. A page describes a receipt as a document, the kit lays it out for the paper, draws it in dots and sends the dots to the printer over USB. It is in [`kit/`](../kit) and described in [the README](../README.md).
 - The Story dispenser prints a short public domain story as a receipt, sized to read in one, three or five minutes. It is in [`apps/stories`](../apps/stories), and the stories are in [`story-library`](../story-library).
-- The Morning Paper prints a small paper for the day: weather, news, to-dos, a sudoku and a short story. It has a Halloween look called the Daily Haunt. It is in [`apps/brief`](../apps/brief).
+- The Morning Paper prints a small paper for the day: weather, news chosen to be gentle, what happened on this day, the sun times and dark hours, a riddle with its answer upside down at the foot, a sudoku and to-dos, with a switch for each part and a QR code that opens the Story dispenser. It has a Halloween look called the Daily Haunt, which adds the moon and a card of the day. The paper has no story in it. It is in [`apps/brief`](../apps/brief).
 - Both apps work with no printer, on a screen printer drawn in the page. The site in [`site/`](../site) prints a hello receipt and links to both apps.
 - Nothing has run on a real printer yet. The first real print is Tony's, and it is not done. See [the first print record](../records/2026-12-02-first-print-prep.md) and [the night record](../records/2026-12-02-night-build.md).
 

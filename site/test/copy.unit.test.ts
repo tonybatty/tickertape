@@ -36,7 +36,7 @@ describe("copy", () => {
   });
 
   test("the Morning Paper line for fixed id lists", () => {
-    expect(paperLineFor(["weather", "news", "sudoku"])).toEqual({ ok: true, text: "A small paper to print each morning, with the weather, the news and a sudoku. It starts with the Daily Haunt look on." });
-    expect(paperLineFor(["story"])).toEqual({ ok: true, text: "A small paper to print each morning, with a short story. It starts with the Daily Haunt look on." });
+    expect(paperLineFor(["weather", "news", "sudoku"])).toEqual({ ok: true, text: "A small paper to print each morning, with the weather, gentle news and a sudoku. You can switch off any part. It starts with the Daily Haunt look on." });
+    expect(paperLineFor(["riddle"])).toEqual({ ok: true, text: "A small paper to print each morning, with a riddle. You can switch off any part. It starts with the Daily Haunt look on." });
   });
 });

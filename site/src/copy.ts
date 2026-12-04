@@ -12,7 +12,7 @@ export const SITE_TEXT = {
   storiesLine: "Press a button and a short story comes out as a receipt, sized to read in 1, 3 or 5 minutes. It starts with Dark tales on, so dark tales come first.",
   storiesLink: "Open the Story dispenser",
   paperName: "Morning Paper",
-  paperLineTemplate: "A small paper to print each morning, with %LIST%. It starts with the Daily Haunt look on.",
+  paperLineTemplate: "A small paper to print each morning, with %LIST%. You can switch off any part. It starts with the Daily Haunt look on.",
   paperLink: "Open the Morning Paper",
   helloCaption: "This is the document that made the receipt.",
   useTitle: "Use the kit from the repository",
@@ -47,10 +47,10 @@ export const BROWSER_LINE =
 /** The words the Morning Paper card may claim, in this order, each only when `apps/brief` has the Section. */
 export const PAPER_CLAIMS: readonly { id: string; words: string }[] = [
   { id: "weather", words: "the weather" },
-  { id: "news", words: "the news" },
-  { id: "todos", words: "your to-dos" },
+  { id: "news", words: "gentle news" },
+  { id: "riddle", words: "a riddle" },
   { id: "sudoku", words: "a sudoku" },
-  { id: "story", words: "a short story" },
+  { id: "todos", words: "your to-dos" },
 ];
 
 export type PaperLine = { ok: true; text: string } | { ok: false; message: string };

@@ -48,7 +48,7 @@ Tickertape is for people who own a thermal receipt printer and want a small dail
 
 Kiro Crew ran the unattended night builds and the rounds of 3 December. The run records, what surprised us and the bugs the property tests caught are in [the Kiro write-up](docs/kiro-writeup.md).
 
-The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 80 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
+The work ran from 30 November to 3 December. At commit `402e10c` the repository held 430 commits, 81 spec folders and 349 properties, and a full `pnpm test` passed 472 test files and 3295 tests. [The facts file](docs/write-up-facts.md) gives each count and its source.
 
 - [The specs](.kiro/specs) set out the requirements, design and tasks before any code.
 - [The steering files](.kiro/steering) hold the rules every builder read first.
@@ -66,7 +66,7 @@ The work ran from 30 November to 3 December. At commit `402e10c` the repository 
 
 **The Story dispenser** is in `apps/stories`. You press a button and a short story comes out as a receipt, sized to read in one minute, three minutes or five minutes. It has three shelves, each with its own length. The release build ships nine reviewed stories, three on each shelf. The local build holds 30 first-choice stories, and 44 stories are stored. Each is public domain text, kept whole. It starts with Dark tales on, so dark tales come first. Turn the switch off and any story can come out.
 
-**The Morning Paper** is in `apps/brief`. It prints a small paper for your day: the weather, the news, your to-dos, a sudoku and a short story. Its Halloween edition is the Daily Haunt. The published paper starts with the Daily Haunt on (a local build starts with it off, and a saved choice wins). The Haunt changes how the paper looks, and nothing else: the story of the day is the same with it on or off.
+**The Morning Paper** is in `apps/brief`. It prints a small paper for your day: the weather, news chosen to be gentle, what happened on this day, the sun times and dark hours, a riddle with its answer upside down at the foot, a sudoku and your to-dos, and a QR code that opens the Story dispenser. A switch for each part lets you leave out what you do not want. Its Halloween edition is the Daily Haunt, which adds the moon and a card of the day and swaps the saying of the day for them. There is no story in the paper. The published paper starts with the Daily Haunt on (a local build starts with it off, and a saved choice wins). The Haunt changes the look and a few parts: with it on the paper has the moon and a card of the day, and with it off it has a saying of the day.
 
 **The site** is in `site/`. It is a single page that prints a hello receipt and links to both apps.
 
