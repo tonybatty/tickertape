@@ -116,3 +116,18 @@ After: each page source has a `meta name="description"`. The assembly (`addPrevi
 `tools/prove/test/a11y-speed-previews.browser.test.ts` pins: no serious or critical axe violation on the five pages at both widths, no broken relative link, and every page has the preview tags with an existing PNG of at least 1200 by 630. `kit/deploy/test/preview.unit.test.ts` checks `addPreviewTags`. `@axe-core/playwright` and `axe-core` (MPL-2.0) are dev dependencies of `tools/prove`, named in `NOTICE`, and ship in no page.
 
 `pnpm test`: 501 files passed, 3 skipped; 3539 tests passed, 12 skipped.
+
+## 4. The night in short
+
+Every step below merged to master only after its branch passed the full suite on GitHub, and master's own run was then green. Nothing was published.
+
+| Step | Master commit | GitHub run (branch) |
+| --- | --- | --- |
+| 1 and 2. No-flash flake, Morning Paper descriptions | `86417a7` | 47240852883, success |
+| 3. Round 7 groups E and H, round 7b items 2, 3, 10 and 11 | `b4eaeeb` | 47244621798, success |
+| 3. Round 7 group I and round 7b item 9: docs refresh | `52a8f4c` | 47249374913, success |
+| 5. Accessibility, speed and link previews | `0520f79` | 47251242413, success |
+
+- Credits: the usage ledger since 3 December read 1331.58 when the night began and 1494.44 after step 5, about 163 of the 250.
+- Still open for Tony: the MUNBYN ITPP047 USB IDs in `kit/web/src/known-printers.ts` (a TODO; read them from `chrome://usb-internals`), the riddles in `docs/riddles.md` to read before they ship, the Story dispenser's 1444 KB script (the stories ship inside it), and the Bonus category, Outside help and Other tools sections of the write-up.
+- The screen recordings of round 7 are in the local, git-ignored `records-videos/` folder.
