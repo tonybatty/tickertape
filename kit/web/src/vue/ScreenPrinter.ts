@@ -95,6 +95,23 @@ export const ScreenPrinter = defineComponent({
       const busy = props.job?.kind === "drawing" || props.job?.kind === "sending";
       const lamp = busy ? "printing" : "ready";
       const words = props.pressText ?? PRESS_TEXT;
+      const secondary = "tt-button tt-button--secondary";
+      const tears = [
+        ...points.map((_point, index) =>
+          h(
+            "button",
+            { type: "button", class: `${secondary} tt-tear-stub`, onClick: () => tearAt(index) },
+            fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
+          ),
+        ),
+        ...(props.surfaceReady && !props.feeding
+          ? [
+              props.slipTorn
+                ? h("button", { type: "button", class: secondary, disabled: true }, (props.stubText ?? STUB_TEXT).slipTornButton)
+                : h("button", { type: "button", class: secondary, onClick: () => emit("tear") }, props.text.tearButton),
+            ]
+          : []),
+      ];
       return h("div", { class: "tt-screen-printer tt-press", "data-haunt": props.haunt ? "on" : "off", "data-lamp": lamp, ...(props.paper ? { style: paperStyle(props.paper) } : {}), ...(props.feeding ? { "data-feeding": "on" } : {}), ...(props.cut ? { "data-cut": "on" } : {}) }, [
         // The body of the desk printer (desk-printer spec). Its parts are decoration; the lamp keeps its words for screen readers.
         h("div", { class: "tt-press-body" }, [
@@ -112,20 +129,8 @@ export const ScreenPrinter = defineComponent({
           { class: "tt-reader-text", role: "region", "aria-label": props.text.slipLabel, style: READER_ONLY },
           readerLines(props.plainText, props.text).map((line) => h("p", line)),
         ),
-        ...points.map((_point, index) =>
-          h(
-            "button",
-            { type: "button", class: "tt-tear-stub", onClick: () => tearAt(index) },
-            fillText((props.stubText ?? STUB_TEXT).tearStubButton, { n: index + 1, count: points.length }, props.text.notAvailable),
-          ),
-        ),
-        ...(props.surfaceReady && !props.feeding
-          ? [
-              props.slipTorn
-                ? h("button", { type: "button", disabled: true }, (props.stubText ?? STUB_TEXT).slipTornButton)
-                : h("button", { type: "button", onClick: () => emit("tear") }, props.text.tearButton),
-            ]
-          : []),
+        // One centred row of tear buttons under the paper, all in the shared secondary style (printer-finish spec, Requirement 7).
+        ...(tears.length > 0 ? [h("div", { class: "tt-press-tears" }, tears)] : []),
       ]);
     };
   },

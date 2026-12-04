@@ -6,7 +6,7 @@ import type { Bitmap } from "@tickertape/core";
 
 export interface Surface {
   /** `totalRows` is the final height of the paper, when it is known before the first row (press-feeding, Requirement 4.1). */
-  begin(info: { widthDots: number; marginLeftDots: number; marginRightDots: number; totalRows?: number }): void;
+  begin(info: { widthDots: number; marginLeftDots: number; marginRightDots: number; totalRows?: number; blankTailRows?: number }): void;
   /** Tile `index` holds the rows decoded so far. Show only the first `visibleRows` of it. */
   paintTile(index: number, tile: Bitmap, visibleRows: number): void;
   /** The paper shows only its last `rows` rows, at the bottom of its box: the screen feeds the receipt in reverse (downward-feed spec). Absent means the whole paper shows. */

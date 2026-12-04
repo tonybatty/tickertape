@@ -66,6 +66,24 @@ const probe = (): Record<string, unknown> => {
       }
     }
   }
+  // Blank paper above the first ink row, from the paper's top edge.
+  let leadAboveInk: number | null = null;
+  const first = canvases[0] as HTMLCanvasElement | undefined;
+  if (paper !== null && first !== undefined) {
+    const data = first.getContext("2d")?.getImageData(0, 0, first.width, first.height).data;
+    if (data !== undefined) {
+      for (let y = 0; y < first.height && leadAboveInk === null; y += 1) {
+        for (let x = 0; x < first.width; x += 1) {
+          const o = (y * first.width + x) * 4;
+          if (data[o + 3]! > 0 && data[o]! < 200) {
+            const cb = first.getBoundingClientRect();
+            leadAboveInk = cb.top + (y * cb.height) / first.height - paper.getBoundingClientRect().top;
+            break;
+          }
+        }
+      }
+    }
+  }
   const buttons = Array.from(document.querySelectorAll(".tt-press button")).map((b) => ({ text: b.textContent, ...r(b)!, font: getComputedStyle(b).fontSize, radius: getComputedStyle(b).borderRadius, bg: getComputedStyle(b).backgroundColor }));
   return {
     look: document.documentElement.getAttribute("data-look"),
@@ -77,6 +95,7 @@ const probe = (): Record<string, unknown> => {
     paper: r(paper),
     firstCanvas: r(canvases[0] ?? null),
     blankBelowInk,
+    leadAboveInk,
     buttons,
     tongue: pseudo(press, "::before", ["content", "height", "width", "opacity", "visibility", "transform", "animation-name", "display"]),
     paperAfter: pseudo(paper, "::after", ["content", "height", "display"]),
@@ -154,13 +173,17 @@ try {
           await page.waitForTimeout(1500);
           const done = await page.evaluate(probe);
           await page.screenshot({ path: join(outDir, `${slug}-${label}-done.png`) });
+          // 80 mm paper on this page: the printer takes the whole column, and must still keep the gutters.
+          await page.evaluate(() => document.querySelector<HTMLElement>(".tt-press")?.style.setProperty("--tt-natural-w", "440px"));
+          await page.waitForTimeout(200);
+          const wide = await page.evaluate(probe);
           const frames = (await page.evaluate(() => (window as unknown as { __frames: Record<string, unknown>[] }).__frames)) as { t: number; paperTop: number | null; tongueOpacity: string; tongueVisibility: string }[];
           const withPaper = frames.filter((f) => f.paperTop !== null);
           let jump = 0;
           for (let i = 1; i < withPaper.length; i += 1) jump = Math.max(jump, withPaper[i - 1]!.paperTop! - withPaper[i]!.paperTop!);
           const t0 = withPaper[0]?.t ?? 0;
           const gone = frames.find((f) => f.t >= t0 && f.tongueVisibility === "hidden")?.t ?? null;
-          results.push({ app: app.name, size: size.name, look, motion, idle, done, paperTopJump: jump, tongueGoneMs: gone === null ? null : Math.round(gone - t0), frameCount: frames.length });
+          results.push({ app: app.name, size: size.name, look, motion, idle, done, wide: { body: wide["body"], paper: wide["paper"], press: wide["press"] }, paperTopJump: jump, tongueGoneMs: gone === null ? null : Math.round(gone - t0), frameCount: frames.length });
           await context.close();
         }
       }

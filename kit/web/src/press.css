@@ -19,7 +19,12 @@
   --tt-lid-lo: rgba(255, 255, 255, 0.22);
   --tt-face-shade: rgba(0, 0, 0, 0.1);
   --tt-lamp-ready: #43c47a;
-  --tt-lamp-busy: #f0a070;
+  --tt-lamp-busy: #e07a3c;
+  /* The front details (printer-finish spec, Requirements 9 and 10). */
+  --tt-key-face: #e6dfd1;
+  --tt-key-edge: #b9b0a0;
+  --tt-plate-face: #e9e2d4;
+  --tt-plate-text: #6d6352;
   --tt-lip-brass: var(--tt-brass, #b8924f);
   --tt-lip-brass-hi: var(--tt-brass-hi, #e6cd93);
 
@@ -46,6 +51,11 @@
   --tt-lid-hi: rgba(255, 255, 255, 0.2);
   --tt-lid-lo: rgba(255, 255, 255, 0.07);
   --tt-face-shade: rgba(0, 0, 0, 0.35);
+  --tt-lamp-busy: #f0a070;
+  --tt-key-face: #2c2830;
+  --tt-key-edge: rgba(255, 255, 255, 0.1);
+  --tt-plate-face: #3a3540;
+  --tt-plate-text: #cfc7b8;
   --tt-lip-brass: var(--tt-brass, #8f7b52);
   --tt-lip-brass-hi: var(--tt-brass-hi, #b9a476);
 }
@@ -114,11 +124,10 @@
   top: calc(62 * var(--tt-u));
   padding: calc(3 * var(--tt-u)) calc(12 * var(--tt-u));
   border-radius: calc(5 * var(--tt-u));
-  background: color-mix(in srgb, #fff 16%, transparent);
+  background: var(--tt-plate-face);
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.25);
-  color: color-mix(in srgb, var(--tt-text, #23211d) 62%, transparent);
+  color: var(--tt-plate-text);
   font: 400 calc(13 * var(--tt-u)) / 1.2 var(--tt-font-name, serif);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
   white-space: nowrap;
   user-select: none;
 }
@@ -142,12 +151,13 @@
   height: 100%;
   border-radius: 50%;
   background: var(--tt-lamp-ready);
-  box-shadow: 0 0 calc(6 * var(--tt-u)) var(--tt-lamp-ready);
+  /* A glow of 0 0 6px 2px in the lamp's own colour at 60 percent. */
+  box-shadow: 0 0 6px 2px color-mix(in srgb, var(--tt-lamp-ready) 60%, transparent);
 }
 
 .tt-press-lamp[data-lamp="printing"]::before {
   background: var(--tt-lamp-busy);
-  box-shadow: 0 0 calc(6 * var(--tt-u)) var(--tt-lamp-busy);
+  box-shadow: 0 0 6px 2px color-mix(in srgb, var(--tt-lamp-busy) 60%, transparent);
 }
 
 /* The Feed key: decoration only. 36 by 20 px, recessed, the word under it. */
@@ -158,8 +168,17 @@
   width: calc(36 * var(--tt-u));
   height: calc(20 * var(--tt-u));
   border-radius: calc(6 * var(--tt-u));
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.05));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-sizing: border-box;
+  background: var(--tt-key-face);
+  border: 1px solid var(--tt-key-edge);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* In the dark look only the top edge is lit: 1 px of white at 10 percent. */
+[data-look="dark"] .tt-screen-printer.tt-press .tt-press-key,
+.tt-screen-printer.tt-press[data-haunt="on"] .tt-press-key {
+  border-color: transparent;
+  border-top-color: var(--tt-key-edge);
 }
 
 .tt-press-key-label {
@@ -239,7 +258,8 @@
   /* The top edge is 1 px under the top of the slot, in its shadow. The lip, teeth and shadow lie over blank paper (printer-finish spec). */
   margin-top: calc(1px - 18 * var(--tt-u));
   /* The blank paper at each side of the print area: 4 mm on 80 mm paper. */
-  padding: 0 calc(var(--tt-paper-w) * (1 - var(--tt-print-share, 0.9)) / 2);
+  /* The top is 30 px of blank lead: the lip, its teeth and its shadow lie on it, never on a printed row (printer-finish spec). */
+  padding: 30px calc(var(--tt-paper-w) * (1 - var(--tt-print-share, 0.9)) / 2) 0;
   background: var(--tt-paper, #faf7f0);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
 }
@@ -250,6 +270,19 @@
   overflow: hidden;
   background: none;
   filter: none;
+}
+
+/* The tear: the foot of every receipt on the screen is a saw-tooth, teeth 6 px wide and 3 px deep, hanging under the box in the paper
+   colour. The paper's shadow follows it. Screen only: the real paper keeps its tail (printer-finish spec, Requirement 8). */
+.tt-screen-printer.tt-press > .tt-paper:has(canvas)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--tt-paper, #faf7f0);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 6px 100%;
 }
 
 /* The kit's canvases are white. Multiply lets the paper colour show through them. */
@@ -300,23 +333,83 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 4px 100%;
 }
 
-/* A tear button the page gives the Control sits under the paper. */
-.tt-screen-printer.tt-press > button {
-  align-self: center;
-  margin-top: 12px;
+/* The tongue (printer-finish spec, Requirements 12 to 14): before the first print a 24 px tongue of blank paper hangs from the slot, with the
+   saw-tooth tear at its bottom, so the printer looks loaded. It lies under the paper, which pushes it out of the way. */
+.tt-screen-printer.tt-press::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--tt-body-h) + 1px - 18 * var(--tt-u));
+  left: 50%;
+  width: var(--tt-paper-w);
+  max-width: 100%;
+  height: calc(18 * var(--tt-u) - 1px + 24px);
+  margin-left: calc(var(--tt-paper-w) / -2);
+  background: var(--tt-paper, #faf7f0);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 3px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / 6px 3px repeat-x;
+  pointer-events: none;
+}
+
+/* The print has begun when the paper holds canvases. Under reduced motion the tongue is gone at once. */
+.tt-screen-printer.tt-press:has(> .tt-paper canvas)::before {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tt-screen-printer.tt-press:has(> .tt-paper canvas)::before {
+    visibility: visible;
+    animation: tt-tongue-out 240ms ease-in forwards;
+  }
+
+  /* Down and out of view in 280 ms. The paper's top edge does not move. */
+  @keyframes tt-tongue-out {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+    99% {
+      visibility: visible;
+    }
+    to {
+      transform: translateY(60px);
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+/* The tear buttons: one centred row 16 px under the paper, 8 px apart, wrapping on a phone, in the shared secondary style, 44 px tall
+   (printer-finish spec, Requirement 7). */
+.tt-press-tears {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tt-press-tears .tt-button--secondary {
+  height: 44px;
+  min-height: 44px;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .tt-press-lamp[data-lamp="printing"]::before {
-    animation: tt-bulb-glow 0.9s ease-in-out infinite alternate;
+    /* Full to 45 percent and back every 1200 ms while printing. */
+    animation: tt-bulb-glow 1200ms ease-in-out infinite;
   }
 
   @keyframes tt-bulb-glow {
-    from {
-      opacity: 0.55;
-    }
-    to {
+    0%,
+    100% {
       opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
     }
   }
 }
@@ -328,7 +421,8 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  overflow: hidden;
+  /* Clips the rows not yet fed at the top only; the sides and the foot stay open for the paper's shadow and the teeth of the tear. */
+  clip-path: inset(0 -40px -40px -40px);
 }
 
 .tt-screen-printer.tt-press > .tt-paper[data-reveal] canvas {

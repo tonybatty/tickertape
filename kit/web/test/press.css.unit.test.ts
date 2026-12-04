@@ -94,7 +94,7 @@ describe("the parts of the face", () => {
     const key = rule(".tt-press-key {");
     expect(key).toContain("width: calc(36 * var(--tt-u))");
     expect(key).toContain("height: calc(20 * var(--tt-u))");
-    expect(key).toContain("inset 0 1px 2px");
+    expect(key).toContain("border: 1px solid var(--tt-key-edge)"); // printer-finish, Requirement 9
     expect(rule(".tt-press-key-label {")).toContain("10 * var(--tt-u)");
   });
 
@@ -152,7 +152,7 @@ describe("reduced motion moves nothing", () => {
     const outside = css.slice(0, open);
     expect(outside).not.toMatch(/\banimation(-name)?\s*:/);
     expect(outside).not.toMatch(/\btransition\s*:/);
-    expect(css.slice(open)).toMatch(/\.tt-press-lamp\[data-lamp="printing"\]::before\s*\{\s*animation:/);
+    expect(css.slice(open)).toMatch(/\.tt-press-lamp\[data-lamp="printing"\]::before\s*\{\s*(\/\*[^*]*\*\/\s*)?animation:/);
   });
 });
 
