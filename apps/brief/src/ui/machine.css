@@ -52,8 +52,7 @@ body {
   gap: var(--tt-space-4);
 }
 .desk-form,
-.desk-machine,
-.desk-fits {
+.desk-machine {
   min-width: 0;
 }
 /* On a phone and a narrow laptop the printer comes first, so it is in the first screen with the fixed Print paper bar
@@ -70,9 +69,7 @@ body {
 @media (min-width: 1100px) {
   .desk-main {
     grid-template-columns: 440px minmax(0, 1fr);
-    grid-template-areas:
-      "form machine"
-      "fits machine";
+    grid-template-areas: "form machine";
     align-items: start;
     column-gap: var(--tt-space-6);
     row-gap: var(--tt-space-4);
@@ -92,9 +89,6 @@ body {
   }
   .desk-machine {
     grid-area: machine;
-  }
-  .desk-fits {
-    grid-area: fits;
   }
 }
 
@@ -153,7 +147,8 @@ body {
 }
 
 .field > label,
-.todos legend {
+.todos legend,
+.sections legend {
   display: block;
   padding: 0;
   margin-bottom: 6px;
@@ -213,6 +208,7 @@ select {
   min-width: 0;
 }
 .field > select {
+  display: block;
   width: 100%;
 }
 textarea {
@@ -230,11 +226,13 @@ textarea {
   padding-bottom: 0;
 }
 /* A floated legend sits inside the fieldset instead of cutting its top edge, so the hairline stays whole. */
-.todos legend {
+.todos legend,
+.sections legend {
   float: left;
   width: 100%;
 }
-.todos legend + * {
+.todos legend + *,
+.sections legend + * {
   clear: both;
 }
 .remove {
@@ -309,6 +307,22 @@ textarea {
 .haunt-switch input:checked::after {
   transform: translateX(22px);
 }
+/* Dark look (paper-page-finish, Requirement 7): the same colours as the kit's .tt-switch. */
+[data-look="dark"] .haunt-switch input {
+  background: #2a272e;
+  box-shadow: inset 0 0 0 1px #3a3540;
+}
+[data-look="dark"] .haunt-switch input::after {
+  background: #6d6352;
+  box-shadow: none;
+}
+[data-look="dark"] .haunt-switch input:checked {
+  background: #8f7b52;
+  box-shadow: none;
+}
+[data-look="dark"] .haunt-switch input:checked::after {
+  background: #e6cd93;
+}
 .cut-between {
   display: flex;
   gap: var(--tt-space-1);
@@ -323,14 +337,15 @@ textarea {
   bottom: 0;
   z-index: 10;
   padding: var(--tt-space-2) 0;
-  background: color-mix(in srgb, var(--tt-desk) 80%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* Opaque, with no blur: a blurred strip let the form's shapes show at the ends of the button (paper-page-finish, Requirement 1.3). */
+  background: var(--tt-desk);
 }
 .print-button {
   display: block;
 }
 .print-bar .tt-print {
+  position: relative;
+  overflow: hidden;
   box-sizing: border-box;
   width: 100%;
   height: 60px;
@@ -351,9 +366,27 @@ textarea {
   transform: translateY(3px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 var(--tt-key-edge);
 }
+/* While it prints the button is disabled but keeps its own colours at full strength (paper-page-finish, Requirement 1.1). */
 .print-bar .tt-print:disabled {
-  opacity: 0.5;
+  opacity: 1;
+  filter: none;
   cursor: default;
+}
+/* The progress strip: 3 px along the bottom edge, as wide as the percent sent. Dark look: orange button, dark orange strip. */
+.print-bar .tt-print::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: #b8924f;
+}
+.print-bar .tt-print:disabled::after {
+  width: var(--tt-sent, 0%);
+}
+[data-look="dark"] .print-bar .tt-print::after {
+  background: #9a4f24;
 }
 
 @media (max-width: 1099px) {
@@ -491,13 +524,46 @@ textarea {
   margin-top: var(--tt-space-2);
 }
 
-/* The paper length line. */
+/* The paper length line: inside the card, 8 px under the Paper length picker, 14 px secondary text. */
 .fits {
   font-size: 14px;
+  line-height: 20px;
   color: var(--tt-text-2);
 }
 .fits p {
-  margin: var(--tt-space-1) 0 0;
+  margin: 8px 0 0;
+}
+.fits p + p {
+  margin-top: 4px;
+}
+.fits:empty {
+  display: none;
+}
+
+/* The Sections help line: 14 px secondary, like the other help text. */
+.sections-intro {
+  margin: 0 0 var(--tt-space-1);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tt-text-2);
+}
+
+/* "Use my location": one line, 44 px tall. On a phone it sits under the place picker at full width. */
+.row .tt-button--secondary {
+  flex: none;
+  height: 44px;
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .field .row {
+    flex-wrap: wrap;
+  }
+  .field .row select {
+    flex: 1 1 100%;
+  }
+  .field .row .tt-button--secondary {
+    flex: 1 1 100%;
+  }
 }
 
 /* The footer carries the build stamp. A local build has no commit, so the stamp is empty and shows nothing. */

@@ -498,6 +498,23 @@
 .tt-switch[aria-checked="true"] .tt-switch__knob {
   transform: translateX(22px);
 }
+/* Dark look (paper-page-finish, Requirement 7): on is a brass track with a pale brass knob on the right, off is a dark track
+   with a thin edge and a dim knob on the left, so the lit switches are the ones that are on. */
+[data-look="dark"] .tt-switch__slot {
+  background: #2a272e;
+  box-shadow: inset 0 0 0 1px #3a3540;
+}
+[data-look="dark"] .tt-switch__knob {
+  background: #6d6352;
+  box-shadow: none;
+}
+[data-look="dark"] .tt-switch[aria-checked="true"] .tt-switch__slot {
+  background: #8f7b52;
+  box-shadow: none;
+}
+[data-look="dark"] .tt-switch[aria-checked="true"] .tt-switch__knob {
+  background: #e6cd93;
+}
 .tt-switch__state {
   font-weight: 400;
   color: var(--tt-text-2);

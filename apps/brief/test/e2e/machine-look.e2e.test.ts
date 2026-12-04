@@ -105,7 +105,7 @@ describe("the Morning Paper in the machine look, on a laptop", () => {
 });
 
 describe("the Morning Paper in the machine look, on a phone", () => {
-  it("has one column, the printer first (print-controls spec, Requirement 4.1), no scrolling box, and Print fixed on a blurred strip", async () => {
+  it("has one column, the printer first (print-controls spec, Requirement 4.1), no scrolling box, and Print fixed on an opaque strip (paper-page-finish, Requirement 1.3)", async () => {
     const page = await open(390, 844);
     try {
       const form = (await box(page, ".paper-form"))!;
@@ -114,7 +114,7 @@ describe("the Morning Paper in the machine look, on a phone", () => {
       expect(await page.locator(".machine-paper").evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
       const bar = await page.getByTestId("print-bar").evaluate((el) => ({ position: getComputedStyle(el).position, blur: getComputedStyle(el).backdropFilter }));
       expect(bar.position).toBe("fixed");
-      expect(bar.blur).toContain("blur");
+      expect(bar.blur).toBe("none"); // amended: a blur let form shapes show at the button ends
       expect(await page.locator(".tt-nav__site").isVisible()).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     } finally {
