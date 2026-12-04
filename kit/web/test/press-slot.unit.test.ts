@@ -118,6 +118,6 @@ describe("Property 3: the paper stops", () => {
 
   test("no knife, no jolt, no rule on the cut mark and no animation on the paper", () => {
     expect(css).not.toMatch(/knife|jolt|data-cut/);
-    expect(css).not.toMatch(/\.tt-paper[^{]*\{[^}]*animation/);
+    expect(css).not.toMatch(/\.tt-paper(?![^{]*::before)[^{]*\{[^}]*animation/); // the tongue (printer-finish) moves, the paper does not
   });
 });

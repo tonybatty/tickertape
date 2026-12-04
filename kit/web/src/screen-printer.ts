@@ -135,7 +135,14 @@ export function createScreenPrinter(o: {
         surface.clear();
         const head = device.printer.printHeadWidth;
         const { marginLeftDots, marginRightDots } = paperGeometry(head, profile.web.paperMm, device.printer.dotsPerMm, head);
-        surface.begin({ widthDots: head, marginLeftDots, marginRightDots, ...(totalRows !== undefined ? { totalRows } : {}) });
+        // The blank rows at the foot of the finished receipt: the screen shows only a short end of them (printer-finish spec, Requirement 8).
+        let blankTailRows = 0;
+        if (finalBitmap !== undefined) {
+          const stride = Math.ceil(finalBitmap.width / 8);
+          const blank = (row: number): boolean => finalBitmap!.data.subarray(row * stride, (row + 1) * stride).every((byte) => byte === 0);
+          while (blankTailRows < finalBitmap.height && blank(finalBitmap.height - 1 - blankTailRows)) blankTailRows += 1;
+        }
+        surface.begin({ widthDots: head, marginLeftDots, marginRightDots, ...(totalRows !== undefined ? { totalRows } : {}), ...(blankTailRows > 0 ? { blankTailRows } : {}) });
         // A reverse feed starts with no paper out: the full-height box is made, and nothing of it shows.
         if (finalBitmap !== undefined) surface.reveal?.(0);
         received = new Uint8Array(0);

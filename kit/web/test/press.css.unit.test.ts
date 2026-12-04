@@ -94,7 +94,7 @@ describe("the parts of the face", () => {
     const key = rule(".tt-press-key {");
     expect(key).toContain("width: calc(36 * var(--tt-u))");
     expect(key).toContain("height: calc(20 * var(--tt-u))");
-    expect(key).toContain("inset 0 1px 2px");
+    expect(key).toContain("border: 1px solid var(--tt-key-edge)"); // printer-finish, Requirement 9
     expect(rule(".tt-press-key-label {")).toContain("10 * var(--tt-u)");
   });
 
@@ -107,21 +107,27 @@ describe("the parts of the face", () => {
     const slot = rule(".tt-press-slot {");
     expect(slot).toContain("height: calc(12 * var(--tt-u))");
     expect(slot).toContain("#050405");
-    expect(slot).toContain("inset 0 calc(4 * var(--tt-u))");
+    expect(slot).toContain("inset 0 3px 3px");
+    expect(rule(".tt-press-slot::after {")).toContain("height: 3px");
     expect(css).toContain("--tt-slot-inset: 80px");
   });
 
-  test("the lip is a 4 px strip at the foot of the body, with no shadow or tooth below it", () => {
+  // Feature: printer-finish, Property 1 (Requirements 1 to 3).
+  test("the lip is a 4 px strip over the paper at the foot of the body, with a 10 px shadow and 4 by 2 px teeth", () => {
     const lip = rule(".tt-press-lip {");
-    expect(lip).toContain("height: calc(4 * var(--tt-u))");
+    expect(lip).toContain("height: 4px");
     expect(lip).toContain("bottom: 0");
-    expect(css).not.toContain(".tt-press-lip::before");
-    expect(css).not.toContain(".tt-press-lip::after");
+    expect(lip).toContain("z-index: 3");
+    expect(rule(".tt-press-lip::before {")).toContain("rgba(0, 0, 0, 0.35)");
+    expect(rule(".tt-press-lip::before {")).toContain("12px");
+    const teeth = rule(".tt-press-lip::after {");
+    expect(teeth).toContain("height: 2px");
+    expect(teeth).toContain("4px 100%");
   });
 
   // Feature: printer-stop, Property 2 (Requirements 2, 3).
-  test("the paper starts at the foot of the body and an empty paper hangs nothing out", () => {
-    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: 0;");
+  test("the paper's top edge is 1 px under the top of the slot, and an empty paper hangs nothing out", () => {
+    expect(rule(".tt-screen-printer.tt-press > .tt-paper {")).toContain("margin-top: calc(1px - 18 * var(--tt-u));");
     const empty = rule(".tt-paper:not(:has(canvas)) {");
     expect(empty).toContain("height: 0");
     expect(empty).toContain("filter: none");
@@ -146,7 +152,7 @@ describe("reduced motion moves nothing", () => {
     const outside = css.slice(0, open);
     expect(outside).not.toMatch(/\banimation(-name)?\s*:/);
     expect(outside).not.toMatch(/\btransition\s*:/);
-    expect(css.slice(open)).toMatch(/\.tt-press-lamp\[data-lamp="printing"\]::before\s*\{\s*animation:/);
+    expect(css.slice(open)).toMatch(/\.tt-press-lamp\[data-lamp="printing"\]::before\s*\{\s*(\/\*[^*]*\*\/\s*)?animation:/);
   });
 });
 

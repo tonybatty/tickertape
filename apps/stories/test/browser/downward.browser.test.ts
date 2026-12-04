@@ -77,8 +77,11 @@ for (const [width, height, name] of [[1920, 1080, "laptop"], [390, 844, "phone"]
           expect(Math.max(...fed.map((s) => s.paperBottom - s.paperTop))).toBeGreaterThan(fed[0]!.paperBottom - fed[0]!.paperTop + 100);
           // The page does not follow the paper: the printer is in view, so the scroll never changes at all.
           expect(new Set([before.scrollY, ...samples.map((s) => s.scrollY), after.scrollY]).size).toBe(1);
-          expect(after.canvasTop!).toBeCloseTo(after.paperTop, 0);
-          expect(after.canvasHeights).toBeCloseTo(after.paperBottom - after.paperTop, 0);
+          // Changed in printer-finish: 30 px of blank lead lie above the first row, under the lip.
+          expect(after.canvasTop!).toBeCloseTo(after.paperTop + 30, 0);
+          // The box holds the canvases under the lead; only blank rows at the foot are cut off on the screen (printer-finish).
+          expect(after.canvasHeights - (after.paperBottom - after.paperTop - 30)).toBeGreaterThanOrEqual(-0.5);
+          expect(after.canvasHeights - (after.paperBottom - after.paperTop - 30)).toBeLessThanOrEqual(130);
           expect(after.paperWidth).toBeLessThanOrEqual(after.pressWidth + 0.5);
           expect(after.canvasRight!).toBeLessThanOrEqual(width);
           expect(after.scrollX).toBeLessThanOrEqual(0);
@@ -111,7 +114,9 @@ describe("the Story dispenser with reduced motion", () => {
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 10_000 });
       const after = await sample(page);
       expect(after.body).toEqual(before.body);
-      expect(after.canvasHeights).toBeCloseTo(after.paperBottom - after.paperTop, 0);
+      // The box holds the canvases under the lead; only blank rows at the foot are cut off on the screen (printer-finish).
+          expect(after.canvasHeights - (after.paperBottom - after.paperTop - 30)).toBeGreaterThanOrEqual(-0.5);
+          expect(after.canvasHeights - (after.paperBottom - after.paperTop - 30)).toBeLessThanOrEqual(130);
       expect(await page.locator("[data-feeding]").count()).toBe(0);
     } finally {
       await context.close();

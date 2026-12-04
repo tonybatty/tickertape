@@ -125,15 +125,7 @@ body.tt-desk {
   margin-right: auto;
 }
 
-@media (max-width: 600px) {
-  .machine {
-    padding-inline: 0;
-  }
-
-  .machine > .paper-area > :not([data-testid="receipt"]) {
-    margin-inline: var(--tt-margin);
-  }
-}
+/* On a phone the printer and the receipt keep the same 16 px side gutters as the other pages (printer-finish spec, Requirement 6). */
 
 /* Notices: a rounded panel in the field colour with a 3 px accent edge on the left. */
 .tt-error,

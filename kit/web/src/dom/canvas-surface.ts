@@ -42,6 +42,8 @@ export function canvasSurface(
   let natural = 0;
   /** The rows of the paper shown by `reveal`, or undefined when the whole paper shows. */
   let revealed: number | undefined;
+  /** The blank rows at the foot of the finished receipt, from `begin`. */
+  let blankTail = 0;
   let watcher: { observe(el: unknown): void; disconnect(): void } | undefined;
 
   /** The width inside the paper's side margins (receipt-paper-size spec): the print area. Without a style reader, the whole width. */
@@ -85,9 +87,43 @@ export function canvasSurface(
   }
 
   /** Reads the box width and zooms every canvas to fit it. A smoothed picture replaces the dot-exact one when it is shrunk. */
+  /** The blank paper above the first row, which the page's CSS gives the box as padding (printer-finish spec): the lip and its shadow lie on it. */
+  function leadPx(): number {
+    const read = (globalThis as { getComputedStyle?: (el: unknown) => { paddingTop: string } }).getComputedStyle;
+    if (read === undefined) return 0;
+    try {
+      return parseFloat(read(container).paddingTop) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  /**
+   * Shows no more than KEEP_TAIL_PX of the blank paper at the foot of the receipt (screen only; the real paper keeps its tail). The last canvases
+   * are pulled down by a negative margin and clipped, so the box ends where the tear is. Returns the rows left out.
+   */
+  const KEEP_TAIL_PX = 13;
+  function trimTail(): number {
+    let left = Math.max(0, blankTail - Math.ceil((KEEP_TAIL_PX * ratio) / (scale * fit)));
+    const total = left;
+    for (let i = tiles.length - 1; i >= 0; i -= 1) {
+      const held = tiles[i];
+      if (held === undefined) continue;
+      const rows = Math.min(held.canvas.height, left);
+      left -= rows;
+      const cut = `${(rows * scale) / ratio}px`;
+      const style = held.canvas.style as Record<string, string>;
+      style.marginBottom = rows > 0 ? `-${cut}` : "";
+      style.clipPath = rows > 0 ? `inset(0 0 ${cut} 0)` : "";
+    }
+    return total - left;
+  }
+
   function setRevealHeight(): void {
     if (revealed === undefined || container.style === undefined) return;
-    container.style.height = `${(revealed * scale * fit) / ratio}px`;
+    const cut = blankTail > 0 ? trimTail() : 0;
+    const rows = Math.max(0, revealed - cut);
+    container.style.height = `${(rows * scale * fit) / ratio + leadPx()}px`;
   }
 
   function refit(): void {
@@ -103,7 +139,8 @@ export function canvasSurface(
   }
 
   return {
-    begin({ widthDots, marginLeftDots, marginRightDots, totalRows }): void {
+    begin({ widthDots, marginLeftDots, marginRightDots, totalRows, blankTailRows }): void {
+      blankTail = blankTailRows ?? 0;
       // The largest whole number of device pixels to a dot that fits the paper, or 1.
       const paperDots = widthDots + marginLeftDots + marginRightDots;
       const fits = (contentWidth() * ratio) / paperDots;
