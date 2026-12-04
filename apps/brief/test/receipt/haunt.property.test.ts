@@ -6,13 +6,12 @@ import { describe, expect, it } from "vitest";
 import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import type { PaperResult, SectionId } from "../../src/receipt/types.js";
-import { pickStory, storyLines } from "../../src/receipt/story.js";
+import { riddleFor } from "../../src/receipt/extras/picks.js";
 import { WORDS } from "../../src/receipt/words.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 import { baseInput, inputArb } from "../support.js";
 
-const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "story", "storyStub", "note"];
+const SAME: readonly SectionId[] = ["weather", "news", "onThisDay", "sudoku", "storyStub", "note"];
 
 /** The words of each top-level Section, by id, read from the document's text runs. */
 function words(r: PaperResult): Map<string, string> {
@@ -40,18 +39,8 @@ function words(r: PaperResult): Map<string, string> {
   return out;
 }
 
-/** The whole story section of a paper's text: from its heading to the end of its credit line, white space made single. */
-function storySection(text: string): string {
-  const flat = text.replace(/\s+/g, " ");
-  const from = flat.indexOf(WORDS.storyHeading);
-  const credit = flat.indexOf("Public domain.", from);
-  expect(from, "the story heading").toBeGreaterThanOrEqual(0);
-  expect(credit, "the story credit").toBeGreaterThan(from);
-  return flat.slice(from, credit + "Public domain.".length);
-}
-
 describe("Property 20: The Daily Haunt changes only what it should", () => {
-  it("keeps the other Sections' words and changes the title, the sky, the moon, the countdown and the story rule", () => {
+  it("keeps the other Sections' words and changes the title, the sky, the moon, and the countdown", () => {
     fc.assert(
       fc.property(inputArb, (input) => {
         const off = buildPaper({ ...input, haunt: false, budgetCm: 500 }, PROFILE_58MM, realKit, CAPS_NONE);
@@ -66,10 +55,6 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
           expect(off.text.toLowerCase()).toContain(todo.toLowerCase());
           expect(on.text.toLowerCase()).toContain(todo.toLowerCase());
         }
-        // The same story, word for word, in both. A story is left out only when no one-minute story is stored.
-        const left = off.fits.find((f) => f.part === "story")!.state === "left-out";
-        expect(left).toBe(!input.stories.some((st) => st.shelf === 1));
-        if (!left) expect(storySection(on.text)).toBe(storySection(off.text));
         expect(off.text).not.toContain("The Dark Hours");
         expect(off.text).not.toMatch(/nights? until|Tonight is/);
         expect(off.fits.find((f) => f.part === "moon")).toEqual({ part: "moon", state: "left-out", reason: "Only in the Daily Haunt." });
@@ -78,27 +63,22 @@ describe("Property 20: The Daily Haunt changes only what it should", () => {
         expect(on.text.toLowerCase()).toContain("the dark hours");
         expect(on.text).toMatch(/nights? until|Tonight is/);
         expect(on.fits.find((f) => f.part === "moon")!.state).toBe("full");
-        // The Haunt never changes which story is chosen, or whether it fits.
-        expect(on.fits.find((f) => f.part === "story")).toEqual(off.fits.find((f) => f.part === "story"));
       }),
       { numRuns: 100 },
     );
   });
 
-  it("sets the same whole story in the Haunt and the everyday paper on fixed dates, at both widths", () => {
-    const dates = ["2026-10-31", "2026-11-01", "2026-12-01", "2026-12-24", "2027-01-15", "2027-03-02", "2027-06-21", "2027-09-09"] as const;
+  it("prints the same riddle and the same answer in the Haunt and the everyday paper (spec paper-choices)", () => {
+    const dates = ["2026-10-31", "2026-11-01", "2026-12-01", "2026-12-24", "2027-01-15"] as const;
     for (const date of dates) {
-      for (const profile of [PROFILE_58MM, PROFILE_80MM]) {
-        const input = baseInput({ date, stories: FAKE_STORIES, budgetCm: 500 });
-        const off = buildPaper({ ...input, haunt: false }, profile, realKit, CAPS_NONE);
-        const on = buildPaper({ ...input, haunt: true }, profile, realKit, CAPS_NONE);
-        if (!off.ok || !on.ok) throw new Error(`${date}: the paper did not build`);
-        const picked = pickStory(date, FAKE_STORIES)!;
-        const section = storySection(off.text);
-        expect(storySection(on.text), date).toBe(section);
-        // Every paragraph of the chosen story is in it, whole.
-        for (const paragraph of storyLines(picked).paragraphs) expect(section, date).toContain(paragraph);
-        expect(section, date).toContain(picked.title);
+      const input = baseInput({ date, budgetCm: 500 });
+      const off = buildPaper({ ...input, haunt: false }, PROFILE_80MM, realKit, CAPS_NONE);
+      const on = buildPaper({ ...input, haunt: true }, PROFILE_80MM, realKit, CAPS_NONE);
+      if (!off.ok || !on.ok) throw new Error(`${date}: the paper did not build`);
+      const r = riddleFor(date);
+      for (const p of [off, on]) {
+        expect(p.text.replace(/\s+/g, " "), date).toContain(r.text);
+        expect(p.text.replace(/\s+/g, " "), date).toContain(r.answer);
       }
     }
   });

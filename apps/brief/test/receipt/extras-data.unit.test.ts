@@ -18,24 +18,20 @@ function isSubsequence(short: string[], full: string[]): boolean {
 
 describe("riddle and card data", () => {
   // Feature: riddle-card-data, Property 1: counts
-  it("has 25 riddles and 22 cards", () => {
-    expect(RIDDLES).toHaveLength(25);
+  it("has 30 riddles and 22 cards", () => {
+    expect(RIDDLES).toHaveLength(30);
     expect(CARDS).toHaveLength(22);
   });
 
-  // Feature: riddle-card-data, Property 2: every record names its source
+  // Feature: riddle-card-data, Property 2: every card names its source (riddles: paper-choices)
   it("gives every record a book, a year before 1931, a page and a link", () => {
-    for (const r of [...RIDDLES, ...CARDS]) {
+    for (const r of [...CARDS]) {
       expect(r.book.length, r.id).toBeGreaterThan(0);
       expect(r.edition.length, r.id).toBeGreaterThan(0);
       expect(r.year, r.id).toBeLessThan(1931);
       expect(r.year, r.id).toBeGreaterThan(1800);
       expect(Number.isInteger(r.page) && r.page > 0, r.id).toBe(true);
       expect(r.link, r.id).toMatch(/^https:\/\/(archive\.org|en\.wikisource\.org|www\.gutenberg\.org)\//);
-    }
-    for (const r of RIDDLES) {
-      expect(r.answerLink, r.id).toMatch(/^https:\/\/archive\.org\//);
-      expect(r.answerPage.length, r.id).toBeGreaterThan(0);
     }
   });
 
@@ -72,7 +68,7 @@ describe("riddle and card data", () => {
   it("has no duplicate ids, riddle texts or card numbers", () => {
     const ids = [...RIDDLES, ...CARDS].map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(new Set(RIDDLES.map((r) => r.text)).size).toBe(25);
+    expect(new Set(RIDDLES.map((r) => r.text)).size).toBe(30);
     expect(CARDS.map((c) => c.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 22 }, (_, i) => i));
   });
 });

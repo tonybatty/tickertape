@@ -32,7 +32,7 @@ async function open(): Promise<Page> {
   });
   const page = await context.newPage();
   await page.goto(app!.url);
-  await page.getByRole("switch").waitFor();
+  await page.getByRole("switch", { name: "Daily Haunt" }).waitFor();
   return page;
 }
 
@@ -58,7 +58,7 @@ describe("the waiting line", () => {
     it(`reads at 4.5 to 1 and at 15 px or more in the ${look} look`, async () => {
       const page = await open();
       try {
-        const sw = page.getByRole("switch");
+        const sw = page.getByRole("switch", { name: "Daily Haunt" });
         if (((await sw.getAttribute("aria-checked")) === "true") !== (look === "haunt")) await sw.click();
         await page.waitForSelector(look === "haunt" ? ".desk.haunt" : ".desk:not(.haunt)");
         const line = page.getByTestId("machine-waiting");
@@ -93,11 +93,11 @@ describe("the Daily Haunt switch", () => {
     try {
       const sw = page.getByRole("switch", { name: /Daily Haunt/ });
       expect(await sw.count()).toBe(1);
-      const beside = await page.locator(".haunt-switch").evaluate((label) =>
+      const beside = await page.locator(".haunt-switch:not(.section-switch)").evaluate((label) =>
         [...label.querySelectorAll("*")].filter((el) => el.tagName !== "INPUT").map((el) => (el.textContent ?? "").trim()),
       );
       expect(beside.filter((text) => /^(on|off)$/i.test(text))).toEqual([]);
-      const labelText = await page.locator(".haunt-switch").evaluate((label) => (label.textContent ?? "").trim());
+      const labelText = await page.locator(".haunt-switch:not(.section-switch)").evaluate((label) => (label.textContent ?? "").trim());
       expect(labelText).not.toMatch(/\b(on|off)\s*$/i);
       const before = await sw.getAttribute("aria-checked");
       await sw.click();

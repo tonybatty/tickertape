@@ -7,11 +7,10 @@ import { buildPaper } from "../receipt/build.js";
 import { detectCapabilities } from "../receipt/capabilities.js";
 import { nearestCity } from "../receipt/cities.js";
 import { dateInZone } from "../receipt/date.js";
-import { EXAMPLE_TODOS, MAX_NOTE_CHARS, hauntOn, loadSettings, saveSetting } from "../receipt/store.js";
+import { EXAMPLE_TODOS, MAX_NOTE_CHARS, hauntOn, loadSettings, saveSetting, savedSections } from "../receipt/store.js";
 import { MAX_TODOS, MAX_TODO_CHARS } from "../receipt/todos.js";
-import type { Capabilities, Dated, NewsDay, PaperResult, Place, WeatherDay } from "../receipt/types.js";
+import type { Capabilities, ChoosableId, Dated, NewsDay, PaperResult, Place, WeatherDay } from "../receipt/types.js";
 import { loadNews, loadWeather, type Fetcher } from "../receipt/data.js";
-import type { Story } from "../stories.js";
 import { TEXT, fill } from "./text.js";
 
 // The one place with state. It holds the form, saves the settings, builds the paper with buildPaper,
@@ -35,7 +34,6 @@ export interface PaperDeps {
   env: { usb?: unknown; isSecureContext?: boolean };
   nowMs: () => number;
   release: boolean;
-  stories: () => readonly Story[];
   fetcher: Fetcher;
   timeoutMs?: number;
   storiesAddress: string | null;
@@ -62,6 +60,7 @@ export interface PaperState {
   haunt: Ref<boolean>;
   partialCut: Ref<boolean>;
   budgetCm: Ref<number>;
+  sections: Ref<Record<ChoosableId, boolean>>;
   firstVisit: Ref<boolean>;
   message: Ref<Message | null>;
   paper: Ref<PaperResult | null>;
@@ -82,6 +81,7 @@ export interface PaperState {
   setHaunt(on: boolean): void;
   setPartialCut(on: boolean): void;
   setBudget(cm: number): void;
+  setSection(id: ChoosableId, on: boolean): void;
   useLocation(): Promise<void>;
   print(): Promise<JobState>;
   /** Print now (print-now spec): waits until the paper is ready, then prints once with no click and no chooser. */
@@ -101,6 +101,7 @@ export function usePaper(deps: PaperDeps): PaperState {
   const haunt = ref(hauntOn(saved, deps.release));
   const partialCut = ref(saved.partialCut);
   const budgetCm = ref(saved.budgetCm);
+  const sections = ref(saved.sections);
   const message = ref<Message | null>(null);
   const paper = shallowRef<PaperResult | null>(null);
   const buildFailed = ref(false);
@@ -168,9 +169,9 @@ export function usePaper(deps: PaperDeps): PaperState {
         note: note.value,
         weather: weather.value,
         news: news.value,
-        stories: deps.stories(),
         storiesAddress: deps.storiesAddress,
         budgetCm: budgetCm.value,
+        sections: sections.value,
         partialCut: partialCut.value,
         nowMs,
       },
@@ -227,6 +228,7 @@ export function usePaper(deps: PaperDeps): PaperState {
     haunt,
     partialCut,
     budgetCm,
+    sections,
     firstVisit,
     message,
     paper,
@@ -283,6 +285,11 @@ export function usePaper(deps: PaperDeps): PaperState {
     setBudget(cm) {
       budgetCm.value = cm;
       saveSetting(deps.storage, "budget", cm);
+      changed();
+    },
+    setSection(id, on) {
+      sections.value = { ...sections.value, [id]: on };
+      saveSetting(deps.storage, "sections", savedSections(sections.value));
       changed();
     },
     useLocation() {

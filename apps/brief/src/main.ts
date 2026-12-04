@@ -1,8 +1,7 @@
 import { createPrintNow, type Surface } from "@tickertape/web";
 import { applyLook, browserEnv, browserReducedMotion, browserStorage, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
 import { createApp, h, watch } from "vue";
-import { registerPaperWorker, RELEASE_BUILD, selectStories, siteHref, storiesAddress } from "./site.js";
-import { loadPaperStories } from "./stories.js";
+import { registerPaperWorker, RELEASE_BUILD, siteHref, storiesAddress } from "./site.js";
 import { App } from "./ui/App.js";
 import { TEXT } from "./ui/text.js";
 import "@tickertape/web/press.css";
@@ -22,7 +21,6 @@ const surface: Surface = {
   reveal: (rows) => current?.reveal?.(rows),
 };
 
-const stories = loadPaperStories(selectStories);
 
 const paper = usePaper({
   storage: browserStorage(),
@@ -31,7 +29,6 @@ const paper = usePaper({
   env: browserEnv(),
   nowMs: () => Date.now(),
   release: RELEASE_BUILD,
-  stories: () => stories,
   fetcher: browserFetcher,
   storiesAddress: storiesAddress(),
   reducedMotion: () => browserReducedMotion(),

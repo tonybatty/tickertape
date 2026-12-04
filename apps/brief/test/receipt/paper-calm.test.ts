@@ -1,4 +1,5 @@
 // Spec paper-calm: one spacing rhythm, clear paper round every rule and tear line, quiet credits, 45 cm default.
+import { riddleFor } from "../../src/receipt/extras/picks.js";
 import { PROFILE_58MM, PROFILE_80MM, getDot, inkReport, render, type Bitmap, type DeviceProfile } from "@tickertape/core";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -11,14 +12,12 @@ import { parseNews } from "../../src/receipt/news.js";
 import { CUT_ORDER, HAUNT_PRIORITY, PRIORITY } from "../../src/receipt/sections.js";
 import { BUDGET_CHOICES, DEFAULT_BUDGET_CM, loadSettings } from "../../src/receipt/store.js";
 import { parseWeather } from "../../src/receipt/weather.js";
-import { loadPaperStories } from "../../src/stories.js";
 import { NOW_MS, baseInput } from "../support.js";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 const weather = parseWeather(fixture("open-meteo-london-2026-12-01.json"), "2026-12-01");
 const news = parseNews(fixture("wikipedia-featured-2026-12-01.json"));
 if (!weather.ok || !news.ok) throw new Error("The sample data did not parse.");
-const stories = loadPaperStories((load) => load({ release: false }));
 
 const input = (haunt: boolean, budgetCm: number) =>
   baseInput({
@@ -27,9 +26,7 @@ const input = (haunt: boolean, budgetCm: number) =>
     note: "Be kind, the post is late.",
     weather: { data: weather.day, fetchedAtMs: NOW_MS },
     news: { data: news.day, fetchedAtMs: NOW_MS },
-    stories,
     storiesAddress: "https://example.org/tickertape/stories/",
-    twoColumns: true,
   });
 
 function paper(profile: DeviceProfile, haunt: boolean, budgetCm: number) {
@@ -153,7 +150,8 @@ describe("45 cm paper", () => {
       expect(made.lengthCm).toBeLessThanOrEqual(45);
       expect(inkReport(bitmap).withinLimit).toBe(true);
       const text = made.text.replace(/\s+/g, " ");
-      expect(text).toContain("What is the first thing a man sets in his garden");
+      expect(text).toContain(riddleFor("2026-12-01").text);
+      expect(text.trim().endsWith(riddleFor("2026-12-01").answer)).toBe(true);
       expect(text).toContain(haunt ? "The Last Judgment" : "Lost time is never found again");
     });
   }

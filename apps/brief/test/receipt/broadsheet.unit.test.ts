@@ -10,7 +10,6 @@ import { detectCapabilities } from "../../src/receipt/capabilities.js";
 import { parseNews } from "../../src/receipt/news.js";
 import { parseWeather } from "../../src/receipt/weather.js";
 import { baseInput, NOW_MS } from "../support.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 const weather = parseWeather(fixture("open-meteo-london-2026-12-01.json"), "2026-12-01");
@@ -24,7 +23,6 @@ const input = (haunt: boolean) =>
     note: "Be kind, the post is late.",
     weather: { data: weather.day, fetchedAtMs: NOW_MS },
     news: { data: news.day, fetchedAtMs: NOW_MS },
-    stories: [...FAKE_STORIES],
     storiesAddress: "https://tonybatty.github.io/tickertape/stories/",
   });
 

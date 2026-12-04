@@ -9,7 +9,6 @@ import { buildPaper } from "../src/receipt/build.js";
 import { detectCapabilities } from "../src/receipt/capabilities.js";
 import { CITIES } from "../src/receipt/cities.js";
 import type { PaperInput } from "../src/receipt/types.js";
-import type { Story } from "../src/stories.js";
 
 const [outArg, tag] = process.argv.slice(2);
 if (outArg === undefined || tag === undefined) throw new Error("Usage: digit-pictures.ts <outDir> <tag>");
@@ -17,18 +16,6 @@ const outDir = resolve(outArg);
 mkdirSync(outDir, { recursive: true });
 
 const NOW = Date.UTC(2026, 11, 1, 9, 0);
-const story: Story = {
-  id: "numbers",
-  title: "Room 11",
-  author: "A. Writer",
-  translator: null,
-  shelf: 1,
-  mark: "neither",
-  markReason: "Neither.",
-  text: "In 1945 the clock struck 1 and then 11. Page 1 of 1901 had 10 lines, 23 words and 4567 marks, 0 left and 89 more.",
-  status: "reviewed",
-  editionYear: 1890,
-};
 const news = {
   headlines: ["In 1945 the war ends, 11 days after the vote of 1 May.", "Prices rise 3.5 per cent in 2026.", "A third headline about 19 ships."],
   onThisDay: { year: 1945, text: "Soldiers (pictured) raise a flag over the island." },
@@ -43,7 +30,6 @@ for (const [name, profile] of [["80mm", PROFILE_80MM], ["58mm", PROFILE_58MM]] a
     note: "",
     weather: null,
     news: { data: news, fetchedAtMs: NOW },
-    stories: [story],
     storiesAddress: null,
     budgetCm: 35,
     partialCut: false,

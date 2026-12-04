@@ -8,14 +8,12 @@ import { dressFor, weatherPicture } from "../../src/receipt/broadsheet/pictures.
 import { detectCapabilities } from "../../src/receipt/capabilities.js";
 import { parseNews } from "../../src/receipt/news.js";
 import { parseWeather } from "../../src/receipt/weather.js";
-import { loadPaperStories } from "../../src/stories.js";
 import { NOW_MS, baseInput } from "../support.js";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 const weather = parseWeather(fixture("open-meteo-london-2026-12-01.json"), "2026-12-01");
 const news = parseNews(fixture("wikipedia-featured-2026-12-01.json"));
 if (!weather.ok || !news.ok) throw new Error("The sample data did not parse.");
-const stories = loadPaperStories((load) => load({ release: false }));
 
 /** The leftmost and rightmost ink column of the rows `from` up to `to`, or null for no ink. */
 function inkSpan(bitmap: Bitmap, from: number, to: number): { left: number; right: number } | null {
@@ -44,7 +42,6 @@ describe("the weather paragraph lines up with the name plate", () => {
             note: "Be kind, the post is late.",
             weather: { data: weather.day, fetchedAtMs: NOW_MS },
             news: { data: news.day, fetchedAtMs: NOW_MS },
-            stories: [...stories],
             storiesAddress: "https://tonybatty.github.io/tickertape/stories/",
           }),
           profile,

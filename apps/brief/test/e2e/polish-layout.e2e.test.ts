@@ -34,7 +34,7 @@ async function open(width: number, height: number, reducedMotion: "reduce" | "no
   });
   const page = await context.newPage();
   await page.goto(app!.url);
-  await page.getByRole("switch").waitFor();
+  await page.getByRole("switch", { name: "Daily Haunt" }).waitFor();
   return page;
 }
 
@@ -67,7 +67,7 @@ describe("the Daily Haunt background", () => {
     it(`${w} by ${h}: the dark reaches both edges and nothing scrolls sideways`, async () => {
       const page = await open(w, h);
       try {
-        await page.getByRole("switch").check();
+        await page.getByRole("switch", { name: "Daily Haunt" }).check();
         await page.waitForSelector(".desk.haunt");
         const facts = await page.evaluate(() => ({
           html: getComputedStyle(document.documentElement).backgroundColor,
@@ -118,13 +118,13 @@ describe("the Daily Haunt switch", () => {
   it("is a big switch with ON and OFF words, contrast, a focus outline and a keyboard", async () => {
     const page = await open(1920, 1080);
     try {
-      const sw = page.getByRole("switch");
+      const sw = page.getByRole("switch", { name: "Daily Haunt" });
       expect(await sw.getAttribute("type")).toBe("checkbox");
       const box = await sw.boundingBox();
       // Machine look: a 48 by 26 px brass lever in a row at least 44 px tall, no words on it.
       expect(Math.round(box!.width)).toBe(48);
       expect(Math.round(box!.height)).toBe(26);
-      const row = await page.locator(".haunt-switch").boundingBox();
+      const row = await page.locator(".haunt-switch:not(.section-switch)").boundingBox();
       expect(row!.height).toBeGreaterThanOrEqual(44);
       const state = () =>
         sw.evaluate((el) => ({ words: getComputedStyle(el, "::before").content, track: getComputedStyle(el).backgroundColor, checked: (el as HTMLInputElement).checked }));
@@ -150,7 +150,7 @@ describe("the Daily Haunt switch", () => {
     for (const [mode, expected] of [["reduce", "0s"], ["no-preference", "0.15s"]] as const) {
       const page = await open(1920, 1080, mode);
       try {
-        const knob = await page.getByRole("switch").evaluate((el) => getComputedStyle(el, "::after").transitionDuration);
+        const knob = await page.getByRole("switch", { name: "Daily Haunt" }).evaluate((el) => getComputedStyle(el, "::after").transitionDuration);
         expect(knob).toBe(expected);
       } finally {
         await page.context().close();

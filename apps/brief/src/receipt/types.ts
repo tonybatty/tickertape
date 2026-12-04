@@ -1,5 +1,4 @@
 import type { Page, ReceiptDocument } from "@tickertape/core";
-import type { Story } from "../stories.js";
 
 export type DateKey = string; // "2026-12-01"
 
@@ -46,12 +45,17 @@ export type SectionId =
   | "moon"
   | "tarot"
   | "sudoku"
-  | "story"
   | "riddle"
   | "saying"
   | "storyStub"
   | "note"
-  | "todos";
+  | "todos"
+  /** Today's riddle answer, upside down at the foot of the paper. It has no switch of its own: it follows the riddle. */
+  | "riddleAnswer";
+
+/** The Sections with a switch in the order form. `storyStub` is the QR code. */
+export const CHOOSABLE = ["weather", "news", "onThisDay", "sky", "moon", "tarot", "riddle", "saying", "sudoku", "todos", "storyStub"] as const;
+export type ChoosableId = (typeof CHOOSABLE)[number];
 
 export interface PaperInput {
   date: DateKey;
@@ -63,15 +67,14 @@ export interface PaperInput {
   /** Null means no data for today. */
   weather: Dated<WeatherDay> | null;
   news: Dated<NewsDay> | null;
-  stories: readonly Story[];
   /** The full address of the Story dispenser, or null. */
   storiesAddress: string | null;
   budgetCm: number;
   /** The saved setting, before the profile and kit checks. */
   partialCut: boolean;
   nowMs: number;
-  /** Two columns for the story on 80 mm paper. Left out, it is `TWO_COLUMNS_ON` of the kit. A test or a script sets it. */
-  twoColumns?: boolean;
+  /** The Sections the visitor turned off or on. A Section not named, or the whole field left out, is on. Spec paper-choices. */
+  sections?: Partial<Record<ChoosableId, boolean>>;
 }
 
 export interface Fit {

@@ -1,5 +1,4 @@
-import { appBase, registerWorker, settingsKey, siteAddress, siteLink, storiesForBuild } from "@tickertape/deploy";
-import type { Story } from "./stories.js";
+import { appBase, registerWorker, settingsKey, siteAddress, siteLink } from "@tickertape/deploy";
 
 // The only file that imports @tickertape/deploy. Paths, settings keys, the release flag and the worker
 // all come through here.
@@ -8,11 +7,6 @@ import type { Story } from "./stories.js";
 export const RELEASE_BUILD: boolean = typeof __TICKERTAPE_RELEASE__ === "boolean" ? __TICKERTAPE_RELEASE__ : false;
 
 export { settingsKey };
-
-/** Leaves out every story that has not been reviewed when this is the release build. */
-export function selectStories(load: (options: { release: boolean }) => Story[]): Story[] {
-  return storiesForBuild(RELEASE_BUILD ? { TICKERTAPE_RELEASE: "1" } : {}, load);
-}
 
 /** The address of the site, as a link on a page. */
 export const siteHref = (): string => siteLink();

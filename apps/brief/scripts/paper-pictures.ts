@@ -14,7 +14,6 @@ import { CITIES } from "../src/receipt/cities.js";
 import { parseNews } from "../src/receipt/news.js";
 import { parseWeather } from "../src/receipt/weather.js";
 import type { PaperInput } from "../src/receipt/types.js";
-import { loadPaperStories } from "../src/stories.js";
 import { storiesAddress } from "../src/site.js";
 
 const [outArg, tag, columns] = process.argv.slice(2);
@@ -28,7 +27,6 @@ const NOW = Date.UTC(2026, 11, 1, 9, 0);
 const weather = parseWeather(JSON.parse(readFileSync(here("../test/fixtures/open-meteo-london-2026-12-01.json"), "utf8")), DATE);
 const news = parseNews(JSON.parse(readFileSync(here("../test/fixtures/wikipedia-featured-2026-12-01.json"), "utf8")));
 if (!weather.ok || !news.ok) throw new Error("The sample data did not parse.");
-const stories = loadPaperStories((load) => load({ release: false }));
 
 for (const haunt of [false, true]) {
   const input: PaperInput = {
@@ -39,12 +37,10 @@ for (const haunt of [false, true]) {
     note: "Be kind, the post is late.",
     weather: { data: weather.day, fetchedAtMs: NOW },
     news: { data: news.day, fetchedAtMs: NOW },
-    stories,
     storiesAddress: storiesAddress(),
     budgetCm: Number(process.env["BUDGET_CM"] ?? 35),
     partialCut: false,
     nowMs: NOW,
-    ...(columns === "columns" ? { twoColumns: true } : {}),
   };
   for (const [name, profile] of [["80mm", PROFILE_80MM], ["58mm", PROFILE_58MM]] as const) {
     const caps = detectCapabilities(realKit, profile);
@@ -66,7 +62,6 @@ for (const haunt of [false, true]) {
         overBudget: paper.overBudget,
         inkShare: Math.round(ink.inkShare * 1000) / 10,
         withinLimit: ink.withinLimit,
-        story: stories.length > 0 ? undefined : "none",
         cut: paper.fits.filter((f) => f.state !== "full").map((f) => `${f.part}:${f.state}`),
       }),
     );

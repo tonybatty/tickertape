@@ -10,13 +10,12 @@ import { RIDDLES } from "../../src/receipt/extras/riddles.js";
 import { CUT_ORDER } from "../../src/receipt/sections.js";
 import type { PaperInput } from "../../src/receipt/types.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
-import { FAKE_STORIES } from "../fakes/stories.js";
 import { baseInput, squash } from "../support.js";
 
 const START = dayNumber("2026-12-01");
 const dateArb = fc.integer({ min: 0, max: 3000 }).map((n) => fromDayNumber(START + n));
 const words = (text: string): string => squash(text.replace(/\n/g, " "));
-const input = (over: Partial<PaperInput>): PaperInput => ({ ...baseInput(), stories: FAKE_STORIES, budgetCm: 200, ...over });
+const input = (over: Partial<PaperInput>): PaperInput => ({ ...baseInput(), budgetCm: 200, ...over });
 
 describe("paper-extras picks", () => {
   // Feature: paper-extras, Property 1: The picks are by date
@@ -26,25 +25,25 @@ describe("paper-extras picks", () => {
         expect(riddleFor(date)).toBe(riddleFor(date));
         expect(RIDDLES).toContain(riddleFor(date));
         expect(CARDS).toContain(cardFor(date));
-        expect(riddleFor(addDays(date, -1))).toBe(RIDDLES[(dayNumber(date) - 1 + 25 * 1000) % 25]);
+        expect(riddleFor(addDays(date, -1))).toBe(RIDDLES[(dayNumber(date) - 1 + 30 * 1000) % 30]);
       }),
       { numRuns: 200 },
     );
   });
 
   // Feature: paper-extras, Property 1: Every riddle and card is reachable
-  it("reaches all 25 riddles in 25 days and all 22 cards in 22 days", () => {
-    const riddles = new Set(Array.from({ length: 25 }, (_, i) => riddleFor(fromDayNumber(START + i)).id));
+  it("reaches all 30 riddles in 30 days and all 22 cards in 22 days", () => {
+    const riddles = new Set(Array.from({ length: 30 }, (_, i) => riddleFor(fromDayNumber(START + i)).id));
     const cards = new Set(Array.from({ length: 22 }, (_, i) => cardFor(fromDayNumber(START + i)).id));
-    expect(riddles.size).toBe(25);
+    expect(riddles.size).toBe(30);
     expect(cards.size).toBe(22);
-    expect(riddleFor("1969-12-31")).toBe(RIDDLES[24]);
+    expect(riddleFor("1969-12-31")).toBe(RIDDLES[29]);
   });
 });
 
 describe("paper-extras sections", () => {
   // Feature: paper-extras, Property 2: The riddle and yesterday's answer are copied
-  it("prints the riddle words and yesterday's answer, in both editions", () => {
+  it("prints today's riddle and its answer, and not yesterday's riddle, in both editions (spec paper-choices)", () => {
     for (const haunt of [false, true]) {
       for (const date of ["2026-12-01", "2026-12-02", "2026-12-17"]) {
         const r = buildPaper(input({ date, haunt }), PROFILE_80MM, realKit, CAPS_NONE);
@@ -54,8 +53,9 @@ describe("paper-extras sections", () => {
         const today = riddleFor(date);
         const yesterday = riddleFor(addDays(date, -1));
         expect(text, `${date} riddle`).toContain(words(today.text));
-        expect(text, `${date} yesterday's riddle`).toContain(words(yesterday.text));
-        expect(text, `${date} answer`).toContain(words(yesterday.answer));
+        expect(text, `${date} yesterday's riddle`).not.toContain(words(yesterday.text));
+        expect(text, `${date} answer`).toContain(words(today.answer));
+        expect(text.endsWith(words(today.answer)), `${date} the answer is last`).toBe(true);
         expect(r.fits.find((f) => f.part === "riddle")?.state).toBe("full");
       }
     }

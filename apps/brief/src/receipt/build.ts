@@ -2,9 +2,10 @@ import { CURRENT_VERSION, type DeviceProfile, type ReceiptDocument } from "@tick
 import type { Kit } from "../kit.js";
 import { MARGIN, dressFor } from "./broadsheet/pictures.js";
 import { applyDecisions, decisionsFrom } from "./budget.js";
+import { WORDS } from "./words.js";
 import { fitsFor } from "./fits.js";
 import { HAUNT_PRIORITY, PRIORITY, SECTIONS_BUILT, SECTION_FUNCTIONS, SECTION_ORDER } from "./sections.js";
-import type { Capabilities, PaperInput, PaperResult, SectionId } from "./types.js";
+import type { Capabilities, ChoosableId, PaperInput, PaperResult, SectionId } from "./types.js";
 
 /**
  * Parts that print text or a code, and so are moved one cell in from the left margin. Pictures are not: each is centred
@@ -45,9 +46,15 @@ export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, 
   const absent = new Map<SectionId, string>();
   const notes = new Map<SectionId, string>();
   for (const id of SECTION_ORDER) {
-    if (!SECTIONS_BUILT.includes(id)) continue;
+    const answer = id === "riddleAnswer";
+    if (!SECTIONS_BUILT.includes(id) && !answer) continue;
     const make = SECTION_FUNCTIONS[id];
     if (make === undefined) continue;
+    // A Section the visitor turned off is not built. The riddle's answer follows the riddle.
+    if (answer ? !ids.includes("riddle") : input.sections?.[id as ChoosableId] === false) {
+      if (!answer) absent.set(id, WORDS.turnedOff);
+      continue;
+    }
     const out = make(input, env);
     if ("absent" in out) {
       absent.set(id, out.absent);
@@ -76,6 +83,9 @@ export function buildPaper(input: PaperInput, profile: DeviceProfile, kit: Kit, 
   const budgeted = kit.layout(expanded.document as ReceiptDocument, printer, { lengthBudgetMm: input.budgetCm * 10 });
   if (!budgeted.ok) return { ok: false, field: budgeted.field, message: budgeted.message };
   const { decisions } = decisionsFrom(budgeted.page.layoutReport, ids);
+  // The answer goes with its riddle, so a paper never prints an answer without its question.
+  const riddleAt = ids.indexOf("riddle");
+  if (riddleAt >= 0 && decisions.some((d) => d.kind === "removed" && d.index === riddleAt)) decisions.push({ kind: "removed", index: ids.indexOf("riddleAnswer") });
   const document = applyDecisions(expanded.document as ReceiptDocument, decisions);
 
   const final = kit.layout(document, printer);

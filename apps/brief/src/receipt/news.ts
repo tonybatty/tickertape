@@ -1,4 +1,5 @@
 import type { DateKey, NewsDay } from "./types.js";
+import { isGentle } from "./gentle.js";
 import { wrapText } from "./todos.js";
 import { WORDS } from "./words.js";
 
@@ -79,24 +80,27 @@ export function parseNews(json: unknown): { ok: true; day: NewsDay } | { ok: fal
       const story = (item as Record<string, unknown> | null)?.["story"];
       if (typeof story !== "string") continue;
       const text = stripCaptionWords(plainText(story));
-      if (text.length > 0) headlines.push(text);
+      // Gentle only, the rest in feed order (spec paper-choices).
+      if (text.length > 0 && isGentle(text)) headlines.push(text);
       if (headlines.length === 3) break;
     }
-    if (headlines.length === 0) return { ok: false };
-    let onThisDay: NewsDay["onThisDay"] = null;
+    const events: Array<{ year: number; text: string }> = [];
     const otd = j["onthisday"];
     if (Array.isArray(otd)) {
       for (const item of otd) {
         const o = item as Record<string, unknown> | null;
         const text = typeof o?.["text"] === "string" ? stripCaptionWords(plainText(o["text"])) : "";
         const year = o?.["year"];
-        if (text.length > 0 && typeof year === "number" && Number.isInteger(year)) {
-          onThisDay = { year, text };
-          break;
-        }
+        if (text.length > 0 && isGentle(text) && typeof year === "number" && Number.isInteger(year)) events.push({ year, text });
       }
     }
-    return { ok: true, day: { headlines, onThisDay } };
+    // Fewer than two gentle headlines: fill from "On this day" of the same feed, after the item the On this day section prints.
+    for (const e of events.slice(1)) {
+      if (headlines.length >= 2) break;
+      headlines.push(e.text);
+    }
+    if (headlines.length === 0) return { ok: false };
+    return { ok: true, day: { headlines, onThisDay: events[0] ?? null } };
   } catch {
     return { ok: false };
   }
@@ -109,6 +113,12 @@ export function newsLines(day: NewsDay, columns: number, age: string | null): st
     WORDS.newsCredit,
   ];
 }
+
+/** News saved before the filter existed is filtered again when the paper is built. */
+export const gentleDay = (day: NewsDay): NewsDay => ({
+  headlines: day.headlines.filter(isGentle),
+  onThisDay: day.onThisDay !== null && isGentle(day.onThisDay.text) ? day.onThisDay : null,
+});
 
 export function onThisDayLine(item: { year: number; text: string }): string {
   return `On this day in ${item.year}: ${item.text}`;

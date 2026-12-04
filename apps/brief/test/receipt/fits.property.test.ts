@@ -6,7 +6,6 @@ import { realKit } from "../../src/kit.js";
 import { buildPaper } from "../../src/receipt/build.js";
 import { dateInWords } from "../../src/receipt/date.js";
 import { riddleFor, sayingFor } from "../../src/receipt/extras/picks.js";
-import { pickStory } from "../../src/receipt/story.js";
 import type { PaperInput, SectionId } from "../../src/receipt/types.js";
 import { CAPS_NONE } from "../fakes/fake-kit.js";
 import { inputArb, squash } from "../support.js";
@@ -23,7 +22,6 @@ const marker: Partial<Record<SectionId, (i: PaperInput) => string | null>> = {
   riddle: (i) => riddleFor(i.date).text.split("\n")[0] ?? null,
   saying: (i) => (i.haunt ? null : sayingFor(i.date).text),
   sudoku: () => "Sudoku",
-  story: (i) => pickStory(i.date, i.stories)?.text ?? null,
   storyStub: () => "Another story?",
   note: (i) => (i.note.trim() === "" ? null : i.note.trim()),
   todos: (i) => i.todos[0] ?? null,
