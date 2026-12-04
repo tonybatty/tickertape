@@ -18,6 +18,7 @@
     <link rel="preload" href="../../kit/web/src/fonts/grenze-gotisch/GrenzeGotisch-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../../kit/web/src/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <title>The Morning Paper</title>
+    <meta name="description" content="A small paper for your day: the weather, gentle news, what happened on this day, the sun, a riddle and a sudoku, printed on a receipt printer or on screen." />
     <link rel="manifest" href="%APP_BASE%manifest.webmanifest" />
     <link rel="icon" href="%APP_BASE%icon-192.png" />
   </head>
@@ -34,11 +35,11 @@
       </div>
     </header>
     <div class="tt-content">
-      <header class="desk-head">
+      <div class="desk-head" role="region" aria-label="About this paper">
         <h1 class="tt-name tt-name--title" data-page-title>The Morning Paper</h1>
         <script>if(document.documentElement.getAttribute("data-look")==="dark")document.querySelector("[data-page-title]").textContent="The Daily Haunt"</script>
         <p class="intro">A small paper for your day, with the weather, news chosen to be gentle, what happened on this day, the sun, a riddle, a sudoku and your to-dos, printed on a receipt printer or on this screen. Switch off any part you do not want.</p>
-      </header>
+      </div>
     </div>
     <div id="app"></div>
     <noscript><p><a href="%HOME_HREF%">More from Tickertape</a></p></noscript>

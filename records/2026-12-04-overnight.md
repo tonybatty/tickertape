@@ -49,3 +49,70 @@ Branch `docs/round7-final`, from master `b4eaeeb`. Spec: `.kiro/specs/docs-round
 - The publish workflow was not run, and no `gh workflow run`.
 
 Not checked: the live site, the video link, and the README numbers by hand.
+
+## 5. Accessibility, speed and link previews
+
+Spec: `.kiro/specs/a11y-speed-previews/`. Branch `fix/a11y-speed-previews`, from `docs/round7-final` at 52a8f4c. The pages were built as the publish workflow builds them (`buildArtifact` of `tools/prove/src/build-artifact.ts`) and served under `/tickertape/` by `tools/prove/src/pages-server.ts`. Chromium, cache off, service workers blocked. Numbers from `node --import ./kit/core/scripts/register.mjs tools/prove/scripts/a11y-report.ts <pages folder>`.
+
+### axe-core 4.14.1, violations by impact
+
+The same at 390 and 1920 wide.
+
+| Page | Before | After |
+| --- | --- | --- |
+| Site | none | none |
+| Story dispenser | 1 serious (`label-content-name-mismatch`, 3 length buttons), 1 moderate (`region`, 3 parts) | none |
+| Morning Paper | 2 moderate (`landmark-no-duplicate-banner`, `landmark-unique`) | none |
+| Playground | none | none |
+| Gallery | none | none |
+
+Fixes:
+
+- Story dispenser: the length buttons were named "Choose a 3 minute story" while they show "3 minutes", so a voice-control user who says what they see could not press them. The name is now "3 minutes: Choose a 3 minute story", and the number and unit are no longer hidden from screen readers. The page head and the dock are labelled regions. `apps/stories/src/ui/dock.ts`, `apps/stories/src/app.ts`, `apps/stories/index.html`.
+- Morning Paper: the page head was a second `header`, so the page had two banners. It is now a labelled region `div`. `apps/brief/index.html`.
+
+### First load, cache off
+
+The local server does not compress, so transfer sizes are larger than GitHub Pages sends. Load is `loadEventEnd`; LCP is the last `largest-contentful-paint` entry. After the fixes; before was within a few ms and 1 KB of these.
+
+| Page | Width | Requests | Transfer | LCP | Load |
+| --- | --- | --- | --- | --- | --- |
+| Site | 390 | 7 | 949 KB | 60 ms | 49 ms |
+| Site | 1920 | 7 | 949 KB | 72 ms | 47 ms |
+| Story dispenser | 390 | 5 | 1894 KB | 16 ms | 32 ms |
+| Story dispenser | 1920 | 5 | 1894 KB | 24 ms | 34 ms |
+| Morning Paper | 390 | 7 | 1386 KB | 16 ms | 124 ms |
+| Morning Paper | 1920 | 7 | 1386 KB | 24 ms | 126 ms |
+| Playground | 390 | 5 | 503 KB | 40 ms | 35 ms |
+| Playground | 1920 | 5 | 503 KB | 40 ms | 34 ms |
+| Gallery | 390 | 4 | 408 KB | 12 ms | 32 ms |
+| Gallery | 1920 | 4 | 408 KB | 16 ms | 34 ms |
+
+Biggest files: the Story dispenser's script is 1444 KB (722 KB gzipped), because the stories ship inside it; the Morning Paper's script is 886 KB (271 KB gzipped); `feed-step` is 396 KB on the site, playground and gallery; Inter is 344 KB. Both fonts are already preloaded on the site and the two apps. Not fixed here: splitting the stories out of the dispenser's script changes how it loads and belongs to the polish round.
+
+### Links
+
+No broken in-page, relative or site-absolute link on any of the five pages. External links, recorded and not fetched:
+
+- Site, playground, gallery: `https://github.com/tonybatty/tickertape` and `https://github.com/tonybatty/tickertape/blob/master/LICENSE`.
+- Story dispenser, Morning Paper: none.
+
+### Link previews
+
+Before: each page had only a `<title>`. No description, no Open Graph or Twitter tags.
+
+After: each page source has a `meta name="description"`. The assembly (`addPreviewTags`, `kit/deploy/src/preview.ts`) adds `og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` (with width and height) and `twitter:card` = `summary_large_image`, from the page's title and description and from `siteAddress()`. Each picture is a 1200 by 630 screenshot of the finished page, written to `site/public/previews/` by `tools/prove/scripts/previews.ts`, and ships as `previews/<page>.png`.
+
+| Page | og:url | og:image |
+| --- | --- | --- |
+| Site | https://tonybatty.github.io/tickertape/ | https://tonybatty.github.io/tickertape/previews/site.png |
+| Story dispenser | https://tonybatty.github.io/tickertape/stories/ | https://tonybatty.github.io/tickertape/previews/stories.png |
+| Morning Paper | https://tonybatty.github.io/tickertape/paper/ | https://tonybatty.github.io/tickertape/previews/paper.png |
+| Playground | https://tonybatty.github.io/tickertape/playground/ | https://tonybatty.github.io/tickertape/previews/playground.png |
+| Gallery | https://tonybatty.github.io/tickertape/gallery/ | https://tonybatty.github.io/tickertape/previews/gallery.png |
+
+### The check
+
+`tools/prove/test/a11y-speed-previews.browser.test.ts` pins: no serious or critical axe violation on the five pages at both widths, no broken relative link, and every page has the preview tags with an existing PNG of at least 1200 by 630. `kit/deploy/test/preview.unit.test.ts` checks `addPreviewTags`. `@axe-core/playwright` and `axe-core` (MPL-2.0) are dev dependencies of `tools/prove`, named in `NOTICE`, and ship in no page.
+
+`pnpm test`: 501 files passed, 3 skipped; 3539 tests passed, 12 skipped.

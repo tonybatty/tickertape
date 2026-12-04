@@ -8,6 +8,7 @@
     "prove": "vitest run --root ../.. tools/prove/test/prove.browser.test.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@types/node": "^22.0.0",
     "playwright": "^1.57.0",
     "typescript": "^5.6.0",

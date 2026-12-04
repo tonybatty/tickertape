@@ -209,7 +209,7 @@ export function createStoriesApp(options: StoriesAppOptions): Component {
             h(ErrorNotice, { job: p.job.value, text: KIT_TEXT }),
             h(BrowserNote, { visible: visible.BrowserNote, text: KIT_TEXT }),
           ]),
-          h("div", { class: "dock", "data-testid": "dock" }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, chosen: chosen.value, busy: isBusy(), text: SCREEN_TEXT, onShelf: onPick, onPrint, onDark })]),
+          h("div", { class: "dock", "data-testid": "dock", role: "region", "aria-label": SCREEN_TEXT.panelTitle }, [p.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, SCREEN_TEXT.printerNotFound) : null, h(Dock, { darkTales: darkTales.value, chosen: chosen.value, busy: isBusy(), text: SCREEN_TEXT, onShelf: onPick, onPrint, onDark })]),
         ]);
       };
     },

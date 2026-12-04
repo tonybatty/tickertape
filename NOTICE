@@ -260,3 +260,7 @@ BSD-3-Clause (4):
 BSD-2-Clause (2):
   entities 7.0.1, json-schema-typed 8.0.2
 
+
+MPL-2.0 (2):
+  @axe-core/playwright 4.14.1, axe-core 4.14.1
+  Dev dependencies of tools/prove, used only by the accessibility check (.kiro/specs/a11y-speed-previews). Not shipped in any page. Source: https://github.com/dequelabs/axe-core and https://github.com/dequelabs/axe-core-npm

@@ -49,7 +49,7 @@ const PAGES: PageCase[] = [
     name: "stories",
     path: `${BASE}stories/`,
     canvases: '[data-testid="receipt"] [aria-hidden="true"] canvas',
-    area: 'button[aria-label="Choose a 5 minute story"]',
+    area: 'button[aria-label$="Choose a 5 minute story"]',
     async print(page) {
       // Choosing a length prints nothing; Print story prints (print-controls spec, Requirement 1.2).
       await page.getByRole("button", { name: "Choose a 5 minute story" }).click();

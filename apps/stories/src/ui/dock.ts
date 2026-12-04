@@ -42,9 +42,11 @@ export const Dock = defineComponent({
           "div",
           { class: "shelves" },
           SHELF_BUTTONS.map((button) =>
-            h("button", { type: "button", class: "tt-button shelf-button", "aria-label": button.label, "aria-pressed": String(button.shelf === (props.chosen ?? 5)), onClick: () => emit("shelf", button.shelf) }, [
-              h("span", { class: "shelf-number", "aria-hidden": "true" }, String(button.minutes)),
-              h("span", { class: "shelf-unit", "aria-hidden": "true" }, button.minutes === 1 ? "minute" : "minutes"),
+            h("button", { type: "button", class: "tt-button shelf-button", "aria-label": `${button.minutes} ${button.minutes === 1 ? "minute" : "minutes"}: ${button.label}`, "aria-pressed": String(button.shelf === (props.chosen ?? 5)), onClick: () => emit("shelf", button.shelf) }, [
+              h("span", { class: "shelf-number" }, String(button.minutes)),
+              // A real space, so the visible text reads "3 minutes" and the name can start with it.
+              " ",
+              h("span", { class: "shelf-unit" }, button.minutes === 1 ? "minute" : "minutes"),
             ]),
           ),
         ),

@@ -1,6 +1,7 @@
 import { render404 } from "./page-404.js";
 import { renderPlaceholder } from "./placeholder.js";
 import { appBase, SITE_SETTING, siteBase } from "./paths.js";
+import { addPreviewTags, PREVIEW_PAGES } from "./preview.js";
 import type { AppName } from "./names.js";
 import type { SiteSetting } from "./site-setting.js";
 import type { FileMap } from "./types.js";
@@ -69,6 +70,11 @@ export function assembleArtifact(
       if (badPath(path)) return { ok: false, source: app, message: `The ${app} file "${path}" has a path that leaves its folder.` };
       put(`${app}/${path}`, content);
     }
+  }
+
+  for (const path of Object.keys(PREVIEW_PAGES)) {
+    const page = files[path];
+    if (typeof page === "string") put(path, addPreviewTags(page, path, setting));
   }
 
   put("404.html", render404(version, setting));
