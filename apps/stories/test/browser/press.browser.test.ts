@@ -28,7 +28,7 @@ describe("the press on a 320 px phone", () => {
       const { context } = await newGuardedContext(browser, { viewport: { width: 320, height: 640 }, reducedMotion });
       const page = await context.newPage();
       await page.goto(server.url);
-      await page.getByRole("button", { name: "Change" }).click();
+      await page.getByRole("button", { name: "Printer settings" }).click();
       await page.locator("select").nth(0).selectOption("80");
       await page.locator("select").nth(1).selectOption("576");
       await page.getByRole("radio", { name: "5 minutes" }).click();

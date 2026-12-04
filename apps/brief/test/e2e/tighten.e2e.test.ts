@@ -68,7 +68,7 @@ describe("the Morning Paper at 1920 by 1080", () => {
       expect(intro.colour).not.toBe(intro.head);
       // One status line only: no second Done line and no separate on-the-screen line.
       expect(await page.locator('[role="status"].tt-status').count()).toBe(1);
-      expect(await page.getByText("Done. Your receipt has printed.").count()).toBeLessThanOrEqual(1);
+      expect(await page.getByText("Done.").count()).toBeLessThanOrEqual(1);
       expect(await page.getByText("Your receipt is on the screen").count()).toBe(0);
       // Every visible control is at least 44 px tall, every label is sentence case.
       const small = await page.evaluate(() =>

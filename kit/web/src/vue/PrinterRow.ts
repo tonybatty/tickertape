@@ -1,4 +1,5 @@
 import { defineComponent, h, ref, type PropType } from "vue";
+import { paperCssWidth } from "../geometry.js";
 import { fillText } from "../text.js";
 import type { PrintWidth } from "../profile.js";
 import { statusView } from "../views.js";
@@ -18,10 +19,20 @@ const PRINTER_ICON = () =>
     h("path", { d: "M7 14h10v7H7z" }),
   ]);
 
+/** A gear, drawn inline (calm-row spec, Requirement 3.1). Decoration: the button's name carries the meaning. */
+const GEAR_ICON = () =>
+  h("svg", { viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }, [
+    h("circle", { cx: "12", cy: "12", r: "3" }),
+    h("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" }),
+  ]);
+
+const PANEL_ID = "tt-printer-settings";
+
 /**
- * The status row above the printer on all three pages (print-controls spec, requirement 2; printer-settings spec).
- * The status line is at the left. At the right are Connect a printer, or the printer's name with a green light and
- * "Connected", and the Printer line with Change. It wraps to two lines on a phone (press.css).
+ * The status row above the printer on all three pages (print-controls spec, requirement 2; calm-row spec).
+ * It is as wide as the printer body. The status line is at the left. At the right are Connect a printer, or the printer's
+ * name with a green light and "Connected", and the Printer settings button, which opens the paper size and print width.
+ * On a phone the status is the first line and the controls the second (press.css).
  */
 export const PrinterRow = defineComponent({
   name: "PrinterRow",
@@ -37,8 +48,8 @@ export const PrinterRow = defineComponent({
       const p = props.printing;
       const t = props.text;
       const view = statusView(p.job.value, t);
-      // One status line only (print-controls spec, Requirement 2.2). After a print on the screen it is the prompt to connect a printer
-      // (front-exit-printer spec, Requirement 4.1), with the Connect button next to it.
+      // One status line only (print-controls spec, Requirement 2.2). After a print on the screen it says "Printed on screen."
+      // (calm-row spec, Requirement 2.2); the Connect button next to it says what to do.
       const hint = view.kind === "done" && p.canPrint.value && p.printer.value === null && !p.afterCancel.value;
       const line = hint ? t.connectHint : view.line;
       // The page's own done line stays for screen readers and for the pages' tests; the eye sees only the prompt.
@@ -63,10 +74,11 @@ export const PrinterRow = defineComponent({
         }
       }
       right.push(
-        h("span", { class: "tt-printer-line", "data-testid": "printer-line" }, [
-          h("span", fillText(t.printerLine, { paper: paperMm, dots })),
-          h("button", { type: "button", class: "tt-change", "aria-expanded": String(open.value), onClick: () => (open.value = !open.value) }, t.changeButton),
-        ]),
+        h(
+          "button",
+          { type: "button", class: "tt-settings-button", "data-testid": "printer-settings", "aria-label": t.settingsButton, "aria-expanded": String(open.value), "aria-controls": PANEL_ID, onClick: () => (open.value = !open.value) },
+          [GEAR_ICON()],
+        ),
       );
       const below = [];
       if (connected !== null && connected.recognised !== "") {
@@ -83,23 +95,26 @@ export const PrinterRow = defineComponent({
           ]),
         );
       }
-      if (open.value) {
-        below.push(
-          h(PaperPicker, {
-            text: t,
-            paperMm,
-            printWidth: dots as PrintWidth,
-            onChange: (c: { paperMm: 58 | 80; printWidth: number }) => {
-              p.setPaper(c.paperMm, c.printWidth);
-              props.onPaper?.();
-            },
-          }),
-        );
-      }
-      return h("div", { class: "tt-row", "data-testid": "printer-row" }, [
+      // The panel hangs under the gear, so the row's height never changes when it opens (calm-row spec, Requirement 6.1).
+      const panel = open.value
+        ? h("div", { class: "tt-settings-panel", id: PANEL_ID, role: "group", "aria-label": t.settingsButton, "data-testid": "printer-settings-panel", onKeydown: (e: KeyboardEvent) => void (e.key === "Escape" && (open.value = false)) }, [
+            h(PaperPicker, {
+              text: t,
+              paperMm,
+              printWidth: dots as PrintWidth,
+              onChange: (c: { paperMm: 58 | 80; printWidth: number }) => {
+                p.setPaper(c.paperMm, c.printWidth);
+                props.onPaper?.();
+              },
+            }),
+          ])
+        : null;
+      // The row takes the printer body's width from the same paper size the printer uses (press.css, .tt-row).
+      const { paperPx } = paperCssWidth(paperMm, dots, p.profile.value.printer.dotsPerMm);
+      return h("div", { class: "tt-row", "data-testid": "printer-row", style: { "--tt-natural-w": `${paperPx}px` } }, [
         h("div", { class: "tt-row__main" }, [
           h("p", { class: "tt-status", role: "status", "data-kind": view.kind, title: line }, status),
-          h("div", { class: "tt-row__printer" }, right),
+          h("div", { class: "tt-row__printer" }, [...right, panel]),
         ]),
         ...below,
       ]);

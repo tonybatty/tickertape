@@ -34,3 +34,7 @@ This spec amends `print-controls` requirement 2.3 (the panel sits right under th
 | Item 4: never ends in an ellipsis, own line or two lines | 2.1, 2.2 |
 | Item 4: fixed row height, printer never moves | 2.3 |
 | Item 4: check for every status, three pages, two widths, two looks | 2.4 |
+
+## Amended by calm-row (4 December 2026)
+
+Requirement 2.2 and 2.5: on a wide screen the status line shares one line with the controls, left and right, in a row as wide as the printer, with a fixed height. On a phone the status is the first line and the controls the second. Requirement 2.1 (never cut) and 2.3 (the printer never moves) stand. See `.kiro/specs/calm-row/requirements.md`.

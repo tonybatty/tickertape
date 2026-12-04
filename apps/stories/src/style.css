@@ -406,17 +406,9 @@ body.tt-desk {
     transform: none;
   }
 
-  /* The status row is as wide as the printer, so it does not run under the panel. The status line is two lines tall, as on a phone. */
+  /* With 80 mm paper the printer is wider than the panel's gap, so the row's right end meets the panel. The gear stays reachable (calm-row spec). */
   .paper-area .tt-row {
-    max-width: 415px;
-  }
-
-  .paper-area .tt-row .tt-status {
-    height: 40px;
-    text-align: center;
-  }
-
-  .paper-area .tt-row__printer {
-    justify-content: center;
+    position: relative;
+    z-index: 20;
   }
 }

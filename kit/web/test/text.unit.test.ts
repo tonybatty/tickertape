@@ -9,10 +9,9 @@ const EXPECTED_SCREEN_TEXT: Record<string, string> = {
   printButtonBusy: "Printing",
   connectButton: "Connect a printer",
   connectAnyButton: "Show all USB devices",
-  connectHint: "Printed on screen. Connect a printer to print it on paper.",
+  connectHint: "Printed on screen.",
   connectedWord: "Connected",
-  printerLine: "Printer: {paper} mm paper, {dots} dots",
-  changeButton: "Change",
+  settingsButton: "Printer settings",
   recognisedLine: "Recognised: {name}, {paper} mm",
   askPaper: "Which paper is in your printer?",
   widthTestButton: "2 cm width test",
@@ -23,10 +22,10 @@ const EXPECTED_SCREEN_TEXT: Record<string, string> = {
   tearButton: "Tear off slip",
   statusIdle: "Ready to print.",
   statusDrawing: "Getting your receipt ready.",
-  statusPrinting: "Printing, {percent}% sent.",
-  statusDone: "Done. Your receipt has printed.",
+  statusPrinting: "Printing, {percent}%",
+  statusDone: "Done.",
   statusFailed: "The receipt did not finish printing.",
-  statusNoPrinter: "No printer chosen. Your receipt is on the screen.",
+  statusNoPrinter: "No printer chosen.",
   browserNote:
     "Printing to a printer works in Chrome and Edge, on a computer or an Android phone. You can still see and save your receipt here.",
   paperLabel: "Paper size",
@@ -95,7 +94,7 @@ describe("the default screen text", () => {
   });
 
   test("statusPrinting filled with 40 reads as the design says", () => {
-    expect(fillText(SCREEN_TEXT.statusPrinting, { percent: 40 })).toBe("Printing, 40% sent.");
+    expect(fillText(SCREEN_TEXT.statusPrinting, { percent: 40 })).toBe("Printing, 40%");
   });
 
   test("the ruler lines fill in their numbers", () => {

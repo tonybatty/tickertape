@@ -50,3 +50,7 @@ Groups E and ROUND7B-REQUEST.md item 3. The printer is connected from the first 
 ## Amended by front-exit-printer (4 December 2026)
 
 Requirement 1.4 (the hint after an on-screen print) is now the line "Printed on screen. Connect a printer to print it on paper." with a clear Connect a printer button next to it. See `.kiro/specs/front-exit-printer/requirements.md`, requirements 3 and 4.
+
+## Amended by calm-row (4 December 2026)
+
+The Printer line and the Change button are gone from the row. A settings button with a gear, named "Printer settings", opens a panel with the paper size and print width. The row is as wide as the printer. See `.kiro/specs/calm-row/requirements.md`, requirements 3 and 4.

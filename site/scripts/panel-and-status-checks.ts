@@ -27,7 +27,7 @@ const APPS = [
 /** Every line the status row can show, from the screen text (kit text, and the Story dispenser's own lines). */
 const messagesOf = (own: Record<string, string>): string[] => {
   const t = { ...KIT, ...own };
-  const out = [t.statusIdle, t.statusDrawing, t.statusDone, t.statusFailed, t.statusNoPrinter, t.connectHint, t.connectAfterCancel];
+  const out = [t.statusIdle, t.statusDrawing, t.statusDone, t.statusFailed, t.statusNoPrinter, t.connectHint];
   for (const percent of [0, 50, 100]) out.push(t.statusPrinting.replace("{percent}", String(percent)));
   return [...new Set(out)];
 };
@@ -44,6 +44,11 @@ const probe = (): Record<string, any> => {
     body: rect(".tt-press-body"),
     status: rect(".tt-row .tt-status"),
     buttons: rect(".tt-row__printer"),
+    row: rect(".tt-row"),
+    gear: rect('.tt-row [data-testid="printer-settings"]'),
+    gearName: document.querySelector('.tt-row [data-testid="printer-settings"]')?.getAttribute("aria-label") ?? "",
+    gearSvgHidden: document.querySelector('.tt-row [data-testid="printer-settings"] svg')?.getAttribute("aria-hidden") ?? "",
+    rowText: (document.querySelector(".tt-row__main") as HTMLElement | null)?.innerText ?? "",
     text: status?.textContent ?? "",
     scrollWidth: status?.scrollWidth ?? 0,
     clientWidth: status?.clientWidth ?? 0,
@@ -156,6 +161,33 @@ try {
           if (p.textOverflow === "ellipsis" || p.lineClamp !== "none" && p.lineClamp !== "") fail(`${state} status has ellipsis or clamp (${p.textOverflow}, ${p.lineClamp})`);
           if (p.page > 0) fail(`${state}: page scrolls sideways`);
         }
+        // Calm row (calm-row spec): edges, words, controls, fixed height.
+        const edges = (state: string, p: any): void => {
+          if (p.row === null || p.body === null) return void fail(`${state}: no row or no printer body`);
+          if (Math.abs(p.row.left - p.body.left) > 1 || Math.abs(p.row.right - p.body.right) > 1) fail(`${state}: row ${p.row.left}-${p.row.right} but printer body ${p.body.left}-${p.body.right}`);
+        };
+        for (const [state, p] of [["idle", idle], ["during", during], ["done", done]] as const) {
+          edges(state, p);
+          if (/Connect a printer to print|Change|dots|Printer: /.test(p.rowText)) fail(`${state}: old words in the row: "${p.rowText}"`);
+          if (p.gear === null) fail(`${state}: no settings button`);
+          else if (p.gear.width < 44 || p.gear.height < 44) fail(`${state}: settings button ${p.gear.width}x${p.gear.height}`);
+          if (p.gearName !== "Printer settings") fail(`${state}: settings button name "${p.gearName}"`);
+          if (p.gearSvgHidden !== "true") fail(`${state}: gear svg is not aria-hidden`);
+          if (Math.abs(p.row.height - idle.row.height) > 0.5) fail(`${state}: row height ${p.row.height}, was ${idle.row.height}`);
+          if (size.w <= 600 && p.row.height > 44 + 20 + 8 + 1) fail(`${state}: phone row is ${p.row.height} px, more than two lines`);
+        }
+        if (done.text !== "" && app.name === "paper" && !done.text.startsWith("Printed on screen.")) fail(`done line is "${done.text}"`);
+        // The paper size and width are inside Printer settings, in plain words; 58 mm changes the printer and the row follows.
+        await page.locator('.tt-row [data-testid="printer-settings"]').click();
+        const panel = await page.locator('[data-testid="printer-settings-panel"]').innerText();
+        if (!panel.includes("58 mm paper") || !panel.includes("80 mm paper")) fail(`settings panel words: "${panel}"`);
+        await page.locator('[data-testid="printer-settings-panel"] select').first().selectOption("58");
+        await page.waitForTimeout(600);
+        const small = await page.evaluate(probe);
+        edges("58 mm", small);
+        await page.screenshot({ path: join(outDir, `${slug}-${label}-settings58.png`) });
+        await page.locator('[data-testid="printer-settings-panel"] select').first().selectOption("80");
+        await page.keyboard.press("Escape");
         // The printer does not move between the three states (the page may scroll, so the boxes are in page coordinates).
         if (!same(idle.body, during.body) && during.body !== null) fail(`printer moved idle to during: ${JSON.stringify(idle.body)} then ${JSON.stringify(during.body)}`);
         if (!same(idle.body, done.body) && done.body !== null) fail(`printer moved idle to done: ${JSON.stringify(idle.body)} then ${JSON.stringify(done.body)}`);
@@ -169,7 +201,7 @@ try {
           if (m.scrollHeight > m.clientHeight) fail(`cut below: "${message}" ${m.scrollHeight} > ${m.clientHeight}`);
           if (m.textOverflow === "ellipsis") fail(`text-overflow ellipsis on "${message}"`);
           if (m.lineClamp !== "none" && m.lineClamp !== "") fail(`line clamp ${m.lineClamp} on "${message}"`);
-          if (m.buttons !== null && m.status.bottom > m.buttons.top + 0.5) fail(`status overlaps the buttons on "${message}"`);
+          if (m.buttons !== null && m.status.bottom > m.buttons.top + 0.5 && m.status.right > m.buttons.left + 0.5) fail(`status overlaps the buttons on "${message}"`);
           if (!same(base.body, m.body)) fail(`printer moved for "${message}"`);
         }
         if (app.name === "story") {

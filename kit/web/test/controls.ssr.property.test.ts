@@ -113,7 +113,7 @@ describe("Property 27: Rendered Controls never show null or undefined", () => {
   test("PrinterStatus shows a line from the text table", async () => {
     expect(await html(PrinterStatus, { job: { kind: "done" }, text })).toContain(SCREEN_TEXT.statusDone);
     expect(await html(PrinterStatus, { job: { kind: "no-printer-chosen" }, text })).toContain(SCREEN_TEXT.statusNoPrinter);
-    expect(await html(PrinterStatus, { job: { kind: "sending", accepted: 1, total: 4 }, text })).toContain("Printing, 25% sent.");
+    expect(await html(PrinterStatus, { job: { kind: "sending", accepted: 1, total: 4 }, text })).toContain("Printing, 25%");
   });
 
   test("the Controls take their words from a merged text prop", async () => {

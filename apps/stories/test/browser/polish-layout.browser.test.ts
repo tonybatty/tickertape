@@ -53,7 +53,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
         blocks: document.querySelectorAll(".shelf-block, .shelf-scene").length,
         title: getComputedStyle(document.querySelector("h1")!).fontFamily,
         titleCentre: (() => { const r = document.querySelector("h1")!.getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; })(),
-        settings: document.querySelector('[data-testid="printer-line"]')?.textContent ?? "",
+        settings: document.querySelector('[data-testid="printer-settings"]')?.getAttribute("aria-label") ?? "",
         disclosures: document.querySelectorAll("details").length,
         dockGap: box(".dock")!.left - printer.right,
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -63,8 +63,8 @@ describe("the Story dispenser at 1920 by 1080", () => {
     expect(Math.abs(facts.printerWidth - 415)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
     // One quiet row directly above the printer, the status line at its left (print-controls spec, requirement 2).
-    // From 1280 px wide the row is as wide as the printer, the status line centred above the buttons (panel-and-status spec, Requirement 1.1 and 2.2).
-    expect(Math.abs(facts.statusCentre)).toBeLessThanOrEqual(1);
+    // The row is as wide as the printer, the status line at its left edge (calm-row spec, Requirements 1.1 and 2.1).
+    expect(Math.abs(facts.statusLeft - facts.rowLeft)).toBeLessThanOrEqual(1);
     expect(facts.rowLeft).toBeGreaterThan(facts.printerCentre + 960 - 208 - 1);
     expect(facts.statusText).toBe("Pick how long you have, and a story prints here.");
     expect(facts.statusColour).toBe("14px");
@@ -74,7 +74,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
     expect(facts.blocks).toBe(0);
     expect(facts.title).toContain("Grenze");
     expect(Math.abs(facts.titleCentre)).toBeLessThanOrEqual(1);
-    expect(facts.settings).toBe("Printer: 58 mm paper, 384 dotsChange");
+    expect(facts.settings).toBe("Printer settings");
     expect(facts.disclosures).toBe(0);
     // The key panel stands beside the printer, a 32 px gap from its right edge (panel-and-status spec, Requirement 1.1).
     expect(Math.abs(facts.dockGap - 32)).toBeLessThanOrEqual(1);

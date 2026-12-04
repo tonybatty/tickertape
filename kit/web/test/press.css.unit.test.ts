@@ -205,7 +205,19 @@ describe("the status line rules", () => {
     expect(css).not.toMatch(/text-overflow:\s*ellipsis/);
     expect(css).not.toMatch(/line-clamp/);
     expect(rules).not.toMatch(/nowrap|overflow/);
-    expect(rules).toMatch(/flex:\s*0 0 100%/);
+    expect(rules).toMatch(/flex:\s*1 1 0/);
     expect(rules).toMatch(/height:\s*40px/);
+  });
+});
+
+// Spec calm-row (Requirements 1.1, 3.1): the row is as wide as the printer body, and the settings button is 44 px.
+describe("the calm row rules", () => {
+  test("the row has the printer body's width sum and a 44 px settings button", () => {
+    expect(rule(".tt-row {")).toContain("calc(min(var(--tt-natural-w, 440px), 100% - var(--tt-side)) + var(--tt-side))");
+    const gear = rule(".tt-row .tt-settings-button {");
+    expect(gear).toContain("width: 44px");
+    expect(gear).toContain("height: 44px");
+    expect(css).not.toContain(".tt-change");
+    expect(css).not.toContain(".tt-printer-line");
   });
 });

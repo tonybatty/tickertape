@@ -189,7 +189,7 @@ try {
         if (done.scrollWidth > done.clientWidth) fail("page scrolls sideways");
         // The connect prompt: inside the first screen, one line, with the button.
         const inScreen = (r: { top: number; bottom: number } | null): boolean => r !== null && r.top >= 0 && r.bottom <= done.innerHeight;
-        if (!done.statusText.startsWith("Printed on screen. Connect a printer to print it on paper.")) fail(`prompt line is "${done.statusText}"`);
+        if (!done.statusText.startsWith("Printed on screen.")) fail(`prompt line is "${done.statusText}"`);
         if (!inScreen(done.status) || !inScreen(done.connect)) fail(`connect prompt outside the first screen (scrollY ${done.scrollY}, status ${JSON.stringify(done.status)}, button ${JSON.stringify(done.connect)})`);
         if (done.connect && done.connect.height < 44) fail(`connect button ${done.connect.height} px tall`);
         runs.push({ slug, scrollY: done.scrollY, statusText: done.statusText, connect: done.connect, status: done.status, frames: frames.length });

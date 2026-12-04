@@ -47,7 +47,7 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
     expect(await unnamed(page)).toEqual([]);
 
     // The paper pickers open from Change in the status row (printer-settings spec, Requirement 2.2). Enter opens them, then Tab reaches and names them.
-    expect(await tabTo(page, "Change")).toBe(true);
+    expect(await tabTo(page, "Printer settings")).toBe(true);
     await page.keyboard.press("Enter");
     const opened = await tabThrough(page);
     expect(opened.some((s) => s.tag === "select")).toBe(true);

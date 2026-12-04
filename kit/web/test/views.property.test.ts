@@ -126,7 +126,7 @@ describe("Property 26: The Controls show what they should and nothing else", () 
   });
 
   test("statusView counts the percent from the chunks accepted", () => {
-    expect(statusView({ kind: "sending", accepted: 2, total: 5 }, SCREEN_TEXT).line).toBe("Printing, 40% sent.");
+    expect(statusView({ kind: "sending", accepted: 2, total: 5 }, SCREEN_TEXT).line).toBe("Printing, 40%");
     expect(statusView({ kind: "idle" }, SCREEN_TEXT)).toEqual({ kind: "idle", line: SCREEN_TEXT.statusIdle });
     expect(statusView({ kind: "failed", reason: "in-use" }, SCREEN_TEXT).kind).toBe("failed");
   });

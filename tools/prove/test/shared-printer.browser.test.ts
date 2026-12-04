@@ -30,7 +30,12 @@ afterAll(async () => {
 });
 
 const url = (path: string): string => `${server.origin}${BASE}${path}`;
-const line = (page: Page): Promise<string> => page.getByTestId("printer-line").innerText();
+/** The paper size in Printer settings ("58" or "80"), opening the panel if it is closed. */
+async function line(page: Page): Promise<string> {
+  const panel = page.getByTestId("printer-settings-panel");
+  if ((await panel.count()) === 0) await page.getByTestId("printer-settings").click();
+  return panel.locator("select").first().inputValue();
+}
 const canvasWidth = (page: Page): Promise<number> => page.evaluate(() => document.querySelector("canvas")?.width ?? 0);
 
 async function openContext(): Promise<BrowserContext> {
@@ -40,7 +45,7 @@ async function openContext(): Promise<BrowserContext> {
 /** Sets the paper and the width in the open row, as a visitor does, with no Save step. */
 async function choose(page: Page, paperMm: 58 | 80, dots: 384 | 576): Promise<void> {
   const row = page.getByTestId("printer-row");
-  if ((await page.locator(".tt-paper-picker").count()) === 0) await row.locator("button.tt-change").click();
+  if ((await page.locator(".tt-paper-picker").count()) === 0) await row.getByTestId("printer-settings").click();
   const selects = page.locator(".tt-paper-picker select");
   await selects.nth(0).selectOption(String(paperMm));
   await selects.nth(1).selectOption(String(dots));
@@ -108,7 +113,7 @@ describe("one printer setting for the site, the Story dispenser and the Morning 
 
       await choose(paper, 58, 384);
       // The open tab hears the storage event, so the row shows the new paper without a reload.
-      await stories.getByTestId("printer-line").filter({ hasText: "58" }).waitFor({ timeout: 10_000 });
+      await expect.poll(() => stories.getByTestId("printer-settings-panel").locator("select").first().inputValue(), { timeout: 10_000 }).toBe("58");
       const text = await line(stories);
       expect(text).toContain("58");
     } finally {

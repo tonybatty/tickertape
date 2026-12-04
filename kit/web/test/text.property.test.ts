@@ -55,7 +55,7 @@ describe("Property 25: Screen text follows the style rules", () => {
 
   test("a missing value gives the notAvailable line", () => {
     for (const values of [{}, { percent: undefined }, { percent: null }, { percent: Number.NaN }, { other: 1 }]) {
-      expect(fillText("Printing, {percent}% sent.", values)).toBe(`Printing, ${SCREEN_TEXT.notAvailable}% sent.`);
+      expect(fillText("Printing, {percent}%", values)).toBe(`Printing, ${SCREEN_TEXT.notAvailable}%`);
     }
     expect(fillText("Length: {cm} cm", {})).toContain(SCREEN_TEXT.notAvailable);
   });
