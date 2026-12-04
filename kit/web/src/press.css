@@ -362,12 +362,14 @@
   flex: none;
 }
 
-/* The status row above the printer (print-controls spec, requirement 2). The status line is at the left, the printer's parts at the
-   right. It wraps to two lines on a phone. Spacing is on the 4, 8, 12, 16, 24, 32, 48 scale and every control is 44 px or taller. */
+/* The row above the printer (print-controls spec, requirement 2; calm-row spec). It is as wide as the printer body, the same sum as
+   .tt-press-body, so its edges line up with the body's: the paper's natural width (set inline by PrinterRow) plus the side. The status
+   line is at the left and the controls at the right. Under 600 px the status is the first line and the controls the second.
+   Spacing is on the 4, 8, 12, 16, 24, 32, 48 scale and every control is 44 px or taller. */
 .tt-row {
+  --tt-side: 96px;
   box-sizing: border-box;
-  width: 100%;
-  max-width: 960px;
+  width: min(100%, calc(min(var(--tt-natural-w, 440px), 100% - var(--tt-side)) + var(--tt-side)));
   margin: 0 auto 8px;
   font-size: 14px;
   color: var(--tt-text-2, #5b554b);
@@ -375,33 +377,30 @@
 .tt-row__main {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 16px;
+  min-height: 44px;
 }
-/* The status line has its own line above the buttons and is never cut: it wraps, and its height is fixed, so the printer under the row
-   never moves while the words change (panel-and-status spec, Requirement 2). Two lines tall under 700 px, one from 700 px. */
+/* The status line is never cut: it wraps, and its height is fixed, so the printer under the row never moves while the words change
+   (panel-and-status spec, Requirement 2). Two lines of 20 px fit in the 44 px row. */
 .tt-row .tt-status {
   margin: 0;
   text-align: left;
   font-size: 14px;
   line-height: 20px;
-  flex: 0 0 100%;
+  flex: 1 1 0;
   min-width: 0;
   height: 40px;
-}
-@media (min-width: 700px) {
-  .tt-row .tt-status {
-    height: 20px;
-  }
+  display: flex;
+  align-items: center;
 }
 .tt-row__printer {
-  flex: 0 0 100%;
+  position: relative;
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px 12px;
+  gap: 8px;
 }
 .tt-row button {
   box-sizing: border-box;
@@ -429,10 +428,42 @@
 .tt-row .tt-connect-icon {
   flex: none;
 }
-.tt-row .tt-change {
-  min-width: 44px;
-  margin-left: 8px;
-  padding: 0 12px;
+.tt-row .tt-settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+/* The settings panel hangs under the gear and over the page, so opening it moves nothing. */
+.tt-settings-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 288px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  border: 1px solid var(--tt-hairline, #c9c2b4);
+  border-radius: 10px;
+  background: var(--tt-surface, var(--tt-enamel, #f3eee3));
+  color: var(--tt-text, inherit);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.tt-settings-panel .tt-paper-picker {
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0;
+}
+.tt-settings-panel .tt-paper-picker label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tt-settings-panel .tt-paper-picker p {
+  text-align: left;
 }
 .tt-row .tt-hint {
   font-size: 13px;
@@ -480,21 +511,26 @@
 }
 .tt-row .tt-paper-picker {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 16px;
-  margin-top: 8px;
+  gap: 8px;
 }
 .tt-row .tt-paper-picker select {
   min-height: 44px;
 }
 .tt-row .tt-paper-picker p {
-  flex-basis: 100%;
   margin: 0;
   font-size: 13px;
-  text-align: right;
 }
 @media (max-width: 600px) {
+  .tt-row {
+    --tt-side: 32px;
+  }
+  .tt-row__main {
+    flex-wrap: wrap;
+  }
+  .tt-row .tt-status {
+    flex: 0 0 100%;
+    height: 20px;
+  }
   .tt-row__printer {
     flex-basis: 100%;
     justify-content: flex-start;

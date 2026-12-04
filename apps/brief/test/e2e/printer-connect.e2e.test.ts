@@ -78,6 +78,13 @@ const pages = (): { name: string; url: string; print: (page: Page) => Promise<vo
   { name: "the Morning Paper", url: paper!.url, print: (page) => page.locator('[data-testid="print-button"] button').click() },
 ];
 
+/** The paper size chosen in Printer settings, opening the panel if it is closed. */
+async function paperIn(page: Page): Promise<string> {
+  const panel = page.locator('[data-testid="printer-settings-panel"]');
+  if ((await panel.count()) === 0) await page.getByRole("button", { name: "Printer settings" }).click();
+  return panel.locator("select").first().inputValue();
+}
+
 describe("Connect a printer", () => {
   for (const which of [0, 1]) {
     it(`${which === 0 ? "the Story dispenser" : "the Morning Paper"}: shows before any print, connects without printing, and recognises the MUNBYN`, async () => {
@@ -86,12 +93,12 @@ describe("Connect a printer", () => {
       try {
         const connect = page.getByRole("button", { name: "Connect a printer" });
         await connect.waitFor({ timeout: 20_000 });
-        expect(await page.getByText("Printer:", { exact: false }).first().isVisible()).toBe(true);
+        expect(await page.getByRole("button", { name: "Printer settings" }).isVisible()).toBe(true);
         await connect.click();
         await page.locator('[data-testid="connected"]').waitFor({ timeout: 10_000 });
         expect(await page.locator('[data-testid="connected"]').innerText()).toMatch(/ITPP047\s*Connected/);
         expect(await page.locator('[data-testid="recognised"]').innerText()).toBe("Recognised: MUNBYN ITPP047, 80 mm");
-        expect(await page.locator('[data-testid="printer-line"]').innerText()).toContain("Printer: 80 mm paper, 576 dots");
+        expect(await paperIn(page)).toBe("80");
         await page.waitForTimeout(500);
         expect(await sent(page)).toBe(0);
         await target.print(page);
@@ -112,7 +119,7 @@ describe("Connect a printer", () => {
         await page.waitForTimeout(800);
         expect(await sent(page)).toBe(0);
         await page.getByRole("group", { name: "Which paper is in your printer?" }).getByRole("button", { name: "80 mm paper" }).click();
-        expect(await page.locator('[data-testid="printer-line"]').innerText()).toContain("Printer: 80 mm paper, 576 dots");
+        expect(await paperIn(page)).toBe("80");
         await target.print(page);
         await expect.poll(() => sent(page), { timeout: 20_000 }).toBeGreaterThan(0);
         // The choice is remembered for this printer on this device.
@@ -148,7 +155,7 @@ describe("the Story dispenser keys", () => {
       expect(Math.abs(size.body - 415)).toBeLessThanOrEqual(1);
       // 80 mm paper is drawn 440 px wide, its 576-dot print area 396 px, and the body is the paper plus 96.
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 40_000 });
-      await page.getByRole("button", { name: "Change" }).click();
+      await page.getByRole("button", { name: "Printer settings" }).click();
       await page.getByLabel("Paper size").selectOption("80");
       await page.getByLabel("Print width").selectOption("576");
       await page.getByRole("button", { name: "Print story" }).click();

@@ -31,8 +31,8 @@ describe("the root component", () => {
     expect(html).toContain("tt-screen-printer");
     // The printer settings are in plain view in the status row, not in a disclosure (printer-settings spec, Requirement 2.1).
     expect(html).not.toContain("<details");
-    expect(html).not.toContain("Printer settings");
-    expect(html).toContain("Printer: 58 mm paper, 384 dots");
+    expect(html).toContain("Printer settings");
+    expect(html).not.toContain("384 dots");
     expect(html.indexOf('data-testid="printer-row"')).toBeLessThan(html.indexOf("tt-screen-printer"));
     expect(html).toContain("Pick how long you have. A story comes out of the slot.");
     expect(html).not.toContain("shelf-scene");

@@ -93,7 +93,7 @@ describe("the Story dispenser layout (design pass)", () => {
   // dot the paper was 576 px wide in a 390 px window, so the page scrolled sideways and the story was cut off.
   it("phone: 80 mm paper at 576 dots fits the window after printing (Requirements 4.1, 3.3)", async () => {
     const { page } = await open("phone");
-    await page.getByRole("button", { name: "Change" }).click();
+    await page.getByRole("button", { name: "Printer settings" }).click();
     await page.locator("select").nth(0).selectOption("80");
     await page.locator("select").nth(1).selectOption("576");
     await page.getByRole("radio", { name: FIVE }).click();

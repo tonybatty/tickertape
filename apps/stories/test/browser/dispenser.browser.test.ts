@@ -243,7 +243,7 @@ describe("the Story dispenser in a real browser", () => {
     await page.getByRole("switch").click();
     await printing(page, FIVE);
     await done(page);
-    await page.getByRole("button", { name: "Change" }).click();
+    await page.getByRole("button", { name: "Printer settings" }).click();
     await page.getByLabel("Paper size").selectOption("80");
     const keys = await page.evaluate(() => Object.keys(localStorage).sort());
     expect(keys).toEqual(expect.arrayContaining(["stories.settings", "stories.seen", "tickertape:printer:1"]));
