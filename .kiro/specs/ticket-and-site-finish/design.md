@@ -9,7 +9,7 @@
 
 - `apps/stories/src/receipt/ticket.ts` (new): draws the ticket as one picture, the same width as the set pages (544 dots at 80 mm, 352 at 58 mm), centred on the paper like the other pictures. A dashed rule row spans the picture's whole width, so it is 16 dots from each edge. The three text rows are centred inside the picture with `Math.floor`, so their ink centre is within 1 dot. `receiptParts` uses it in place of the kit's `stub`. The kit part is not changed, so no other receipt changes. Its words are exported as `ticketText` for the reader copy and tests.
 - `site/src/front.css`, `site/src/style.css`: the card button is `display: flex; justify-content: center; text-align: center; white-space: nowrap; min-height: 44px`; the code and step blocks are `white-space: pre; overflow-x: auto; padding: 16px`.
-- `site/src/hello-document.ts`: the hello receipt gets the same side margin as the Story dispenser receipt.
+- `site/src/hello-document.ts`: the hello receipt gets the same side margin as the Story dispenser receipt text (one cell, 12 dots).
 
 ## Correctness properties
 
@@ -19,7 +19,7 @@
 
 **Property 3: The site buttons and blocks.** At 1440, 1920 and 390 wide, in both looks, the two buttons are one line, centred, at least 44 px tall; code and step blocks do not wrap and scroll inside; the page has no sideways scroll at 390. _Checks expected behaviour 3, 4._
 
-**Property 4: The hello receipt has margins.** The blank columns at each edge of the hello receipt bitmap are at least 16 dots at 80 mm and 58 mm. _Checks expected behaviour 5._
+**Property 4: The hello receipt has margins.** The blank columns at each edge of the hello receipt bitmap are at least 12 dots (one cell, the Story dispenser text margin) at 80 mm and 58 mm. _Checks expected behaviour 5._
 
 ## Choices
 

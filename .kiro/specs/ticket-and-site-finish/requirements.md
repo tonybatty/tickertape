@@ -24,7 +24,7 @@ Measured on the Story dispenser receipt bitmap before the fix (fixed story, 1,04
 2. Both dashed rules start 16 dots from the left edge and end 16 dots from the right edge, at 80 mm and 58 mm, so they are never off the paper.
 3. On the site at 1440 and 1920 wide, "Open the Story dispenser" and "Open the Morning Paper" each sit on one centred line in a button at least 44 px tall.
 4. In the code sample and in the repository steps, long lines do not wrap. The block scrolls sideways inside itself and has 16 px of padding. At 390 wide the page itself does not scroll sideways.
-5. On the hello receipt bitmap, the blank columns at the left and right edges are each at least as many as on the Story dispenser receipt (16 dots), at 80 mm and 58 mm.
+5. On the hello receipt bitmap, the blank columns at the left and right edges are each at least as many as on the Story dispenser receipt (the one cell, 12 dots, that the Story dispenser keeps at the side of its text), at 80 mm and 58 mm.
 
 ## Unchanged behaviour
 
