@@ -170,7 +170,8 @@ describe("the Story dispenser in a real browser", () => {
     expect(Math.abs(facts.left - facts.right)).toBeLessThanOrEqual(2);
     expect(Math.abs(facts.dockWidth - 640)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.dockCentre)).toBeLessThanOrEqual(1);
-    expect(Math.abs(facts.dockGap - 16)).toBeLessThanOrEqual(1);
+    // Before a print the key panel sits right under the printer (print-controls spec, Requirement 2.3), so it is in the window, not at its foot.
+    expect(facts.dockGap).toBeGreaterThanOrEqual(16);
     expect(facts.radius).toBe("20px");
     expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);

@@ -40,7 +40,7 @@ async function open(width: number, height: number, reducedMotion: "reduce" | "no
 const box = (page: Page, selector: string) => page.locator(selector).first().boundingBox();
 
 describe("the Morning Paper in the machine look, on a laptop", () => {
-  it("has the header, the title, a 400 px form, a 48 px gap, a printer that does not move and one primary key", async () => {
+  it("has the header, the title, a 480 px form (print-controls spec, Requirement 3.1), a 48 px gap, a printer that does not move and one primary key", async () => {
     const page = await open(1920, 1080);
     try {
       expect(await page.locator(".tt-header .tt-brand").count()).toBe(1);
@@ -51,7 +51,7 @@ describe("the Morning Paper in the machine look, on a laptop", () => {
       expect(title).toEqual({ font: expect.stringContaining("Tickertape Grenze"), size: "48px", align: "center" });
       const form = (await box(page, ".paper-form"))!;
       const machine = (await box(page, ".desk-machine"))!;
-      expect(Math.round(form.width)).toBe(400);
+      expect(Math.round(form.width)).toBe(480);
       expect(Math.round(machine.x - (form.x + form.width))).toBe(48);
       // The printer never moves (downward-feed spec), so it is not sticky.
       expect(await page.locator(".desk-machine").evaluate((el) => getComputedStyle(el).position)).toBe("static");
@@ -59,8 +59,10 @@ describe("the Morning Paper in the machine look, on a laptop", () => {
       expect(card).toEqual({ radius: "20px", padding: "24px", border: "0px" });
       const print = (await box(page, '[data-testid="print-button"] button'))!;
       expect(Math.round(print.height)).toBe(60);
-      expect(Math.round(print.width)).toBe(400);
-      expect(Math.round((await box(page, "#paper-place"))!.height)).toBe(40);
+      // Print paper is in the printer column, above the printer (print-controls spec, Requirement 4.2), and every field is 44 px (3.6).
+      expect(print.x).toBeGreaterThanOrEqual(machine.x - 1);
+      expect(print.width).toBeLessThanOrEqual(673);
+      expect(Math.round((await box(page, "#paper-place"))!.height)).toBe(44);
       expect(await page.locator(".tt-button, .tt-print").count()).toBeGreaterThan(1);
       // The printer stands empty, with the waiting line under it, 15 px.
       expect(await page.locator(".tt-paper canvas").count()).toBe(0);

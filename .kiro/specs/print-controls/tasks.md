@@ -8,8 +8,8 @@ Tests come before the code. Run `pnpm test` at every checkpoint. Part 1 is requi
 - [x] 2. Rewrite the tests that pin that pressing a key prints (Requirements 1.2).
 - [x] 3. Build the keys, the Print story button and connect-only (Requirements 1.1 to 1.6).
 - [x] 4. Checkpoint: run `pnpm test`.
-- [ ] 5. Write the layout checks for requirements 2, 3 and 4 (Requirements 2.1 to 4.2).
-- [ ] 6. Build the status row and the layout changes (Requirements 2.1 to 3.6).
+- [x] 5. Write the layout checks for requirements 2, 3 and 4 (Requirements 2.1 to 4.2).
+- [x] 6. Build the status row and the layout changes (Requirements 2.1 to 3.6).
 - [ ] 7. Move Print paper under the printer and fit the first screen (Requirements 4.1, 4.2).
 - [ ] 8. Checkpoint: run `pnpm test`.
 - [ ] 9. Append the group to `records/2026-12-03-round-7.md`.

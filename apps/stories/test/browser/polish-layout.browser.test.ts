@@ -55,6 +55,7 @@ describe("the Story dispenser at 1920 by 1080", () => {
         titleCentre: (() => { const r = document.querySelector("h1")!.getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; })(),
         settings: document.querySelector('[data-testid="printer-line"]')?.textContent ?? "",
         disclosures: document.querySelectorAll("details").length,
+        dockGap: box(".dock")!.top - root.bottom,
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         pageScrolls: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       };
@@ -73,6 +74,9 @@ describe("the Story dispenser at 1920 by 1080", () => {
     expect(Math.abs(facts.titleCentre)).toBeLessThanOrEqual(1);
     expect(facts.settings).toBe("Printer: 58 mm paper, 384 dotsChange");
     expect(facts.disclosures).toBe(0);
+    // No empty space between the printer and the key panel before a print (print-controls spec, Requirement 2.3).
+    expect(facts.dockGap).toBeGreaterThanOrEqual(0);
+    expect(facts.dockGap).toBeLessThanOrEqual(48);
     expect(facts.sideways).toBe(0);
     expect(facts.pageScrolls).toBe(0);
     for (const name of KEYS) {

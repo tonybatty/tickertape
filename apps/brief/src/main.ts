@@ -61,6 +61,16 @@ createApp({
     }),
 }).mount("#app");
 
+// On a phone the Print paper bar is fixed to the foot. A field that gets focus under it is scrolled clear of it
+// (print-controls spec, Requirement 3.4). Chromium does not scroll a field that is already in the window, even under a fixed bar.
+document.addEventListener("focusin", (event) => {
+  const field = event.target;
+  const bar = document.querySelector('[data-testid="print-bar"]');
+  if (!(field instanceof HTMLElement) || bar === null || getComputedStyle(bar).position !== "fixed") return;
+  const under = field.getBoundingClientRect().bottom + 16 - bar.getBoundingClientRect().top;
+  if (under > 0) window.scrollBy({ top: under });
+});
+
 // Print now: a scheduled link with print=now prints the paper once, with no click (print-now spec). The flag is at module level.
 const printNowOnce = createPrintNow();
 void printNowOnce({ address: window.location, history: window.history, run: () => paper.printNow() });

@@ -25,9 +25,10 @@ export const App = defineComponent({
             p.buildFailed.value
               ? h("div", { class: "message", role: "alert" }, [h("p", TEXT.buildFailed), h("ol", TEXT.buildFailedSteps.map((s) => h("li", s)))])
               : null,
-            h(PrintBar, { paper: p }),
           ]),
           h("div", { class: "desk-machine" }, [
+            // In the printer column, so Print paper is in view next to the printer; fixed to the foot on a phone (machine.css).
+            h(PrintBar, { paper: p }),
             p.printing.fallbackNote.value ? h("p", { class: "tt-browser-note", role: "status" }, TEXT.printerNotFound) : null,
             h(Machine, { paper: p, onSurface: props.onSurface }),
           ]),
