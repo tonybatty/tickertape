@@ -31,6 +31,12 @@ export type WebDeviceProfile = DeviceProfile & { readonly web: WebSettings };
 export const PRINT_WIDTHS = [384, 512, 576] as const;
 export type PrintWidth = (typeof PRINT_WIDTHS)[number];
 
+/**
+ * The knife of the MUNBYN sits about 15 mm above the print head, so the last lines of a receipt were cut off and came out at
+ * the top of the next print. 5 mm of blank paper starts each receipt, and 20 mm is fed before the cut (spec real-paper).
+ */
+const REAL_PAPER_FEEDS = { headFeedMm: 5, tailFeedMm: 20 } as const;
+
 /** The MUNBYN ITPP047: 80 mm paper, 576 dots by default (512 is a setting), a full cutter. */
 export const MUNBYN_ITPP047: WebDeviceProfile = {
   ...PROFILE_80MM,
@@ -38,6 +44,7 @@ export const MUNBYN_ITPP047: WebDeviceProfile = {
   driver: "escpos-raster",
   transport: "usb",
   cutter: "full",
+  escpos: REAL_PAPER_FEEDS,
   web: { paperMm: 80, chunkBytes: 4096, feedDotsPerSecond: PRESS_FEED_DOTS_PER_SECOND },
 };
 
@@ -48,6 +55,7 @@ export const GENERIC_58MM: WebDeviceProfile = {
   driver: "escpos-raster",
   transport: "usb",
   cutter: "full",
+  escpos: REAL_PAPER_FEEDS,
   web: { paperMm: 58, chunkBytes: 4096, feedDotsPerSecond: PRESS_FEED_DOTS_PER_SECOND },
 };
 

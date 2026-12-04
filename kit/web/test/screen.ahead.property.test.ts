@@ -75,8 +75,8 @@ describe("Property 8: The screen paper never runs ahead of the bytes", () => {
         const device = toEscposProfile(profile);
         if (!device.ok) throw new Error("profile");
         const stride = width / 8;
-        // ESC @, then the first Band: 8 header bytes and its rows.
-        const firstBand = 2 + 8 + stride * Math.min(device.profile.escpos.bandRows, clean.bitmap.height);
+        // ESC @, the head feed (ESC J, three bytes, real-paper), then the first Band: 8 header bytes and its rows.
+        const firstBand = 2 + 3 + 8 + stride * Math.min(device.profile.escpos.bandRows, clean.bitmap.height);
 
         const surface = createMemorySurface();
         const printer = createScreenPrinter({ surface, profile, clock: createFakeClock() });

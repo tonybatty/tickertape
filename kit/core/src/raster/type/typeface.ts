@@ -42,6 +42,25 @@ export const SMALL_CAP_SCALE = 0.8;
  */
 const LINING_FIGURES: Partial<Record<TypeFaceId, TypeFaceId>> = { serif: "headline-sturdy", "serif-italic": "headline-sturdy" };
 
+/** The least cap height, in dots, that any text prints at. Smaller sizes are raised to it (spec real-paper, Requirement 5). */
+export const MIN_CAP_DOTS = 9;
+
+/** Below this em height in dots, text uses `SMALL_TYPE_COVERAGE` unless the caller gives one (spec real-paper, Requirement 4.2). */
+export const SMALL_TYPE_EM = 24;
+/** A little under half a dot, so the hairlines of a thin face print as solid dots instead of dropping out. One threshold, no dither. */
+export const SMALL_TYPE_COVERAGE = 0.35;
+
+/** The old style faces, whose hairlines drop out at 0.5 coverage when small. The headline faces keep 0.5: their figures and capitals stay apart. */
+const THIN_FACES: readonly TypeFaceId[] = ["serif", "serif-italic"];
+
+/** The size to draw at: `size`, or the smallest whole size above it whose capitals are `MIN_CAP_DOTS` tall. */
+export function effectiveSize(face: TypeFaceId, size: number, smallCaps = false): number {
+  const share = (OUTLINES[face].capHeight / 1000) * (smallCaps ? SMALL_CAP_SCALE : 1);
+  let wanted = size;
+  while (wanted * share < MIN_CAP_DOTS - 1e-9) wanted += 1;
+  return wanted;
+}
+
 const parsed = new Map<string, readonly (readonly number[])[]>();
 
 /** The outline of a character in font units (y up), or undefined when the face has no such glyph. */
@@ -71,10 +90,11 @@ interface Placed {
 
 /** Lays the text out on a baseline at y = 0, x from 0. Rows grow downward, so a glyph's top is negative. */
 function place(face: TypeFaceId, text: string, options: TypeOptions): Result<{ placed: Placed }> {
-  const { size, smallCaps = false, tracking = 0 } = options;
-  if (!Number.isInteger(size) || size < 1) {
-    return fail("invalid-scale", `The type size ${String(size)} is not a whole number of 1 or more.`);
+  const { size: asked, smallCaps = false, tracking = 0 } = options;
+  if (!Number.isInteger(asked) || asked < 1) {
+    return fail("invalid-scale", `The type size ${String(asked)} is not a whole number of 1 or more.`);
   }
+  const size = effectiveSize(face, asked, smallCaps);
   const contours: Contour[] = [];
   let x = 0;
   let top = 0;
@@ -136,7 +156,8 @@ export function drawType(
   if (!result.ok) return result;
   const { placed } = result;
   const moved = placed.contours.map((contour) => contour.map((value, i) => value + (i % 2 === 0 ? x : baseline)));
-  fillContours(target, moved, options.coverage ?? 0.5);
+  const size = effectiveSize(face, options.size, options.smallCaps);
+  fillContours(target, moved, options.coverage ?? (size < SMALL_TYPE_EM && THIN_FACES.includes(face) ? SMALL_TYPE_COVERAGE : 0.5));
   return { ok: true, width: Math.ceil(placed.width) };
 }
 

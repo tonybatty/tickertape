@@ -17,8 +17,10 @@ export interface DecodedReceipt {
   bitmap: Bitmap;
   /** What ended the receipt: a cut command, a paper feed (no cutter), or the end of a file. */
   ended: "cut" | "feed" | "end";
-  /** Dots of paper fed at the end, from `ESC J` feeds. 0 for a cut or a file. */
+  /** Dots of paper fed at the end, from `ESC J` feeds, before a cut or alone. 0 for a file. */
   feedDots: number;
+  /** Dots of paper fed before the first row, from `ESC J` feeds. Present only when there is one (real-paper). The Bitmap never includes it. */
+  headFeedDots?: number;
   /** Dot rows of the partial cuts inside the receipt, in order. Present only when there is one or more. */
   partialCutRows?: readonly number[];
 }

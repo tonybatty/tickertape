@@ -24,6 +24,15 @@ const MAX_THICKNESS = 0.85;
 const LIGHTEN_STEP = 0.3;
 export const MAX_LIGHTEN_STEPS = 30;
 
+/** 58 mm plates only (spec real-paper, Requirement 6): lines 7 dots apart instead of 6, so more paper shows between them. */
+export const PLATE_58_PERIOD = 7;
+/** 58 mm plates only: lightening steps every plate starts from, on top of its own treatment. */
+export const PLATE_58_LIGHTEN = 7;
+/** The most ink a 58 mm plate may have, as a share of all its dots. The 80 mm limit stays `MAX_INK_SHARE`. */
+export const MAX_INK_SHARE_58 = 0.24;
+/** The thickest a line gets on a 58 mm plate, as a share of the period, so the darkest parts still show paper between lines. */
+export const PLATE_58_THICKNESS = 0.65;
+
 export interface Grey {
   width: number;
   height: number;
@@ -109,18 +118,18 @@ function stretch(values: Float64Array, length: number, lines: number, to: number
 }
 
 /** The line screen: lines at 45 degrees, thicker where the tone is darker. `lighten` raises the gamma of the tone. */
-export function lineScreen(tone: Float64Array, width: number, height: number, lighten: number): Dots {
+export function lineScreen(tone: Float64Array, width: number, height: number, lighten: number, period = PERIOD, maxThickness = MAX_THICKNESS): Dots {
   const ink = new Uint8Array(width * height);
   const gamma = 1 + LIGHTEN_STEP * lighten;
   // Along a line, a repeating offset makes the thickness change by less than a whole dot, so tones between two widths show.
   const wobble = [-0.375, 0.125, -0.125, 0.375];
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      const t = Math.min(MAX_THICKNESS, tone[y * width + x]! ** gamma);
-      const across = (x + y) % PERIOD;
-      const fromCentre = Math.abs(across + 0.5 - PERIOD / 2);
+      const t = Math.min(maxThickness, tone[y * width + x]! ** gamma);
+      const across = (x + y) % period;
+      const fromCentre = Math.abs(across + 0.5 - period / 2);
       const along = (((x - y) % 4) + 4) % 4;
-      if (fromCentre < (t * PERIOD) / 2 + wobble[along]! * (t > 0 ? 1 : 0)) ink[y * width + x] = 1;
+      if (fromCentre < (t * period) / 2 + wobble[along]! * (t > 0 ? 1 : 0)) ink[y * width + x] = 1;
     }
   }
   return { width, height, ink };
@@ -207,8 +216,8 @@ export function darkestBand(dots: Dots): number {
 }
 
 /** True when the dots are inside the ink limit. */
-export function insideInkLimit(dots: Dots): boolean {
-  return inkShareOf(dots) <= MAX_INK_SHARE && findInkBand(dots) === undefined;
+export function insideInkLimit(dots: Dots, maxInk = MAX_INK_SHARE): boolean {
+  return inkShareOf(dots) <= maxInk && findInkBand(dots) === undefined;
 }
 
 /** Changes for one plate that would otherwise be muddy at its width. All are optional. */
@@ -219,6 +228,12 @@ export interface Treatment {
   sharpen?: number;
   /** Lightening steps to start from, so a dark picture begins pale. */
   lighten?: number;
+  /** Distance between two lines of the screen, in dots. Default 6. */
+  period?: number;
+  /** The most ink the plate may have, as a share of its dots. Default `MAX_INK_SHARE`. */
+  maxInk?: number;
+  /** The thickest a line gets, as a share of the period. Default 0.85. */
+  maxThickness?: number;
 }
 
 /** Cuts the fractions of `crop` off the picture. */
@@ -270,11 +285,12 @@ export function makePlate(grey: Grey, width: number, treatment: Treatment = {}):
   const toned = toneOf(treatment.crop ? cropBy(grey, treatment.crop) : grey, width);
   const height = toned.height;
   const tone = treatment.sharpen ? sharpenTone(toned.tone, width, height, treatment.sharpen) : toned.tone;
+  const period = treatment.period ?? PERIOD;
   let steps = treatment.lighten ?? 0;
-  let dots = lineScreen(tone, width, height, steps);
-  while (!insideInkLimit(dots) && steps < MAX_LIGHTEN_STEPS) {
+  let dots = lineScreen(tone, width, height, steps, period, treatment.maxThickness);
+  while (!insideInkLimit(dots, treatment.maxInk) && steps < MAX_LIGHTEN_STEPS) {
     steps += 1;
-    dots = lineScreen(tone, width, height, steps);
+    dots = lineScreen(tone, width, height, steps, period, treatment.maxThickness);
   }
-  return { dots, lightened: steps, inkShare: inkShareOf(dots), inkLimitMet: insideInkLimit(dots) };
+  return { dots, lightened: steps, inkShare: inkShareOf(dots), inkLimitMet: insideInkLimit(dots, treatment.maxInk) };
 }

@@ -61,7 +61,8 @@ export function roundTrip(driver: Driver, job: Job, profile: NormalizedDevicePro
       return { ok: false, problem: `receipt ${index} ended with ${got.ended}, expected ${wantEnded}.`, receiptIndex: index };
     }
     if (driver.id === "escpos-raster") {
-      const wantFeed = tear ? Math.round(profile.escpos.tearFeedMm * profile.printer.dotsPerMm) : 0;
+      const feedMm = tear ? profile.escpos.tearFeedMm : profile.escpos.tailFeedMm;
+      const wantFeed = Math.round(feedMm * profile.printer.dotsPerMm);
       if (got.feedDots !== wantFeed) {
         return { ok: false, problem: `receipt ${index} fed ${got.feedDots} dots, expected ${wantFeed}.`, receiptIndex: index };
       }

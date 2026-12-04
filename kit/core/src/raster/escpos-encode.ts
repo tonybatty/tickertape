@@ -48,6 +48,11 @@ export function tearLineBitmap(width: number): Bitmap {
   return bitmap;
 }
 
+/** `ESC J` feeds that add up to `dots`, at most 255 each. */
+function feed(dots: number, into: number[]): void {
+  for (let left = dots; left > 0; left -= 255) into.push(ESC, 0x4a, Math.min(255, left));
+}
+
 /** The most rows one Band may have: the smaller of the profile's limit and the printer's. */
 export function bandRowsFor(profile: NormalizedDeviceProfile): number {
   return Math.max(1, Math.floor(Math.min(profile.escpos.bandRows, profile.printer.bandLimit)));
@@ -111,7 +116,11 @@ export function encodeEscpos(job: Job, profile: NormalizedDeviceProfile): Encode
   const tear = tearLineBitmap(head);
   const feedDots = Math.round(profile.escpos.tearFeedMm * profile.printer.dotsPerMm);
 
+  const headDots = Math.round(profile.escpos.headFeedMm * profile.printer.dotsPerMm);
+  const tailDots = Math.round(profile.escpos.tailFeedMm * profile.printer.dotsPerMm);
+
   for (const [index, receipt] of job.receipts.entries()) {
+    feed(headDots, bytes);
     let from = 0;
     for (const row of inside[index]!) {
       bands(receipt, limit, bytes, from, row);
@@ -121,8 +130,10 @@ export function encodeEscpos(job: Job, profile: NormalizedDeviceProfile): Encode
     bands(receipt, limit, bytes, from);
     if (profile.cutter === "none") {
       bands(tear, limit, bytes);
-      for (let left = feedDots; left > 0; left -= 255) bytes.push(ESC, 0x4a, Math.min(255, left));
+      feed(feedDots, bytes);
     } else {
+      // The knife sits above the print head, so the paper is fed first and the cut lands below the last row (real-paper).
+      feed(tailDots, bytes);
       bytes.push(GS, 0x56, profile.cutter === "full" ? 0x00 : 0x01);
     }
   }

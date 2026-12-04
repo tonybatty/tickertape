@@ -24,6 +24,10 @@ export interface DeviceProfile {
     tearFeedMm?: number;
     /** The printer's own bytes that switch the cash drawer pulse off. Default none. */
     drawerOff?: readonly number[];
+    /** Blank paper fed before the first row of each receipt. Default 0. A real printer takes 5 (real-paper, Requirement 1). */
+    headFeedMm?: number;
+    /** Paper fed before the cut, so the cut lands below the last row. Default 0. A real printer takes 20 (real-paper, Requirement 2). */
+    tailFeedMm?: number;
   };
 }
 
@@ -33,7 +37,7 @@ export interface NormalizedDeviceProfile {
   driver: DriverId;
   transport?: string;
   cutter: CutterMode;
-  escpos: { bandRows: number; tearFeedMm: number; drawerOff: readonly number[] };
+  escpos: { bandRows: number; tearFeedMm: number; drawerOff: readonly number[]; headFeedMm: number; tailFeedMm: number };
 }
 
 export const DEFAULT_BAND_ROWS = 255;
@@ -66,12 +70,17 @@ export function validateDeviceProfile(profile: DeviceProfile): Result<{ profile:
     );
   }
 
-  const { bandRows, tearFeedMm, drawerOff } = profile.escpos ?? {};
+  const { bandRows, tearFeedMm, drawerOff, headFeedMm, tailFeedMm } = profile.escpos ?? {};
   if (bandRows !== undefined && !(Number.isInteger(bandRows) && bandRows >= 1 && bandRows <= MAX_BAND_ROWS)) {
     return bad("escpos.bandRows", `escpos.bandRows must be a whole number from 1 to ${MAX_BAND_ROWS}.`);
   }
   if (tearFeedMm !== undefined && !(typeof tearFeedMm === "number" && Number.isFinite(tearFeedMm) && tearFeedMm >= 0)) {
     return bad("escpos.tearFeedMm", "escpos.tearFeedMm must be a number of 0 or more.");
+  }
+  for (const [field, value] of [["headFeedMm", headFeedMm], ["tailFeedMm", tailFeedMm]] as const) {
+    if (value !== undefined && !(typeof value === "number" && Number.isFinite(value) && value >= 0)) {
+      return bad(`escpos.${field}`, `escpos.${field} must be a number of 0 or more.`);
+    }
   }
   if (
     drawerOff !== undefined &&
@@ -92,6 +101,8 @@ export function validateDeviceProfile(profile: DeviceProfile): Result<{ profile:
       bandRows: bandRows ?? DEFAULT_BAND_ROWS,
       tearFeedMm: tearFeedMm ?? DEFAULT_TEAR_FEED_MM,
       drawerOff: drawerOff === undefined ? [] : [...drawerOff],
+      headFeedMm: headFeedMm ?? 0,
+      tailFeedMm: tailFeedMm ?? 0,
     },
   };
   if (profile.transport !== undefined) normalized.transport = profile.transport;
