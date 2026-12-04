@@ -94,6 +94,8 @@ export function visibleControls(page: Page): Promise<number[]> {
         if ((el as HTMLButtonElement).disabled === true) return false;
         if (el.closest('[aria-hidden="true"], [hidden], [inert]') !== null) return false;
         if (el.closest("noscript") !== null) return false;
+        // A radio group is one tab stop: Tab reaches the checked radio, the arrow keys reach the others (length-choice spec, Requirement 2.3).
+        if (el instanceof HTMLInputElement && el.type === "radio" && el.name !== "" && !el.checked) return false;
         // The content of a closed <details> is not shown, so Tab does not reach it until the summary is opened.
         const closed = el.closest("details:not([open])");
         if (closed !== null && !(el.tagName === "SUMMARY" && el.parentElement === closed)) return false;

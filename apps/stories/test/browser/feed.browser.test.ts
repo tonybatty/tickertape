@@ -23,7 +23,7 @@ afterAll(async () => {
   await app?.remove().catch(() => undefined);
 });
 
-const PRINT = "Choose a 5 minute story";
+const PRINT = "5 minutes";
 
 for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]] as const) {
   describe(`the dispenser at ${width} by ${height}`, () => {
@@ -43,7 +43,7 @@ for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]
             }
           }).observe({ type: "layout-shift", buffered: true });
         });
-        await page.getByRole("button", { name: PRINT }).click();
+        await page.getByRole("radio", { name: PRINT }).click();
         await page.getByRole("button", { name: "Print story" }).click();
         // Let the first rows appear. From here the slip feeds and the page must not move.
         await page.waitForTimeout(800);
@@ -78,7 +78,7 @@ for (const [name, width, height] of [["laptop", 1920, 1080], ["phone", 390, 844]
       const page = await context.newPage();
       try {
         await page.goto(server.url);
-        await page.getByRole("button", { name: PRINT }).click();
+        await page.getByRole("radio", { name: PRINT }).click();
         await page.getByRole("button", { name: "Print story" }).click();
         await page.getByText("Your story is ready to read.").waitFor({ timeout: 5000 });
         expect(await page.locator(".tt-press canvas").count()).toBeGreaterThan(0);

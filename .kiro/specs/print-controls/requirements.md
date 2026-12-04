@@ -7,7 +7,7 @@ Nothing prints until a visitor presses a print button (ROUND7B-REQUEST.md item 2
 ### 1. Print buttons
 
 1. WHEN a visitor presses Connect a printer, THE page SHALL connect and SHALL NOT print.
-2. ON the Story dispenser THE keys 1, 3 and 5 minutes SHALL choose a length and SHALL NOT print. Each key SHALL carry `aria-pressed`, and the chosen key SHALL stay pressed. The first choice SHALL be 5.
+2. ON the Story dispenser THE lengths 1, 3 and 5 minutes SHALL be one radio group that chooses a length and SHALL NOT print. Exactly one radio SHALL be checked, and the first choice SHALL be 5. (Amended by `.kiro/specs/length-choice/`: this was three keys with `aria-pressed`.)
 3. ON the Story dispenser ONE large primary button "Print story" SHALL start printing a story of the chosen length.
 4. ON the Morning Paper ONE button "Print paper" SHALL print. Nothing else SHALL.
 5. WHEN the address has `print=now`, THE page SHALL print once with no click, as before. The Story dispenser SHALL use the `shelf` parameter, or 5.

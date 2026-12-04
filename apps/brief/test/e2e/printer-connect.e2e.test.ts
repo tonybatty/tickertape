@@ -128,15 +128,15 @@ describe("Connect a printer", () => {
 });
 
 describe("the Story dispenser keys", () => {
-  it("a key chooses a length and stays pressed, and nothing prints until Print story", async () => {
+  it("a length chooses and stays checked, and nothing prints until Print story", async () => {
     const page = await open(stories!.url, MUNBYN);
     try {
-      const one = page.getByRole("button", { name: "Choose a 1 minute story" });
+      const one = page.getByRole("radio", { name: "1 minute" });
       await one.waitFor({ timeout: 20_000 });
-      expect(await page.getByRole("button", { name: "Choose a 5 minute story" }).getAttribute("aria-pressed")).toBe("true");
+      expect(await page.getByRole("radio", { name: "5 minutes" }).isChecked()).toBe(true);
       await one.click();
-      expect(await one.getAttribute("aria-pressed")).toBe("true");
-      expect(await page.getByRole("button", { name: "Choose a 5 minute story" }).getAttribute("aria-pressed")).toBe("false");
+      expect(await one.isChecked()).toBe(true);
+      expect(await page.getByRole("radio", { name: "5 minutes" }).isChecked()).toBe(false);
       await page.waitForTimeout(800);
       expect(await page.locator(".tt-paper canvas").count()).toBe(0);
       await page.getByRole("button", { name: "Print story" }).click();

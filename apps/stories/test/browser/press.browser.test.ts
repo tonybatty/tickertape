@@ -31,7 +31,7 @@ describe("the press on a 320 px phone", () => {
       await page.getByRole("button", { name: "Change" }).click();
       await page.locator("select").nth(0).selectOption("80");
       await page.locator("select").nth(1).selectOption("576");
-      await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+      await page.getByRole("radio", { name: "5 minutes" }).click();
       await page.getByRole("button", { name: "Print story" }).click();
       await page.getByRole("button", { name: "Print story" }).click();
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 30_000 });

@@ -4,7 +4,7 @@ This is the write-up for the Kiroween 2026 hackathon. Each claim links to the fi
 
 ## Summary for judges
 
-Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 4 December 2026 with 469 commits, 94 spec folders and 353 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December and 4 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
+Tickertape is a kit that prints web pages on thermal receipt printers, and two apps built on it, a Story dispenser and a Morning Paper. It was built from 30 November to 4 December 2026 with 469 commits, 95 spec folders and 353 properties, each piece going spec first, then tests, then code. Tony states that the Kiro IDE was used for the early planning and the first specs. Kiro Crew then ran the unattended nights and the rounds of 3 December and 4 December, with a reviewer agent that checked each piece before it merged. See [the facts file](write-up-facts.md) for the counts and [the records](../records) for every run.
 
 Every Kiro feature, what it did, the file that shows it, and whether it ran, as [the facts file](write-up-facts.md) records it:
 

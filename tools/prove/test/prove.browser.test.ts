@@ -49,10 +49,10 @@ const PAGES: PageCase[] = [
     name: "stories",
     path: `${BASE}stories/`,
     canvases: '[data-testid="receipt"] [aria-hidden="true"] canvas',
-    area: 'button[aria-label$="Choose a 5 minute story"]',
+    area: 'input[type="radio"][value="5"]',
     async print(page) {
       // Choosing a length prints nothing; Print story prints (print-controls spec, Requirement 1.2).
-      await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+      await page.getByRole("radio", { name: "5 minutes" }).click();
       await page.getByRole("button", { name: "Print story" }).click();
       await page.getByText(READY).waitFor({ timeout: 30_000 });
     },
@@ -339,7 +339,7 @@ describe("the release Story dispenser with the real reviews and rejections", () 
       await p.goto(release.origin + `${BASE}stories/`);
       // The dispenser picks any reviewed story on the shelf it is asked for, so one click per shelf.
       for (const shelf of [...new Set(reviewed.map((s) => s.shelf))]) {
-        await p.getByRole("button", { name: `Choose a ${shelf} minute story` }).click();
+        await p.getByRole("radio", { name: `${shelf} ${shelf === 1 ? "minute" : "minutes"}` }).click();
         await p.getByRole("button", { name: "Print story" }).click();
         await p.getByText(READY).waitFor({ timeout: 30_000 });
         const printed = await p.locator(".tt-reader-text").innerText();

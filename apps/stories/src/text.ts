@@ -6,7 +6,6 @@ import { fillText, mergeText } from "@tickertape/web";
 export const SCREEN_TEXT = {
   pageTitle: "Story dispenser",
   emptyHint: "Pick how long you have. A story comes out of the slot.",
-  shelfButton: "Choose a {minutes} minute story",
   panelTitle: "How long do you have?",
   printStory: "Print story",
   printStoryBusy: "Printing",
@@ -36,6 +35,5 @@ export const OVERRIDES = {
 /** The kit's own text with the two status lines changed. */
 export const KIT_TEXT = mergeText(OVERRIDES);
 
-export const shelfLabel = (minutes: number): string => fillText(SCREEN_TEXT.shelfButton, { minutes });
 export const choiceDarkLabel = (minutes: number): string => fillText(SCREEN_TEXT.choiceDark, { minutes });
 export const choiceAnyLabel = (minutes: number): string => fillText(SCREEN_TEXT.choiceAny, { minutes });

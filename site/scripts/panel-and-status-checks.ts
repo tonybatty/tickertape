@@ -20,7 +20,7 @@ const NEWS = readFileSync(here("../../apps/brief/test/fixtures/wikipedia-feature
 
 const APPS = [
   { name: "site", config: "../vite.config.ts", pre: null, start: null, own: {} },
-  { name: "story", config: "../../apps/stories/vite.config.ts", pre: (page: Page) => page.getByRole("button", { name: "Choose a 1 minute story" }), start: (page: Page) => page.getByRole("button", { name: "Print story" }), own: OVERRIDES },
+  { name: "story", config: "../../apps/stories/vite.config.ts", pre: (page: Page) => page.getByRole("radio", { name: "1 minute" }), start: (page: Page) => page.getByRole("button", { name: "Print story" }), own: OVERRIDES },
   { name: "paper", config: "../../apps/brief/vite.config.ts", pre: null, start: (page: Page) => page.locator('[data-testid="print-button"] button'), own: {} },
 ] as const;
 

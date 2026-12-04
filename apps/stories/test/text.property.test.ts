@@ -1,7 +1,7 @@
 import { fillText } from "@tickertape/web";
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { OVERRIDES, SCREEN_TEXT, choiceAnyLabel, choiceDarkLabel, shelfLabel } from "../src/text.js";
+import { OVERRIDES, SCREEN_TEXT, choiceAnyLabel, choiceDarkLabel } from "../src/text.js";
 import { expect } from "vitest";
 
 // Feature: story-dispenser, Property 21: The words follow the style rules. Validates: Requirements 2.1, 16.1, 16.2
@@ -25,19 +25,14 @@ describe("Property 21: The words follow the style rules", () => {
     }
   });
 
-  it("starts every printing label with Print, and every key label with Choose (a key only chooses, print-controls spec)", () => {
+  it("starts every printing label with Print", () => {
     fc.assert(
       fc.property(fc.constantFrom(1, 3, 5), (minutes) => {
-        expect(shelfLabel(minutes).startsWith("Choose")).toBe(true);
         for (const label of [choiceDarkLabel(minutes), choiceAnyLabel(minutes)]) {
           expect(label.startsWith("Print")).toBe(true);
         }
       }),
       { numRuns: 100 },
     );
-  });
-
-  it("words the three shelf labels exactly", () => {
-    expect([1, 3, 5].map(shelfLabel)).toEqual(["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"]);
   });
 });

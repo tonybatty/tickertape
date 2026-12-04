@@ -11,7 +11,7 @@ import { makeStory } from "../helpers/stories.js";
 
 const TITLES = loadStories({ release: false }).map((s) => s.title);
 const READY = "Your story is ready to read.";
-const FIVE = "Choose a 5 minute story";
+const FIVE = "5 minutes";
 
 let browser: Browser;
 let main: { app: BuiltApp; url: string; close(): Promise<void> };
@@ -62,7 +62,7 @@ async function open(url: string, options: BrowserContextOptions = {}, before?: (
 
 // Choosing a length prints nothing; Print story prints (print-controls spec, Requirement 1.2).
 const printing = async (page: Page, label: string) => {
-  await page.getByRole("button", { name: label }).click();
+  await page.getByRole("radio", { name: label }).click();
   await page.getByRole("button", { name: "Print story" }).click();
 };
 const done = (page: Page, timeout = 20_000) => page.getByText(READY).waitFor({ timeout });
@@ -80,7 +80,7 @@ describe("the Story dispenser in a real browser", () => {
 
   it("The Offer (Requirements 4.1 to 4.5)", async () => {
     const page = await open(offerApp.url, { reducedMotion: "reduce" });
-    await printing(page, "Choose a 1 minute story");
+    await printing(page, "1 minute");
     await page.getByText("There is no dark tale that short.").waitFor({ timeout: 10_000 });
     const buttons = page.locator('[data-testid="offer"] button');
     expect(await buttons.count()).toBe(2);
@@ -191,7 +191,7 @@ describe("the Story dispenser in a real browser", () => {
     const titles: string[] = [];
     for (let i = 0; i < 2; i++) {
       const before = await receiptText(page);
-      await printing(page, "Choose a 3 minute story");
+      await printing(page, "3 minutes");
       await expect.poll(() => receiptText(page), { timeout: 10_000 }).not.toBe(before);
       await done(page);
       titles.push(storyTitle(await receiptText(page), TITLES) ?? "?");
@@ -205,13 +205,13 @@ describe("the Story dispenser in a real browser", () => {
   it("Reload (Requirements 3.5, 5.8)", async () => {
     const page = await open(main.url, { reducedMotion: "reduce" });
     await page.getByRole("switch").click();
-    await printing(page, "Choose a 3 minute story");
+    await printing(page, "3 minutes");
     await done(page);
     const first = storyTitle(await receiptText(page), TITLES);
     expect(first).not.toBeNull();
     await page.reload();
     expect(await page.getByRole("switch").getAttribute("aria-checked")).toBe("false");
-    await printing(page, "Choose a 3 minute story");
+    await printing(page, "3 minutes");
     await done(page);
     expect(storyTitle(await receiptText(page), TITLES)).not.toBe(first);
     await page.context().close();
