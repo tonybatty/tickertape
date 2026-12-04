@@ -129,10 +129,12 @@ describe("the page's claims and structure", () => {
     for (const path of built.files.keys()) expect(path).not.toMatch(/(^|\/)sw\.js$|manifest/);
   });
 
-  test("Requirement 4.4: the built script names the site and keeps no storage of its own", () => {
+  test("Requirement 4.4: the built script names the site and keeps only the shared printer setting in storage", () => {
     const script = [...built.files].filter(([path]) => path.endsWith(".js")).map(([, bytes]) => bytes.toString("utf8")).join("\n");
     expect(script).toContain("tickertape-site");
-    for (const call of ["localStorage", "sessionStorage", "indexedDB"]) expect(script).not.toContain(call);
+    // Since morning fix 1e the site reads and writes the one printer setting every page shares, and nothing else.
+    expect(script).toContain("tickertape:printer:1");
+    for (const call of ["sessionStorage", "indexedDB"]) expect(script).not.toContain(call);
   });
 });
 

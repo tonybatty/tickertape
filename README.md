@@ -135,6 +135,8 @@ Open the address that matches the app:
 
 The playground and the gallery are pages of the site, so they run on the site's port: `http://127.0.0.1:5173/tickertape/playground/` and `http://127.0.0.1:5173/tickertape/gallery/`. Links between the site and an app lead to the same port, so open each app at its own address.
 
+The printer setting (paper size and print width) is shared by every page, but the browser keeps it per address, so the dev ports do not share it; the published site and the release preview serve every page from a single address, and there they do.
+
 Press a shelf button in the Story dispenser, or Print paper in the Morning Paper, and a receipt feeds out on the screen. The Morning Paper reads the weather and news from the network.
 
 To see the built pages as they would be published, build an app and preview it:

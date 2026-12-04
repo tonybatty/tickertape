@@ -27,8 +27,15 @@ Groups E and ROUND7B-REQUEST.md item 3. The printer is connected from the first 
 
 1. WHEN the printer is not known and has no remembered choice, THE page SHALL ask "Which paper is in your printer?" with 58 mm and 80 mm, before the first print to it.
 2. THE page SHALL offer an optional "2 cm width test" that prints a short strip marking both edges of the print area. It SHALL print only when pressed.
-3. THE choice SHALL be remembered per printer, under the key `vendorId:productId` in four hex digits each, on the device (`localStorage`). A later connection of the same printer SHALL use it without asking.
+3. THE choice SHALL be remembered per printer, under the key `vendorId:productId` in four hex digits each, on the device (`localStorage`), under the prefix `tickertape.printer.`. That key has no app name, so every page on one origin reads and writes the same memory. A later connection of the same printer SHALL use it without asking.
 4. A storage that throws or holds a bad value SHALL give "ask", never an error.
+
+### 5. One printer setting for all pages (morning fix 1e)
+
+1. THE paper size and print width SHALL be one setting, saved under `tickertape:printer:1`, for the site, the Story dispenser and the Morning Paper. Changing it on any page SHALL change it for every page. See browser-printing, Requirements 4.6, 4.10 and 4.11.
+2. A change SHALL take effect at once and be remembered. There SHALL be no Save or Apply step.
+3. A page already open in another tab SHALL use the new value the next time it prints.
+4. WHEN no shared setting exists and an older per-page one is saved, THE setting SHALL be carried over (the Morning Paper's first, then the Story dispenser's), and the older keys SHALL be removed.
 
 ## Request traceability
 

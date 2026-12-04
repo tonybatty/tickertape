@@ -314,3 +314,7 @@ Conventions used in this document:
 | Stage 6: every published page shows the build version | 13.1 |
 | Receipt built from component pieces in `apps/stories/src/receipt/` (structure steering) | 6.1 |
 | Tony's rule: a test opens the built page in a real browser, taps a shelf button once, and finds a receipt on the screen printer | 17.1 to 17.4 |
+
+## Amended by morning fix 1e (4 December 2026)
+
+Requirement 11.3 changes in one place: the printer setting is no longer `stories:device`. The Story dispenser, the site and the Morning Paper share the key `tickertape:printer:1` (browser-printing, Requirement 4.6), so every key after a visit starts with `stories`, except that one.
