@@ -59,6 +59,13 @@ export function browserStorage(storage?: StorageLike): StorageLike {
         // shortcut: a refused write is dropped, so the choice is lost on reload.
       }
     },
+    removeItem(key) {
+      try {
+        held?.removeItem?.(key);
+      } catch {
+        // an old key that cannot be removed is read again next time and removed then
+      }
+    },
   };
 }
 

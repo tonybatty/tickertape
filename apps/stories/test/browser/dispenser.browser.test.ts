@@ -246,8 +246,9 @@ describe("the Story dispenser in a real browser", () => {
     await page.getByRole("button", { name: "Change" }).click();
     await page.getByLabel("Paper size").selectOption("80");
     const keys = await page.evaluate(() => Object.keys(localStorage).sort());
-    expect(keys).toEqual(expect.arrayContaining(["stories.settings", "stories.seen", "stories:device"]));
-    for (const key of keys) expect(key.startsWith("stories"), key).toBe(true);
+    expect(keys).toEqual(expect.arrayContaining(["stories.settings", "stories.seen", "tickertape:printer:1"]));
+    // The printer setting is the one key shared with the other pages (morning fix 1e).
+    for (const key of keys) expect(key.startsWith("stories") || key === "tickertape:printer:1", key).toBe(true);
     await page.context().close();
   }, 60_000);
 });

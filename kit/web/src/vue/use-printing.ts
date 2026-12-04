@@ -26,6 +26,7 @@ export interface UsePrintingOptions {
   /** A document, or a function that makes one for the profile in use (a document of pieces is expanded per paper). */
   document: ReceiptDocument | ((profile: WebDeviceProfile) => ReceiptDocument);
   profile: WebDeviceProfile;
+  /** Not used for the printer setting any more: the site, the Story dispenser and the Morning Paper share one key. */
   appName: string;
   /** What the browser offers. `usb` is `navigator.usb` in a page. */
   env: { usb?: unknown; isSecureContext?: boolean };
@@ -107,7 +108,17 @@ export interface Printing {
 }
 
 export function usePrinting(o: UsePrintingOptions): Printing {
-  const profile = ref<WebDeviceProfile>(o.storage === undefined ? o.profile : loadSettings(o.storage, o.appName, o.profile)) as Ref<WebDeviceProfile>;
+  const profile = ref<WebDeviceProfile>(o.storage === undefined ? o.profile : loadSettings(o.storage, o.profile)) as Ref<WebDeviceProfile>;
+  /** Takes the shared printer setting as it is now, so a change made in another tab applies at the next print. */
+  function refreshSetting(): void {
+    if (o.storage === undefined) return;
+    const now = loadSettings(o.storage, profile.value);
+    if (now.web.paperMm !== profile.value.web.paperMm || now.printer.paperWidth !== profile.value.printer.paperWidth) profile.value = now;
+  }
+  if (o.storage !== undefined) {
+    // The event fires in the other tabs of the same origin, so the shown paper follows a change made elsewhere.
+    (globalThis as { addEventListener?: (type: string, fn: () => void) => void }).addEventListener?.("storage", refreshSetting);
+  }
   const job = ref<JobState>(initialJob()) as Ref<JobState>;
   const slip = shallowRef<Slip | null>(null);
   const afterCancel = ref(false);
@@ -215,10 +226,11 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     const sized = withPrintWidth(profile.value, printWidth);
     if (!sized.ok) return;
     profile.value = { ...sized.profile, web: { ...sized.profile.web, paperMm } };
-    if (o.storage !== undefined) saveSettings(o.storage, o.appName, profile.value);
+    if (o.storage !== undefined) saveSettings(o.storage, profile.value);
   }
 
   async function printNow(): Promise<JobState> {
+    refreshSetting();
     fallbackNote.value = false;
     if (detectSupport(o.env).canPrint) {
       // Any allowed device, no chooser. runJob closes the device when it ends, so nothing stays held.
@@ -266,7 +278,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       return runJob({ document: WIDTH_TEST, profile: profile.value, transport: usb, onState: () => {} });
     },
     // A connected printer that still needs its paper does not print: the question stays open.
-    print: () => (usb === null ? printOnScreen() : needsPaper.value ? Promise.resolve(job.value) : run(usb)),
+    print: () => (refreshSetting(), usb === null ? printOnScreen() : needsPaper.value ? Promise.resolve(job.value) : run(usb)),
     connect: () => connectWith(false),
     connectAny: () => connectWith(true),
 
@@ -301,7 +313,7 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       const sized = withPrintWidth(profile.value, printWidth);
       if (!sized.ok) return;
       profile.value = { ...sized.profile, web: { ...sized.profile.web, paperMm } };
-      if (o.storage !== undefined) saveSettings(o.storage, o.appName, profile.value);
+      if (o.storage !== undefined) saveSettings(o.storage, profile.value);
       if (printer.value !== null) {
         saveChoice(o.storage, printer.value.key, { paperMm, printWidth: printWidth === 384 ? 384 : 576 });
         needsPaper.value = false;

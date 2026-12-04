@@ -256,7 +256,7 @@ describe("usePrinting", () => {
     expect(downloads.map((d) => d.name)).toEqual(["tickertape-2026-12-02-80mm.escpos", "tickertape-2026-12-02-80mm.png"]);
   });
 
-  test("setPaper changes the profile and keeps it under the app name", async () => {
+  test("setPaper changes the profile and keeps it under the shared printer key", async () => {
     const store = new Map<string, string>();
     const surface = createMemorySurface();
     const hook = usePrinting({
@@ -271,6 +271,20 @@ describe("usePrinting", () => {
     hook.setPaper(58, 384);
     expect(hook.profile.value.web.paperMm).toBe(58);
     expect(hook.profile.value.printer.printHeadWidth).toBe(384);
-    expect(JSON.parse(store.get("unit-test:device")!)).toMatchObject({ paperMm: 58, printWidth: 384 });
+    expect(JSON.parse(store.get("tickertape:printer:1")!)).toMatchObject({ paperMm: 58, printWidth: 384 });
+  });
+
+  test("a page already open uses the paper another page set, at its next print", async () => {
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+    const make = (appName: string) =>
+      usePrinting({ document, profile: MUNBYN_ITPP047, appName, env: {}, surface: () => createMemorySurface(), clock: createFakeClock(), storage });
+    const open = make("stories");
+    const other = make("paper");
+    expect(open.profile.value.printer.printHeadWidth).toBe(576);
+    other.setPaper(58, 384);
+    await open.print();
+    expect(open.profile.value.web.paperMm).toBe(58);
+    expect(open.profile.value.printer.printHeadWidth).toBe(384);
   });
 });

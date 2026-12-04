@@ -22,7 +22,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: "reduce", serviceWorkers: "block" });
   await context.route("**/*", (route) => (new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort()));
   await context.addInitScript(() => {
-    localStorage.setItem("stories:device", JSON.stringify({ profile: "generic-58mm", paperMm: 80, printWidth: 576 }));
+    localStorage.setItem("tickertape:printer:1", JSON.stringify({ profile: "generic-58mm", paperMm: 80, printWidth: 576 }));
     localStorage.setItem("stories.settings", JSON.stringify({ darkTales: false }));
   });
   const page = await context.newPage();
