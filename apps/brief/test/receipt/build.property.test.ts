@@ -40,7 +40,7 @@ describe("Property 2: The Sections come in Tony's order", () => {
         const title = text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper"));
         expect(title).toBeGreaterThanOrEqual(0);
         const sky = text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky"));
-        const stub = text.indexOf(squash("Another story?"));
+        const stub = text.indexOf(squash("Fancy a story?"));
         if (sky >= 0) expect(sky).toBeGreaterThan(title);
         if (stub >= 0 && sky >= 0) expect(stub).toBeGreaterThan(sky);
         if (input.todos.length > 0 && stub >= 0) expect(text.lastIndexOf(squash(input.todos[0]!))).toBeGreaterThan(stub);
@@ -75,7 +75,7 @@ describe("Property 10: The QR code appears only when the address is set", () => 
         // The code is drawn as dots beside the imprint line, so it is an image, not a `qr` item. `qr` names the address it holds.
         expect(r.qr).toBe(input.storiesAddress);
         expect(r.page.placedItems.some((i) => i.kind === "qr")).toBe(false);
-        expect(squash(r.text)).toContain(squash("Another story?"));
+        expect(squash(r.text)).toContain(squash("Fancy a story?"));
       }),
       RUNS,
     );
@@ -131,7 +131,7 @@ describe("Property 2: The Sections come in Tony's order (weather)", () => {
         expect(fit.state).toBe("full");
         const heading = text.indexOf(squash(`Weather in ${input.place.name}`));
         expect(heading).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Daily Haunt" : "The Morning Paper")));
-        expect(heading).toBeLessThan(text.indexOf(squash("Another story?")));
+        expect(heading).toBeLessThan(text.indexOf(squash("Fancy a story?")));
         expect(text).toContain(squash("Weather data by Open-Meteo.com, CC BY 4.0."));
         expect(text.includes(squash("Weather as it was"))).toBe(input.weather.fetchedAtMs < input.nowMs);
       }),
@@ -180,7 +180,7 @@ describe("Property 2: The Sections come in Tony's order (sudoku)", () => {
         const text = squash(r.text);
         // The back page: the sudoku follows the imprint line and the note, and the to-dos come after it.
         const at = text.indexOf(squash("Sudoku"));
-        expect(at).toBeGreaterThan(text.indexOf(squash("Another story?")));
+        expect(at).toBeGreaterThan(text.indexOf(squash("Fancy a story?")));
         expect(at).toBeGreaterThan(text.indexOf(squash(input.haunt ? "The Dark Hours" : "The Sky")));
         for (const todo of input.todos) expect(text.lastIndexOf(squash(todo))).toBeGreaterThan(at);
         expect(text).toContain(squash("Yesterday's answer"));
@@ -225,7 +225,7 @@ describe("Property 17: There is no story in the paper (spec paper-choices)", () 
         expect(r.fits.some((f) => (f.part as string) === "story")).toBe(false);
         expect(squash(r.text)).not.toContain(squash("A minute's reading"));
         expect(squash(r.text)).not.toContain(squash("Public domain."));
-        expect(squash(r.text)).toContain(squash("Another story?"));
+        expect(squash(r.text)).toContain(squash("Fancy a story?"));
       }),
       { numRuns: 50 },
     );

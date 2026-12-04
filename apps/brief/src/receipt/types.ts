@@ -50,7 +50,7 @@ export type SectionId =
   | "storyStub"
   | "note"
   | "todos"
-  /** Today's riddle answer, upside down at the foot of the paper. It has no switch of its own: it follows the riddle. */
+  /** Today's riddle answer, upside down at the end of the body, above the to-dos. It has no switch of its own: it follows the riddle. */
   | "riddleAnswer";
 
 /** The Sections with a switch in the order form. `storyStub` is the QR code. */

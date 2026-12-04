@@ -43,7 +43,7 @@ describe("no pixel font in the Morning Paper", () => {
         expect(paper.lengthCm).toBeLessThanOrEqual(45);
         const drawn = render(paper.page, profile.printer);
         expect(drawn.ok && inkReport(drawn.bitmap).withinLimit).toBe(true);
-        for (const words of ["Tuesday 1 December 2026", "Yesterday's answer", "Another story?", "Headlines are chosen to be gentle."]) {
+        for (const words of ["Tuesday 1 December 2026", "Yesterday's answer", "Fancy a story?", "Headlines are chosen to be gentle."]) {
           expect(squash(paper.text), words).toContain(squash(words));
         }
       });
