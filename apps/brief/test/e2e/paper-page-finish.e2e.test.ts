@@ -147,7 +147,11 @@ for (const dark of [false, true]) {
         const before = await page.evaluate(() => getComputedStyle(document.querySelector(".print-bar .tt-print")!).backgroundColor);
         await page.getByTestId("print-button").locator("button").click();
         await page.waitForFunction(() => document.querySelector<HTMLButtonElement>(".print-bar .tt-print")?.disabled === true);
-        await page.waitForTimeout(600);
+        // Wait for the first bytes to be sent, not a fixed time: on a loaded CI runner 600 ms can pass at 0 percent.
+        await page.waitForFunction(() => {
+          const b = document.querySelector<HTMLButtonElement>(".print-bar .tt-print");
+          return b?.disabled === true && parseFloat(getComputedStyle(b, "::after").width) > 0;
+        }, undefined, { timeout: 30_000 });
         const f = await page.evaluate(() => {
           const b = document.querySelector<HTMLButtonElement>(".print-bar .tt-print")!;
           const bar = document.querySelector(".print-bar")!;
