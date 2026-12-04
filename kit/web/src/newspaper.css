@@ -524,6 +524,12 @@
   .tt-nav__site {
     display: none;
   }
+  /* With the Site link gone, the name is the link home, and it is underlined so it reads as one (print-controls spec, Requirement 3.5). */
+  .tt-brand {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
   .tt-name--title {
     font-size: 40px;
   }

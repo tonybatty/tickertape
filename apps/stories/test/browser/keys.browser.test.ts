@@ -21,7 +21,7 @@ afterAll(async () => {
   await app?.remove().catch(() => undefined);
 });
 
-const LABELS = ["Print a 1 minute story", "Print a 3 minute story", "Print a 5 minute story"];
+const LABELS = ["Choose a 1 minute story", "Choose a 3 minute story", "Choose a 5 minute story"];
 
 // machine-stories requirements 7 to 9: one plain key panel with a heading, the Dark tales row and three primary keys.
 describe("the key panel", () => {
@@ -31,7 +31,7 @@ describe("the key panel", () => {
     await page.goto(server.url);
     const first = page.getByRole("button", { name: LABELS[0]! });
     await first.waitFor();
-    expect(await page.locator(".dock-title").innerText()).toBe("Print a story");
+    expect(await page.locator(".dock-title").innerText()).toBe("How long do you have?");
     // The switch keeps its name; the visible word is not part of it.
     const sw = page.getByRole("switch", { name: "Dark tales", exact: true });
     expect(await sw.innerText()).toMatch(/Dark tales\s+On/);

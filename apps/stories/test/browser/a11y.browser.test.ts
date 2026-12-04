@@ -25,7 +25,7 @@ async function open(): Promise<Page> {
   const { context } = await newGuardedContext(browser, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto(server.url);
-  await page.getByRole("button", { name: "Print a 5 minute story" }).waitFor();
+  await page.getByRole("button", { name: "Choose a 5 minute story" }).waitFor();
   return page;
 }
 
@@ -46,8 +46,8 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
     expect(stops.map((s) => s.name)).toContain("Dark tales");
     expect(await unnamed(page)).toEqual([]);
 
-    // The paper picker sits in a closed <details>. Enter on its summary opens it, and then Tab reaches and names it.
-    expect(await tabTo(page, "Printer settings")).toBe(true);
+    // The paper pickers open from Change in the status row (printer-settings spec, Requirement 2.2). Enter opens them, then Tab reaches and names them.
+    expect(await tabTo(page, "Change")).toBe(true);
     await page.keyboard.press("Enter");
     const opened = await tabThrough(page);
     expect(opened.some((s) => s.tag === "select")).toBe(true);
@@ -77,7 +77,7 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
   it("Property 2, 6, 5.3: Enter and Space print a real story, the text copy is read, hidden from the canvas, and changes with the receipt", async () => {
     const page = await open();
     try {
-      expect(await tabTo(page, "Print a 5 minute story")).toBe(true);
+      expect(await tabTo(page, "Print story")).toBe(true);
       await page.keyboard.press("Enter");
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 20_000 });
       const first = await page.locator(".tt-reader-text").innerText();
@@ -89,7 +89,7 @@ describe("keyboard and screen reader checks: the Story dispenser", () => {
       // Space on the same shelf prints again. The story is chosen at random, so a few presses show a different text copy.
       let changed = false;
       for (let i = 0; i < 6 && !changed; i += 1) {
-        await page.getByRole("button", { name: "Print a 5 minute story" }).focus();
+        await page.getByRole("button", { name: "Print story" }).focus();
         await page.keyboard.press("Space");
         await page.getByText("Your story is ready to read.").waitFor({ timeout: 20_000 });
         await page.waitForTimeout(400);

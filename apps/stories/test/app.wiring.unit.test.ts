@@ -24,19 +24,28 @@ const render = (over?: Partial<StoriesAppOptions>): Promise<string> =>
   renderToString(createSSRApp({ render: () => h(createStoriesApp(options(over))) }));
 
 describe("the root component", () => {
-  it("renders the Machine: Dock, ScreenPrinter, settings and the empty line", async () => {
+  it("renders the Machine: Dock, ScreenPrinter, the status row and the empty line", async () => {
     const html = await render();
     expect(html.match(/class="tt-button shelf-button"/g)).toHaveLength(3);
     expect(html).toContain('data-testid="receipt"');
     expect(html).toContain("tt-screen-printer");
-    expect(html).toMatch(/<details class="printer-settings">.*tt-paper-picker/s);
-    expect(html).toContain("Printer settings");
+    // The printer settings are in plain view in the status row, not in a disclosure (printer-settings spec, Requirement 2.1).
+    expect(html).not.toContain("<details");
+    expect(html).not.toContain("Printer settings");
+    expect(html).toContain("Printer: 58 mm paper, 384 dots");
+    expect(html.indexOf('data-testid="printer-row"')).toBeLessThan(html.indexOf("tt-screen-printer"));
     expect(html).toContain("Pick how long you have. A story comes out of the slot.");
     expect(html).not.toContain("shelf-scene");
     expect(html).not.toContain("cover");
     expect(html).not.toContain("Print receipt");
     expect(html).toContain('data-testid="dock"');
-    expect(html).toContain("Pick a shelf to print a story.");
+    expect(html).toContain("Pick how long you have, and a story prints here.");
+    expect(html).toContain('data-testid="print-story"');
+  });
+
+  it("shows Connect a printer from the first paint only where USB printing works (printer-settings spec, Requirement 1.1)", async () => {
+    expect(await render({ env: { usb: {}, isSecureContext: true } })).toContain("Connect a printer");
+    expect(await render({ env: {} })).not.toContain("Connect a printer");
   });
 
   it("shows the browser note when printing is not supported, and not otherwise", async () => {

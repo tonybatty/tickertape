@@ -13,10 +13,10 @@ describe("the demo flow", () => {
     expect(sampleDocument.parts.length).toBeGreaterThan(3);
   });
 
-  test("one print leaves a Slip on the screen, then Connect a printer appears", async () => {
+  test("Connect a printer shows from the start, and one print leaves a Slip on the screen", async () => {
     const surface = createMemorySurface();
     const demo = startDemo({ surface, clock: createFakeClock(), env: canPrint });
-    expect(demo.controlsVisible().PrinterConnect).toBe(false);
+    expect(demo.controlsVisible().PrinterConnect).toBe(true);
     const state = await demo.print();
     expect(state.kind).toBe("done");
     expect(surface.joined().height).toBeGreaterThan(0);

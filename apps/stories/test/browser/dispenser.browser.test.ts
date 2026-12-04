@@ -11,7 +11,7 @@ import { makeStory } from "../helpers/stories.js";
 
 const TITLES = loadStories({ release: false }).map((s) => s.title);
 const READY = "Your story is ready to read.";
-const FIVE = "Print a 5 minute story";
+const FIVE = "Choose a 5 minute story";
 
 let browser: Browser;
 let main: { app: BuiltApp; url: string; close(): Promise<void> };
@@ -60,7 +60,11 @@ async function open(url: string, options: BrowserContextOptions = {}, before?: (
   return page;
 }
 
-const printing = (page: Page, label: string) => page.getByRole("button", { name: label }).click();
+// Choosing a length prints nothing; Print story prints (print-controls spec, Requirement 1.2).
+const printing = async (page: Page, label: string) => {
+  await page.getByRole("button", { name: label }).click();
+  await page.getByRole("button", { name: "Print story" }).click();
+};
 const done = (page: Page, timeout = 20_000) => page.getByText(READY).waitFor({ timeout });
 const status = (page: Page) => page.locator(".tt-status");
 
@@ -76,7 +80,7 @@ describe("the Story dispenser in a real browser", () => {
 
   it("The Offer (Requirements 4.1 to 4.5)", async () => {
     const page = await open(offerApp.url, { reducedMotion: "reduce" });
-    await printing(page, "Print a 1 minute story");
+    await printing(page, "Choose a 1 minute story");
     await page.getByText("There is no dark tale that short.").waitFor({ timeout: 10_000 });
     const buttons = page.locator('[data-testid="offer"] button');
     expect(await buttons.count()).toBe(2);
@@ -166,9 +170,10 @@ describe("the Story dispenser in a real browser", () => {
     expect(Math.abs(facts.left - facts.right)).toBeLessThanOrEqual(2);
     expect(Math.abs(facts.dockWidth - 640)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.dockCentre)).toBeLessThanOrEqual(1);
-    expect(Math.abs(facts.dockGap - 16)).toBeLessThanOrEqual(1);
+    // Before a print the key panel sits right under the printer (print-controls spec, Requirement 2.3), so it is in the window, not at its foot.
+    expect(facts.dockGap).toBeGreaterThanOrEqual(16);
     expect(facts.radius).toBe("20px");
-    expect(Math.abs(facts.printerWidth - 480)).toBeLessThanOrEqual(1);
+    expect(Math.abs(facts.printerWidth - 415)).toBeLessThanOrEqual(1);
     expect(Math.abs(facts.printerCentre)).toBeLessThanOrEqual(1);
     // Dark tales opens on, so the page opens in the dark look. Turning it off gives the light look at once.
     expect(facts.look).toBe("dark");
@@ -185,7 +190,7 @@ describe("the Story dispenser in a real browser", () => {
     const titles: string[] = [];
     for (let i = 0; i < 2; i++) {
       const before = await receiptText(page);
-      await printing(page, "Print a 3 minute story");
+      await printing(page, "Choose a 3 minute story");
       await expect.poll(() => receiptText(page), { timeout: 10_000 }).not.toBe(before);
       await done(page);
       titles.push(storyTitle(await receiptText(page), TITLES) ?? "?");
@@ -199,13 +204,13 @@ describe("the Story dispenser in a real browser", () => {
   it("Reload (Requirements 3.5, 5.8)", async () => {
     const page = await open(main.url, { reducedMotion: "reduce" });
     await page.getByRole("switch").click();
-    await printing(page, "Print a 3 minute story");
+    await printing(page, "Choose a 3 minute story");
     await done(page);
     const first = storyTitle(await receiptText(page), TITLES);
     expect(first).not.toBeNull();
     await page.reload();
     expect(await page.getByRole("switch").getAttribute("aria-checked")).toBe("false");
-    await printing(page, "Print a 3 minute story");
+    await printing(page, "Choose a 3 minute story");
     await done(page);
     expect(storyTitle(await receiptText(page), TITLES)).not.toBe(first);
     await page.context().close();
@@ -237,7 +242,7 @@ describe("the Story dispenser in a real browser", () => {
     await page.getByRole("switch").click();
     await printing(page, FIVE);
     await done(page);
-    await page.getByText("Printer settings").click();
+    await page.getByRole("button", { name: "Change" }).click();
     await page.getByLabel("Paper size").selectOption("80");
     const keys = await page.evaluate(() => Object.keys(localStorage).sort());
     expect(keys).toEqual(expect.arrayContaining(["stories.settings", "stories.seen", "stories:device"]));

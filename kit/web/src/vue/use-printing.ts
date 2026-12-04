@@ -2,6 +2,7 @@ import type { Bitmap, CutMark, ReceiptDocument } from "@tickertape/core";
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 import { CUT_MS, stepShares } from "../feed-step.js";
 import { initialJob, type JobState } from "../job.js";
+import { choiceFor, loadChoice, lookupPrinter, printerKey, saveChoice } from "../known-printers.js";
 import { withPrintWidth, type WebDeviceProfile } from "../profile.js";
 import { runJob } from "../run-job.js";
 import { rulerReading } from "../ruler.js";
@@ -12,6 +13,8 @@ import { detectSupport } from "../support.js";
 import type { Clock, Surface } from "../surface.js";
 import type { Transport } from "../transport.js";
 import type { UsbLike } from "../usb-like.js";
+import { findDevice } from "../usb-find.js";
+import type { UsbDeviceLike } from "../usb-like.js";
 import { createUsbTransport } from "../usb-transport.js";
 
 // The one hook (browser-printing, Requirement 16). It holds the Job_State, the profile, the Slip
@@ -36,13 +39,39 @@ export interface UsePrintingOptions {
   reducedMotion?: () => boolean;
 }
 
+/** The 2 cm width test: two bars that fill the print area, so both edges of the paper mark where the print area ends. */
+const WIDTH_TEST = {
+  version: 1,
+  parts: [
+    { name: "textLine", text: [{ text: "Width test", bold: true }] },
+    { name: "bar", value: 1 },
+    { name: "bar", value: 1 },
+    { name: "textLine", text: [{ text: "Both ends of the bars should show.", bold: false }] },
+  ],
+} as unknown as ReceiptDocument;
+
 interface Slip {
   bitmap: Bitmap;
   bytes: Uint8Array;
   plainText: string;
 }
 
+/** The printer a visitor connected (printer-settings spec). `recognised` is the known printer's name, or "" when none matched. */
+export interface ConnectedPrinter {
+  name: string;
+  key: string;
+  recognised: string;
+}
+
 export interface Printing {
+  /** The connected printer, or null while the screen is in use. */
+  printer: Ref<ConnectedPrinter | null>;
+  /** True while a connected printer is not known and has no remembered paper: the page asks "Which paper is in your printer?" and Print waits. */
+  needsPaper: Ref<boolean>;
+  /** Answers the question: sets the paper and width and remembers them for this printer. */
+  choosePaper(paperMm: 58 | 80): void;
+  /** Prints the 2 cm width test strip to the connected printer. Does nothing without one. */
+  widthTest(): Promise<JobState>;
   job: Ref<JobState>;
   profile: Ref<WebDeviceProfile>;
   canPrint: ComputedRef<boolean>;
@@ -62,6 +91,7 @@ export interface Printing {
   feeding: Ref<boolean>;
   /** True for the 900 ms cut that ends a successful screen job. */
   cutting: Ref<boolean>;
+  /** Finds and holds a printer. It never prints a byte (print-controls spec, Requirement 1.1). */
   connect(): Promise<JobState>;
   connectAny(): Promise<JobState>;
   tearOff(): boolean;
@@ -157,15 +187,35 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     return run(screen);
   }
 
+  const printer = ref<ConnectedPrinter | null>(null);
+  const needsPaper = ref(false);
+
   async function connectWith(anyDevice: boolean): Promise<JobState> {
     if (!detectSupport(o.env).canPrint) return job.value;
-    const transport = createUsbTransport({ usb: o.env.usb as UsbLike, profile: profile.value, anyDevice });
-    active = transport;
-    const state = await run(transport);
-    afterCancel.value = state.kind === "no-printer-chosen";
-    // The printer stays in use only when it took the whole receipt.
-    usb = state.kind === "done" ? transport : null;
-    return state;
+    const found = await findDevice(o.env.usb as UsbLike, { anyDevice });
+    afterCancel.value = !found.ok && found.reason === "no-printer-chosen";
+    if (!found.ok) {
+      job.value = found.reason === "no-printer-chosen" ? { kind: "no-printer-chosen" } : { kind: "failed", reason: found.reason };
+      return job.value;
+    }
+    const device: UsbDeviceLike = found.device;
+    usb = createUsbTransport({ usb: o.env.usb as UsbLike, profile: profile.value, anyDevice: true, device });
+    const key = printerKey(device);
+    const known = lookupPrinter(device);
+    const saved = loadChoice(o.storage, key);
+    const choice = known !== null ? { paperMm: known.paperMm, printWidth: known.printWidth } : saved;
+    printer.value = { name: device.productName ?? known?.name ?? "USB printer", key, recognised: known?.name ?? "" };
+    needsPaper.value = choice === null;
+    if (choice !== null) setPaperOnly(choice.paperMm, choice.printWidth);
+    job.value = initialJob();
+    return job.value;
+  }
+
+  function setPaperOnly(paperMm: 58 | 80, printWidth: number): void {
+    const sized = withPrintWidth(profile.value, printWidth);
+    if (!sized.ok) return;
+    profile.value = { ...sized.profile, web: { ...sized.profile.web, paperMm } };
+    if (o.storage !== undefined) saveSettings(o.storage, o.appName, profile.value);
   }
 
   async function printNow(): Promise<JobState> {
@@ -203,7 +253,20 @@ export function usePrinting(o: UsePrintingOptions): Printing {
     fallbackNote,
     feeding,
     cutting,
-    print: () => (usb === null ? printOnScreen() : run(usb)),
+    printer,
+    needsPaper,
+    choosePaper(paperMm): void {
+      const choice = choiceFor(paperMm);
+      setPaperOnly(choice.paperMm, choice.printWidth);
+      if (printer.value !== null) saveChoice(o.storage, printer.value.key, choice);
+      needsPaper.value = false;
+    },
+    async widthTest(): Promise<JobState> {
+      if (usb === null) return job.value;
+      return runJob({ document: WIDTH_TEST, profile: profile.value, transport: usb, onState: () => {} });
+    },
+    // A connected printer that still needs its paper does not print: the question stays open.
+    print: () => (usb === null ? printOnScreen() : needsPaper.value ? Promise.resolve(job.value) : run(usb)),
     connect: () => connectWith(false),
     connectAny: () => connectWith(true),
 
@@ -238,8 +301,11 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       const sized = withPrintWidth(profile.value, printWidth);
       if (!sized.ok) return;
       profile.value = { ...sized.profile, web: { ...sized.profile.web, paperMm } };
-      usb = null;
       if (o.storage !== undefined) saveSettings(o.storage, o.appName, profile.value);
+      if (printer.value !== null) {
+        saveChoice(o.storage, printer.value.key, { paperMm, printWidth: printWidth === 384 ? 384 : 576 });
+        needsPaper.value = false;
+      }
     },
   };
 }

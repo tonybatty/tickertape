@@ -56,11 +56,20 @@ body {
 .desk-fits {
   min-width: 0;
 }
+/* On a phone and a narrow laptop the printer comes first, so it is in the first screen with the fixed Print paper bar
+   (print-controls spec, Requirement 4.1). The form follows it. */
+@media (max-width: 1099px) {
+  .desk-machine {
+    order: -1;
+  }
+}
 
-/* A laptop: a 400 px form column, a 48 px gap, the printer on the right, in view while the form scrolls. */
+/* A laptop: a 440 px form column (480 px on a wide screen, so the place picker shows the whole name), a 48 px gap, the printer on the
+   right. The Print paper bar sits above the printer's status row, so it is in the first screen next to the printer (print-controls
+   spec, Requirement 4.2). The form card starts level with the printer's top: the bar (60 px), 12 px, the row (44 px) and 8 px. */
 @media (min-width: 1100px) {
   .desk-main {
-    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-columns: 440px minmax(0, 1fr);
     grid-template-areas:
       "form machine"
       "fits machine";
@@ -70,6 +79,16 @@ body {
   }
   .desk-form {
     grid-area: form;
+    margin-top: 124px;
+  }
+  .desk-machine .print-bar {
+    position: static;
+    padding: 0;
+    margin: 0 auto 12px;
+    max-width: 672px;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .desk-machine {
     grid-area: machine;
@@ -77,6 +96,17 @@ body {
   .desk-fits {
     grid-area: fits;
   }
+}
+
+@media (min-width: 1600px) {
+  .desk-main {
+    grid-template-columns: 480px minmax(0, 1fr);
+  }
+}
+
+/* Every control is 44 px or taller (print-controls spec, Requirement 3.6). */
+.paper-form .tt-button {
+  min-height: 44px;
 }
 
 /* The order card. */
@@ -97,9 +127,11 @@ body {
   text-align: left;
 }
 
+/* The compositor line: 14 px secondary text with room above and below (print-controls spec, Requirement 3.3). */
 .order-intro {
-  margin: 4px 0 0;
+  margin: 8px 0 8px;
   font-size: 14px;
+  line-height: 20px;
   color: var(--tt-text-2);
 }
 
@@ -167,7 +199,7 @@ input[type="text"],
 select,
 textarea {
   box-sizing: border-box;
-  height: 40px;
+  height: 44px;
   max-width: 100%;
   padding: 0 12px;
   border: 1px solid var(--tt-hairline);
@@ -207,7 +239,7 @@ textarea {
 }
 .remove {
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--tt-space-1);
   border: 0;
   background: none;
@@ -222,7 +254,7 @@ textarea {
 .add-todo {
   box-sizing: border-box;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   border: 1px dashed var(--tt-text-2);
   border-radius: 10px;
   background: none;
@@ -336,6 +368,13 @@ textarea {
   .desk-page {
     padding-bottom: var(--bar-height);
   }
+  /* A focused field scrolls clear of the fixed bar (print-controls spec, Requirement 3.4). */
+  html {
+    scroll-padding-bottom: calc(var(--bar-height) + 16px);
+  }
+  .paper-form {
+    margin-bottom: var(--tt-space-3);
+  }
 }
 
 /* The printer column. No card around it: the printer stands on the desk. */
@@ -416,7 +455,7 @@ textarea {
 .machine-controls button,
 .machine-paper .tt-paper button,
 .tt-tear-stub {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--tt-space-2);
   border: 1px solid var(--tt-hairline);
   border-radius: 10px;

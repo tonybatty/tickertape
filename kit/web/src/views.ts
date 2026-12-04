@@ -41,7 +41,8 @@ export function controlsVisible(s: {
   return {
     ScreenPrinter: true,
     PrintButton: true,
-    PrinterConnect: s.receiptShown && s.canPrint,
+    // From the first paint, so a visitor with a printer need not print once to find it (printer-settings spec, Requirement 1.1).
+    PrinterConnect: s.canPrint,
     PrinterStatus: true,
     BrowserNote: !s.canPrint,
     ErrorNotice: s.job.kind === "failed",

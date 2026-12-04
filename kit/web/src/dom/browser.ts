@@ -100,7 +100,8 @@ export function showPrinter(
   const printer = doc.querySelector(".tt-press");
   if (printer === null) return;
   const { top, bottom } = printer.getBoundingClientRect();
-  if (top >= 0 && top < win.innerHeight / 2 && bottom > 0) return;
+  // In view: the top in the upper half, or the 150 px body and the first 48 px of paper all in the window (print-controls spec, 4.1).
+  if (top >= 0 && bottom > 0 && (top < win.innerHeight / 2 || top + 198 <= win.innerHeight)) return;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
   printer.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }

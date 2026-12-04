@@ -6,8 +6,10 @@ import { fillText, mergeText } from "@tickertape/web";
 export const SCREEN_TEXT = {
   pageTitle: "Story dispenser",
   emptyHint: "Pick how long you have. A story comes out of the slot.",
-  shelfButton: "Print a {minutes} minute story",
-  panelTitle: "Print a story",
+  shelfButton: "Choose a {minutes} minute story",
+  panelTitle: "How long do you have?",
+  printStory: "Print story",
+  printStoryBusy: "Printing",
   darkLabel: "Dark tales",
   darkOn: "On: dark tales first.",
   darkOff: "Off: any story can come out.",
@@ -27,7 +29,7 @@ export type AppText = typeof SCREEN_TEXT;
 
 /** Changes to the status lines of the kit's PrinterStatus Control. */
 export const OVERRIDES = {
-  statusIdle: "Pick a shelf to print a story.",
+  statusIdle: "Pick how long you have, and a story prints here.",
   statusDone: "Your story is ready to read.",
 };
 

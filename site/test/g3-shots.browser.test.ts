@@ -117,7 +117,8 @@ describe.skipIf(MODE === undefined)("Group 3 pictures", () => {
         await page.goto(server.url);
         await page.waitForTimeout(1200);
         await shot(page, `stories-${label}-waiting`);
-        await page.getByRole("button", { name: "Print a 5 minute story" }).click();
+        await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+        await page.getByRole("button", { name: "Print story" }).click();
         await page.getByText("Your story is ready to read.").waitFor({ timeout: 40_000 });
         await page.waitForTimeout(800);
         await shot(page, `stories-${label}-end`);

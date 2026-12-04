@@ -25,6 +25,17 @@ export function paperGeometry(widthDots: number, paperMm: number, dotsPerMm: num
   return { scale, marginLeftDots: margin, marginRightDots: margin, paperWidthDots };
 }
 
+/**
+ * The scale of the paper on screen: 5.5 CSS px a millimetre, so 80 mm paper is 440 px wide and its 72 mm print area (576 dots)
+ * 396 px, which is the size of a real receipt on a laptop screen at arm's length (receipt-paper-size spec).
+ */
+export const PAPER_PX_PER_MM = 5.5;
+
+/** The paper and its print area in CSS px, at PAPER_PX_PER_MM. */
+export function paperCssWidth(paperMm: number, widthDots: number, dotsPerMm: number): { paperPx: number; printPx: number } {
+  return { paperPx: paperMm * PAPER_PX_PER_MM, printPx: (widthDots / dotsPerMm) * PAPER_PX_PER_MM };
+}
+
 export function tileCount(rows: number): number {
   return rows > 0 ? Math.ceil(rows / TILE_ROWS) : 0;
 }

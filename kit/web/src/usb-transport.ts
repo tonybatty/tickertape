@@ -1,6 +1,7 @@
 import type { OpenResult, SendResult, Transport } from "./transport.js";
 import type { WebDeviceProfile } from "./profile.js";
 import { findDevice, findEndpoint } from "./usb-find.js";
+import type { FindResult } from "./usb-find.js";
 import type { UsbDeviceLike, UsbLike } from "./usb-like.js";
 
 // The USB Transport (browser-printing, Requirements 2.3 and 13). `usb` is injected: the browser
@@ -8,7 +9,9 @@ import type { UsbDeviceLike, UsbLike } from "./usb-like.js";
 // the call that rejected. Nothing is logged and no raw error is kept, so no raw text can reach a
 // visitor.
 
-export function createUsbTransport(o: { usb: UsbLike; profile: WebDeviceProfile; anyDevice?: boolean; chooser?: boolean }): Transport {
+const checkedDevice = (device: UsbDeviceLike): FindResult => (findEndpoint(device) === null ? { ok: false, reason: "wrong-device" } : { ok: true, device });
+
+export function createUsbTransport(o: { usb: UsbLike; profile: WebDeviceProfile; anyDevice?: boolean; chooser?: boolean; device?: UsbDeviceLike }): Transport {
   let device: UsbDeviceLike | undefined;
   let endpointNumber = 0;
   let lost = false;
@@ -36,7 +39,8 @@ export function createUsbTransport(o: { usb: UsbLike; profile: WebDeviceProfile;
   async function open(): Promise<OpenResult> {
     lost = false;
     acceptedBytes = 0;
-    const found = await findDevice(o.usb, { anyDevice: o.anyDevice === true, chooser: o.chooser !== false });
+    // A held device (a visitor connected it earlier) is used again, so a second chooser never opens.
+    const found = o.device !== undefined ? checkedDevice(o.device) : await findDevice(o.usb, { anyDevice: o.anyDevice === true, chooser: o.chooser !== false });
     if (!found.ok) return found;
     const picked = found.device;
     const endpoint = findEndpoint(picked);

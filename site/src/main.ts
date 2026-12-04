@@ -1,6 +1,6 @@
 import { GENERIC_58MM, type Surface } from "@tickertape/web";
 import { applyLook, browserEnv, browserReducedMotion, canvasSurface, type SurfaceContainer } from "@tickertape/web/dom";
-import { ScreenPrinter, usePrinting } from "@tickertape/web/vue";
+import { PrinterRow, ScreenPrinter, usePrinting } from "@tickertape/web/vue";
 import { createApp, defineComponent, h, nextTick, onMounted } from "vue";
 import { SITE_TEXT } from "./copy";
 import { helloProfile, makeHello } from "./hello-receipt";
@@ -56,7 +56,8 @@ if (mount !== null) {
         });
         // After the next render, so the Control has given its element to the surface before the first row is drawn.
         onMounted(() => void nextTick().then(() => printing.print()));
-        return () =>
+        return () => [
+          h(PrinterRow, { printing }),
           h(ScreenPrinter, {
             plainText: printing.plainText.value,
             job: printing.job.value,
@@ -67,7 +68,8 @@ if (mount !== null) {
               current = canvasSurface(element as SurfaceContainer);
             },
             onSkip: () => printing.finishFeed(),
-          });
+          }),
+        ];
       },
     });
     createApp(App).mount(mount);

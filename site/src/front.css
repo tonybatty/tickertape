@@ -215,7 +215,8 @@ code {
   }
 }
 
-/* Two columns on a laptop: the text on the left, a 560 px column on the right with the printer and then the code. */
+/* Two columns on a laptop: the text on the left, a 560 px column on the right with the printer and then the code. The paper is drawn
+   at real size (receipt-paper-size spec), so the printer and its status row fit beside the name. */
 @media (min-width: 900px) {
   .page {
     grid-template-columns: minmax(0, 1fr) 560px;

@@ -55,7 +55,9 @@ for (const [width, height, name] of [[1920, 1080, "laptop"], [390, 844, "phone"]
           await page.evaluate((value) => document.documentElement.setAttribute("data-look", value), look);
           const before = await sample(page);
           expect(before.body[3]).toBe(name === "laptop" ? 150 : 112);
-          await page.getByRole("button", { name: "Print a 5 minute story" }).click();
+          await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+          await page.getByRole("button", { name: "Print story" }).click();
+          await page.getByRole("button", { name: "Print story" }).click();
           const samples: Awaited<ReturnType<typeof sample>>[] = [];
           for (let i = 0; i < 300; i++) {
             await page.waitForTimeout(100);
@@ -103,7 +105,9 @@ describe("the Story dispenser with reduced motion", () => {
     try {
       await page.goto(server.url);
       const before = await sample(page);
-      await page.getByRole("button", { name: "Print a 5 minute story" }).click();
+      await page.getByRole("button", { name: "Choose a 5 minute story" }).click();
+      await page.getByRole("button", { name: "Print story" }).click();
+      await page.getByRole("button", { name: "Print story" }).click();
       await page.getByText("Your story is ready to read.").waitFor({ timeout: 10_000 });
       const after = await sample(page);
       expect(after.body).toEqual(before.body);

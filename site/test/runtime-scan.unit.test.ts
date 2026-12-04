@@ -32,10 +32,10 @@ describe("what the page's own code may do", () => {
     }
   });
 
-  test("main.ts takes only ScreenPrinter and usePrinting from the Vue entry", () => {
+  test("main.ts takes only PrinterRow, ScreenPrinter and usePrinting from the Vue entry (PrinterRow: printer-settings spec, Requirement 1.1)", () => {
     const main = readFileSync(join(siteRoot, "src/main.ts"), "utf8");
     const imports = [...main.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@tickertape\/web\/vue"/g)].flatMap((m) => m[1]!.split(",").map((n) => n.trim()).filter(Boolean));
-    expect(imports.sort()).toEqual(["ScreenPrinter", "usePrinting"]);
+    expect(imports.sort()).toEqual(["PrinterRow", "ScreenPrinter", "usePrinting"]);
   });
 
   test("no file outside test/ holds the site's own address", () => {

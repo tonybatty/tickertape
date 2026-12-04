@@ -87,11 +87,13 @@ describe("Control events", () => {
     expect(emitted).toEqual([]);
   });
 
-  test("before the first Slip PrinterConnect is hidden and renders nothing", async () => {
+  test("before the first Slip PrinterConnect shows where USB printing works, and renders nothing where it does not (printer-settings, Requirement 1.1)", async () => {
     const visible = controlsVisible({ receiptShown: false, canPrint: true, job: { kind: "idle" }, slipExists: false, developer: false });
-    expect(visible.PrinterConnect).toBe(false);
+    expect(visible.PrinterConnect).toBe(true);
     const out = await renderToString(createSSRApp(PrinterConnect, { visible: visible.PrinterConnect, afterCancel: false, text }));
-    expect(out).not.toContain("button");
+    expect(out).toContain("Connect a printer");
+    const none = controlsVisible({ receiptShown: false, canPrint: false, job: { kind: "idle" }, slipExists: false, developer: false });
+    expect(await renderToString(createSSRApp(PrinterConnect, { visible: none.PrinterConnect, afterCancel: false, text }))).not.toContain("button");
   });
 
   test("the ScreenPrinter click handler emits skip and adds no button and no text", async () => {
@@ -157,9 +159,13 @@ describe("usePrinting", () => {
 
   test("Property 29: finishFeed returns false and does nothing when the Transport in use is the Usb_Transport", async () => {
     const clock = createFakeClock();
-    const fake = createFakeUsb({ devices: [{ vendorId: 0x04b8, productId: 1, interfaceClass: 7, known: true }], chooser: "pick-first", claim: "ok", clock });
+    // A printer the kit knows, so Print does not wait for the paper question (printer-settings spec).
+    const fake = createFakeUsb({ devices: [{ vendorId: 0x04b8, productId: 1, interfaceClass: 7, known: true, productName: "ITPP047" }], chooser: "pick-first", claim: "ok", clock });
     const { hook, surface } = printing({ clock, usb: fake.usb });
-    const job = hook.connect();
+    await hook.connect();
+    // A connection prints nothing (print-controls spec, Requirement 1.1).
+    expect(fake.received().length).toBe(0);
+    const job = hook.print();
     expect(hook.finishFeed()).toBe(false);
     await job;
     expect(hook.job.value).toEqual({ kind: "done" });

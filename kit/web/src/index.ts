@@ -13,7 +13,7 @@ export { detectSupport } from "./support.js";
 export { ERROR_TEXT, PRESS_TEXT, SCREEN_TEXT, STUB_TEXT, fillText, mergeText } from "./text.js";
 export type { ErrorText, ErrorTextMap, PressText, ScreenText, StubText } from "./text.js";
 export { bitmapToRgba, paperFromBytes } from "./paper.js";
-export { TILE_ROWS, paperGeometry, tileBitmap, tileCount } from "./geometry.js";
+export { PAPER_PX_PER_MM, TILE_ROWS, paperCssWidth, paperGeometry, tileBitmap, tileCount } from "./geometry.js";
 export type { PaperGeometry } from "./geometry.js";
 export { rulerReading } from "./ruler.js";
 export { readerLines } from "./reader-text.js";
@@ -44,3 +44,5 @@ export { CONTROL_ORDER, connectView, controlsVisible, errorView, rulerView, stat
 export type { ControlName, StatusKind } from "./views.js";
 export { createPrintNow, shelfFromSearch, wantsPrintNow, withoutPrintNow } from "./print-now.js";
 export type { PrintNowStart } from "./print-now.js";
+export { KNOWN_PRINTERS, choiceFor, loadChoice, lookupPrinter, printerKey, saveChoice } from "./known-printers.js";
+export type { KnownPrinter, PaperChoice } from "./known-printers.js";
