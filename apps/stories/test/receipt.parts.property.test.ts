@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { buildReceipt } from "../src/receipt/index.js";
 import { formatWords, stubOf } from "../src/receipt/format.js";
+import { ticketText } from "../src/receipt/ticket.js";
 import { receiptParts } from "../src/receipt/parts.js";
 import { setSupplement } from "../src/receipt/supplement.js";
 import { SCREEN_TEXT } from "../src/text.js";
@@ -22,8 +23,9 @@ describe("the parts of the receipt", () => {
         const names = parts.map((p) => p.name);
         // The story is set as images, then the credit line, the stub and the cut (spec story-supplement, Requirement 7.2).
         expect(names[0]).toBe("image");
-        expect(names.filter((n) => n !== "image")).toEqual(["textLine", "stub", "cut"]);
-        expect(names.slice(-3)).toEqual(["textLine", "stub", "cut"]);
+        expect(names.filter((n) => n !== "image")).toEqual(["textLine", "cut"]);
+        // The ticket is the last picture (spec ticket-and-site-finish).
+        expect(names.slice(-3)).toEqual(["textLine", "image", "cut"]);
         const set = setSupplement(story, { width: 576, columns: 72 });
         expect(set.lines.length).toBeGreaterThan(0);
         // The words of the set pages, read from the text field: the masthead first, one drop cap, the credits.
@@ -32,10 +34,11 @@ describe("the parts of the receipt", () => {
         expect(set.lines[0]!.startsWith(set.dropCap!)).toBe(true);
         expect(set.text.some((l) => l === `Translated by ${story.translator}`)).toBe(story.translator !== null);
         expect(set.text.includes(SCREEN_TEXT.awaitingReview)).toBe(story.status === "awaiting-review");
-        const stub = parts.at(-2)!;
-        expect(stub["code"]).toBe(`${formatWords(story.words)} words`);
-        expect(stub["note"]).toMatch(/^(Ghost story|Dark tale|Story), [135] min$/);
-        expect(stub).toMatchObject(stubOf(story));
+        const [title, code, note] = ticketText(story);
+        expect(title).toBe("Story ticket");
+        expect(code).toBe(`${formatWords(story.words)} words`);
+        expect(note).toMatch(/^(Ghost story|Dark tale|Story), [135] min$/);
+        expect([title, code, note]).toEqual([stubOf(story).title, stubOf(story).code, stubOf(story).note]);
       }),
       { numRuns: 100 },
     );

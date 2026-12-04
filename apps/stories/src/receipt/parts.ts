@@ -1,6 +1,7 @@
 import type { ShownStory } from "../story.js";
-import { creditOf, stubOf } from "./format.js";
+import { creditOf } from "./format.js";
 import { setSupplement, type PaperSize } from "./supplement.js";
+import { ticketPart } from "./ticket.js";
 
 export type { PaperSize } from "./supplement.js";
 
@@ -16,7 +17,7 @@ export function receiptParts(story: ShownStory, paper: PaperSize = { width: 384,
   return [
     ...setSupplement(story, paper).parts,
     { name: "textLine", text: [{ text: credit, bold: false }], ...(indent > 0 ? { indent } : {}) },
-    { name: "stub", ...stubOf(story) },
+    ticketPart(story, paper),
     { name: "cut" },
   ];
 }

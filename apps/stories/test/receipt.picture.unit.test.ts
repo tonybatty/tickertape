@@ -27,7 +27,7 @@ describe("the picture on the story receipt", () => {
     expect(platesIn(plain, { width: 576, columns: 72 })).toEqual([]);
     expect(platesIn(plain, { width: 384, columns: 48 })).toEqual([]);
     const parts = receiptParts(plain) as Part[];
-    expect(parts.slice(-3).map((p) => p.name)).toEqual(["textLine", "stub", "cut"]);
+    expect(parts.slice(-3).map((p) => p.name)).toEqual(["textLine", "image", "cut"]);
   });
 
   // Feature: story-pictures, Property 6: The plate sits after the head, before the title, and is centred
