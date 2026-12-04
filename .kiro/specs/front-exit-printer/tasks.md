@@ -17,6 +17,7 @@ Tests come before the code they test. Every test task is required. Run `pnpm tes
 - [ ] 8. Rewrite the checks that pin the tear bar: `kit/web/test/press.css.unit.test.ts` (the `--tt-bar-*` colours test and Property 3 test) and `kit/web/test/press.control.unit.test.ts` (the lip child); extend `site/scripts/front-exit-checks.ts`. _Requirement 2.4._
 - [ ] 9. Remove the bar from `press.css` and `ScreenPrinter.ts`. _Requirements 2.3 to 2.5._
 - [ ] 10. Checkpoint: run `pnpm test`, then the pictures with `site/scripts/front-exit-checks.ts`, and write `## 1d. No cutter on screen` in `records/2026-12-04-morning-1c.md`. _All._
+- [ ] 11. Remove the tongue's saw-tooth and slide, add `site/scripts/print-start-checks.ts` and the CSS tests. _Requirements 5.1 to 5.3._
 
 ## Task dependency graph
 
@@ -31,6 +32,7 @@ Tests come before the code they test. Every test task is required. Run `pnpm tes
   "7": ["6"],
   "8": ["7"],
   "9": ["8"],
-  "10": ["9"]
+  "10": ["9"],
+  "11": ["10"]
 }
 ```

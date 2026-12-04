@@ -67,17 +67,17 @@ describe("Property 6: the front details", () => {
 
 // Feature: printer-finish, Property 7 (Requirements 12 to 14)
 describe("Property 7: the tongue", () => {
-  test("a 24 px tongue with the tear teeth hangs under the body before the first print", () => {
+  test("a 24 px tongue with a straight foot hangs under the body before the first print", () => {
     const tongue = rule(".tt-screen-printer.tt-press::before {");
     expect(tongue).toContain("+ 24px");
-    expect(tongue).toContain("6px 3px");
     expect(tongue).toContain("z-index: 1");
+    expect(tongue).not.toMatch(/mask|conic-gradient/);
   });
 
-  test("it goes when the paper holds canvases: at once under reduced motion, within 300 ms otherwise", () => {
+  // Feature: front-exit-printer, Property 8 (Requirement 5.1): the tongue never moves, so it cannot read as a second receipt.
+  test("the tongue does not animate and goes at once, in every motion setting, when the paper holds canvases", () => {
+    expect(css).not.toContain("tt-tongue-out");
+    expect(rule(".tt-screen-printer.tt-press::before {")).not.toMatch(/animation|transform|opacity/);
     expect(rule(".tt-screen-printer.tt-press:has(> .tt-paper canvas)::before {")).toContain("visibility: hidden");
-    const ms = Number(/tt-tongue-out (\d+)ms/.exec(css)![1]);
-    expect(ms).toBeLessThanOrEqual(300);
-    expect(css.indexOf("tt-tongue-out")).toBeGreaterThan(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
   });
 });

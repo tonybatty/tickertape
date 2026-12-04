@@ -84,6 +84,8 @@ export interface Printing {
   afterCancel: Ref<boolean>;
   reading: ComputedRef<{ lengthCm: number; inkMetres: number } | null>;
   print(): Promise<JobState>;
+  /** Takes the last receipt off the screen paper at once, when the next print will go to the screen. A page that waits before it prints (the Morning Paper fetches first) calls it when Print is pressed. */
+  clearSlip(): void;
   /** Print now: the allowed printer, never the chooser, else the screen with `fallbackNote` set. */
   printNow(): Promise<JobState>;
   /** True when printNow could not use a real printer, so the page says so. */
@@ -278,6 +280,9 @@ export function usePrinting(o: UsePrintingOptions): Printing {
       return runJob({ document: WIDTH_TEST, profile: profile.value, transport: usb, onState: () => {} });
     },
     // A connected printer that still needs its paper does not print: the question stays open.
+    clearSlip: () => {
+      if (usb === null) o.surface().clear();
+    },
     print: () => (refreshSetting(), usb === null ? printOnScreen() : needsPaper.value ? Promise.resolve(job.value) : run(usb)),
     connect: () => connectWith(false),
     connectAny: () => connectWith(true),

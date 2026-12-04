@@ -337,6 +337,8 @@ export function usePaper(deps: PaperDeps): PaperState {
       return printing.printNow();
     },
     async print() {
+      // The last receipt goes the moment Print is pressed, not after the fetch (front-exit-printer, requirement 5.3).
+      printing.clearSlip();
       await refreshData();
       const result = rebuild();
       if (!result.ok) return printing.job.value;

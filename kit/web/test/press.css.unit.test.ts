@@ -131,6 +131,16 @@ describe("the parts of the face", () => {
     expect(paperPseudo).toEqual([".tt-screen-printer.tt-press > .tt-paper:has(canvas)::after"]);
   });
 
+  // Feature: front-exit-printer, Property 3 (Requirement 2.4, 5.1): the only saw-tooth is the receipt's own torn foot, never a part of the printer.
+  test("no saw-tooth on the printer: the only conic-gradient mask is the paper's torn foot", () => {
+    const uses = [...css.matchAll(/conic-gradient/g)];
+    expect(uses).toHaveLength(1);
+    expect(rule(".tt-screen-printer.tt-press > .tt-paper:has(canvas)::after {")).toContain("conic-gradient");
+    expect(rule(".tt-screen-printer.tt-press::before {")).not.toContain("mask");
+    expect(rule(".tt-press-slot {")).not.toContain("mask");
+    expect(rule(".tt-press-slot::after {")).not.toContain("mask");
+  });
+
   // Feature: printer-stop, Property 2 (Requirements 2, 3).
   test("an empty paper hangs nothing out", () => {
     const empty = rule(".tt-paper:not(:has(canvas)) {");

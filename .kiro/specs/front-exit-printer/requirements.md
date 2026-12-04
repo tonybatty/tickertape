@@ -24,6 +24,12 @@ This spec amends `desk-printer` requirement 4 (the slot is no longer at the foot
 5. THE masthead SHALL be fully visible after printing, and the blank lead SHALL stay as it is.
 6. THE feed, the tongue, the tear buttons, the stop-dead end and reduced motion SHALL NOT change. THE tongue SHALL start inside the slot like the paper.
 
+### 5. No cutter and no second receipt (morning fix 1d)
+
+1. THERE SHALL be no saw-tooth or jagged edge on the printer itself: not on the slot, its rim or its cover, not on the tongue, not on any pseudo-element of the body. THE tongue's foot SHALL be straight. ONLY the receipt's own torn foot on the paper MAY be jagged.
+2. THE tongue SHALL NOT move, fade or slide when a print starts. IT SHALL be gone in the first frame in which the paper holds canvases, in every motion setting.
+3. DURING the first 600 ms after Print, exactly one paper SHALL hold canvases, no canvas SHALL lie outside the paper, no finished receipt SHALL show before the feed, and nothing SHALL slide away under the new paper. THIS SHALL hold for a second print after a first.
+
 ### 3. The connect button
 
 1. WHEN the browser can print over USB and no printer is connected, THE "Connect a printer" button SHALL be a clear button in the shared secondary button style with a small printer icon (inline SVG, `aria-hidden`), at least 44 px tall, with its words always shown.
@@ -46,6 +52,8 @@ Morning fix 1d (`MORNING-1C-REQUEST.md`) removed the tear bar: requirement 2.4 n
 | Item 1: shadow on the face | 2.3 |
 | Item 1: tear bar (removed by morning fix 1d), nothing across the paper | 2.4 |
 | Item 1: masthead, feed, tongue, tear row, stop, reduced motion | 2.5, 2.6 |
+| 1d: no saw-tooth on the printer | 5.1 |
+| 1d: two receipts at the start of a print | 5.2, 5.3 |
 | Item 2: clear button with icon, second most important | 3.1 |
 | Item 2: line above the printer, replaces the hint, connected state | 4.1, 4.3 |
 | Item 2: visible without scrolling after the longest print | 4.2 |
