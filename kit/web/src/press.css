@@ -61,7 +61,6 @@
 /* The body: a rounded block. The face is the whole block; the lid is drawn over its top 30 percent. */
 .tt-press-body {
   position: relative;
-  z-index: 1;
   box-sizing: border-box;
   width: min(100%, calc(var(--tt-paper-w) + var(--tt-side)));
   height: var(--tt-body-h);
@@ -207,13 +206,25 @@
 .tt-press-slot {
   position: absolute;
   bottom: calc(6 * var(--tt-u));
-  left: 50%;
-  width: calc(100% - var(--tt-slot-inset));
+  left: calc(var(--tt-slot-inset) / 2);
+  right: calc(var(--tt-slot-inset) / 2);
   height: calc(12 * var(--tt-u));
-  transform: translateX(-50%);
   border-radius: calc(2 * var(--tt-u));
   background: #050405;
-  box-shadow: inset 0 calc(4 * var(--tt-u)) calc(4 * var(--tt-u)) rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* No transform and no z-index: the ::after below is drawn over the paper, so the paper's top edge is hidden under it (printer-finish spec). */
+  box-shadow: inset 0 3px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.tt-press-slot::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: calc(2 * var(--tt-u)) calc(2 * var(--tt-u)) 0 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
 }
 
 /* The paper hangs straight down from the foot of the body, so nothing of the printer is ever over it (printer-stop spec). With no
@@ -225,7 +236,8 @@
   width: var(--tt-paper-w);
   min-width: 0;
   max-width: 100%;
-  margin-top: 0;
+  /* The top edge is 1 px under the top of the slot, in its shadow. The lip, teeth and shadow lie over blank paper (printer-finish spec). */
+  margin-top: calc(1px - 18 * var(--tt-u));
   /* The blank paper at each side of the print area: 4 mm on 80 mm paper. */
   padding: 0 calc(var(--tt-paper-w) * (1 - var(--tt-print-share, 0.9)) / 2);
   background: var(--tt-paper, #faf7f0);
@@ -252,14 +264,40 @@
    and never reaches the paper (printer-stop spec). */
 .tt-press-lip {
   position: absolute;
+  z-index: 3;
   bottom: 0;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: calc(var(--tt-paper-w) + 28 * var(--tt-u));
   max-width: calc(100% - 24 * var(--tt-u));
-  height: calc(4 * var(--tt-u));
-  transform: translateX(-50%);
+  height: 4px;
   background: linear-gradient(to bottom, var(--tt-lip-brass-hi), var(--tt-lip-brass));
   pointer-events: none;
+}
+
+/* A 10 px shadow on the paper under the lip, from black at 35 percent to clear (printer-finish spec). */
+.tt-press-lip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0 2px, rgba(0, 0, 0, 0) 12px);
+}
+
+/* The lower edge of the lip: a saw-tooth, teeth 4 px wide and 2 px deep, in both looks. */
+.tt-press-lip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--tt-lip-brass);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 4px 100%;
 }
 
 /* A tear button the page gives the Control sits under the paper. */
